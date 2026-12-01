@@ -81,8 +81,16 @@ export const ROUTES = {
   // Finance
   FINANCE: "/finance",
 
-  // Finance - Ledger
+  // Finance - Ledger (4-Tier Pyramid Hierarchy)
   LEDGER: "/finance/ledger",
+  LEDGER_TYPE_GROUPS: (nature = ":nature") => `/finance/ledger/${nature}`,
+  LEDGER_GROUP_ACCOUNTS: (nature = ":nature", groupId = ":groupId") =>
+    `/finance/ledger/${nature}/groups/${groupId}`,
+  LEDGER_ACCOUNT_ENTRIES: (
+    nature = ":nature",
+    groupId = ":groupId",
+    accountId = ":accountId",
+  ) => `/finance/ledger/${nature}/groups/${groupId}/accounts/${accountId}`,
 
   // Finance - GST Ledger
   GSTR1: "/finance/gst-ledger/gstr-1",

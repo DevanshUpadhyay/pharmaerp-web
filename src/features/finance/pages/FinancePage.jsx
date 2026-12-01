@@ -50,18 +50,12 @@ const FinancePage = () => {
   const financeModules = useMemo(() => {
     return [
       {
-        id: "accounts",
-        title: "Accounts",
-        description: "General ledger accounts and classification",
-        colorVariant: "success",
-        path: ROUTES.ACCOUNTS,
-      },
-      {
-        id: "accountGroups",
-        title: "Account Groups",
-        description: "Group hierarchy and account classification",
-        colorVariant: "info",
-        path: ROUTES.ACCOUNT_GROUPS,
+        id: "ledger",
+        title: "General Ledger & Accounts",
+        description:
+          "Unified hierarchy for Account Types, Account Groups, live Account Balances & Statements",
+        colorVariant: "primary",
+        path: ROUTES.LEDGER,
       },
       {
         id: "financialPeriods",
@@ -97,20 +91,6 @@ const FinancePage = () => {
         description: "Manage your banks, cash and payment methods",
         colorVariant: "success", // teal-green style
         path: "/finance/treasury",
-      },
-      {
-        id: "ledger",
-        title: "General Ledger",
-        description: "View account statement balances and posting ledgers",
-        colorVariant: "primary",
-        path: ROUTES.LEDGER,
-      },
-      {
-        id: "accountBalances",
-        title: "Account Balances",
-        description: "View and recalculate chart of account balances",
-        colorVariant: "success",
-        path: ROUTES.ACCOUNT_BALANCES,
       },
       {
         id: "reports",

@@ -138,6 +138,66 @@ export const getCustomerSales = createAsyncThunk(
   },
 );
 
+const normalizeCustomerHistoryResponse = (customerId, response, params = {}, itemsKeys = [], totalAmountKey, append = false) => {
+  const resData = response.data?.data || {};
+  let items = [];
+  for (const key of itemsKeys) {
+    if (Array.isArray(resData[key])) {
+      items = resData[key];
+      break;
+    }
+  }
+  const meta = resData.meta || {};
+  return {
+    customerId,
+    items,
+    familyMembers: Array.isArray(resData.familyMembers) ? resData.familyMembers : [],
+    total: Number(meta.total ?? items.length),
+    page: Number(meta.page ?? params.page ?? 1),
+    limit: Number(meta.limit ?? params.limit ?? 15),
+    totalAmount: Number(meta[totalAmountKey] ?? 0),
+    append,
+  };
+};
+
+export const getCustomerPurchaseHistory = createAsyncThunk(
+  "customer/getCustomerPurchaseHistory",
+  async ({ customerId, params = {}, append = false }, { rejectWithValue }) => {
+    try {
+      const response = await customerService.getCustomerSales(customerId, params);
+      return normalizeCustomerHistoryResponse(
+        customerId,
+        response,
+        params,
+        ["data", "sales"],
+        "totalSalesAmount",
+        append
+      );
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);
+
+export const getCustomerReturnHistory = createAsyncThunk(
+  "customer/getCustomerReturnHistory",
+  async ({ customerId, params = {}, append = false }, { rejectWithValue }) => {
+    try {
+      const response = await customerService.getCustomerReturns(customerId, params);
+      return normalizeCustomerHistoryResponse(
+        customerId,
+        response,
+        params,
+        ["data", "returns"],
+        "totalReturnAmount",
+        append
+      );
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);
+
 /*
 |--------------------------------------------------------------------------
 | Customer Payments

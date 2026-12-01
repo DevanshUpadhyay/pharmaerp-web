@@ -415,7 +415,9 @@ export const ROUTE_POLICY_RULES = [
       p === "/finance/ledger" ||
       p.startsWith("/finance/ledger/") ||
       p === "/finance/account-balances" ||
-      p.startsWith("/finance/account-balances/"),
+      p.startsWith("/finance/account-balances/") ||
+      p === "/finance/chart-of-accounts" ||
+      p.startsWith("/finance/chart-of-accounts/"),
     levels: [PIPELINE_LEVELS.WORKSPACE, PIPELINE_LEVELS.COMPANY],
     modes: BOTH_MODES,
   },
@@ -432,7 +434,6 @@ export const ROUTE_POLICY_RULES = [
   {
     id: "company-finance-ops",
     match: (p) =>
-      p.startsWith("/finance/chart-of-accounts") ||
       p.startsWith("/finance/journal-vouchers") ||
       p.startsWith("/finance/financial-periods") ||
       p.startsWith("/finance/treasury/bank-transactions") ||

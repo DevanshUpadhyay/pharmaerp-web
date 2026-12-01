@@ -176,11 +176,9 @@ const getPageTitle = (pathname) => {
   if (pathname.startsWith("/marketplace")) return "Marketplace";
 
   // Finance & Treasury
-  if (pathname.startsWith("/finance/chart-of-accounts/account-groups"))
-    return "Account Groups";
-  if (pathname.startsWith("/finance/chart-of-accounts/accounts"))
-    return "Chart of Accounts";
-  if (pathname.startsWith("/finance/account-balances")) return "Account Balances";
+  if (pathname.startsWith("/finance/chart-of-accounts"))
+    return "General Ledger";
+  if (pathname.startsWith("/finance/account-balances")) return "General Ledger";
   if (pathname.startsWith("/finance/treasury/bank-accounts"))
     return "Bank Accounts";
   if (pathname.startsWith("/finance/treasury/bank-transactions"))
@@ -207,6 +205,20 @@ const getPageTitle = (pathname) => {
   if (pathname.startsWith("/operations/day-closings")) return "Day Closings";
   if (pathname.startsWith("/operations/business-days")) return "Business Days";
   if (pathname.startsWith("/finance/journal-vouchers")) return "Journal Vouchers";
+  if (pathname.startsWith("/finance/ledger/")) {
+    const segs = pathname.replace("/finance/ledger/", "").split("/").filter(Boolean);
+    if (segs.length >= 5 && segs[3] === "accounts") return "Account Statement";
+    if (segs.length >= 3 && segs[1] === "groups") return "Group Accounts & Balances";
+    const natureNames = {
+      ASSET: "Asset Account Groups",
+      LIABILITY: "Liability Account Groups",
+      EQUITY: "Equity Account Groups",
+      INCOME: "Income Account Groups",
+      EXPENSE: "Expense Account Groups",
+    };
+    const key = segs[0] ? String(segs[0]).toUpperCase() : "";
+    return natureNames[key] || "Account Groups";
+  }
   if (pathname.startsWith("/finance/ledger")) return "General Ledger";
   if (pathname.startsWith("/finance/financial-periods")) return "Financial Periods";
   if (pathname.startsWith("/finance/gst-ledger/gstr-1"))

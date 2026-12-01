@@ -43,6 +43,7 @@ import {
   Trash2,
   Search,
   Store,
+  History,
 } from "lucide-react";
 import customerService from "../services/customerService";
 
@@ -175,6 +176,8 @@ export function CustomerDialog({
   onViewCreditNotes,
   onViewTransactions,
   onStatementLedger,
+  onViewHistory,
+  closeOnEsc = true,
 }) {
   const [currentMode, setCurrentMode] = useState(mode);
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -706,6 +709,7 @@ export function CustomerDialog({
       <UIModal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnEsc={closeOnEsc}
       size="xl"
       mobileSheet
       className="w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-3xl border border-border bg-surface shadow-2xl overflow-hidden font-sans"
@@ -985,6 +989,14 @@ export function CustomerDialog({
                       }}
                     >
                       Statement Ledger
+                    </UIButton>
+                    <UIButton
+                      variant="outline"
+                      size="sm"
+                      startIcon={<History className="size-3.5 text-sky-600" />}
+                      onClick={() => onViewHistory && onViewHistory(activeCustomer)}
+                    >
+                      History
                     </UIButton>
                   </div>
                 </div>

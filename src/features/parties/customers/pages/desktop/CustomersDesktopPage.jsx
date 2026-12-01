@@ -34,6 +34,7 @@ import {
   Building2,
   Contact,
   Store,
+  History,
 } from "lucide-react";
 
 import {
@@ -147,6 +148,7 @@ export const CustomersDesktopPage = ({
   handleSettleCredit,
   handleViewCreditNotes,
   handleViewTransactions,
+  handleViewHistory,
   handleRefresh: propHandleRefresh,
   activeSegment: propActiveSegment,
   refreshKey = 0,
@@ -1423,6 +1425,17 @@ export const CustomersDesktopPage = ({
                                 }}
                               >
                                 Statement & Ledger
+                              </UIDropdownItem>
+                              <UIDropdownItem
+                                icon={
+                                  <History className="size-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                                }
+                                onClick={(e) => {
+                                  e?.stopPropagation?.();
+                                  handleViewHistory?.(c.rawCustomer || c);
+                                }}
+                              >
+                                Purchase & Return History
                               </UIDropdownItem>
                               <UIDropdownItem
                                 icon={

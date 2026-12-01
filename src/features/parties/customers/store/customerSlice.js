@@ -12,7 +12,15 @@ import {
   getCustomerOutstanding,
   getCustomerSales,
   getCustomerPayments,
+  getCustomerPurchaseHistory,
+  getCustomerReturnHistory,
 } from "./customerThunk";
+import {
+  createInitialHistoryState,
+  applyHistoryPending,
+  applyHistoryFulfilled,
+  applyHistoryRejected,
+} from "./customerHistoryState";
 
 const initialState = {
   customers: [],
@@ -22,6 +30,8 @@ const initialState = {
   outstanding: null,
   sales: {},
   payments: [],
+  purchaseHistory: createInitialHistoryState(),
+  returnHistory: createInitialHistoryState(),
 
   total: 0,
   page: 1,
@@ -79,6 +89,19 @@ const customerSlice = createSlice({
 
     clearCustomerPayments(state) {
       state.payments = [];
+    },
+
+    clearCustomerPurchaseHistory(state) {
+      state.purchaseHistory = createInitialHistoryState();
+    },
+
+    clearCustomerReturnHistory(state) {
+      state.returnHistory = createInitialHistoryState();
+    },
+
+    clearCustomerHistory(state) {
+      state.purchaseHistory = createInitialHistoryState();
+      state.returnHistory = createInitialHistoryState();
     },
   },
 
@@ -306,6 +329,35 @@ const customerSlice = createSlice({
         state.getCustomerPaymentsStatus = API_STATUS.ERROR;
         state.error = action.payload || "Failed to fetch payments";
       });
+
+    const registerHistoryCases = (thunk, bucketKey, fallbackError) => {
+      builder
+        .addCase(thunk.pending, (state, action) => {
+          applyHistoryPending(state[bucketKey], action.meta.arg, action.meta.requestId);
+        })
+        .addCase(thunk.fulfilled, (state, action) => {
+          applyHistoryFulfilled(state[bucketKey], action.payload, action.meta.requestId);
+        })
+        .addCase(thunk.rejected, (state, action) => {
+          applyHistoryRejected(
+            state[bucketKey],
+            action.payload || fallbackError,
+            action.meta.arg,
+            action.meta.requestId,
+          );
+        });
+    };
+
+    registerHistoryCases(
+      getCustomerPurchaseHistory,
+      "purchaseHistory",
+      "Failed to fetch customer purchase history",
+    );
+    registerHistoryCases(
+      getCustomerReturnHistory,
+      "returnHistory",
+      "Failed to fetch customer return history",
+    );
   },
 });
 
@@ -320,6 +372,9 @@ export const {
   clearCustomerOutstanding,
   clearCustomerSales,
   clearCustomerPayments,
+  clearCustomerPurchaseHistory,
+  clearCustomerReturnHistory,
+  clearCustomerHistory,
 } = customerSlice.actions;
 
 export default customerSlice.reducer;

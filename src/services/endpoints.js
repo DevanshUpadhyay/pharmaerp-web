@@ -118,6 +118,7 @@ export const ENDPOINTS = {
     PAYMENTS: (customerId) => `/parties/customers/${customerId}/payments`,
 
     SALES: (customerId) => `/parties/customers/${customerId}/sales`,
+    RETURNS: (customerId) => `/parties/customers/${customerId}/returns`,
     IMPORT_PREVIEW: "/parties/customers/import/preview",
     IMPORT_CONFIRM: "/parties/customers/import/confirm",
     IMPORT_CHUNK: "/parties/customers/import/chunk",
@@ -241,6 +242,14 @@ export const ENDPOINTS = {
     LIST: "/finance/ledger",
 
     RECALCULATE: "/finance/ledger/recalculate",
+
+    PYRAMID_TYPES: "/finance/ledger/pyramid/types",
+
+    PYRAMID_TYPE_GROUPS: (nature) =>
+      `/finance/ledger/pyramid/types/${nature}/groups`,
+
+    PYRAMID_GROUP_ACCOUNTS: (accountGroupId) =>
+      `/finance/ledger/pyramid/groups/${accountGroupId}/accounts`,
   },
 
   GST_LEDGER: {

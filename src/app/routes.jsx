@@ -64,9 +64,6 @@ import supplierRoutes from "@/features/parties/suppliers/routes/supplierRoutes";
 import doctorRoutes from "@/features/doctors/routes/doctorRoutes";
 import financeRoutes from "@/features/finance/routes/financeRoutes";
 import journalVoucherRoutes from "@/features/finance/journal-vouchers/routes/journalVoucherRoutes";
-import accountGroupRoutes from "@/features/finance/chart-of-accounts/account-groups/routes/accountGroupRoutes";
-import accountRoutes from "@/features/finance/chart-of-accounts/accounts/routes/accountRoutes";
-import accountBalanceRoutes from "@/features/finance/account-balances/routes/accountBalanceRoutes";
 import treasuryRoutes from "@/features/finance/treasury/routes/treasuryRoutes";
 import fundTransferRoutes from "@/features/finance/treasury/fund-transfers/routes/fundTransferRoutes";
 import cashExchangeRoutes from "@/features/finance/treasury/cash-management/exchange-cash/routes/cashExchangeRoutes";
@@ -473,6 +470,8 @@ export const router = createBrowserRouter([
                       <PermissionGuard
                         permissions={[
                           "account:view",
+                          "account-group:view",
+                          "account-balance:view",
                           "journal-voucher:view",
                           "ledger:view",
                           "report:view",
@@ -482,25 +481,37 @@ export const router = createBrowserRouter([
                       </PermissionGuard>
                     ),
                   })),
-                  ...guardRouteList(accountRoutes, "account"),
-                  ...guardRouteList(accountGroupRoutes, "account-group"),
-                  ...accountBalanceRoutes.map((route) => ({
-                    ...route,
-                    element: (
-                      <PermissionGuard permission="account-balance:view">
-                        {route.element}
-                      </PermissionGuard>
-                    ),
-                  })),
                   ...guardRouteList(financialPeriodRoutes, "financial-period"),
                   ...guardRouteList(journalVoucherRoutes, "journal-voucher"),
                   ...ledgerRoutes.map((route) => ({
                     ...route,
                     element: (
-                      <PermissionGuard permission="ledger:view">
+                      <PermissionGuard
+                        permissions={[
+                          "ledger:view",
+                          "account:view",
+                          "account-group:view",
+                          "account-balance:view",
+                        ]}
+                      >
                         {route.element}
                       </PermissionGuard>
                     ),
+                  })),
+                  ...[
+                    ROUTES.CHART_OF_ACCOUNTS,
+                    ROUTES.ACCOUNTS,
+                    ROUTES.CREATE_ACCOUNT,
+                    ROUTES.ACCOUNT_DETAILS(),
+                    ROUTES.EDIT_ACCOUNT(),
+                    ROUTES.ACCOUNT_GROUPS,
+                    ROUTES.CREATE_ACCOUNT_GROUP,
+                    ROUTES.ACCOUNT_GROUP_DETAILS(),
+                    ROUTES.EDIT_ACCOUNT_GROUP(),
+                    ROUTES.ACCOUNT_BALANCES,
+                  ].map((legacyPath) => ({
+                    path: legacyPath,
+                    element: <Navigate to={ROUTES.LEDGER} replace />,
                   })),
                   ...gstLedgerRoutes.map((route) => ({
                     ...route,

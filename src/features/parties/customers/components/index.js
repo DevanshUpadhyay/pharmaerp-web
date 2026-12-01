@@ -10,3 +10,4 @@ export { default as CustomerPaymentMethodPanel } from "./CustomerPaymentMethodPa
 export { default as B2cCustomerImportModal } from "./B2cCustomerImportModal";
 
 export { default as CustomerCreditNotesDialog } from "./CustomerCreditNotesDialog";
+export { default as CustomerHistoryDialog } from "./CustomerHistoryDialog";

@@ -43,6 +43,29 @@ const formatDate = (val) => {
   });
 };
 
+const getDocCreationTime = (doc) => {
+  if (doc?.createdAt) {
+    const t = new Date(doc.createdAt).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  if (doc?._id) {
+    const idStr = String(doc._id);
+    if (idStr.length === 24) {
+      const t = parseInt(idStr.substring(0, 8), 16) * 1000;
+      if (!Number.isNaN(t) && t > 0) return t;
+    }
+  }
+  if (doc?.issueDate) {
+    const t = new Date(doc.issueDate).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  if (doc?.date) {
+    const t = new Date(doc.date).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  return 0;
+};
+
 const getStatusBadge = (status, isApproved = false) => {
   if (status === "APPROVED" || (isApproved && status === "ACTIVE")) {
     return (
@@ -124,6 +147,8 @@ export const CreditNotesMobilePage = () => {
         limit: PAGE_LIMIT,
         status: statusFilter !== "all" ? statusFilter : undefined,
         search: searchQuery.trim() || undefined,
+        sortBy: "createdAt",
+        sortOrder: "desc",
       };
 
       const [notesRes, statsRes] = await Promise.all([
@@ -132,11 +157,12 @@ export const CreditNotesMobilePage = () => {
       ]);
 
       const notesData = notesRes?.data?.data || notesRes?.data || {};
-      const noteList = Array.isArray(notesData.creditNotes)
+      const rawList = Array.isArray(notesData.creditNotes)
         ? notesData.creditNotes
         : Array.isArray(notesData)
         ? notesData
         : [];
+      const noteList = [...rawList].sort((a, b) => getDocCreationTime(b) - getDocCreationTime(a));
       const total = notesData.meta?.total ?? notesData.total ?? noteList.length;
 
       setCreditNotes(noteList);
@@ -162,6 +188,8 @@ export const CreditNotesMobilePage = () => {
         limit: PAGE_LIMIT,
         status: statusFilter !== "all" ? statusFilter : undefined,
         search: searchQuery.trim() || undefined,
+        sortBy: "createdAt",
+        sortOrder: "desc",
       };
       const res = await creditNoteService.getCreditNotes(params);
       const resData = res?.data?.data || res?.data || {};
@@ -176,7 +204,7 @@ export const CreditNotesMobilePage = () => {
         setCreditNotes((prev) => {
           const existingIds = new Set(prev.map((c) => c._id));
           const newRows = noteList.filter((c) => !existingIds.has(c._id));
-          const combined = [...prev, ...newRows];
+          const combined = [...prev, ...newRows].sort((a, b) => getDocCreationTime(b) - getDocCreationTime(a));
           setHasMore(combined.length < total);
           return combined;
         });
@@ -302,7 +330,7 @@ export const CreditNotesMobilePage = () => {
             const partyName = isSupplier
               ? (cnItem.supplierId?.businessName || cnItem.supplierName || "Supplier")
               : (typeof cust === "object" ? cust?.name : (cnItem.customerName || "Customer"));
-            const issueTimestamp = cnItem.issueDate || cnItem.date || cnItem.createdAt;
+            const issueTimestamp = cnItem.createdAt || cnItem.issueDate || cnItem.date;
 
             return (
               <div

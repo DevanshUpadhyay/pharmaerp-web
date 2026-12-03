@@ -1504,8 +1504,7 @@ export const SalesDesktopPage = () => {
       const resolvedOrigInvoiceId = saleData.originalInvoiceId || firstOrigItem?.originalInvoiceId || null;
 
       const b2bPartyGst = (selectedB2bParty?.gstNumber || selectedB2bParty?.gstin || activeCustomer?.gstNumber || activeCustomer?.gstin || "").trim().toUpperCase();
-      const hasPartyGst = b2bPartyGst.length >= 15 && /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(b2bPartyGst);
-      const effectiveBillingMode = (billingMode === "B2B" && !hasPartyGst) ? "B2C" : billingMode;
+      const effectiveBillingMode = billingMode || (selectedB2bParty ? "B2B" : "B2C");
 
       const payload = {
         customerId: targetCustomerId,

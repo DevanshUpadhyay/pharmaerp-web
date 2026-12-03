@@ -79,6 +79,29 @@ const formatTime = (val) => {
   });
 };
 
+const getDocCreationTime = (doc) => {
+  if (doc?.createdAt) {
+    const t = new Date(doc.createdAt).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  if (doc?._id) {
+    const idStr = String(doc._id);
+    if (idStr.length === 24) {
+      const t = parseInt(idStr.substring(0, 8), 16) * 1000;
+      if (!Number.isNaN(t) && t > 0) return t;
+    }
+  }
+  if (doc?.issueDate) {
+    const t = new Date(doc.issueDate).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  if (doc?.date) {
+    const t = new Date(doc.date).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  return 0;
+};
+
 const STATUS_SELECT_OPTIONS = [
   { label: "All Statuses", value: "all" },
   { label: "Approved", value: "APPROVED" },
@@ -104,6 +127,8 @@ const BILLING_MODE_OPTIONS = [
 ];
 
 const SORT_SELECT_OPTIONS = [
+  { label: "Recently Created", value: "createdAt-desc" },
+  { label: "Oldest Created", value: "createdAt-asc" },
   { label: "Recent Issue Date", value: "issueDate-desc" },
   { label: "Oldest Issue Date", value: "issueDate-asc" },
   { label: "Amount: High to Low", value: "totalAmount-desc" },
@@ -145,7 +170,7 @@ export const CreditNotesDesktopPage = () => {
   const [customStartDate, setCustomStartDate] = useState(null);
   const [customEndDate, setCustomEndDate] = useState(null);
   const [billingModeFilter, setBillingModeFilter] = useState("all");
-  const [sortOption, setSortOption] = useState("issueDate-desc");
+  const [sortOption, setSortOption] = useState("createdAt-desc");
 
   // Filter Modal Dialog State
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
@@ -171,7 +196,7 @@ export const CreditNotesDesktopPage = () => {
     if (statusFilter !== "all") count++;
     if (dateRange !== "all") count++;
     if (billingModeFilter !== "all") count++;
-    if (sortOption !== "issueDate-desc") count++;
+    if (sortOption !== "createdAt-desc") count++;
     return count;
   }, [statusFilter, dateRange, billingModeFilter, sortOption]);
 
@@ -259,11 +284,14 @@ export const CreditNotesDesktopPage = () => {
       ]);
 
       const resData = notesRes.data?.data || {};
-      const noteList = Array.isArray(resData.creditNotes)
+      const rawNotes = Array.isArray(resData.creditNotes)
         ? resData.creditNotes
         : Array.isArray(resData)
         ? resData
         : [];
+      const noteList = sortOption === "createdAt-desc"
+        ? [...rawNotes].sort((a, b) => getDocCreationTime(b) - getDocCreationTime(a))
+        : rawNotes;
       const total = resData.meta?.total ?? resData.total ?? noteList.length;
 
       const rawStats = statsRes.data?.data || statsRes.data || {};
@@ -330,6 +358,9 @@ export const CreditNotesDesktopPage = () => {
           const newRows = noteList.filter((c) => !existingIds.has(c._id));
           const combined = [...prev, ...newRows];
           setHasMore(combined.length < total);
+          if (sortOption === "createdAt-desc") {
+            return combined.sort((a, b) => getDocCreationTime(b) - getDocCreationTime(a));
+          }
           return combined;
         });
         setCurrentPage(nextPage);
@@ -693,7 +724,7 @@ export const CreditNotesDesktopPage = () => {
                   const partyPhone = isSupplier
                     ? (cnItem.supplierId?.mobile || cnItem.supplierPhone || cnItem.supplierId?.phone)
                     : (typeof cust === "object" ? (cust?.mobile || cust?.phone) : cnItem.customerPhone);
-                  const issueTimestamp = cnItem.issueDate || cnItem.date || cnItem.createdAt;
+                  const issueTimestamp = cnItem.createdAt || cnItem.issueDate || cnItem.date;
 
                   return (
                     <UITableRow
@@ -924,7 +955,7 @@ export const CreditNotesDesktopPage = () => {
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-text flex items-center justify-between">
                 <span>Sort Sequence</span>
-                {sortOption !== "issueDate-desc" && (
+                {sortOption !== "createdAt-desc" && (
                   <span className="text-[11px] text-primary font-bold">Custom Sort</span>
                 )}
               </label>

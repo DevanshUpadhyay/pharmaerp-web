@@ -388,6 +388,7 @@ export const CreatePurchaseBillDesktopPage = () => {
   const supplierSearchBarRef = useRef(null);
   const previewButtonRef = useRef(null);
   const consignmentDropdownRef = useRef(null);
+  const prefilledConsignmentRef = useRef(null);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -417,16 +418,33 @@ export const CreatePurchaseBillDesktopPage = () => {
           }
           setPurchaseBillNo(bill.purchaseBillNo || "");
           setSupplierInvoiceNo(bill.supplierInvoiceNo || "");
-          setInvoiceDate(bill.invoiceDate || "");
+          setInvoiceDate(
+            bill.invoiceDate
+              ? String(bill.invoiceDate).slice(0, 10)
+              : (bill.createdAt ? String(bill.createdAt).slice(0, 10) : "")
+          );
           setRateBasis(bill.rateBasis || "PTS");
           setExtraDiscountPct(bill.extraDiscountPct || 0);
           setAmountPaid(bill.amountPaid || 0);
+          setOriginSaleInvoiceId(bill.originSaleInvoiceId || null);
+          setOriginCompanyId(bill.originCompanyId || null);
 
           if (bill.items && Array.isArray(bill.items)) {
-            const loadedCart = bill.items.map(item => ({
-              ...item,
-              id: item._id || item.id || `${Date.now()}-${Math.random()}`,
-            }));
+            const loadedCart = bill.items.map((item) => {
+              const resolvedSch = Number(
+                item.saleScheme ||
+                item.schPct ||
+                item.schemeDiscountPercent ||
+                0
+              );
+              return {
+                ...item,
+                id: item._id || item.id || `${Date.now()}-${Math.random()}`,
+                schPct: resolvedSch,
+                saleScheme: resolvedSch,
+                schemeDiscountPercent: resolvedSch,
+              };
+            });
             setCart(loadedCart);
           }
         }
@@ -481,13 +499,16 @@ export const CreatePurchaseBillDesktopPage = () => {
     // 1. Supplier Invoice Number
     setSupplierInvoiceNo(bill.invoiceNo);
 
-    // 2. Auto-fill Supplier
-    if (bill.supplier) {
+    // 2. Auto-fill Supplier (only when matched to an existing Supplier record)
+    const hasMatchedSupplier = Boolean(bill.supplier?._id || bill.supplier?.id);
+    if (hasMatchedSupplier) {
       setSelectedSupplier({
         ...bill.supplier,
         id: bill.supplier._id || bill.supplier.id,
         name: bill.supplier.businessName || bill.supplier.name,
       });
+    } else {
+      setSelectedSupplier(null);
     }
 
     // 3. Auto-fill Invoice Date
@@ -521,6 +542,13 @@ export const CreatePurchaseBillDesktopPage = () => {
           : (it.saleScheme || it.schemeDiscountPercent || it.schemePercent || it.schemeDisc || it.scheme || calculatedSch || 0)
       );
 
+      const resolvedCRatePct = Number(
+        it.cRatePct ||
+        it.rateCPercentage ||
+        it.workspaceProduct?.rateCPercentage ||
+        0
+      );
+
       return {
         id: it.id || `${it.productId || it._id || Date.now()}-${Math.random()}`,
         productId: it.productId || it.product_id || it.workspaceProductId || null,
@@ -534,7 +562,8 @@ export const CreatePurchaseBillDesktopPage = () => {
         saleScheme: resolvedScheme,
         schemeDiscountPercent: resolvedScheme,
         disc,
-        cRatePct: Number(it.cRatePct || 0),
+        cRatePct: resolvedCRatePct,
+        rateCPercentage: resolvedCRatePct,
         mrp,
         hsn: it.hsn ? String(it.hsn).trim() : (it.hsnCode ? String(it.hsnCode).trim() : "3004"),
         gst,
@@ -557,8 +586,12 @@ export const CreatePurchaseBillDesktopPage = () => {
 
     // 6. Dismiss dropdown and notify
     setShowSaleBillDropdown(false);
-    setToastMessage(`⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"} (${bill.invoiceNo})`);
-    setTimeout(() => setToastMessage(null), 3500);
+    setToastMessage(
+      hasMatchedSupplier
+        ? `⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"} (${bill.invoiceNo})`
+        : `⚡ Auto-filled ${itemsToLoad.length} items (${bill.invoiceNo}). Please select supplier "${bill.supplier?.businessName || bill.originCompany?.name || ""}" before saving.`,
+    );
+    setTimeout(() => setToastMessage(null), 4000);
   };
 
   // Auto-focus handler
@@ -769,6 +802,18 @@ export const CreatePurchaseBillDesktopPage = () => {
     if (location.state?.prefillData) {
       applyImportedPrefillData(location.state.prefillData);
       window.history.replaceState({}, document.title);
+      return;
+    }
+
+    const incoming = location.state?.incomingConsignment;
+    if (incoming && prefilledConsignmentRef.current !== incoming._id) {
+      const timer = setTimeout(() => {
+        if (prefilledConsignmentRef.current === incoming._id) return;
+        prefilledConsignmentRef.current = incoming._id;
+        handleSelectMatchingSaleBill(incoming);
+        window.history.replaceState({}, document.title);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [location.state]);
 

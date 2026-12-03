@@ -683,6 +683,7 @@ export const CreateSalesReturnDesktopPage = () => {
                   placeholder="Search customer by name or phone (e.g. Rahul, 98765...)..."
                   size="sm"
                   showAddNewAction={false}
+                  customerType="all"
                   className="w-full"
                   dropdownClassName="max-h-[300px] shadow-2xl"
                 />

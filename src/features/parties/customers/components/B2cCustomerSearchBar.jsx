@@ -27,6 +27,7 @@ export const B2cCustomerSearchBar = forwardRef(
       showAddNewAction = true,
       onAddNewCustomer,
       onInputChange,
+      customerType = "walk_in,hospital,clinic,corporate,other",
       className = "",
       inputClassName = "",
       dropdownClassName = "",
@@ -136,11 +137,29 @@ export const B2cCustomerSearchBar = forwardRef(
         setIsLoading(true);
 
         try {
-          // Strictly fetch company-scoped customers from API with generous limit for dropdown scrolling
-          const res = await customerService.getCustomers({ search: q, limit: 50 });
+          // Strictly fetch company-scoped B2C customers (excluding B2B retail/wholesale unless overridden)
+          const params = { search: q, limit: 50 };
+          if (customerType && customerType !== "all") {
+            params.customerType = customerType;
+          }
+          const res = await customerService.getCustomers(params);
           const list = res.data?.data?.customers || res.data?.customers || res.data?.data || [];
           if (Array.isArray(list)) {
-            const mapped = list.map((apiCust) => {
+            const allowedTypes =
+              customerType && customerType !== "all"
+                ? new Set(
+                    customerType
+                      .split(",")
+                      .map((t) => t.trim().toLowerCase())
+                      .filter(Boolean),
+                  )
+                : null;
+            const filtered = allowedTypes
+              ? list.filter((apiCust) =>
+                  allowedTypes.has(String(apiCust.customerType || "").toLowerCase()),
+                )
+              : list;
+            const mapped = filtered.map((apiCust) => {
               const address =
                 apiCust.address ||
                 (apiCust.billingAddress
@@ -174,7 +193,7 @@ export const B2cCustomerSearchBar = forwardRef(
           setIsLoading(false);
         }
       },
-      []
+      [customerType]
     );
 
     // Initial load and query change effect - ONLY run if at least 2 characters typed

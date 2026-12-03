@@ -539,6 +539,7 @@ export const CreateSalesReturnMobilePage = () => {
             placeholder="Search customer by name or phone..."
             size="sm"
             showAddNewAction={false}
+            customerType="all"
             className="w-full"
           />
 

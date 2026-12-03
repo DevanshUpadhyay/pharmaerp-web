@@ -735,7 +735,10 @@ export const CreatePurchaseReturnDesktopPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-bg pb-20 font-sans">
+    <div
+      data-custom-typing="true"
+      className="min-h-screen bg-bg pb-20 font-sans"
+    >
       {/* 1. Sleek Sticky Header */}
       <UIPageHeader
         sticky

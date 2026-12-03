@@ -181,14 +181,6 @@ export const useMargShortcuts = () => {
           activeEl.isContentEditable ||
           activeEl.getAttribute("role") === "textbox");
 
-      if (e.key === "Escape") {
-        if (isShortcutsModalOpen) {
-          e.preventDefault();
-          setIsShortcutsModalOpen(false);
-          return;
-        }
-      }
-
       if (!isTyping && e.key === "?" && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         toggleShortcutsModal();

@@ -25,6 +25,7 @@ import {
   AppSwitch,
   AppIconButton,
 } from "@/components";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const CreateMarketplaceProductMobilePage = ({
   globalProducts = [],
@@ -53,6 +54,12 @@ const CreateMarketplaceProductMobilePage = ({
   clearError,
   clearMessage,
 }) => {
+  useEscapeOverlay({
+    isOpen: Boolean(productToEnable),
+    enabled: !isSubmitting,
+    onClose: handleCloseEnableModal,
+  });
+
   return (
     <section className="w-full bg-bg">
       <AppBox sx={containerSx}>
@@ -215,7 +222,11 @@ const CreateMarketplaceProductMobilePage = ({
 
       {/* Configuration Sheet Modal (Simple, no blur) */}
       {productToEnable && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(15,23,42,0.6)]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(15,23,42,0.6)]"
+        >
           <AppCard className="w-full rounded-t-2xl p-5 space-y-4 bg-surface border-t border-border shadow-xl">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>

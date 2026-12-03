@@ -25,6 +25,7 @@ import {
 import { ROUTES } from "@/constants";
 import { useWorkMode } from "@/contexts";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import { cn } from "@/lib/utils";
 
 // 1. Dashboards Group (3 Levels)
@@ -182,6 +183,11 @@ export const HeaderAppMenu = ({ className = "" }) => {
   const { isViewMode, isOperationMode } = useWorkMode();
   const { isWorkspaceLevel, isCompanyLevel, isBranchLevel } = useNavigationPipeline();
 
+  useEscapeOverlay({
+    isOpen: Boolean(isOpen),
+    onClose: () => setIsOpen(false),
+  });
+
   // Close on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -194,17 +200,6 @@ export const HeaderAppMenu = ({ className = "" }) => {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
   const handleNavigate = (path) => {

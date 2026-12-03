@@ -253,6 +253,7 @@ const FinancialPeriodsDesktopPage = ({
         <div className="flex-1 min-w-[220px] sm:min-w-[260px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchParams.search || ""}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search period code (e.g. FY-2024-25, Q1)..."

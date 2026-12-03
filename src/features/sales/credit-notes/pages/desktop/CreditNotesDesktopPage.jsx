@@ -576,6 +576,7 @@ export const CreditNotesDesktopPage = () => {
         <div className="flex-1 min-w-[240px] sm:min-w-[280px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search CN#, party, supplier, phone, return#..."

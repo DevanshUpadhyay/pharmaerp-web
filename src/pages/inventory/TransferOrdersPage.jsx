@@ -23,6 +23,7 @@ import transferOrderService from "../../features/transfer-order/services/transfe
 import useBranch from "../../features/branch/hooks/useBranch";
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import {
   UIButton,
   UISelect,
@@ -90,6 +91,11 @@ const TransferOrdersPage = () => {
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [orderToCancel, setOrderToCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
+
+  useEscapeOverlay({
+    isOpen: Boolean(viewingOrder),
+    onClose: () => setViewingOrder(null),
+  });
 
   useEffect(() => {
     getCompanyBranches();
@@ -635,7 +641,11 @@ const TransferOrdersPage = () => {
 
       {/* ── View Details Modal ──────────────────────────────────────────────── */}
       {viewingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in-50 duration-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in-50 duration-200"
+        >
           <div className="bg-surface rounded-2xl border border-border shadow-xl w-full max-w-3xl flex flex-col max-h-[85vh] overflow-hidden text-text font-sans">
             <div className="flex items-center justify-between p-4 border-b border-border bg-surface-alt/50">
               <div>

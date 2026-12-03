@@ -1218,7 +1218,10 @@ export const CreatePurchaseBillDesktopPage = () => {
   };
 
   return (
-    <section className="min-h-[100dvh] w-full bg-bg px-4 sm:px-6 lg:px-2 py-6 font-sans space-y-5">
+    <section
+      data-custom-typing="true"
+      className="min-h-[100dvh] w-full bg-bg px-4 sm:px-6 lg:px-2 py-6 font-sans space-y-5"
+    >
       {toastMessage && (
         <motion.div
           initial={{ opacity: 0, y: -20, scale: 0.95 }}

@@ -457,6 +457,7 @@ const TableToolbar = ({
     <div className="grid grid-cols-[minmax(0,1fr)_128px_128px_128px_104px] items-center gap-3">
       <AppSearchInput
         name="search"
+        isTableSearch
         value={filters.search}
         onChange={handleSearchChange}
         placeholder="Search products by name or SKU..."

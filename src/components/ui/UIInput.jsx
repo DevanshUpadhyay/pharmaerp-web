@@ -44,6 +44,7 @@ export const UIInput = forwardRef(
       suffix,
       isClearable = false,
       onClear,
+      isTableSearch = false,
       type = "text",
       showPasswordToggle = true,
       size = "md",
@@ -135,6 +136,9 @@ export const UIInput = forwardRef(
             disabled={disabled}
             readOnly={readOnly}
             placeholder={placeholder}
+            data-table-search={
+              isTableSearch ? "true" : props["data-table-search"]
+            }
             className={cn(
               "w-full h-full bg-transparent border-0 outline-none text-text placeholder:text-text-muted/60",
               "transition-colors duration-100",

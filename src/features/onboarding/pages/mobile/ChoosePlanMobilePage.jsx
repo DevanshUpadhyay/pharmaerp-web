@@ -26,6 +26,7 @@ import {
   AppSwitch,
   AppText,
 } from "@/components";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const planGroupIcons = {
   starter: <FiSend />,
@@ -47,6 +48,12 @@ const ChoosePlanMobilePage = ({
   handleStartTrial,
 }) => {
   const [trialPlan, setTrialPlan] = useState(null);
+
+  useEscapeOverlay({
+    isOpen: Boolean(trialPlan),
+    enabled: !isLoading,
+    onClose: () => setTrialPlan(null),
+  });
 
   const trialEndsOn = useMemo(() => {
     const trialDays = Number(trialPlan?.trialDays || 14);
@@ -247,7 +254,11 @@ const ChoosePlanMobilePage = ({
 
       {/* High Fidelity Ultra-Compact Non-Scrollable Mobile Trial Dialog */}
       {trialPlan && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-[1px]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-[1px]"
+        >
           <AppCard
             variant="default"
             rounded="xl"

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TABLE_LOAD_MORE_EVENT } from "@/utils/tableKeyboardNavigation";
 
 /**
  * UIInfiniteScroll
@@ -37,12 +38,17 @@ export const UIInfiniteScroll = ({
   className = "",
   children,
 }) => {
+  const containerElRef = useRef(null);
   const sentinelRef = useRef(null);
   const loadingRef = useRef(isLoading);
-  loadingRef.current = isLoading;
-
   const hasMoreRef = useRef(hasMore);
-  hasMoreRef.current = hasMore;
+  const onLoadMoreRef = useRef(onLoadMore);
+
+  useEffect(() => {
+    loadingRef.current = isLoading;
+    hasMoreRef.current = hasMore;
+    onLoadMoreRef.current = onLoadMore;
+  }, [isLoading, hasMore, onLoadMore]);
 
   // Ensure threshold is always a valid number between 0 and 1
   const safeThreshold =
@@ -83,9 +89,35 @@ export const UIInfiniteScroll = ({
     };
   }, [onLoadMore, resolvedRoot, rootMargin, safeThreshold, disabled]);
 
+  useEffect(() => {
+    const containerEl = containerElRef.current;
+    if (!containerEl || disabled) return;
+
+    const handleKeyboardLoadMore = () => {
+      if (
+        hasMoreRef.current &&
+        !loadingRef.current &&
+        typeof onLoadMoreRef.current === "function"
+      ) {
+        onLoadMoreRef.current();
+      }
+    };
+
+    containerEl.addEventListener(TABLE_LOAD_MORE_EVENT, handleKeyboardLoadMore);
+    return () => {
+      containerEl.removeEventListener(
+        TABLE_LOAD_MORE_EVENT,
+        handleKeyboardLoadMore,
+      );
+    };
+  }, [disabled]);
+
   return (
     <div
+      ref={containerElRef}
       data-infinite-scroll="true"
+      data-has-more={hasMore ? "true" : "false"}
+      data-is-loading={isLoading ? "true" : "false"}
       className={cn("w-full flex flex-col ui-infinite-scroll", className)}
     >
       {children}

@@ -2,6 +2,7 @@ import React, { forwardRef, useEffect } from "react";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 /**
  * UIDrawer Suite (#39)
@@ -44,18 +45,12 @@ export const UIDrawer = forwardRef(
         : open !== undefined
         ? Boolean(open)
         : false;
-    // Keyboard Esc listener
-    useEffect(() => {
-      const handleKeyDown = (e) => {
-        if (e.key === "Escape" && isOpen && closeOnEsc) {
-          onClose?.();
-        }
-      };
-      if (isOpen) {
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-      }
-    }, [isOpen, closeOnEsc, onClose]);
+    // Register in shared LIFO Escape stack
+    useEscapeOverlay({
+      isOpen,
+      enabled: Boolean(closeOnEsc),
+      onClose: () => onClose?.(),
+    });
 
     // Prevent body scroll when open
     useEffect(() => {

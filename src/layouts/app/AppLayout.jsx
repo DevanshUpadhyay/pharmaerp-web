@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 
 import { TOKEN_KEY } from "@/constants";
 import { storage } from "@/utils";
-import { useIsMobile, useWorkModeDeepLinkSync } from "@/hooks";
+import {
+  useIsMobile,
+  useWorkModeDeepLinkSync,
+  useGlobalEscapeNavigation,
+} from "@/hooks";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useCompany from "@/features/company/hooks/useCompany";
 import useBranch from "@/features/branch/hooks/useBranch";
@@ -59,6 +63,7 @@ const safeRemoveStorage = (key) => {
 const AppLayoutContent = ({ isSyncComplete }) => {
   const isMobile = useIsMobile();
   useWorkModeDeepLinkSync({ isSyncComplete });
+  useGlobalEscapeNavigation();
 
   return (
     <>

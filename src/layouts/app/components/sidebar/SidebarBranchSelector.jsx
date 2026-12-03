@@ -20,6 +20,7 @@ import useCompany from "@/features/company/hooks/useCompany";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useUser from "@/features/user/hooks/useUser";
 import { usePermission } from "@/hooks";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import { ContextSwitchLoader } from "@/components/ui";
 
 const SidebarBranchSelector = ({ collapsed = false }) => {
@@ -87,7 +88,12 @@ const SidebarBranchSelector = ({ collapsed = false }) => {
     }
   }, [isOpen, updateDropdownPosition]);
 
-  // Click outside and escape key listener
+  useEscapeOverlay({
+    isOpen: Boolean(isOpen),
+    onClose: () => setIsOpen(false),
+  });
+
+  // Click outside listener
   useEffect(() => {
     if (!isOpen) return;
 
@@ -102,17 +108,9 @@ const SidebarBranchSelector = ({ collapsed = false }) => {
       }
     };
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    };
-
     document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
 

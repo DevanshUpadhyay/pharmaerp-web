@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { FiX, FiSearch, FiFileText, FiCalendar, FiArrowUpRight } from "react-icons/fi";
 import { FaRupeeSign } from "react-icons/fa";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat("en-IN", {
@@ -21,10 +22,12 @@ const formatDate = (dateStr) => {
 
 export const Gstr3bDrillDownModal = ({ isOpen, onClose, data }) => {
   const [searchTerm, setSearchTerm] = useState("");
+  const vouchers = data?.vouchers || [];
 
-  if (!isOpen || !data) return null;
-
-  const { code, description, vouchers = [], taxable, igst, cgst, sgst, cess, totalTax, totalItc } = data;
+  useEscapeOverlay({
+    isOpen: Boolean(isOpen && data),
+    onClose: () => onClose?.(),
+  });
 
   const filteredVouchers = useMemo(() => {
     if (!searchTerm.trim()) return vouchers;
@@ -38,8 +41,16 @@ export const Gstr3bDrillDownModal = ({ isOpen, onClose, data }) => {
     });
   }, [vouchers, searchTerm]);
 
+  if (!isOpen || !data) return null;
+
+  const { code, description, taxable, igst, cgst, sgst, cess, totalTax, totalItc } = data;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       <div className="relative w-full max-w-5xl bg-surface border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface-alt/50 shrink-0">

@@ -34,6 +34,7 @@ import {
   HELP_SUPPORT_CARD,
   AppSearchInput,
 } from "@/components";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const CreateMarketplaceProductDesktopPage = ({
   globalProducts = [],
@@ -62,6 +63,12 @@ const CreateMarketplaceProductDesktopPage = ({
   clearError,
   clearMessage,
 }) => {
+  useEscapeOverlay({
+    isOpen: Boolean(productToEnable),
+    enabled: !isSubmitting,
+    onClose: () => handleCloseEnableModal?.(),
+  });
+
   const showInitialSkeleton = isLoading && globalProducts.length === 0;
 
   const columns = [
@@ -272,6 +279,7 @@ const CreateMarketplaceProductDesktopPage = ({
                     Search Global Catalog (Pricing Master)
                   </label>
                   <AppSearchInput
+                    isTableSearch
                     value={searchQuery}
                     onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder="Search medicines by name or SKU..."
@@ -375,7 +383,11 @@ const CreateMarketplaceProductDesktopPage = ({
 
       {/* Enable Product Form Dialog Backdrop & Modal (Simple, no blur) */}
       {productToEnable && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,23,42,0.6)] px-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,23,42,0.6)] px-4"
+        >
           <AppCard className="w-full max-w-lg p-5 space-y-4 bg-surface border border-border shadow-xl">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <AppStack direction="row" align="center" gap={1.2}>

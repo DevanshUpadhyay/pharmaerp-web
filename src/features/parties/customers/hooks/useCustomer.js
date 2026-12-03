@@ -11,6 +11,8 @@ import {
   getCustomerOutstanding,
   getCustomerSales,
   getCustomerPayments,
+  getCustomerPurchaseHistory,
+  getCustomerReturnHistory,
 } from "../store/customerThunk";
 
 import {
@@ -22,6 +24,9 @@ import {
   clearCustomerOutstanding,
   clearCustomerSales,
   clearCustomerPayments,
+  clearCustomerPurchaseHistory,
+  clearCustomerReturnHistory,
+  clearCustomerHistory,
 } from "../store/customerSlice";
 
 import {
@@ -31,6 +36,8 @@ import {
   selectCustomerOutstanding,
   selectCustomerSales,
   selectCustomerPayments,
+  selectCustomerPurchaseHistory,
+  selectCustomerReturnHistory,
   selectCustomerTotal,
   selectCustomerPage,
   selectCustomerLimit,
@@ -59,6 +66,8 @@ const useCustomer = () => {
   const outstanding = useSelector(selectCustomerOutstanding);
   const sales = useSelector(selectCustomerSales);
   const payments = useSelector(selectCustomerPayments);
+  const purchaseHistory = useSelector(selectCustomerPurchaseHistory);
+  const returnHistory = useSelector(selectCustomerReturnHistory);
 
   const total = useSelector(selectCustomerTotal);
   const page = useSelector(selectCustomerPage);
@@ -148,9 +157,27 @@ const useCustomer = () => {
   |--------------------------------------------------------------------------
   */
 
-  const fetchCustomerSales = useCallback((customerId) => {
-    return dispatch(getCustomerSales(customerId)).unwrap();
+  const fetchCustomerSales = useCallback((customerId, params = {}) => {
+    const payload =
+      customerId && typeof customerId === "object"
+        ? customerId
+        : { customerId, params };
+    return dispatch(getCustomerSales(payload)).unwrap();
   }, [dispatch]);
+
+  const fetchCustomerPurchaseHistory = useCallback(
+    ({ customerId, params = {}, append = false }) => {
+      return dispatch(getCustomerPurchaseHistory({ customerId, params, append })).unwrap();
+    },
+    [dispatch],
+  );
+
+  const fetchCustomerReturnHistory = useCallback(
+    ({ customerId, params = {}, append = false }) => {
+      return dispatch(getCustomerReturnHistory({ customerId, params, append })).unwrap();
+    },
+    [dispatch],
+  );
 
   /*
   |--------------------------------------------------------------------------
@@ -200,6 +227,18 @@ const useCustomer = () => {
     dispatch(clearCustomerPayments());
   }, [dispatch]);
 
+  const removeCustomerPurchaseHistory = useCallback(() => {
+    dispatch(clearCustomerPurchaseHistory());
+  }, [dispatch]);
+
+  const removeCustomerReturnHistory = useCallback(() => {
+    dispatch(clearCustomerReturnHistory());
+  }, [dispatch]);
+
+  const removeCustomerHistory = useCallback(() => {
+    dispatch(clearCustomerHistory());
+  }, [dispatch]);
+
   return {
     customers,
     currentCustomer,
@@ -208,6 +247,8 @@ const useCustomer = () => {
     outstanding,
     sales,
     payments,
+    purchaseHistory,
+    returnHistory,
 
     total,
     page,
@@ -239,6 +280,8 @@ const useCustomer = () => {
     getCustomerOutstanding: fetchCustomerOutstanding,
     getCustomerSales: fetchCustomerSales,
     getCustomerPayments: fetchCustomerPayments,
+    getCustomerPurchaseHistory: fetchCustomerPurchaseHistory,
+    getCustomerReturnHistory: fetchCustomerReturnHistory,
 
     clearError,
     clearMessage,
@@ -250,6 +293,9 @@ const useCustomer = () => {
     clearCustomerOutstanding: removeCustomerOutstanding,
     clearCustomerSales: removeCustomerSales,
     clearCustomerPayments: removeCustomerPayments,
+    clearCustomerPurchaseHistory: removeCustomerPurchaseHistory,
+    clearCustomerReturnHistory: removeCustomerReturnHistory,
+    clearCustomerHistory: removeCustomerHistory,
   };
 };
 

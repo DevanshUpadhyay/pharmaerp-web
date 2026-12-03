@@ -1,23 +1,30 @@
 import React, { useState, useEffect } from "react";
 import { FiX, FiCheck, FiAlertTriangle, FiSlash, FiCalendar } from "react-icons/fi";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 /* ─────────────────────────────────────────────
    Shared backdrop + modal shell
 ───────────────────────────────────────────── */
-const ModalBackdrop = ({ onClose, children }) => (
-  <div
-    className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-    style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
-    onClick={onClose}
-  >
+const ModalBackdrop = ({ onClose, children }) => {
+  useEscapeOverlay({ isOpen: true, onClose });
+
+  return (
     <div
-      className="relative w-full max-w-[420px] rounded-xl border border-border bg-surface shadow-2xl"
-      onClick={(e) => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+      style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
+      onClick={onClose}
     >
-      {children}
+      <div
+        className="relative w-full max-w-[420px] rounded-xl border border-border bg-surface shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {children}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ModalHeader = ({ icon, title, subtitle, iconClass, onClose }) => (
   <div className="flex items-start justify-between p-5 border-b border-border">

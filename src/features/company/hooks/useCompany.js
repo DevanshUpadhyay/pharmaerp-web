@@ -150,6 +150,7 @@ const useCompany = () => {
 
     createCompany: submitCreateCompany,
     getWorkspaceCompanies: fetchWorkspaceCompanies,
+    fetchWorkspaceCompanies,
     getCompanies: fetchWorkspaceCompanies,
     getCompanyById: fetchCompanyById,
     getCompanyEmployees: fetchCompanyEmployees,

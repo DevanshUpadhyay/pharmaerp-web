@@ -256,6 +256,7 @@ export default function CustomerSettlementsPage() {
         <div className="w-[240px] sm:w-[280px] lg:w-[320px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search customer name, code, phone..."

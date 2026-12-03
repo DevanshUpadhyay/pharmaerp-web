@@ -289,6 +289,7 @@ const MarketplaceStoreListDesktopPage = ({
               <div className="grid grid-cols-[minmax(260px,1fr)_150px_150px_100px] items-center gap-3">
                 <AppSearchInput
                   name="search"
+                  isTableSearch
                   value={filters.search || ""}
                   onChange={handleSearchChange}
                   placeholder="Search stores..."

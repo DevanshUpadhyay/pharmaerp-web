@@ -59,6 +59,8 @@ export function AccountGroupDialog({
   mode = "create",
   groupData = null,
   accountGroups = [],
+  defaultNature = "",
+  lockNature = false,
   onSubmitCreate,
   onSubmitUpdate,
   onSuccess,
@@ -68,6 +70,10 @@ export function AccountGroupDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState(null);
   const [copiedKey, setCopiedKey] = useState(null);
+
+  const normalizedDefaultNature = defaultNature
+    ? String(defaultNature).trim().toUpperCase()
+    : "";
 
   useEffect(() => {
     if (isOpen) {
@@ -86,7 +92,10 @@ export function AccountGroupDialog({
           status: groupData.status || "active",
         });
       } else {
-        setFormData(INITIAL_FORM);
+        setFormData({
+          ...INITIAL_FORM,
+          nature: normalizedDefaultNature,
+        });
       }
       setFormErrors({});
       setServerError(null);
@@ -95,16 +104,18 @@ export function AccountGroupDialog({
       setFormErrors({});
       setServerError(null);
     }
-  }, [isOpen, mode, groupData]);
+  }, [isOpen, mode, groupData, normalizedDefaultNature]);
 
-  // Options for parent group (exclude itself when in edit mode)
+  // Options for parent group (exclude itself when in edit mode, and match nature if set)
   const parentGroupOptions = useMemo(() => {
     const opts = [{ label: "None (Primary / Root Group)", value: "" }];
     const currentId = groupData?._id || groupData?.id;
+    const activeNature = formData.nature ? String(formData.nature).toUpperCase() : "";
 
     (accountGroups || []).forEach((g) => {
       const gId = g._id || g.id;
-      if (gId !== currentId) {
+      const gNature = g.nature ? String(g.nature).toUpperCase() : "";
+      if (gId !== currentId && (!activeNature || !gNature || gNature === activeNature)) {
         opts.push({
           label: `${g.groupName || g.name} (${g.nature || "Group"})`,
           value: gId,
@@ -112,7 +123,7 @@ export function AccountGroupDialog({
       }
     });
     return opts;
-  }, [accountGroups, groupData]);
+  }, [accountGroups, groupData, formData.nature]);
 
   const parentGroupName = useMemo(() => {
     if (!formData.parentGroupId) return null;
@@ -123,6 +134,9 @@ export function AccountGroupDialog({
   }, [accountGroups, formData.parentGroupId]);
 
   const handleFieldChange = (name, val) => {
+    if (name === "nature" && lockNature && normalizedDefaultNature && mode === "create") {
+      return;
+    }
     setFormData((prev) => {
       const next = { ...prev, [name]: val };
       if (name === "parentGroupId" && val) {
@@ -443,6 +457,7 @@ export function AccountGroupDialog({
                     value={formData.nature}
                     onChange={(val) => handleFieldChange("nature", val)}
                     options={natureOptions}
+                    disabled={Boolean(lockNature && normalizedDefaultNature && mode === "create")}
                     error={Boolean(formErrors.nature)}
                     helperText={formErrors.nature}
                     required

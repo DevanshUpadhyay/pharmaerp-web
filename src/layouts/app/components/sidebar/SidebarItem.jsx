@@ -171,6 +171,7 @@ const SidebarItem = ({
           <NavLink
             to={item.path.includes("?") ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` } : item.path}
             onClick={(e) => {
+              e.currentTarget?.blur?.();
               setTooltipPos(null);
               if (hasChildren) {
                 setIsOpen(true);
@@ -301,7 +302,10 @@ const SidebarItem = ({
       ) : (
         <NavLink
           to={item.path.includes("?") ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` } : item.path}
-          onClick={onItemClick}
+          onClick={(e) => {
+            e.currentTarget?.blur?.();
+            onItemClick?.(e);
+          }}
           className={() => {
             const isItemActive = item.path.includes("?")
               ? location.pathname === item.path.split("?")[0] && location.search === `?${item.path.split("?")[1]}`
@@ -341,6 +345,7 @@ const SidebarItem = ({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
+                      e.currentTarget?.blur?.();
                       navigate(`${item.path}?segment=${qf.segment}`);
                       onItemClick?.(e);
                     }}

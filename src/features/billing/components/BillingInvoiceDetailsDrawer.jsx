@@ -212,7 +212,7 @@ export const BillingInvoiceDetailsDrawer = ({
   }, [isOpen, invoice?.id, invShiftId, immediateShiftStatus]);
 
   const handleConfirmCancel = async (cancelData = {}) => {
-    if (isCancelling || !invoice?.id) return;
+    if (isCancelling || !invoice?.id || typeof onCancelInvoice !== "function") return;
     setIsCancelling(true);
     try {
       await onCancelInvoice(invoice.id, cancelData);
@@ -436,7 +436,7 @@ export const BillingInvoiceDetailsDrawer = ({
         isOpen={isOpen}
         onClose={isCancelling ? undefined : onClose}
         closeOnBackdrop={!isCancelling}
-        closeOnEsc={!isCancelling}
+        closeOnEsc={!isCancelling && !showConfirmCancel && !isPrintModalOpen}
         showCloseButton={!isCancelling}
         size="xl"
       >

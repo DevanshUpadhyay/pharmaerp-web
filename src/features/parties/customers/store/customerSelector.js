@@ -62,3 +62,9 @@ export const selectGetCustomerSalesStatus = (state) =>
 
 export const selectGetCustomerPaymentsStatus = (state) =>
   state.customer.getCustomerPaymentsStatus;
+
+export const selectCustomerPurchaseHistory = (state) =>
+  state.customer.purchaseHistory;
+
+export const selectCustomerReturnHistory = (state) =>
+  state.customer.returnHistory;

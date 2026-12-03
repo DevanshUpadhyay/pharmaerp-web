@@ -187,6 +187,7 @@ export const WorkspaceProductsDesktopPage = ({
         <div className="w-[240px] sm:w-[280px] lg:w-[320px]">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={handleSearchChange}
             placeholder="Search custom products by name, SKU..."

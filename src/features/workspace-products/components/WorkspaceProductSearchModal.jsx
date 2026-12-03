@@ -3,6 +3,7 @@
 import React from "react";
 import { X, Search, Package } from "lucide-react";
 import WorkspaceProductSearchBar from "./WorkspaceProductSearchBar";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 /**
  * WorkspaceProductSearchModal
@@ -19,10 +20,19 @@ export const WorkspaceProductSearchModal = ({
   showQuickCreateAction = true,
   onCreateProductClick,
 }) => {
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    onClose: () => onClose?.(),
+  });
+
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[1500] flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/50 backdrop-blur-xs animate-in fade-in-50 duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[1500] flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/50 backdrop-blur-xs animate-in fade-in-50 duration-150"
+    >
       <div className="relative w-full max-w-xl overflow-visible rounded-2xl border border-border bg-surface shadow-2xl animate-in zoom-in-95 duration-150 p-6">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border mb-4">

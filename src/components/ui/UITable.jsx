@@ -14,6 +14,7 @@ export const UITable = forwardRef(
     >
       <table
         ref={ref}
+        data-table-root="true"
         className={cn(
           "w-full caption-bottom text-sm text-text font-sans",
           stickyHeader ? "border-separate border-spacing-0" : "border-collapse",
@@ -150,7 +151,7 @@ export const UITableEmpty = forwardRef(
     },
     ref
   ) => (
-    <tr ref={ref} {...props}>
+    <tr ref={ref} data-table-empty-row="true" {...props}>
       <td colSpan={colSpan} className={cn("py-12 px-4 text-center select-none", className)}>
         <div className="flex flex-col items-center justify-center max-w-sm mx-auto space-y-2">
           {icon}
@@ -173,6 +174,7 @@ export const UITableLoading = forwardRef(
           <tr
             key={rowIdx}
             ref={rowIdx === 0 ? ref : undefined}
+            data-table-loading-row="true"
             className="border-b border-border/40 animate-pulse"
             {...props}
           >

@@ -89,12 +89,40 @@ const formatCurrency = (val) => {
   });
 };
 
+const resolveGroupDerivedDefaults = (groupId, accountGroups = []) => {
+  const group = (accountGroups || []).find((g) => (g._id || g.id) === groupId);
+  if (!group || !group.nature) return {};
+
+  const nat = group.nature.toUpperCase();
+  const groupNameNorm = String(group.groupName || group.name || "").toLowerCase();
+  let accountCategory;
+  if (groupNameNorm.includes("bank")) accountCategory = "BANK";
+  else if (groupNameNorm.includes("cash")) accountCategory = "CASH";
+  else if (groupNameNorm.includes("customer") || groupNameNorm.includes("debtor"))
+    accountCategory = "CUSTOMER";
+  else if (groupNameNorm.includes("supplier") || groupNameNorm.includes("creditor"))
+    accountCategory = "SUPPLIER";
+  else if (groupNameNorm.includes("inventory") || groupNameNorm.includes("stock"))
+    accountCategory = "INVENTORY";
+  else if (groupNameNorm.includes("purchase")) accountCategory = "PURCHASE";
+  else if (groupNameNorm.includes("sale")) accountCategory = "SALES";
+  else if (groupNameNorm.includes("tax") || groupNameNorm.includes("gst"))
+    accountCategory = "GST";
+  else accountCategory = nat === "ASSET" ? "FIXED_ASSET" : nat;
+
+  return {
+    accountNature: nat,
+    accountCategory,
+  };
+};
+
 export function AccountDialog({
   isOpen,
   onClose,
   mode = "create",
   accountData = null,
   accountGroups = [],
+  defaultGroupId = "",
   onSubmitCreate,
   onSubmitUpdate,
   onSuccess,
@@ -128,7 +156,21 @@ export function AccountDialog({
           status: accountData.status || "active",
         });
       } else {
-        setFormData(INITIAL_FORM);
+        const groupId = defaultGroupId ? String(defaultGroupId) : "";
+        const derivedDefaults = groupId
+          ? resolveGroupDerivedDefaults(groupId, accountGroups)
+          : {};
+        const defaultBalanceType =
+          derivedDefaults.accountNature &&
+          !["ASSET", "EXPENSE"].includes(derivedDefaults.accountNature)
+            ? "cr"
+            : "dr";
+        setFormData({
+          ...INITIAL_FORM,
+          accountGroupId: groupId,
+          openingBalanceType: defaultBalanceType,
+          ...derivedDefaults,
+        });
       }
       setFormErrors({});
       setServerError(null);
@@ -137,7 +179,7 @@ export function AccountDialog({
       setFormErrors({});
       setServerError(null);
     }
-  }, [isOpen, mode, accountData]);
+  }, [isOpen, mode, accountData, defaultGroupId, accountGroups]);
 
   const groupOptions = useMemo(() => {
     const opts = [{ label: "Select Account Group...", value: "" }];
@@ -186,26 +228,7 @@ export function AccountDialog({
       const nextData = { ...prev, [name]: val };
 
       if (name === "accountGroupId") {
-        const group = (accountGroups || []).find((g) => (g._id || g.id) === val);
-        if (group && group.nature) {
-          const nat = group.nature.toUpperCase();
-          nextData.accountNature = nat;
-
-          const groupNameNorm = String(group.groupName || "").toLowerCase();
-          if (groupNameNorm.includes("bank")) nextData.accountCategory = "BANK";
-          else if (groupNameNorm.includes("cash")) nextData.accountCategory = "CASH";
-          else if (groupNameNorm.includes("customer") || groupNameNorm.includes("debtor"))
-            nextData.accountCategory = "CUSTOMER";
-          else if (groupNameNorm.includes("supplier") || groupNameNorm.includes("creditor"))
-            nextData.accountCategory = "SUPPLIER";
-          else if (groupNameNorm.includes("inventory") || groupNameNorm.includes("stock"))
-            nextData.accountCategory = "INVENTORY";
-          else if (groupNameNorm.includes("purchase")) nextData.accountCategory = "PURCHASE";
-          else if (groupNameNorm.includes("sale")) nextData.accountCategory = "SALES";
-          else if (groupNameNorm.includes("tax") || groupNameNorm.includes("gst"))
-            nextData.accountCategory = "GST";
-          else nextData.accountCategory = nat === "ASSET" ? "FIXED_ASSET" : nat;
-        }
+        Object.assign(nextData, resolveGroupDerivedDefaults(val, accountGroups));
       }
 
       return nextData;

@@ -2,6 +2,7 @@ import { RouterProvider } from "react-router-dom";
 import { router } from "./routes";
 import { useEffect } from "react";
 import { initAllOverlayScrollbars } from "@/utils/overlayScrollbar";
+import { initAllTableKeyboardNavigation } from "@/utils/tableKeyboardNavigation";
 
 const App = () => {
   useEffect(() => {
@@ -48,10 +49,14 @@ const App = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Global floating overlay scrollbars for all tables, infinite scroll containers, and fixed-viewport pages (WhatsApp style)
+  // Global floating overlay scrollbars and keyboard row navigation + type-to-search across all tables
   useEffect(() => {
-    const cleanup = initAllOverlayScrollbars();
-    return cleanup;
+    const cleanupScrollbars = initAllOverlayScrollbars();
+    const cleanupTableNav = initAllTableKeyboardNavigation();
+    return () => {
+      cleanupScrollbars?.();
+      cleanupTableNav?.();
+    };
   }, []);
 
   return <RouterProvider router={router} />;

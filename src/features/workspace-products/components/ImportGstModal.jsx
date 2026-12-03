@@ -3,12 +3,19 @@
 import React, { useState } from "react";
 import { X, Upload, FileText, CheckCircle2, AlertCircle, Loader2, Info } from "lucide-react";
 import workspaceProductService from "../services/workspaceProductService";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 export const ImportGstModal = ({ open, onClose, onSuccess }) => {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
+
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    enabled: !loading,
+    onClose: () => onClose?.(),
+  });
 
   if (!open) return null;
 
@@ -75,7 +82,11 @@ export const ImportGstModal = ({ open, onClose, onSuccess }) => {
   const errorsList = result?.errors ?? result?.data?.errors ?? [];
 
   return (
-    <div className="fixed inset-0 z-[1500] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in-50 duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[1500] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in-50 duration-150"
+    >
       <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl animate-in zoom-in-95 duration-150 p-6">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border mb-4">

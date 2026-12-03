@@ -529,6 +529,7 @@ const TableToolbar = ({
     <div className="grid grid-cols-[1fr_180px] items-center gap-3">
       <AppSearchInput
         name="search"
+        isTableSearch
         value={filters.search}
         onChange={handleSearchChange}
         placeholder="Query salt catalog by name or description segment string..."

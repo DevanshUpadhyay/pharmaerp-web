@@ -172,6 +172,8 @@ export const SupplierSearchBar = forwardRef(
           handleSelect(results[selectedIndex]);
         }
       } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         setIsOpen(false);
       }
     };

@@ -22,6 +22,7 @@ import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useUser from "@/features/user/hooks/useUser";
 import { usePermission } from "@/hooks";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import { UITabs, UISkeleton } from "@/components/ui";
 import { ContextSwitchLoader } from "@/components/ui";
@@ -137,6 +138,11 @@ const SidebarCompanySelector = ({
   const [activeTab, setActiveTab] = useState("company");
   const [isOpen, setIsOpen] = useState(false);
 
+  useEscapeOverlay({
+    isOpen: Boolean(isOpen),
+    onClose: () => setIsOpen(false),
+  });
+
   useEffect(() => {
     onOpenChange?.(isOpen);
   }, [isOpen, onOpenChange]);
@@ -226,7 +232,7 @@ const SidebarCompanySelector = ({
     }
   }, [isOpen, updateDropdownPosition]);
 
-  // Click outside and escape listener
+  // Click outside listener
   useEffect(() => {
     if (!isOpen) return;
 
@@ -241,17 +247,9 @@ const SidebarCompanySelector = ({
       }
     };
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    };
-
     document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
 

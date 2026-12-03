@@ -12,6 +12,8 @@ import { OrderInvoiceDocument } from "./OrderInvoiceDocument";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
 
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
+
 export const OrderInvoiceModal = ({
   isOpen,
   onClose,
@@ -26,15 +28,17 @@ export const OrderInvoiceModal = ({
   const activeBranch = branchProp || currentBranch;
   const activeCompany = companyProp || currentCompany;
 
-  // Keyboard shortcut listener: Enter / Ctrl+P to trigger print, Esc to close
+  useEscapeOverlay({
+    isOpen: Boolean(isOpen && saleData),
+    onClose: () => onClose?.(),
+  });
+
+  // Keyboard shortcut listener: Ctrl+P to trigger print
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose?.();
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
         e.preventDefault();
         window.print();
       }
@@ -42,7 +46,7 @@ export const OrderInvoiceModal = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const handlePrint = useCallback(() => {
     window.print();
@@ -64,6 +68,8 @@ export const OrderInvoiceModal = ({
   return (
     <div
       id="order-invoice-modal-portal"
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 select-none"
     >
       {/* ── BACKDROP ── */}

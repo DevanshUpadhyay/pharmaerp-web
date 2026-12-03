@@ -1735,7 +1735,10 @@ export const SalesDesktopPage = () => {
   }
 
   return (
-    <section className="w-full h-full max-h-full bg-surface rounded-2xl border border-border shadow-2xs flex flex-col font-sans overflow-hidden">
+    <section
+      data-custom-typing="true"
+      className="w-full h-full max-h-full bg-surface rounded-2xl border border-border shadow-2xs flex flex-col font-sans overflow-hidden"
+    >
 
       {/* ── TOAST NOTIFICATION ───────────────────────── */}
       <AnimatePresence>

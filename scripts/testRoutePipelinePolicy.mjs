@@ -49,6 +49,10 @@ const SIDEBAR_CONTEXT_EXPECTATIONS = {
     "/finance/gst-ledger/gstr-3b",
     "/finance/reports",
     "/finance/ledger",
+    "/finance/ledger/accounts",
+    "/finance/ledger/ASSET",
+    "/finance/ledger/ASSET/groups/grp_1",
+    "/finance/ledger/ASSET/groups/grp_1/accounts/acc_1",
     "/finance/account-balances",
     "/catalog",
     "/settings",
@@ -63,9 +67,12 @@ const SIDEBAR_CONTEXT_EXPECTATIONS = {
     "/parties/suppliers",
     "/doctors",
     "/finance/treasury/bank-accounts",
-    "/finance/chart-of-accounts/accounts",
+    "/finance/ledger",
+    "/finance/ledger/accounts",
+    "/finance/ledger/ASSET",
+    "/finance/ledger/ASSET/groups/grp_1",
+    "/finance/ledger/ASSET/groups/grp_1/accounts/acc_1",
     "/finance/journal-vouchers",
-    "/finance/chart-of-accounts/account-groups",
     "/finance/financial-periods",
     "/finance/treasury/bank-deposit-slips",
     "/settings",
@@ -342,6 +349,29 @@ const run = () => {
   assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger"), [
     { label: "Finance", to: "/finance" },
     { label: "General Ledger", to: null },
+  ]);
+  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/ASSET"), [
+    { label: "Finance", to: "/finance" },
+    { label: "General Ledger", to: "/finance/ledger" },
+    { label: "Assets", to: null },
+  ]);
+  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/ASSET/groups/grp_1"), [
+    { label: "Finance", to: "/finance" },
+    { label: "General Ledger", to: "/finance/ledger" },
+    { label: "Assets", to: "/finance/ledger/ASSET" },
+    { label: "Group Accounts", to: null },
+  ]);
+  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/ASSET/groups/grp_1/accounts/acc_1"), [
+    { label: "Finance", to: "/finance" },
+    { label: "General Ledger", to: "/finance/ledger" },
+    { label: "Assets", to: "/finance/ledger/ASSET" },
+    { label: "Group Accounts", to: "/finance/ledger/ASSET/groups/grp_1" },
+    { label: "Ledger Statement", to: null },
+  ]);
+  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/accounts"), [
+    { label: "Finance", to: "/finance" },
+    { label: "General Ledger", to: "/finance/ledger" },
+    { label: "All Accounts", to: null },
   ]);
   assert.deepEqual(getHeaderBreadcrumbs("/finance/gst-ledger/gstr-1"), [
     { label: "Finance", to: "/finance" },

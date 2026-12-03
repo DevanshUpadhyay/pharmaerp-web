@@ -315,6 +315,7 @@ export const BankAccountsDesktopPage = ({
         <div className="w-[220px] sm:w-[260px] lg:w-[300px]">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={(e) => handleSearchChange?.(e.target.value)}
             placeholder="Search account, number, IFSC, branch..."

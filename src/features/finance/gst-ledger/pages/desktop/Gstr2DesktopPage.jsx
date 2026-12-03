@@ -6,6 +6,7 @@ import { useGstLedger } from "../../hooks/useGstLedger";
 import { UIInfiniteScroll, UITableScrollArea } from "@/components/ui";
 import { useCompanyFilter } from "@/hooks";
 import { CompanyFilterSelect } from "@/components/shared";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import {
   FiSearch,
   FiCalendar,
@@ -60,6 +61,10 @@ const Gstr2DesktopPage = () => {
   } = useGstLedger("GSTR-2");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  useEscapeOverlay({
+    isOpen: isModalOpen,
+    onClose: () => setIsModalOpen(false),
+  });
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [formData, setFormData] = useState({
@@ -241,6 +246,7 @@ const Gstr2DesktopPage = () => {
               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
+                data-table-search="true"
                 placeholder="Search voucher # or narration..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange("search", e.target.value)}
@@ -464,7 +470,11 @@ const Gstr2DesktopPage = () => {
 
       {/* New GSTR-2 Entry Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <div className="bg-white dark:bg-surface rounded-2xl shadow-xl border border-slate-200 dark:border-border w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-5 border-b border-slate-100 dark:border-border flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-text">Create New GSTR-2 Entry</h3>

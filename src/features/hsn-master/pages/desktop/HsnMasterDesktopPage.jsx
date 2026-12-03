@@ -573,6 +573,7 @@ const TableToolbar = ({
     <div className="grid grid-cols-[1fr_210px_180px] items-center gap-3">
       <AppSearchInput
         name="search"
+        isTableSearch
         value={filters.search}
         onChange={handleSearchChange}
         placeholder="Query tax catalog by code integer or descriptive segment string..."

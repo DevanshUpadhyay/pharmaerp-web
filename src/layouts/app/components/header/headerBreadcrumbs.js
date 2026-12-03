@@ -244,17 +244,75 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     ];
   }
 
-  // 9. Company Finance & Treasury hierarchy
+  // 9. Company Finance & Treasury hierarchy (including 4-tier Ledger Pyramid & All-Accounts Directory)
   if (path === "/finance/ledger") {
     return [
       { label: "Finance", to: "/finance" },
       { label: "General Ledger", to: null },
     ];
   }
+  if (path === "/finance/ledger/accounts") {
+    return [
+      { label: "Finance", to: "/finance" },
+      { label: "General Ledger", to: "/finance/ledger" },
+      { label: "All Accounts", to: null },
+    ];
+  }
+  if (path.startsWith("/finance/ledger/")) {
+    const natureLabelMap = {
+      ASSET: "Assets",
+      LIABILITY: "Liabilities",
+      EQUITY: "Equity",
+      INCOME: "Income",
+      EXPENSE: "Expenses",
+    };
+    const segments = path.replace("/finance/ledger/", "").split("/").filter(Boolean);
+    const natureRaw = segments[0] ? String(segments[0]).toUpperCase() : "";
+    const natureLabel = natureLabelMap[natureRaw] || segments[0] || "Category";
+
+    // Tier 2: /finance/ledger/:nature
+    if (segments.length === 1) {
+      return [
+        { label: "Finance", to: "/finance" },
+        { label: "General Ledger", to: "/finance/ledger" },
+        { label: natureLabel, to: null },
+      ];
+    }
+
+    // Tier 3: /finance/ledger/:nature/groups/:groupId
+    if (segments.length === 3 && segments[1] === "groups") {
+      return [
+        { label: "Finance", to: "/finance" },
+        { label: "General Ledger", to: "/finance/ledger" },
+        { label: natureLabel, to: `/finance/ledger/${natureRaw}` },
+        { label: "Group Accounts", to: null },
+      ];
+    }
+
+    // Tier 4: /finance/ledger/:nature/groups/:groupId/accounts/:accountId
+    if (segments.length >= 5 && segments[1] === "groups" && segments[3] === "accounts") {
+      return [
+        { label: "Finance", to: "/finance" },
+        { label: "General Ledger", to: "/finance/ledger" },
+        { label: natureLabel, to: `/finance/ledger/${natureRaw}` },
+        {
+          label: "Group Accounts",
+          to: `/finance/ledger/${natureRaw}/groups/${segments[2]}`,
+        },
+        { label: "Ledger Statement", to: null },
+      ];
+    }
+
+    return [
+      { label: "Finance", to: "/finance" },
+      { label: "General Ledger", to: "/finance/ledger" },
+      { label: natureLabel, to: null },
+    ];
+  }
   if (path === "/finance/account-balances") {
     return [
       { label: "Finance", to: "/finance" },
-      { label: "Account Balances", to: null },
+      { label: "General Ledger", to: "/finance/ledger" },
     ];
   }
   if (path === "/finance/reports") {

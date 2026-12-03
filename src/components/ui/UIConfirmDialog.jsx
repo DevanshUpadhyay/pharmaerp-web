@@ -12,6 +12,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { UIButton } from "./UIButton";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 /**
  * UIConfirmDialog (#34)
@@ -62,18 +63,12 @@ export const UIConfirmDialog = forwardRef(
       }
     }, [isOpen]);
 
-    // Handle Esc key to close
-    useEffect(() => {
-      const handleKeyDown = (e) => {
-        if (e.key === "Escape" && isOpen && !isLoading) {
-          onClose?.();
-        }
-      };
-      if (isOpen) {
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-      }
-    }, [isOpen, isLoading, onClose]);
+    // Register in shared LIFO Escape stack (disabled while loading to block lower closes/back)
+    useEscapeOverlay({
+      isOpen: Boolean(isOpen),
+      enabled: !isLoading,
+      onClose: () => onClose?.(),
+    });
 
     const intentConfig = {
       danger: {

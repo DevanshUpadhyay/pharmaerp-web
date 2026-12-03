@@ -7,6 +7,7 @@ import { useTheme } from "@/contexts";
 import { colorThemeOptions } from "@/theme/tokens";
 import { AppIconButton } from "@/components";
 import useIsMobile from "@/hooks/useIsMobile";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const modeOptions = [
   { value: "light", label: "Light", icon: <FiSun /> },
@@ -48,6 +49,11 @@ const ThemeSwitcher = ({
     [currentMode],
   );
 
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    onClose: () => setOpen(false),
+  });
+
   useEffect(() => {
     if (!open) return;
 
@@ -57,18 +63,12 @@ const ThemeSwitcher = ({
       }
     };
 
-    const handleEscape = (event) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("touchstart", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
     };
   }, [open]);
 

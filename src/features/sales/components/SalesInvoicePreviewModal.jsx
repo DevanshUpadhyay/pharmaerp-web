@@ -65,15 +65,12 @@ export const SalesInvoicePreviewModal = ({
     ? `Shift is currently ${activeShift?.status || "closed"}. Billing is locked.`
     : `Business Day is currently ${openBusinessDay?.status || "closed"}. Billing is locked.`;
 
-  // Keyboard shortcut listener: Enter to Checkout, Esc to Cancel Edit
+  // Keyboard shortcut listener: Enter to Checkout (Escape handled by UIModal LIFO stack)
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose?.();
-      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
         e.preventDefault();
         if (!isBillingBlocked) {
           onProceedToCheckout?.();
@@ -83,7 +80,7 @@ export const SalesInvoicePreviewModal = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose, onProceedToCheckout, isBillingBlocked]);
+  }, [isOpen, onProceedToCheckout, isBillingBlocked]);
 
   // Format date once
   const formattedDate = useMemo(() => {

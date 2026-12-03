@@ -37,6 +37,7 @@ export const UISearchInput = forwardRef(
       size = "md",
       isLoading = false,
       isClearable = true,
+      isTableSearch = false,
       disabled = false,
       className,
       inputClassName,
@@ -109,6 +110,7 @@ export const UISearchInput = forwardRef(
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && currentValue) {
         e.preventDefault();
+        e.stopPropagation();
         handleClear();
       }
     };
@@ -142,6 +144,9 @@ export const UISearchInput = forwardRef(
           onKeyDown={handleKeyDown}
           disabled={disabled}
           placeholder={placeholder}
+          data-table-search={
+            isTableSearch ? "true" : props["data-table-search"]
+          }
           className={cn(
             "w-full h-full bg-transparent border-0 outline-none text-text placeholder:text-text-muted/60",
             currentSize.fontSize,

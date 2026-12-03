@@ -12,6 +12,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getThemeTokens } from "@/theme/getThemeTokens";
 import { AppButton, AppIconButton } from "@/components";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const AppDialog = ({
   open = false,
@@ -59,6 +60,12 @@ const AppDialog = ({
     onClose?.(event, reason);
   };
 
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    enabled: !props.disableEscapeKeyDown,
+    onClose: () => onClose?.(null, "escapeKeyDown"),
+  });
+
   const handleCancel = (event) => {
     onCancel?.(event);
     if (!onCancel) {
@@ -73,6 +80,7 @@ const AppDialog = ({
       maxWidth={maxWidth}
       fullWidth={fullWidth}
       fullScreen={fullScreen}
+      disableEscapeKeyDown
       slotProps={{
         paper: {
           sx: {

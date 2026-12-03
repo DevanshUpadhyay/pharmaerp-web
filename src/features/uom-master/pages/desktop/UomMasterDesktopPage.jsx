@@ -560,6 +560,7 @@ const TableToolbar = ({
     <div className="grid grid-cols-[1fr_180px] items-center gap-3">
       <AppSearchInput
         name="search"
+        isTableSearch
         value={filters.search}
         onChange={handleSearchChange}
         placeholder="Query UOM catalog by abbreviation, full name, or description seg..."

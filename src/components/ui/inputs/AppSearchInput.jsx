@@ -8,6 +8,7 @@ const AppSearchInput = forwardRef(function AppSearchInput(
     clearable = true,
     startIcon = <SearchRoundedIcon />,
     type = "search",
+    isTableSearch = false,
     ...props
   },
   ref,
@@ -19,6 +20,7 @@ const AppSearchInput = forwardRef(function AppSearchInput(
       placeholder={placeholder}
       clearable={clearable}
       startIcon={startIcon}
+      isTableSearch={isTableSearch}
       {...props}
     />
   );

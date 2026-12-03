@@ -219,6 +219,7 @@ export default function RolesDesktopPage({
         <div className="flex-1 min-w-[200px] sm:min-w-[240px]">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={handleSearchChange}
             placeholder="Search roles by title, mode, permissions..."

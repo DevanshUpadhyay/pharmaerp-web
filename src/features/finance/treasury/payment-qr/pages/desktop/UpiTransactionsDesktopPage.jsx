@@ -659,6 +659,7 @@ export const UpiTransactionsDesktopPage = () => {
         <div className="w-[240px] sm:w-[280px] lg:w-[320px] shrink-0">
           <UIInput
             type="text"
+            isTableSearch
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search reference #, customer, mobile or UPI ID..."

@@ -24,6 +24,7 @@ import KeyboardCommandKeyRoundedIcon from "@mui/icons-material/KeyboardCommandKe
 import SubdirectoryArrowRightRoundedIcon from "@mui/icons-material/SubdirectoryArrowRightRounded";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getThemeTokens } from "@/theme/getThemeTokens";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const normalize = (value) =>
   String(value || "")
@@ -193,6 +194,11 @@ const AppSearchCommand = ({
     }
   }, [open, initialQuery]);
 
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    onClose: () => handleClose(),
+  });
+
   useEffect(() => {
     const handleKeyDown = (event) => {
       const key = event.key.toLowerCase();
@@ -207,12 +213,6 @@ const AppSearchCommand = ({
       }
 
       if (!open) return;
-
-      if (event.key === "Escape") {
-        event.preventDefault();
-        handleClose();
-        return;
-      }
 
       if (typing && !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) {
         return;
@@ -288,7 +288,7 @@ const AppSearchCommand = ({
       onClose={handleClose}
       fullWidth
       maxWidth={false}
-      disableEscapeKeyDown={false}
+      disableEscapeKeyDown
       TransitionComponent={Fade}
       PaperProps={{
         sx: {

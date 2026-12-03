@@ -275,21 +275,18 @@ export const SalesReturnDetailsDrawer = ({
     }
   }, [returnItem]);
 
-  // Keyboard shortcut listener: Enter to Print, Esc to Close
+  // Keyboard shortcut listener: Enter to Print (Escape handled by UIModal LIFO stack)
   useEffect(() => {
     if (!isVisible) return;
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose?.();
-      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
         e.preventDefault();
         setIsPrintModalOpen(true);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isVisible, onClose]);
+  }, [isVisible]);
 
   const itemToDisplay = activeItem || returnItem;
   const returnNo = itemToDisplay?.returnNo || itemToDisplay?.invoiceNo || "RET-MEMO";

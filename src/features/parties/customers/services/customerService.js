@@ -78,6 +78,10 @@ const customerService = {
     return apiClient.get(ENDPOINTS.CUSTOMER.SALES(customerId), { params });
   },
 
+  getCustomerReturns(customerId, params = {}) {
+    return apiClient.get(ENDPOINTS.CUSTOMER.RETURNS(customerId), { params });
+  },
+
   /*
   |--------------------------------------------------------------------------
   | Import

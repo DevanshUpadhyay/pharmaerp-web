@@ -18,6 +18,7 @@ import CustomerAdvanceReceiptDialog from "../components/CustomerAdvanceReceiptDi
 import CustomerSettlementDialog from "../components/CustomerSettlementDialog";
 import CustomerStatementLedgerDialog from "../components/CustomerStatementLedgerDialog";
 import CustomerCreditNotesDialog from "../components/CustomerCreditNotesDialog";
+import CustomerHistoryDialog from "../components/CustomerHistoryDialog";
 
 const initialFilters = {
   search: "",
@@ -123,6 +124,8 @@ const CustomersPage = () => {
   const [isStatementLedgerOpen, setIsStatementLedgerOpen] = useState(false);
   const [creditNotesCustomer, setCreditNotesCustomer] = useState(null);
   const [isCreditNotesModalOpen, setIsCreditNotesModalOpen] = useState(false);
+  const [historyCustomer, setHistoryCustomer] = useState(null);
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
   const isLoading = getCustomersStatus === API_STATUS.LOADING;
   const isDeleting = deleteCustomerStatus === API_STATUS.LOADING;
@@ -479,7 +482,24 @@ const CustomersPage = () => {
     setCreditNotesCustomer(null);
   }, []);
 
+  const handleOpenHistory = useCallback((customer) => {
+    setHistoryCustomer(customer);
+    setIsHistoryModalOpen(true);
+  }, []);
+
+  const handleCloseHistory = useCallback(() => {
+    setIsHistoryModalOpen(false);
+    setHistoryCustomer(null);
+  }, []);
+
   const handleViewTransactions = handleOpenStatementLedger;
+
+  const hasOpenChildDialog =
+    isAdvanceModalOpen ||
+    isSettleModalOpen ||
+    isStatementLedgerOpen ||
+    isCreditNotesModalOpen ||
+    isHistoryModalOpen;
 
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -626,6 +646,7 @@ const CustomersPage = () => {
     handleSettleCredit: handleOpenSettleCredit,
     handleViewCreditNotes: handleOpenCreditNotes,
     handleViewTransactions,
+    handleViewHistory: handleOpenHistory,
     handleRefresh,
     refreshKey,
     companyFilter,
@@ -644,6 +665,7 @@ const CustomersPage = () => {
       <CustomerDialog
         isOpen={dialogState.isOpen}
         onClose={handleCloseDialog}
+        closeOnEsc={!hasOpenChildDialog}
         mode={dialogState.mode}
         customerData={dialogState.customerData}
         onSubmitCreate={createCustomer}
@@ -653,6 +675,7 @@ const CustomersPage = () => {
         onSettleCredit={handleOpenSettleCredit}
         onViewCreditNotes={handleOpenCreditNotes}
         onViewTransactions={handleViewTransactions}
+        onViewHistory={handleOpenHistory}
       />
 
       <CustomerAdvanceReceiptDialog
@@ -680,6 +703,12 @@ const CustomersPage = () => {
         isOpen={isCreditNotesModalOpen}
         onClose={handleCloseCreditNotes}
         customer={creditNotesCustomer}
+      />
+
+      <CustomerHistoryDialog
+        isOpen={isHistoryModalOpen}
+        onClose={handleCloseHistory}
+        customer={historyCustomer}
       />
 
       <UIConfirmDialog

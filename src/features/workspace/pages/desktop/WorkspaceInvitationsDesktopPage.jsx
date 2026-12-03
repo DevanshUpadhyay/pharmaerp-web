@@ -210,6 +210,7 @@ export default function WorkspaceInvitationsDesktopPage({
         <div className="flex-1 min-w-[200px] sm:min-w-[240px]">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={handleSearchChange}
             placeholder="Search by invitee email, role, or notes..."

@@ -7,3 +7,5 @@ export { default as useMargShortcuts, FOCUS_SEARCH_EVENT } from "./useMargShortc
 export { default as useWorkModeDeepLinkSync } from "./useWorkModeDeepLinkSync";
 export { default as useBranchFilter } from "./useBranchFilter";
 export { default as useCompanyFilter } from "./useCompanyFilter";
+export { default as useEscapeOverlay } from "./useEscapeOverlay";
+export { default as useGlobalEscapeNavigation } from "./useGlobalEscapeNavigation";

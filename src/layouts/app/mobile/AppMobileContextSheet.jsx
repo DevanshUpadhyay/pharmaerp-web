@@ -18,6 +18,7 @@ import useUser from "@/features/user/hooks/useUser";
 import { usePermission } from "@/hooks";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import { UITabs } from "@/components/ui";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const getWorkspaceFromItem = (item) => {
   return item?.workspace || item || null;
@@ -50,6 +51,11 @@ const AppMobileContextSheet = ({ isOpen, onClose }) => {
   } = useBranch();
 
   const [activeTab, setActiveTab] = useState("branch");
+
+  useEscapeOverlay({
+    isOpen: Boolean(isOpen),
+    onClose,
+  });
 
   useEffect(() => {
     if (isOpen) {
@@ -128,7 +134,11 @@ const AppMobileContextSheet = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[100] flex flex-col justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       <div className="absolute inset-0 -z-10" onClick={onClose} />
 
       <div className="flex max-h-[85vh] w-full flex-col rounded-t-[24px] bg-surface text-text shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out">

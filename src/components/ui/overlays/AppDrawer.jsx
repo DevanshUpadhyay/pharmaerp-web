@@ -5,6 +5,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getThemeTokens } from "@/theme/getThemeTokens";
 import { AppButton, AppIconButton } from "@/components";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const AppDrawer = ({
   open = false,
@@ -54,11 +55,18 @@ const AppDrawer = ({
     onClose?.(event, reason);
   };
 
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    enabled: !props.disableEscapeKeyDown,
+    onClose: () => onClose?.(null, "escapeKeyDown"),
+  });
+
   return (
     <Drawer
       open={open}
       anchor={anchor}
       onClose={handleClose}
+      disableEscapeKeyDown
       slotProps={{
         paper: {
           sx: {

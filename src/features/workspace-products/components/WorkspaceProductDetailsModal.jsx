@@ -19,6 +19,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 /**
  * WorkspaceProductDetailsModal
@@ -32,6 +33,11 @@ export const WorkspaceProductDetailsModal = ({
   isLoading = false,
   onSelect,
 }) => {
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    onClose: () => onClose?.(),
+  });
+
   if (!open) return null;
 
   const getSafeStr = (val, fallback = "-") => {
@@ -59,7 +65,11 @@ export const WorkspaceProductDetailsModal = ({
   const isActive = status === "active";
 
   return (
-    <div className="fixed inset-0 z-[1500] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in-50 duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[1500] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in-50 duration-150"
+    >
       <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl animate-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-surface-alt/50">

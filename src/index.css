@@ -670,3 +670,11 @@ input[type="number"] {
   height: 0 !important;
   background: transparent !important;
 }
+
+/* ============================================================================
+   Global Keyboard Table Row Active Highlight (Matches hover visual feel)
+============================================================================ */
+tr[data-kbd-active="true"] {
+  background-color: color-mix(in srgb, var(--app-color-primary, #00994a) 8%, transparent) !important;
+  box-shadow: inset 3px 0 0 var(--app-color-primary, #00994a);
+}

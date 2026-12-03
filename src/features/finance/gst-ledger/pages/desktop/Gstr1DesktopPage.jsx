@@ -7,6 +7,7 @@ import { UIInfiniteScroll, UITableScrollArea } from "@/components/ui";
 import useCompany from "@/features/company/hooks/useCompany";
 import { useCompanyFilter } from "@/hooks";
 import { CompanyFilterSelect } from "@/components/shared";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import { calculateGstr1Summary, deduceGstrGroup, isCreditNoteEntry } from "../../utils/gstr1SummaryCalculator";
 import {
   FiSearch,
@@ -68,6 +69,15 @@ const Gstr1DesktopPage = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
+
+  useEscapeOverlay({
+    isOpen: isModalOpen,
+    onClose: () => setIsModalOpen(false),
+  });
+  useEscapeOverlay({
+    isOpen: isSummaryModalOpen,
+    onClose: () => setIsSummaryModalOpen(false),
+  });
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [formData, setFormData] = useState({
@@ -293,6 +303,7 @@ const Gstr1DesktopPage = () => {
               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
+                data-table-search="true"
                 placeholder="Search voucher # or narration..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange("search", e.target.value)}
@@ -600,7 +611,11 @@ const Gstr1DesktopPage = () => {
 
       {/* New GSTR-1 Entry Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <div className="bg-white dark:bg-surface rounded-2xl shadow-xl border border-slate-200 dark:border-border w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-5 border-b border-slate-100 dark:border-border flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-text">Create New GSTR-1 Entry</h3>
@@ -795,7 +810,11 @@ const Gstr1DesktopPage = () => {
 
       {/* GSTR-1 Summary Modal */}
       {isSummaryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <div className="bg-white dark:bg-surface rounded-2xl shadow-2xl border border-slate-200 dark:border-border w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-4 px-6 border-b border-slate-100 dark:border-border flex items-center justify-between shrink-0">
               <div>

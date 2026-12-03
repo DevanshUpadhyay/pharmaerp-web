@@ -54,6 +54,7 @@ const AppInput = forwardRef(function AppInput(
     passwordToggle = true,
     autoComplete,
     autoFocus = false,
+    isTableSearch = false,
     sx = {},
     inputSx = {},
     formControlSx = {},
@@ -476,8 +477,8 @@ const AppInput = forwardRef(function AppInput(
         startAdornment={renderAdornmentContent("start")}
         endAdornment={renderAdornmentContent("end")}
         inputProps={{
+          ...(isTableSearch ? { "data-table-search": "true" } : {}),
           ...inputProps,
-          ...props.inputProps,
         }}
         {...props}
         sx={{

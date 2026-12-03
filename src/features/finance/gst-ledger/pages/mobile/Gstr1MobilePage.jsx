@@ -4,6 +4,7 @@ import AppMobileHeader from "@/layouts/app/mobile/AppMobileHeader";
 import { ROUTES } from "@/constants";
 import { useGstLedger } from "../../hooks/useGstLedger";
 import { UIInfiniteScroll } from "@/components/ui";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import useCompany from "@/features/company/hooks/useCompany";
 import { calculateGstr1Summary, deduceGstrGroup, isCreditNoteEntry } from "../../utils/gstr1SummaryCalculator";
 import {
@@ -61,6 +62,17 @@ const Gstr1MobilePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEscapeOverlay({
+    isOpen: Boolean(isModalOpen),
+    enabled: !submitting,
+    onClose: () => setIsModalOpen(false),
+  });
+
+  useEscapeOverlay({
+    isOpen: Boolean(isSummaryModalOpen),
+    onClose: () => setIsSummaryModalOpen(false),
+  });
   const [formError, setFormError] = useState(null);
   const [formData, setFormData] = useState({
     voucherNumber: "",
@@ -479,7 +491,11 @@ const Gstr1MobilePage = () => {
 
       {/* New GSTR-1 Mobile Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+        >
           <div className="bg-white dark:bg-surface rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-border w-full max-w-lg overflow-hidden animate-in slide-in-from-bottom-5 duration-150">
             <div className="p-4 border-b border-slate-100 dark:border-border flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900 dark:text-text">New GSTR-1 Entry</h3>
@@ -672,7 +688,11 @@ const Gstr1MobilePage = () => {
 
       {/* GSTR-1 Mobile Summary Modal */}
       {isSummaryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+        >
           <div className="bg-white dark:bg-surface rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-border w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-150">
             <div className="p-4 border-b border-slate-100 dark:border-border flex items-center justify-between shrink-0">
               <div>

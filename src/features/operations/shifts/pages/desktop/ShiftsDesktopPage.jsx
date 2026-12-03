@@ -256,6 +256,7 @@ export const ShiftsDesktopPage = ({
         <div className="w-[200px] sm:w-[240px] lg:w-[280px]">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={(e) => handleSearchChange?.(e.target.value)}
             placeholder="Search shift #, name, or cashier..."

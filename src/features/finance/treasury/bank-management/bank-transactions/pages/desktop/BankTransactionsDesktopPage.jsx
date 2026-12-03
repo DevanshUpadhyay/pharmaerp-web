@@ -730,6 +730,7 @@ export const BankTransactionsDesktopPage = () => {
         <div className="flex-1 min-w-[220px] sm:min-w-[260px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search transaction #, reference, or narration..."

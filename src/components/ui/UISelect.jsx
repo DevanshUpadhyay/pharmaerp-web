@@ -9,6 +9,7 @@ import React, {
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Check, X, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const renderSelectIcon = (icon, className) => {
   if (!icon) return null;
@@ -90,6 +91,16 @@ export const UISelect = forwardRef(
     const triggerRef = useRef(null);
     const searchInputRef = useRef(null);
     const listRef = useRef(null);
+
+    useEscapeOverlay({
+      isOpen,
+      enabled: !disabled,
+      onClose: () => {
+        setIsOpen(false);
+        setSearchQuery("");
+        triggerRef.current?.focus();
+      },
+    });
 
     const currentSize = selectSizes[size] || selectSizes.md;
 
@@ -290,6 +301,7 @@ export const UISelect = forwardRef(
       switch (e.key) {
         case "Escape":
           e.preventDefault();
+          e.stopPropagation();
           setIsOpen(false);
           setSearchQuery("");
           triggerRef.current?.focus();

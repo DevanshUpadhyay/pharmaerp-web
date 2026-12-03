@@ -17,6 +17,7 @@ import useCompany from "@/features/company/hooks/useCompany";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import { usePermission } from "@/hooks";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import { useWorkMode } from "@/contexts";
 import { UIConfirmDialog } from "@/components/ui";
 
@@ -48,6 +49,12 @@ const AppMobileSidebar = ({ open, onClose }) => {
   const { can, canAny, isOwner, workAccess } = usePermission();
   const { workMode } = useWorkMode();
   const { currentLevel } = useNavigationPipeline();
+
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    enabled: !isLoggingOut,
+    onClose,
+  });
 
   const visibleNavGroups = useMemo(() => {
     if (!isSetupComplete) {
@@ -169,6 +176,8 @@ const AppMobileSidebar = ({ open, onClose }) => {
 
       {/* Slide-out Mobile Sidebar Drawer */}
       <aside
+        role={open ? "dialog" : undefined}
+        aria-modal={open ? "true" : undefined}
         className={[
           "fixed inset-y-0 left-0 z-50 w-[275px] max-w-[85vw] border-r border-border bg-surface shadow-[var(--app-shadow-xl)]",
           "transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] flex flex-col justify-between overflow-hidden",

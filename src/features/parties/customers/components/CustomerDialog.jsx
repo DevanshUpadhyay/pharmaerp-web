@@ -43,7 +43,9 @@ import {
   Trash2,
   Search,
   Store,
+  History,
 } from "lucide-react";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import customerService from "../services/customerService";
 
 const RELATION_OPTIONS = [
@@ -175,6 +177,8 @@ export function CustomerDialog({
   onViewCreditNotes,
   onViewTransactions,
   onStatementLedger,
+  onViewHistory,
+  closeOnEsc = true,
 }) {
   const [currentMode, setCurrentMode] = useState(mode);
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -213,6 +217,18 @@ export function CustomerDialog({
   const [deletingMember, setDeletingMember] = useState(null);
   const [isDeletingRelation, setIsDeletingRelation] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+
+  useEscapeOverlay({
+    isOpen: Boolean(isAddRelationOpen),
+    enabled: !isAddingRelation,
+    onClose: () => setIsAddRelationOpen(false),
+  });
+
+  useEscapeOverlay({
+    isOpen: Boolean(deletingMember),
+    enabled: !isDeletingRelation,
+    onClose: () => setDeletingMember(null),
+  });
 
   // Active customer state & auto-fetch fresh details
   const [currentCustomer, setCurrentCustomer] = useState(customerData);
@@ -706,6 +722,7 @@ export function CustomerDialog({
       <UIModal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnEsc={closeOnEsc}
       size="xl"
       mobileSheet
       className="w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-3xl border border-border bg-surface shadow-2xl overflow-hidden font-sans"
@@ -985,6 +1002,14 @@ export function CustomerDialog({
                       }}
                     >
                       Statement Ledger
+                    </UIButton>
+                    <UIButton
+                      variant="outline"
+                      size="sm"
+                      startIcon={<History className="size-3.5 text-sky-600" />}
+                      onClick={() => onViewHistory && onViewHistory(activeCustomer)}
+                    >
+                      History
                     </UIButton>
                   </div>
                 </div>
@@ -1637,7 +1662,11 @@ export function CustomerDialog({
         ADD RELATION MODAL
        ══════════════════════════════════════════════════════════════════ */}
     {isAddRelationOpen && (
-      <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      >
         <div className="relative w-full max-w-lg bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden p-6 space-y-5">
           <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
             <div>
@@ -1871,7 +1900,11 @@ export function CustomerDialog({
         DELETE / UNLINK CONFIRMATION MODAL
        ══════════════════════════════════════════════════════════════════ */}
     {deletingMember && (
-      <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      >
         <div className="relative w-full max-w-md bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden p-6 space-y-4">
           <div className="flex items-center gap-3 text-red-600">
             <div className="size-10 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">

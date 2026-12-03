@@ -104,7 +104,19 @@ const AppMobileBottomNav = () => {
             { label: "Starter", path: ROUTES.COMPANY_OPERATIONS_STARTER, icon: <FiHome />, end: true, level: "company", mode: "operation" },
             { label: "Branches", path: ROUTES.BRANCHES, icon: <FiMapPin />, permission: "branch:view", level: "company", mode: "operation" },
             { label: "Customers", path: ROUTES.CUSTOMERS, icon: <FiUsers />, permission: "customer:view", level: "company", mode: "operation" },
-            { label: "Accounts", path: ROUTES.ACCOUNTS, icon: <FiFileText />, permission: "account:view", level: "company", mode: "operation" },
+            {
+              label: "Ledger",
+              path: ROUTES.LEDGER,
+              icon: <FiFileText />,
+              permissions: [
+                "ledger:view",
+                "account:view",
+                "account-group:view",
+                "account-balance:view",
+              ],
+              level: "company",
+              mode: "operation",
+            },
             { label: "Settings", path: ROUTES.SETTINGS, icon: <FiMoreHorizontal /> },
           ]
         : [

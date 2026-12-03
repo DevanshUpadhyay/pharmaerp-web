@@ -1,8 +1,9 @@
 // src/hooks/useCompanyFilter.js
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import useCompany from "@/features/company/hooks/useCompany";
+import { API_STATUS } from "@/constants";
 
 /**
  * Hook to manage multi-company filtering when at Workspace level,
@@ -10,18 +11,33 @@ import useCompany from "@/features/company/hooks/useCompany";
  */
 export const useCompanyFilter = (defaultCompanyId = "all") => {
   const { currentLevel } = useNavigationPipeline();
-  const { companies = [], fetchWorkspaceCompanies } = useCompany();
+  const {
+    companies = [],
+    getWorkspaceCompanies,
+    fetchWorkspaceCompanies,
+    getWorkspaceCompaniesStatus,
+  } = useCompany();
   const [selectedCompanyId, setSelectedCompanyId] = useState(defaultCompanyId);
+  const hasRequestedRef = useRef(false);
 
   const isWorkspaceLevel =
     currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
 
+  const loadCompanies = fetchWorkspaceCompanies || getWorkspaceCompanies;
+
   // Automatically fetch companies for workspace if not yet loaded
   useEffect(() => {
-    if (isWorkspaceLevel && (!companies || companies.length === 0)) {
-      fetchWorkspaceCompanies().catch(() => {});
+    if (
+      isWorkspaceLevel &&
+      (!companies || companies.length === 0) &&
+      !hasRequestedRef.current &&
+      getWorkspaceCompaniesStatus !== API_STATUS.LOADING &&
+      typeof loadCompanies === "function"
+    ) {
+      hasRequestedRef.current = true;
+      loadCompanies().catch(() => {});
     }
-  }, [isWorkspaceLevel, companies, fetchWorkspaceCompanies]);
+  }, [isWorkspaceLevel, companies, getWorkspaceCompaniesStatus, loadCompanies]);
 
   const companyOptions = useMemo(() => {
     const list = [

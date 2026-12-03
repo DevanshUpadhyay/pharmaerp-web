@@ -15,6 +15,7 @@ import {
   FiEdit2,
   FiTrash2,
   FiInfo,
+  FiClock,
 } from "react-icons/fi";
 import { LuStore } from "react-icons/lu";
 import { HiOutlineBuildingOffice2 } from "react-icons/hi2";
@@ -75,6 +76,7 @@ const CustomersMobilePage = ({
   handleEditCustomer,
   handleDeleteCustomer,
   handleViewCreditNotes,
+  handleViewHistory,
   handleRefresh,
   isLoading,
 }) => {
@@ -413,6 +415,7 @@ const CustomersMobilePage = ({
                           onEdit={handleEditCustomer}
                           onDelete={handleDeleteCustomer}
                           onViewCreditNotes={handleViewCreditNotes}
+                          onViewHistory={handleViewHistory}
                         />
                       </AppStack>
                     </AppStack>
@@ -490,6 +493,7 @@ const RowActionDropdownTrigger = ({
   onEdit,
   onDelete,
   onViewCreditNotes,
+  onViewHistory,
 }) => {
   const isWalkIn = Boolean(
     customer?.isWalkIn ||
@@ -505,6 +509,12 @@ const RowActionDropdownTrigger = ({
       label: "View Details",
       icon: <FiEye />,
       onClick: () => onView?.(customer),
+    },
+    {
+      id: "history",
+      label: "Purchase & Return History",
+      icon: <FiClock />,
+      onClick: () => onViewHistory?.(customer),
     },
     ...(!isWalkIn
       ? [

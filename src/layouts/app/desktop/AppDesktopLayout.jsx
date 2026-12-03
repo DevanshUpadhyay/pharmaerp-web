@@ -10,6 +10,7 @@ import { useWorkMode } from "@/contexts";
 import { KeyboardShortcutsModal } from "@/components/ui";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import ChooseWorkModeView from "@/features/operations/components/ChooseWorkModeView";
+import { requestDesktopSidebarCollapse } from "@/utils/tableKeyboardNavigation";
 
 import AppDesktopHeader from "./AppDesktopHeader";
 import AppDesktopSidebar from "./AppDesktopSidebar";
@@ -133,6 +134,11 @@ const AppDesktopLayout = () => {
         />
 
         <main
+          onPointerDown={() => {
+            if (!collapsed) {
+              requestDesktopSidebarCollapse();
+            }
+          }}
           className={cn(
             "mt-[62px] min-w-0 flex-1 flex flex-col",
             !workMode && isSetupComplete

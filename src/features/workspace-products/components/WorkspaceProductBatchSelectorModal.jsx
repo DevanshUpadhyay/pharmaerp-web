@@ -23,6 +23,7 @@ import useUser from "@/features/user/hooks/useUser";
 import branchService from "@/features/branch/services/branchService";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { safeNum, computeSchemeDiscount } from "@/features/sales/utils/schemeCalculator";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 /**
  * Helper to parse expiry string into comparable Date object
@@ -181,21 +182,11 @@ export const WorkspaceProductBatchSelectorModal = ({
     }
   }, [open, isLoading]);
 
-  // Escape key listener to close modal
-  useEffect(() => {
-    if (!open) return;
-
-    const handleEscapeKey = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleEscapeKey);
-    return () => window.removeEventListener("keydown", handleEscapeKey);
-  }, [open, onClose]);
+  // Register in shared LIFO Escape stack to close modal cleanly
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    onClose: () => onClose?.(),
+  });
 
   const fetchBatchesForProduct = async (p) => {
     setIsLoading(true);
@@ -624,7 +615,11 @@ export const WorkspaceProductBatchSelectorModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[1600] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in-50 duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[1600] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in-50 duration-150"
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();

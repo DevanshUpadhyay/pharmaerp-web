@@ -244,11 +244,18 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     ];
   }
 
-  // 9. Company Finance & Treasury hierarchy (including 4-tier Ledger Pyramid)
+  // 9. Company Finance & Treasury hierarchy (including 4-tier Ledger Pyramid & All-Accounts Directory)
   if (path === "/finance/ledger") {
     return [
       { label: "Finance", to: "/finance" },
       { label: "General Ledger", to: null },
+    ];
+  }
+  if (path === "/finance/ledger/accounts") {
+    return [
+      { label: "Finance", to: "/finance" },
+      { label: "General Ledger", to: "/finance/ledger" },
+      { label: "All Accounts", to: null },
     ];
   }
   if (path.startsWith("/finance/ledger/")) {

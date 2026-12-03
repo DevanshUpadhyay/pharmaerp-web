@@ -1,13 +1,11 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Layers,
   FolderTree,
   BookOpen,
   Scale,
-  Search,
   RefreshCw,
-  RotateCcw,
   ChevronRight,
 } from "lucide-react";
 
@@ -19,7 +17,6 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import { CompanyFilterSelect } from "@/components/shared";
 import {
   UIButton,
-  UIInput,
   UIBadge,
   UITableHeader,
   UITableBody,
@@ -52,23 +49,12 @@ const LedgerTypesDesktopPage = () => {
     getPyramidTypes,
   } = useLedger();
 
-  const [searchInput, setSearchInput] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearchQuery(searchInput.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
   const queryCompanyId = companyFilter.queryCompanyId;
   const branchId = currentBranch?._id;
 
   const fetchTypes = useCallback(async () => {
     try {
       await getPyramidTypes({
-        search: searchQuery || undefined,
         companyId: queryCompanyId,
         branchId,
       });
@@ -78,7 +64,7 @@ const LedgerTypesDesktopPage = () => {
     } catch (err) {
       uiToast.error("Failed to Load Account Types", typeof err === "string" ? err : undefined);
     }
-  }, [getPyramidTypes, searchQuery, queryCompanyId, branchId]);
+  }, [getPyramidTypes, queryCompanyId, branchId]);
 
   useEffect(() => {
     fetchTypes();
@@ -124,11 +110,6 @@ const LedgerTypesDesktopPage = () => {
     ];
   }, [pyramidTypesSummary]);
 
-  const handleResetFilters = useCallback(() => {
-    setSearchInput("");
-    setSearchQuery("");
-  }, []);
-
   return (
     <div className="w-full h-full max-h-full flex-1 flex flex-col min-h-0 bg-bg px-2 sm:px-3 pt-0 pb-1 gap-2.5 text-text font-sans transition-colors overflow-hidden select-none">
       {/* ── 1. Compact 4-Card Statistics Grid ── */}
@@ -137,23 +118,8 @@ const LedgerTypesDesktopPage = () => {
         isLoading={isLoading && pyramidTypes.length === 0}
       />
 
-      {/* ── 2. Streamlined Single-Row Filter Toolbar ── */}
-      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-        <div className="flex-1 min-w-[240px] sm:min-w-[280px]">
-          <UIInput
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search account types (Asset, Liability, Equity, Income, Expense)..."
-            startIcon={<Search className="size-4 text-text-muted" />}
-            size="md"
-            variant="outline"
-            isClearable
-            onClear={handleResetFilters}
-            className="w-full"
-          />
-        </div>
-
+      {/* ── 2. Streamlined Single-Row Toolbar ── */}
+      <div className="flex flex-wrap items-center gap-2.5 shrink-0 min-h-10">
         <CompanyFilterSelect
           value={companyFilter.selectedCompanyId || "all"}
           onChange={companyFilter.setSelectedCompanyId}
@@ -161,19 +127,9 @@ const LedgerTypesDesktopPage = () => {
           className="w-[170px] sm:w-[195px]"
         />
 
-        {Boolean(searchInput || searchQuery) && (
-          <UIButton
-            type="button"
-            variant="ghost"
-            size="md"
-            onClick={handleResetFilters}
-            startIcon={<RotateCcw className="size-3.5 text-text-muted" />}
-            className="h-10 px-2.5 text-xs text-text-muted hover:text-text"
-            title="Reset search"
-          >
-            Reset
-          </UIButton>
-        )}
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-text-muted">
+          Select an accounting nature below to drill into groups and ledgers
+        </span>
 
         <div className="flex items-center gap-1.5 ml-auto">
           <UIButton
@@ -191,6 +147,18 @@ const LedgerTypesDesktopPage = () => {
                 isLoading && "animate-spin text-primary",
               )}
             />
+          </UIButton>
+
+          <UIButton
+            type="button"
+            variant="outline"
+            size="md"
+            startIcon={<BookOpen className="size-4" />}
+            onClick={() => navigate(ROUTES.LEDGER_ACCOUNTS)}
+            className="h-10 px-3 text-xs font-medium shrink-0"
+            title="View & search all ledger accounts across all natures and groups"
+          >
+            All Accounts Directory
           </UIButton>
         </div>
       </div>
@@ -242,15 +210,8 @@ const LedgerTypesDesktopPage = () => {
           ) : pyramidTypes.length === 0 ? (
             <UITableEmpty
               colSpan={8}
-              title="No matching account types"
-              description="Clear your search filter to inspect all 5 primary accounting classifications."
-              action={
-                searchQuery ? (
-                  <UIButton size="sm" variant="outline" onClick={handleResetFilters}>
-                    Clear Search
-                  </UIButton>
-                ) : null
-              }
+              title="No account types found"
+              description="Primary accounting classifications will appear here once initialized."
             />
           ) : (
             pyramidTypes.map((item) => {

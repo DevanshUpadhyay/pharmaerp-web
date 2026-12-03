@@ -113,6 +113,17 @@ export const createInitialPyramidSliceState = () => ({
   getLedgerStatus: STATUS_IDLE,
   _ledgerRequestId: null,
 
+  // Flat General-Purpose Directory: All Ledger Accounts
+  allAccounts: [],
+  allAccountsTotal: 0,
+  allAccountsPage: 1,
+  allAccountsLimit: 10,
+  allAccountsHasMore: false,
+  allAccountsIsLoadingMore: false,
+  allAccountsSummary: { ...DEFAULT_ACCOUNTS_SUMMARY },
+  getAllAccountsStatus: STATUS_IDLE,
+  _allAccountsRequestId: null,
+
   // Common operation & feedback state
   status: STATUS_IDLE,
   error: null,
@@ -427,4 +438,78 @@ export const resetLedgerEntriesState = (state) => {
   state.ledgerSummary = { ...DEFAULT_LEDGER_SUMMARY };
   state.getLedgerStatus = STATUS_IDLE;
   state._ledgerRequestId = null;
+};
+
+// ---------------- All Accounts Directory ----------------
+export const applyAllAccountsPending = (state, metaArgs = {}, requestId) => {
+  state._allAccountsRequestId = requestId || null;
+  state.error = null;
+
+  const isAppend = resolveAppendFlag(metaArgs);
+  if (isAppend) {
+    state.allAccountsIsLoadingMore = true;
+    return;
+  }
+
+  state.getAllAccountsStatus = STATUS_LOADING;
+  state.status = STATUS_LOADING;
+  state.allAccountsIsLoadingMore = false;
+};
+
+export const applyAllAccountsFulfilled = (
+  state,
+  payload = {},
+  metaArgs = {},
+  requestId,
+) => {
+  if (isStaleRequest(state._allAccountsRequestId, requestId)) return;
+
+  const isAppend = resolveAppendFlag(metaArgs);
+  const incoming = Array.isArray(payload?.accounts) ? payload.accounts : [];
+  const total = Number(payload?.total ?? incoming.length) || 0;
+  const page = Number(payload?.page ?? metaArgs?.page ?? 1) || 1;
+  const limit = Number(payload?.limit ?? metaArgs?.limit ?? 10) || 10;
+
+  state.getAllAccountsStatus = STATUS_SUCCESS;
+  state.status = STATUS_SUCCESS;
+  state.allAccountsIsLoadingMore = false;
+  state.allAccounts = isAppend
+    ? dedupeAppendById(state.allAccounts, incoming)
+    : incoming;
+  state.allAccountsTotal = total;
+  state.allAccountsPage = page;
+  state.allAccountsLimit = limit;
+  state.allAccountsHasMore =
+    state.allAccounts.length < total && incoming.length > 0;
+  state.allAccountsSummary = {
+    ...DEFAULT_ACCOUNTS_SUMMARY,
+    ...(payload?.summary || {}),
+  };
+};
+
+export const applyAllAccountsRejected = (
+  state,
+  errorMessage,
+  metaArgs = {},
+  requestId,
+) => {
+  if (isStaleRequest(state._allAccountsRequestId, requestId)) return;
+  const isAppend = resolveAppendFlag(metaArgs);
+  state.allAccountsIsLoadingMore = false;
+  if (!isAppend) {
+    state.getAllAccountsStatus = STATUS_ERROR;
+  }
+  state.status = STATUS_ERROR;
+  state.error = errorMessage || "Failed to fetch ledger accounts";
+};
+
+export const resetAllAccountsState = (state) => {
+  state.allAccounts = [];
+  state.allAccountsTotal = 0;
+  state.allAccountsPage = 1;
+  state.allAccountsHasMore = false;
+  state.allAccountsIsLoadingMore = false;
+  state.allAccountsSummary = { ...DEFAULT_ACCOUNTS_SUMMARY };
+  state.getAllAccountsStatus = STATUS_IDLE;
+  state._allAccountsRequestId = null;
 };

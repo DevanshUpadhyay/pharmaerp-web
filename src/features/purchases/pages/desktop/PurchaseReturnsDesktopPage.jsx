@@ -346,6 +346,7 @@ export const PurchaseReturnsDesktopPage = () => {
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="w-64 sm:w-72">
               <UISearchInput
+                isTableSearch
                 value={search}
                 onChange={(val) => setSearch(val)}
                 placeholder="Search debit note, credit note, supplier..."

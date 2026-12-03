@@ -107,6 +107,7 @@ const AppTable = ({
     >
       <TableContainer
         component={Paper}
+        data-table-scroll="true"
         sx={{
           width: "100%",
           maxHeight,
@@ -180,7 +181,7 @@ const AppTable = ({
 
           <TableBody sx={bodySx}>
             {loading && !skeleton ? (
-              <TableRow>
+              <TableRow data-table-loading-row="true">
                 <TableCell colSpan={totalColumns}>
                   <AppLoader
                     size="small"

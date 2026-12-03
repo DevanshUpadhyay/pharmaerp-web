@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FiCheck, FiChevronDown, FiGlobe } from "react-icons/fi";
 
 import useIsMobile from "@/hooks/useIsMobile";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const LANGUAGE_STORAGE_KEY = "app-language";
 const TRANSLATE_RELOAD_KEY = "translate-reload-done";
@@ -151,6 +152,11 @@ const LanguageSelector = ({ size = "medium", align = "right" }) => {
     switchToEnglish();
   };
 
+  useEscapeOverlay({
+    isOpen: Boolean(open),
+    onClose: () => setOpen(false),
+  });
+
   useEffect(() => {
     if (!open) return;
 
@@ -160,20 +166,12 @@ const LanguageSelector = ({ size = "medium", align = "right" }) => {
       }
     };
 
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("touchstart", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
     };
   }, [open]);
 

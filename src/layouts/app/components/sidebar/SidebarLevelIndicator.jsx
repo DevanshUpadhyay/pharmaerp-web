@@ -24,6 +24,7 @@ import useCompany from "@/features/company/hooks/useCompany";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { usePermission } from "@/hooks";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import {
   useNavigationPipeline,
@@ -200,6 +201,11 @@ export const SidebarLevelIndicator = ({
 
   const dropdownOpen = isOpen && !collapsed;
 
+  useEscapeOverlay({
+    isOpen: Boolean(dropdownOpen),
+    onClose: () => setIsOpen(false),
+  });
+
   // Notify parent of dropdown open state to prevent unwanted auto-collapse
   useEffect(() => {
     onOpenChange?.(dropdownOpen);
@@ -298,7 +304,7 @@ export const SidebarLevelIndicator = ({
     }
   }, [dropdownOpen, updateDropdownPosition]);
 
-  // Click outside and escape handling
+  // Click outside handling
   useEffect(() => {
     if (!dropdownOpen) return;
 
@@ -317,17 +323,9 @@ export const SidebarLevelIndicator = ({
       }
     };
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    };
-
     document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [dropdownOpen]);
 

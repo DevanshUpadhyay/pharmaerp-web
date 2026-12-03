@@ -690,6 +690,7 @@ export const ReportDetailView = ({
           <div className="flex-1 min-w-[260px] sm:min-w-[300px]">
             <UIInput
               type="text"
+              isTableSearch
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={activeConfig.filterPlaceholder}

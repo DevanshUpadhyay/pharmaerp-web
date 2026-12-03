@@ -229,6 +229,7 @@ export const JournalVouchersDesktopPage = ({
         <div className="flex-1 min-w-[240px] sm:min-w-[280px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchParams.search || ""}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search voucher number, ref, narration..."

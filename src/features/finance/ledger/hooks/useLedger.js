@@ -7,6 +7,7 @@ import {
   getLedgerPyramidTypes,
   getLedgerPyramidGroups,
   getLedgerPyramidGroupAccounts,
+  getAllLedgerAccounts,
 } from "../store/ledgerThunk";
 
 import {
@@ -15,6 +16,7 @@ import {
   clearLedgerEntries,
   clearPyramidGroups,
   clearPyramidGroupAccounts,
+  clearAllLedgerAccounts,
 } from "../store/ledgerSlice";
 
 import {
@@ -45,6 +47,13 @@ import {
   selectPyramidAccountsIsLoadingMore,
   selectPyramidAccountsSummary,
   selectGetPyramidGroupAccountsStatus,
+  selectAllLedgerAccounts,
+  selectAllAccountsTotal,
+  selectAllAccountsPage,
+  selectAllAccountsHasMore,
+  selectAllAccountsIsLoadingMore,
+  selectAllAccountsSummary,
+  selectGetAllAccountsStatus,
   selectLedgerStatus,
   selectLedgerError,
   selectLedgerMessage,
@@ -86,6 +95,14 @@ const useLedger = () => {
   const pyramidAccountsSummary = useSelector(selectPyramidAccountsSummary);
   const getPyramidGroupAccountsStatus = useSelector(selectGetPyramidGroupAccountsStatus);
 
+  const allLedgerAccounts = useSelector(selectAllLedgerAccounts);
+  const allAccountsTotal = useSelector(selectAllAccountsTotal);
+  const allAccountsPage = useSelector(selectAllAccountsPage);
+  const allAccountsHasMore = useSelector(selectAllAccountsHasMore);
+  const allAccountsIsLoadingMore = useSelector(selectAllAccountsIsLoadingMore);
+  const allAccountsSummary = useSelector(selectAllAccountsSummary);
+  const getAllAccountsStatus = useSelector(selectGetAllAccountsStatus);
+
   const status = useSelector(selectLedgerStatus);
   const error = useSelector(selectLedgerError);
   const message = useSelector(selectLedgerMessage);
@@ -117,6 +134,11 @@ const useLedger = () => {
     [dispatch],
   );
 
+  const fetchAllLedgerAccounts = useCallback(
+    (params = {}) => dispatch(getAllLedgerAccounts(params)).unwrap(),
+    [dispatch],
+  );
+
   const clearError = useCallback(() => {
     dispatch(clearLedgerError());
   }, [dispatch]);
@@ -135,6 +157,10 @@ const useLedger = () => {
 
   const removePyramidGroupAccounts = useCallback(() => {
     dispatch(clearPyramidGroupAccounts());
+  }, [dispatch]);
+
+  const removeAllLedgerAccounts = useCallback(() => {
+    dispatch(clearAllLedgerAccounts());
   }, [dispatch]);
 
   return {
@@ -169,6 +195,14 @@ const useLedger = () => {
     pyramidAccountsSummary,
     getPyramidGroupAccountsStatus,
 
+    allLedgerAccounts,
+    allAccountsTotal,
+    allAccountsPage,
+    allAccountsHasMore,
+    allAccountsIsLoadingMore,
+    allAccountsSummary,
+    getAllAccountsStatus,
+
     status,
     error,
     message,
@@ -180,12 +214,14 @@ const useLedger = () => {
     getPyramidTypes: fetchPyramidTypes,
     getPyramidGroups: fetchPyramidGroups,
     getPyramidGroupAccounts: fetchPyramidGroupAccounts,
+    getAllLedgerAccounts: fetchAllLedgerAccounts,
 
     clearError,
     clearMessage,
     clearLedgerEntries: removeLedgerEntries,
     clearPyramidGroups: removePyramidGroups,
     clearPyramidGroupAccounts: removePyramidGroupAccounts,
+    clearAllLedgerAccounts: removeAllLedgerAccounts,
   };
 };
 

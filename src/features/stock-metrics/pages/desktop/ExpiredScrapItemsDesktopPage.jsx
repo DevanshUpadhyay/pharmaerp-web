@@ -1273,6 +1273,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
           <div className="w-[180px] sm:w-[220px]">
             <UIInput
               type="text"
+              isTableSearch
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search item, code, batch..."

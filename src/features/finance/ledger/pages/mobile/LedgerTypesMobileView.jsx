@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, RefreshCw, RotateCcw } from "lucide-react";
+import { BookOpen, ChevronRight, RefreshCw } from "lucide-react";
 
 import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency } from "@/utils";
 import { useCompanyFilter } from "@/hooks";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { CompanyFilterSelect } from "@/components/shared";
-import { UIButton, UIBadge, UISearchInput, UISkeleton, uiToast } from "@/components/ui";
+import { UIButton, UIBadge, UISkeleton, uiToast } from "@/components/ui";
 
 import useLedger from "../../hooks/useLedger";
 import {
@@ -27,23 +27,19 @@ const LedgerTypesMobileView = () => {
     getPyramidTypes,
   } = useLedger();
 
-  const [searchInput, setSearchInput] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-
   const queryCompanyId = companyFilter.queryCompanyId;
   const branchId = currentBranch?._id;
 
   const fetchTypes = useCallback(async () => {
     try {
       await getPyramidTypes({
-        search: searchQuery || undefined,
         companyId: queryCompanyId,
         branchId,
       });
     } catch (err) {
       uiToast.error("Failed to Load Account Types", typeof err === "string" ? err : undefined);
     }
-  }, [getPyramidTypes, searchQuery, queryCompanyId, branchId]);
+  }, [getPyramidTypes, queryCompanyId, branchId]);
 
   useEffect(() => {
     fetchTypes();
@@ -68,15 +64,25 @@ const LedgerTypesMobileView = () => {
               </UIBadge>
             </p>
           </div>
-          <UIButton
-            size="sm"
-            variant="outline"
-            startIcon={<RefreshCw className="size-3.5" />}
-            onClick={fetchTypes}
-            isLoading={isLoading}
-          >
-            Refresh
-          </UIButton>
+          <div className="flex items-center gap-1.5">
+            <UIButton
+              size="sm"
+              variant="outline"
+              startIcon={<BookOpen className="size-3.5" />}
+              onClick={() => navigate(ROUTES.LEDGER_ACCOUNTS)}
+            >
+              All Accounts
+            </UIButton>
+            <UIButton
+              size="sm"
+              variant="outline"
+              startIcon={<RefreshCw className="size-3.5" />}
+              onClick={fetchTypes}
+              isLoading={isLoading}
+            >
+              Refresh
+            </UIButton>
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2 pt-1 border-t border-border/60 text-center">
@@ -95,25 +101,15 @@ const LedgerTypesMobileView = () => {
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="space-y-2">
-        <UISearchInput
+      {/* Company Scope Filter */}
+      {companyFilter.isWorkspaceLevel && (
+        <CompanyFilterSelect
           size="sm"
-          shortcut=""
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          onSearch={(val) => setSearchQuery(val.trim())}
-          placeholder="Search Asset, Liability, Equity, Income..."
+          value={companyFilter.selectedCompanyId}
+          onChange={companyFilter.setSelectedCompanyId}
+          className="w-full"
         />
-        {companyFilter.isWorkspaceLevel && (
-          <CompanyFilterSelect
-            size="sm"
-            value={companyFilter.selectedCompanyId}
-            onChange={companyFilter.setSelectedCompanyId}
-            className="w-full"
-          />
-        )}
-      </div>
+      )}
 
       {/* Type Cards */}
       {isLoading && pyramidTypes.length === 0 ? (
@@ -124,18 +120,7 @@ const LedgerTypesMobileView = () => {
         </div>
       ) : pyramidTypes.length === 0 ? (
         <div className="bg-surface border border-border rounded-xl p-6 text-center space-y-2">
-          <p className="text-sm font-bold text-text">No matching account types</p>
-          <UIButton
-            size="sm"
-            variant="outline"
-            startIcon={<RotateCcw className="size-3.5" />}
-            onClick={() => {
-              setSearchInput("");
-              setSearchQuery("");
-            }}
-          >
-            Reset Search
-          </UIButton>
+          <p className="text-sm font-bold text-text">No account types found</p>
         </div>
       ) : (
         <div className="space-y-2.5">

@@ -669,6 +669,7 @@ export const StockMetricsDesktopPage = () => {
         <div className="w-[220px] sm:w-[260px] lg:w-[290px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search product, marketer, batch..."

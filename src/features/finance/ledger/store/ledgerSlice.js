@@ -8,6 +8,7 @@ import {
   getLedgerPyramidTypes,
   getLedgerPyramidGroups,
   getLedgerPyramidGroupAccounts,
+  getAllLedgerAccounts,
 } from "./ledgerThunk";
 import {
   createInitialPyramidSliceState,
@@ -23,9 +24,13 @@ import {
   applyLedgerPending,
   applyLedgerFulfilled,
   applyLedgerRejected,
+  applyAllAccountsPending,
+  applyAllAccountsFulfilled,
+  applyAllAccountsRejected,
   resetPyramidGroupsState,
   resetPyramidGroupAccountsState,
   resetLedgerEntriesState,
+  resetAllAccountsState,
 } from "./ledgerPyramidState";
 
 const initialState = createInitialPyramidSliceState();
@@ -54,6 +59,10 @@ const ledgerSlice = createSlice({
 
     clearPyramidGroupAccounts(state) {
       resetPyramidGroupAccountsState(state);
+    },
+
+    clearAllLedgerAccounts(state) {
+      resetAllAccountsState(state);
     },
   },
 
@@ -133,6 +142,27 @@ const ledgerSlice = createSlice({
         );
       })
 
+      // FLAT DIRECTORY: ALL LEDGER ACCOUNTS
+      .addCase(getAllLedgerAccounts.pending, (state, action) => {
+        applyAllAccountsPending(state, action.meta.arg, action.meta.requestId);
+      })
+      .addCase(getAllLedgerAccounts.fulfilled, (state, action) => {
+        applyAllAccountsFulfilled(
+          state,
+          action.payload,
+          action.meta.arg,
+          action.meta.requestId,
+        );
+      })
+      .addCase(getAllLedgerAccounts.rejected, (state, action) => {
+        applyAllAccountsRejected(
+          state,
+          action.payload,
+          action.meta.arg,
+          action.meta.requestId,
+        );
+      })
+
       // RECALCULATE LEDGER
       .addCase(recalculateLedger.pending, (state) => {
         state.recalculateLedgerStatus = API_STATUS.LOADING;
@@ -156,6 +186,7 @@ export const {
   clearLedgerEntries,
   clearPyramidGroups,
   clearPyramidGroupAccounts,
+  clearAllLedgerAccounts,
 } = ledgerSlice.actions;
 
 export default ledgerSlice.reducer;

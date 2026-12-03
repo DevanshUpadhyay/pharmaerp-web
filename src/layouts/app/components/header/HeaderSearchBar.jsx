@@ -11,6 +11,7 @@ import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import { useWorkMode } from "@/contexts";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import { uiToast } from "@/components/ui";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import { getAccessibleSearchCommands } from "./accessibleSearchCommands";
 
 const HeaderSearchBar = ({ className = "" }) => {
@@ -32,6 +33,14 @@ const HeaderSearchBar = ({ className = "" }) => {
     typeof window !== "undefined" &&
     navigator.platform?.toUpperCase().indexOf("MAC") >= 0;
   const shortcutText = isMac ? "⌘ K" : "Ctrl + K";
+
+  useEscapeOverlay({
+    isOpen: Boolean(searchFocused),
+    onClose: () => {
+      setSearchFocused(false);
+      searchInputRef.current?.blur();
+    },
+  });
 
 
   // Compute all commands the current user is permitted to see, scoped by currentLevel
@@ -156,9 +165,6 @@ const HeaderSearchBar = ({ className = "" }) => {
       if (filteredCommands[selectedIndex]) {
         handleSelectCommand(filteredCommands[selectedIndex]);
       }
-    } else if (e.key === "Escape") {
-      setSearchFocused(false);
-      searchInputRef.current?.blur();
     }
   };
 

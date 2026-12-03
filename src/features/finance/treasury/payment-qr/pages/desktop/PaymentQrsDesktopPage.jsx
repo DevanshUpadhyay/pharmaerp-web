@@ -259,6 +259,7 @@ export const PaymentQrsDesktopPage = ({
         <div className="w-[220px] sm:w-[260px] lg:w-[300px] shrink-0">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={(e) => handleFilterChange?.("search", e.target.value)}
             placeholder="Search QR label, UPI ID, merchant..."

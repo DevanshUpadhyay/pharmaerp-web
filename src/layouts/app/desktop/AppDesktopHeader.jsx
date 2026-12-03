@@ -205,6 +205,9 @@ const getPageTitle = (pathname) => {
   if (pathname.startsWith("/operations/day-closings")) return "Day Closings";
   if (pathname.startsWith("/operations/business-days")) return "Business Days";
   if (pathname.startsWith("/finance/journal-vouchers")) return "Journal Vouchers";
+  if (pathname === "/finance/ledger/accounts" || pathname.startsWith("/finance/ledger/accounts/")) {
+    return "All Ledger Accounts";
+  }
   if (pathname.startsWith("/finance/ledger/")) {
     const segs = pathname.replace("/finance/ledger/", "").split("/").filter(Boolean);
     if (segs.length >= 5 && segs[3] === "accounts") return "Account Statement";

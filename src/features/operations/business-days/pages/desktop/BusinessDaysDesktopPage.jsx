@@ -270,6 +270,7 @@ export const BusinessDaysDesktopPage = ({
         <div className="w-[220px] sm:w-[260px] lg:w-[290px] shrink-0">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={(e) => handleSearchChange?.(e.target.value)}
             placeholder="Search date, session, or branch..."

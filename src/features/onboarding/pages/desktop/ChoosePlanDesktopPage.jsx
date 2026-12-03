@@ -27,6 +27,7 @@ import {
   AppSwitch,
   AppText,
 } from "@/components";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const comparisonRows = [
   {
@@ -325,12 +326,22 @@ const TrialDialog = ({
   onClose,
   onConfirm,
 }) => {
+  useEscapeOverlay({
+    isOpen: Boolean(open && plan),
+    enabled: !isLoading,
+    onClose,
+  });
+
   if (!open || !plan) return null;
 
   const trialDays = Number(plan.trialDays || 14);
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/45 px-4 backdrop-blur-[2px]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/45 px-4 backdrop-blur-[2px]"
+    >
       <AppCard
         variant="default"
         rounded="xl"

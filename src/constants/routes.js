@@ -81,8 +81,9 @@ export const ROUTES = {
   // Finance
   FINANCE: "/finance",
 
-  // Finance - Ledger (4-Tier Pyramid Hierarchy)
+  // Finance - Ledger (4-Tier Pyramid Hierarchy + General All-Accounts Directory)
   LEDGER: "/finance/ledger",
+  LEDGER_ACCOUNTS: "/finance/ledger/accounts",
   LEDGER_TYPE_GROUPS: (nature = ":nature") => `/finance/ledger/${nature}`,
   LEDGER_GROUP_ACCOUNTS: (nature = ":nature", groupId = ":groupId") =>
     `/finance/ledger/${nature}/groups/${groupId}`,

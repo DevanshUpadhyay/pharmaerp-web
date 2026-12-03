@@ -13,9 +13,13 @@ import {
   applyPyramidGroupAccountsRejected,
   applyLedgerPending,
   applyLedgerFulfilled,
+  applyAllAccountsPending,
+  applyAllAccountsFulfilled,
+  applyAllAccountsRejected,
   resetPyramidGroupsState,
   resetPyramidGroupAccountsState,
   resetLedgerEntriesState,
+  resetAllAccountsState,
 } from "../src/features/finance/ledger/store/ledgerPyramidState.js";
 import {
   selectPyramidTypes,
@@ -34,6 +38,10 @@ import {
   selectLedgerTotal,
   selectLedgerHasMore,
   selectLedgerSummary,
+  selectAllLedgerAccounts,
+  selectAllAccountsTotal,
+  selectAllAccountsHasMore,
+  selectAllAccountsSummary,
 } from "../src/features/finance/ledger/store/ledgerSelector.js";
 
 const run = () => {
@@ -256,6 +264,63 @@ const run = () => {
   assert.equal(selectLedgerHasMore(rootState), false);
   assert.equal(selectLedgerSummary(rootState), state.ledgerSummary);
 
+  // 6b. Flat All-Accounts Directory infinite scroll & deduplication
+  applyAllAccountsPending(state, { page: 1, limit: 10, append: false }, "req_all_1");
+  assert.equal(state.getAllAccountsStatus, "loading");
+  assert.equal(state.allAccountsIsLoadingMore, false);
+
+  applyAllAccountsFulfilled(
+    state,
+    {
+      accounts: [
+        { _id: "ax_1", accountName: "Axis Bank", accountNature: "ASSET", balance: 0, balanceType: "dr" },
+        { _id: "ca_1", accountName: "Cash Drawer", accountNature: "ASSET", balance: 1200, balanceType: "dr" },
+      ],
+      total: 3,
+      page: 1,
+      limit: 2,
+      summary: { totalAccounts: 3, activeAccounts: 3, totalDebit: 2200, totalCredit: 0, drCount: 3, crCount: 0, netBalance: 2200, netBalanceType: "dr" },
+    },
+    { page: 1, append: false },
+    "req_all_1",
+  );
+  assert.equal(state.allAccounts.length, 2);
+  assert.equal(state.allAccountsTotal, 3);
+  assert.equal(state.allAccountsHasMore, true);
+
+  applyAllAccountsPending(state, { page: 2, append: true }, "req_all_2");
+  assert.equal(state.allAccountsIsLoadingMore, true);
+  applyAllAccountsFulfilled(
+    state,
+    {
+      accounts: [
+        { _id: "ca_1", accountName: "Cash Drawer", accountNature: "ASSET", balance: 1200, balanceType: "dr" },
+        { _id: "sp_1", accountName: "Apollo Pharma Supplier", accountNature: "LIABILITY", balance: 1000, balanceType: "cr" },
+      ],
+      total: 3,
+      page: 2,
+      limit: 2,
+      summary: { totalAccounts: 3, activeAccounts: 3, totalDebit: 2200, totalCredit: 0, drCount: 2, crCount: 1, netBalance: 2200, netBalanceType: "dr" },
+    },
+    { page: 2, append: true },
+    "req_all_2",
+  );
+  assert.deepEqual(
+    state.allAccounts.map((a) => a._id),
+    ["ax_1", "ca_1", "sp_1"],
+  );
+  assert.equal(state.allAccountsIsLoadingMore, false);
+  assert.equal(state.allAccountsHasMore, false);
+  assert.equal(selectAllLedgerAccounts(rootState), state.allAccounts);
+  assert.equal(selectAllAccountsTotal(rootState), 3);
+  assert.equal(selectAllAccountsHasMore(rootState), false);
+  assert.equal(selectAllAccountsSummary(rootState), state.allAccountsSummary);
+
+  applyAllAccountsPending(state, { page: 1, append: false }, "req_all_err");
+  applyAllAccountsRejected(state, "Directory load error", { append: false }, "req_all_err");
+  assert.equal(state.getAllAccountsStatus, "error");
+  assert.equal(state.error, "Directory load error");
+
   // 7. Reset helpers
   resetPyramidGroupsState(state);
   assert.deepEqual(state.pyramidGroups, []);
@@ -265,6 +330,9 @@ const run = () => {
   resetLedgerEntriesState(state);
   assert.deepEqual(state.ledgerEntries, []);
   assert.equal(state.ledgerTotal, 0);
+  resetAllAccountsState(state);
+  assert.deepEqual(state.allAccounts, []);
+  assert.equal(state.allAccountsTotal, 0);
 
   console.log("testLedgerPyramidStore: ALL ASSERTIONS PASSED");
 };

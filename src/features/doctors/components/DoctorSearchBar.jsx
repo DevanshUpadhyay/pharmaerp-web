@@ -204,7 +204,11 @@ export const DoctorSearchBar = forwardRef(
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setIsOpen(false);
+        if (isOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsOpen(false);
+        }
         return;
       }
 

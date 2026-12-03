@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 
 const modalSizes = {
   sm: "max-w-md", // ~448px
@@ -60,20 +61,12 @@ export const UIModal = forwardRef(
       }
     }, [isOpen]);
 
-    // Esc key listener
-    useEffect(() => {
-      if (!isOpen || !closeOnEsc) return;
-
-      const handleKeyDown = (e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          onClose?.();
-        }
-      };
-
-      window.addEventListener("keydown", handleKeyDown);
-      return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [isOpen, closeOnEsc, onClose]);
+    // Register in shared LIFO Escape stack
+    useEscapeOverlay({
+      isOpen,
+      enabled: Boolean(closeOnEsc),
+      onClose: () => onClose?.(),
+    });
 
     const appliedSize = modalSizes[size] || modalSizes.md;
 

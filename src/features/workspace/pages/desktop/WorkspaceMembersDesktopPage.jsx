@@ -226,6 +226,7 @@ export default function WorkspaceMembersDesktopPage({
         <div className="flex-1 min-w-[220px] sm:min-w-[260px]">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={handleSearchChange}
             placeholder="Search member name, email or phone..."

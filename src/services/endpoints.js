@@ -243,6 +243,8 @@ export const ENDPOINTS = {
 
     RECALCULATE: "/finance/ledger/recalculate",
 
+    PYRAMID_ALL_ACCOUNTS: "/finance/ledger/pyramid/accounts",
+
     PYRAMID_TYPES: "/finance/ledger/pyramid/types",
 
     PYRAMID_TYPE_GROUPS: (nature) =>

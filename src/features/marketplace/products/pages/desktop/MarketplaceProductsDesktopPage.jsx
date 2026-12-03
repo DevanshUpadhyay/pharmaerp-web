@@ -489,6 +489,7 @@ const TableToolbar = ({
 
         <AppSearchInput
           name="search"
+          isTableSearch
           value={filters.search}
           onChange={handleSearchChange}
           placeholder="Search products by global name..."

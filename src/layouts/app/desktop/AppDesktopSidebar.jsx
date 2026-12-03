@@ -37,6 +37,7 @@ import {
   PIPELINE_STORAGE_KEYS,
 } from "@/contexts/NavigationPipelineContext";
 import { clearAllHeldBillsStorage } from "@/features/sales/services/holdBillStorage";
+import { DESKTOP_SIDEBAR_COLLAPSE_EVENT } from "@/utils/tableKeyboardNavigation";
 
 const SIDEBAR_EXPANDED_WIDTH = 240;
 const SIDEBAR_COLLAPSED_WIDTH = 68;
@@ -85,6 +86,35 @@ const AppDesktopSidebar = ({
       }
     };
   }, []);
+
+  useEffect(() => {
+    const handleAutoCollapse = () => {
+      if (collapsed || isLogoutDialogOpen || isCompanyDropdownOpen || isModeDialogOpen) {
+        return;
+      }
+      if (autoCloseTimerRef.current) {
+        clearTimeout(autoCloseTimerRef.current);
+        autoCloseTimerRef.current = null;
+      }
+      if (onCollapse) {
+        onCollapse();
+      } else if (onToggleCollapse) {
+        onToggleCollapse();
+      }
+    };
+
+    window.addEventListener(DESKTOP_SIDEBAR_COLLAPSE_EVENT, handleAutoCollapse);
+    return () => {
+      window.removeEventListener(DESKTOP_SIDEBAR_COLLAPSE_EVENT, handleAutoCollapse);
+    };
+  }, [
+    collapsed,
+    isLogoutDialogOpen,
+    isCompanyDropdownOpen,
+    isModeDialogOpen,
+    onCollapse,
+    onToggleCollapse,
+  ]);
 
   const handleMouseEnter = () => {
     if (autoCloseTimerRef.current) {
@@ -276,6 +306,8 @@ const AppDesktopSidebar = ({
       style={{ width: currentWidth }}
     >
       <aside
+        data-desktop-sidebar="true"
+        data-sidebar-collapsed={collapsed ? "true" : "false"}
         onClick={handleSidebarClick}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}

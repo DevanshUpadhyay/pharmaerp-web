@@ -293,6 +293,7 @@ const LedgerGroupsDesktopPage = () => {
         <div className="flex-1 min-w-[220px] sm:min-w-[260px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={`Search ${natureMeta.label.toLowerCase()} groups by name or code...`}

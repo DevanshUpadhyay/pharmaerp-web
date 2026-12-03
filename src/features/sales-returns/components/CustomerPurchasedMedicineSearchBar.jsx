@@ -99,7 +99,11 @@ export const CustomerPurchasedMedicineSearchBar = forwardRef(
           handleSelect(filteredMedicines[selectedIndex]);
         }
       } else if (e.key === "Escape") {
-        setIsOpen(false);
+        if (isOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsOpen(false);
+        }
       }
     };
 

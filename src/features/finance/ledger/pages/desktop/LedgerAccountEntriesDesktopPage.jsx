@@ -285,9 +285,12 @@ const LedgerAccountEntriesDesktopPage = () => {
   ]);
 
   const backTarget =
-    normalizedNature && groupId
+    location.state?.backTo ||
+    (normalizedNature && groupId && groupId !== "all"
       ? `${ROUTES.LEDGER}/${normalizedNature}/groups/${groupId}`
-      : ROUTES.LEDGER;
+      : normalizedNature
+        ? `${ROUTES.LEDGER}/${normalizedNature}`
+        : ROUTES.LEDGER);
 
   const hasFilters = Boolean(searchInput || searchQuery || startDate || endDate);
 
@@ -307,7 +310,11 @@ const LedgerAccountEntriesDesktopPage = () => {
           size="md"
           onClick={() => navigate(backTarget)}
           className="h-10 px-2.5 text-text-muted hover:text-text shrink-0"
-          title="Back to Group Accounts"
+          title={
+            location.state?.backTo === ROUTES.LEDGER_ACCOUNTS
+              ? "Back to All Accounts"
+              : "Back to Group Accounts"
+          }
         >
           <ArrowLeft className="size-4" />
         </UIButton>
@@ -315,6 +322,7 @@ const LedgerAccountEntriesDesktopPage = () => {
         <div className="flex-1 min-w-[220px] sm:min-w-[260px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search voucher # or narration..."

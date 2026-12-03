@@ -925,6 +925,7 @@ export const CustomersDesktopPage = ({
         <div className="w-[240px] sm:w-[280px] lg:w-[320px]">
           <UIInput
             type="text"
+            isTableSearch
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search customers by name, mobile, code, GSTIN..."

@@ -586,7 +586,10 @@ export const CreateSalesReturnDesktopPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-surface-alt/40 overflow-hidden select-none">
+    <div
+      data-custom-typing="true"
+      className="flex flex-col h-screen bg-surface-alt/40 overflow-hidden select-none"
+    >
       {/* ── TOP HEADER STRIP (POS Terminal Style) ── */}
       <header className="shrink-0 bg-surface border-b border-border px-5 py-2.5 shadow-2xs z-20 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">

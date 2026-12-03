@@ -48,6 +48,7 @@ const AppTableSearch = ({
   focusShortcut = true,
 
   autoFocus = false,
+  isTableSearch = true,
   dense = false,
 
   tooltip = "",
@@ -178,6 +179,7 @@ const AppTableSearch = ({
       disabled={disabled}
       loading={loading}
       autoFocus={autoFocus}
+      isTableSearch={isTableSearch}
       fullWidth
       size={dense ? "small" : size}
       variant={variant}

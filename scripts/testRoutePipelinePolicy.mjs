@@ -49,6 +49,7 @@ const SIDEBAR_CONTEXT_EXPECTATIONS = {
     "/finance/gst-ledger/gstr-3b",
     "/finance/reports",
     "/finance/ledger",
+    "/finance/ledger/accounts",
     "/finance/ledger/ASSET",
     "/finance/ledger/ASSET/groups/grp_1",
     "/finance/ledger/ASSET/groups/grp_1/accounts/acc_1",
@@ -67,6 +68,7 @@ const SIDEBAR_CONTEXT_EXPECTATIONS = {
     "/doctors",
     "/finance/treasury/bank-accounts",
     "/finance/ledger",
+    "/finance/ledger/accounts",
     "/finance/ledger/ASSET",
     "/finance/ledger/ASSET/groups/grp_1",
     "/finance/ledger/ASSET/groups/grp_1/accounts/acc_1",
@@ -365,6 +367,11 @@ const run = () => {
     { label: "Assets", to: "/finance/ledger/ASSET" },
     { label: "Group Accounts", to: "/finance/ledger/ASSET/groups/grp_1" },
     { label: "Ledger Statement", to: null },
+  ]);
+  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/accounts"), [
+    { label: "Finance", to: "/finance" },
+    { label: "General Ledger", to: "/finance/ledger" },
+    { label: "All Accounts", to: null },
   ]);
   assert.deepEqual(getHeaderBreadcrumbs("/finance/gst-ledger/gstr-1"), [
     { label: "Finance", to: "/finance" },

@@ -243,6 +243,7 @@ export const BranchesDesktopPage = ({
         <div className="flex-1 min-w-[200px] sm:min-w-[240px]">
           <UIInput
             type="text"
+            isTableSearch
             value={filters.search || ""}
             onChange={(e) => handleSearchChange?.(e.target.value)}
             placeholder="Search branch by name, code, manager, city..."

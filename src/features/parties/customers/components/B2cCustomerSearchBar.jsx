@@ -299,7 +299,11 @@ export const B2cCustomerSearchBar = forwardRef(
           };
           handleSelect(targetWalkIn);
         } else if (e.key === "Escape") {
-          setIsOpen(false);
+          if (isOpen) {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsOpen(false);
+          }
         }
         return;
       }
@@ -328,7 +332,11 @@ export const B2cCustomerSearchBar = forwardRef(
           }
         }
       } else if (e.key === "Escape") {
-        setIsOpen(false);
+        if (isOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsOpen(false);
+        }
       }
     };
 

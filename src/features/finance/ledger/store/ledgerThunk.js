@@ -79,3 +79,19 @@ export const getLedgerPyramidGroupAccounts = createAsyncThunk(
     }
   },
 );
+
+// Flat Directory: Get All Ledger Accounts With Live Balances
+export const getAllLedgerAccounts = createAsyncThunk(
+  "ledger/getAllPyramidAccounts",
+  async (params = {}, { rejectWithValue }) => {
+    try {
+      const queryParams = { ...params };
+      delete queryParams.append;
+      const response = await ledgerService.getAllPyramidAccounts(queryParams);
+
+      return response.data?.data;
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);

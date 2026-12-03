@@ -28,6 +28,12 @@ const ledgerService = {
       params,
     });
   },
+
+  getAllPyramidAccounts(params = {}) {
+    return apiClient.get(ENDPOINTS.LEDGER.PYRAMID_ALL_ACCOUNTS, {
+      params,
+    });
+  },
 };
 
 export default ledgerService;

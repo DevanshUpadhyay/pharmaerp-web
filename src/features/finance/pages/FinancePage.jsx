@@ -58,6 +58,14 @@ const FinancePage = () => {
         path: ROUTES.LEDGER,
       },
       {
+        id: "allLedgerAccounts",
+        title: "All Ledger Accounts Directory",
+        description:
+          "Search any account by name, code, or group across all accounting natures with live balances",
+        colorVariant: "info",
+        path: ROUTES.LEDGER_ACCOUNTS,
+      },
+      {
         id: "financialPeriods",
         title: "Financial Periods",
         description: "Define and manage your financial periods",

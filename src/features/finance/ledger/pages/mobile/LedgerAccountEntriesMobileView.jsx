@@ -148,9 +148,12 @@ const LedgerAccountEntriesMobileView = () => {
   const isLoading = getLedgerStatus === API_STATUS.LOADING;
   const isRecalculating = recalculateLedgerStatus === API_STATUS.LOADING;
   const backTarget =
-    normalizedNature && groupId
+    location.state?.backTo ||
+    (normalizedNature && groupId && groupId !== "all"
       ? `${ROUTES.LEDGER}/${normalizedNature}/groups/${groupId}`
-      : ROUTES.LEDGER;
+      : normalizedNature
+        ? `${ROUTES.LEDGER}/${normalizedNature}`
+        : ROUTES.LEDGER);
 
   return (
     <div className="p-3 pb-6 space-y-3 bg-bg min-h-full">

@@ -34,6 +34,15 @@ export const selectPyramidAccountsSummary = (state) => state.ledger.pyramidAccou
 export const selectGetPyramidGroupAccountsStatus = (state) =>
   state.ledger.getPyramidGroupAccountsStatus;
 
+export const selectAllLedgerAccounts = (state) => state.ledger.allAccounts;
+export const selectAllAccountsTotal = (state) => state.ledger.allAccountsTotal;
+export const selectAllAccountsPage = (state) => state.ledger.allAccountsPage;
+export const selectAllAccountsHasMore = (state) => state.ledger.allAccountsHasMore;
+export const selectAllAccountsIsLoadingMore = (state) =>
+  state.ledger.allAccountsIsLoadingMore;
+export const selectAllAccountsSummary = (state) => state.ledger.allAccountsSummary;
+export const selectGetAllAccountsStatus = (state) => state.ledger.getAllAccountsStatus;
+
 export const selectLedgerStatus = (state) => state.ledger.status;
 export const selectLedgerError = (state) => state.ledger.error;
 export const selectLedgerMessage = (state) => state.ledger.message;

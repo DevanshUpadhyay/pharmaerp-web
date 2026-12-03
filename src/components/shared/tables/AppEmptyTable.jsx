@@ -173,7 +173,7 @@ const AppEmptyTable = ({
 
   if (asTableRow) {
     return (
-      <tr>
+      <tr data-table-empty-row="true">
         <td colSpan={colSpan || 1000}>{content}</td>
       </tr>
     );

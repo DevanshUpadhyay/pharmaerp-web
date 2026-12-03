@@ -314,6 +314,24 @@ export const MARG_SHORTCUTS = [
       "4-tier General Ledger pyramid covering Account Types, Groups, Balances, and Statements",
   },
   {
+    id: "nav-all-ledger-accounts",
+    keyCombo: "Alt+KeyA",
+    displayKeys: ["Alt", "A"],
+    label: "All Ledger Accounts Directory",
+    path: ROUTES.LEDGER_ACCOUNTS,
+    icon: FileText,
+    category: SHORTCUT_CATEGORIES.ACCOUNTS,
+    permissions: [
+      "ledger:view",
+      "account:view",
+      "account-group:view",
+      "account-balance:view",
+    ],
+    margLegacy: "Flat Ledger List (Search Any Account)",
+    description:
+      "Search any ledger account across all natures and groups with live Dr/Cr balances",
+  },
+  {
     id: "nav-journal-vouchers",
     keyCombo: "Alt+KeyJ",
     displayKeys: ["Alt", "J"],

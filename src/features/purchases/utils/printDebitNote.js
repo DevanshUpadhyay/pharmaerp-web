@@ -112,6 +112,12 @@ export const printPurchaseReturnDebitNote = (
       computedTaxable += lineTaxable;
       computedGst += lineTax;
 
+      const discTags = [
+        Number(item.schemeDiscountPct || 0) > 0 ? `Sch ${Number(item.schemeDiscountPct)}%` : null,
+        Number(item.discountPct || 0) > 0 ? `Disc ${Number(item.discountPct)}%` : null,
+        Number(item.conditionDiscountPct || 0) > 0 ? `Cond ${Number(item.conditionDiscountPct)}%` : null,
+      ].filter(Boolean);
+
       return `
         <tr>
           <td style="padding: 6px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
@@ -123,6 +129,7 @@ export const printPurchaseReturnDebitNote = (
           <td style="padding: 6px; border: 1px solid #ddd; text-align: center;">${item.expiry || "-"}</td>
           <td style="padding: 6px; border: 1px solid #ddd; text-align: center; font-weight: bold;">${qty}</td>
           <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-family: monospace;">₹${rate.toFixed(2)}</td>
+          <td style="padding: 6px; border: 1px solid #ddd; text-align: center; font-size: 10.5px;">${discTags.length > 0 ? discTags.join(" · ") : "—"}</td>
           <td style="padding: 6px; border: 1px solid #ddd; text-align: right;">${gstPct}%</td>
           <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-weight: bold; font-family: monospace;">₹${lineTotal.toFixed(2)}</td>
         </tr>
@@ -229,6 +236,7 @@ export const printPurchaseReturnDebitNote = (
               <th style="text-align: center;">Expiry</th>
               <th style="width: 50px; text-align: center;">Qty</th>
               <th style="width: 80px; text-align: right;">Purchase Rate</th>
+              <th style="width: 120px; text-align: center;">Discounts</th>
               <th style="width: 50px; text-align: right;">GST %</th>
               <th style="width: 90px; text-align: right;">Amount</th>
             </tr>

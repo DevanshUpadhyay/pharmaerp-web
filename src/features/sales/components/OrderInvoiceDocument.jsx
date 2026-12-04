@@ -160,31 +160,67 @@ export const OrderInvoiceDocument = ({
       const unitRate = safeNum(item.price || item.rate || item.unitPrice, mrp);
       const grossTotal = isB2B ? unitRate * qty : mrp * qty;
 
-      // Discount calculation
-      let itemDisc = safeNum(item.disc || item.discount || item.itemDiscount, 0);
-      let discAmount = 0;
-      if (isB2B) {
-        discAmount = (grossTotal * itemDisc) / 100;
-      } else {
-        if (itemDisc > 0 && itemDisc <= 100 && !item.discAmount) {
-          discAmount = (grossTotal * itemDisc) / 100;
-        } else if (item.discAmount) {
-          discAmount = safeNum(item.discAmount);
-        }
-      }
+      // Discount calculation (supports Scheme %, Trade Disc %, Condition Disc % & flat discount)
+      const schemePct = safeNum(
+        item.schemeDiscountPct ??
+          item.schemeDiscountPercent ??
+          item.schemePercent ??
+          item.saleScheme ??
+          item.schPct,
+        0
+      );
+      const itemDisc = safeNum(
+        item.discountPct ??
+          item.discPct ??
+          item.disc ??
+          item.discount ??
+          item.discountPercent ??
+          item.itemDiscount,
+        0
+      );
+      const condPct = safeNum(item.conditionDiscountPct ?? item.condPct, 0);
 
-      // Add scheme discount if present (B2B)
-      const schemePct = isB2B ? safeNum(item.schemeDiscountPercent || item.schemePercent || item.saleScheme, 0) : 0;
       let schemeDiscAmount = 0;
-      if (schemePct > 0) {
-        schemeDiscAmount = safeNum(item.schemeDiscountAmount, (Math.max(0, grossTotal - discAmount) * schemePct) / 100);
-        discAmount += schemeDiscAmount;
+      let otherDiscAmount = 0;
+
+      if (schemePct > 0 || (isB2B && itemDisc > 0) || condPct > 0) {
+        schemeDiscAmount = safeNum(
+          item.schemeDiscountAmount,
+          (grossTotal * Math.min(100, Math.max(0, schemePct))) / 100
+        );
+        const afterScheme = Math.max(0, grossTotal - schemeDiscAmount);
+        const tradeAmt = (afterScheme * Math.min(100, Math.max(0, itemDisc))) / 100;
+        const afterTrade = Math.max(0, afterScheme - tradeAmt);
+        const condAmt = (afterTrade * Math.min(100, Math.max(0, condPct))) / 100;
+        otherDiscAmount = tradeAmt + condAmt;
+      } else if (itemDisc > 0 && itemDisc <= 100 && !item.discAmount) {
+        otherDiscAmount = (grossTotal * itemDisc) / 100;
+      } else if (item.discAmount) {
+        otherDiscAmount = safeNum(item.discAmount);
       }
 
-      const netTaxable = Math.max(0, grossTotal - discAmount);
-      const gstPct = safeNum(item.gst || item.gstRate || item.taxRate, 5);
-      const gstAmt = (netTaxable * gstPct) / 100;
-      const finalAmt = isB2B ? netTaxable + gstAmt : grossTotal - discAmount;
+      const discAmount = schemeDiscAmount + otherDiscAmount;
+      const netTaxable =
+        item.taxableAmount !== undefined && item.taxableAmount !== null
+          ? safeNum(item.taxableAmount)
+          : Math.max(0, grossTotal - discAmount);
+      const effectiveDiscAmount =
+        item.taxableAmount !== undefined && item.taxableAmount !== null && grossTotal > netTaxable && discAmount === 0
+          ? Math.max(0, grossTotal - netTaxable)
+          : discAmount;
+      const gstPct = safeNum(item.gst || item.gstRate || item.gstPct || item.taxRate, 5);
+      const gstAmt =
+        item.totalGst !== undefined && item.totalGst !== null
+          ? safeNum(item.totalGst)
+          : (netTaxable * gstPct) / 100;
+      const finalAmt =
+        item.totalAmount !== undefined && item.totalAmount !== null
+          ? safeNum(item.totalAmount)
+          : item.total !== undefined && item.total !== null
+          ? safeNum(item.total)
+          : isB2B
+          ? netTaxable + gstAmt
+          : grossTotal - effectiveDiscAmount;
 
       return {
         sr: index + 1,
@@ -192,11 +228,13 @@ export const OrderInvoiceDocument = ({
         hsn: item.hsn || item.hsnCode || "30049074",
         batch: item.batch || item.batchNo || "I404626",
         expiry: formatExpiry(item.expiry || item.expDate || item.expiryDate),
-        mrp,
+        mrp: isB2B ? unitRate : mrp,
         qty,
         totalAmt: grossTotal,
-        discount: discAmount,
+        discount: effectiveDiscAmount,
         schemePct,
+        tradeDiscPct: itemDisc,
+        condPct,
         schemeDiscAmount,
         taxableAmt: netTaxable,
         gstPct,
@@ -433,7 +471,17 @@ export const OrderInvoiceDocument = ({
                       <span>{it.name}</span>
                       {it.schemePct > 0 && (
                         <span className="text-[7.5px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded border border-emerald-300 print:border-slate-300">
-                          Scheme {it.schemePct}%
+                          Sch {it.schemePct}%
+                        </span>
+                      )}
+                      {it.tradeDiscPct > 0 && (
+                        <span className="text-[7.5px] font-bold text-sky-700 bg-sky-50 px-1 py-0.2 rounded border border-sky-300 print:border-slate-300">
+                          Disc {it.tradeDiscPct}%
+                        </span>
+                      )}
+                      {it.condPct > 0 && (
+                        <span className="text-[7.5px] font-bold text-amber-700 bg-amber-50 px-1 py-0.2 rounded border border-amber-300 print:border-slate-300">
+                          Cond {it.condPct}%
                         </span>
                       )}
                     </div>
@@ -457,7 +505,18 @@ export const OrderInvoiceDocument = ({
                     {it.totalAmt.toFixed(2)}
                   </td>
                   <td className="py-1.5 px-2 border-r border-slate-200 text-right font-mono tabular-nums text-emerald-700 font-medium">
-                    {it.discount > 0 ? it.discount.toFixed(2) : "0.00"}
+                    <div>{it.discount > 0 ? it.discount.toFixed(2) : "0.00"}</div>
+                    {(it.schemePct > 0 || it.tradeDiscPct > 0 || it.condPct > 0) && (
+                      <div className="text-[7.5px] text-slate-500 leading-tight">
+                        {[
+                          it.schemePct > 0 ? `S:${it.schemePct}%` : null,
+                          it.tradeDiscPct > 0 ? `D:${it.tradeDiscPct}%` : null,
+                          it.condPct > 0 ? `C:${it.condPct}%` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                      </div>
+                    )}
                   </td>
                   <td className="py-1.5 px-2 border-r border-slate-200 text-right font-mono tabular-nums font-medium text-slate-800">
                     {it.taxableAmt.toFixed(2)}

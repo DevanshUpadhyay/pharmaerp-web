@@ -368,7 +368,8 @@ export const CreatePurchaseReturnMobilePage = () => {
       const item = { ...copy[index] };
       if (field === "returnQty") {
         const parsed = parseInt(value, 10);
-        item.returnQty = isNaN(parsed) ? 1 : Math.max(1, parsed);
+        const maxQty = Number(item.maxReturnable || item.availableQty || 999999);
+        item.returnQty = isNaN(parsed) ? 1 : Math.min(maxQty, Math.max(1, parsed));
       } else if (field === "rate") {
         item.rate = Math.max(0, parseFloat(value) || 0);
       } else if (field === "schemeDiscountPct") {
@@ -690,9 +691,33 @@ export const CreatePurchaseReturnMobilePage = () => {
 
         <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
           <div>
-            <div className="text-text-muted text-[10.5px]">Return Qty</div>
-            <div className="font-mono font-bold text-text tabular-nums">
-              {item.returnQty}
+            <div className="text-text-muted text-[10.5px] mb-0.5">Return Qty</div>
+            <div className="inline-flex items-center gap-0.5 bg-surface-alt rounded-lg border border-border p-0.5">
+              <button
+                type="button"
+                onClick={() => handleUpdateItem(originalIdx, "returnQty", (Number(item.returnQty) || 1) - 1)}
+                disabled={(Number(item.returnQty) || 1) <= 1}
+                className="size-6 rounded flex items-center justify-center hover:bg-surface-hover text-text-muted disabled:opacity-30"
+              >
+                <Minus className="size-3" />
+              </button>
+              <input
+                type="number"
+                min="1"
+                max={Number(item.maxReturnable || item.availableQty || 999999)}
+                value={item.returnQty}
+                onChange={(e) => handleUpdateItem(originalIdx, "returnQty", e.target.value)}
+                aria-label="Return Quantity"
+                className="w-9 text-center bg-transparent border-0 font-mono font-bold text-xs text-text outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => handleUpdateItem(originalIdx, "returnQty", (Number(item.returnQty) || 1) + 1)}
+                disabled={(Number(item.returnQty) || 1) >= Number(item.maxReturnable || item.availableQty || 999999)}
+                className="size-6 rounded flex items-center justify-center hover:bg-surface-hover text-text-muted disabled:opacity-30"
+              >
+                <Plus className="size-3" />
+              </button>
             </div>
           </div>
 

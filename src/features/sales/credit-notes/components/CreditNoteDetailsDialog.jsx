@@ -1,43 +1,46 @@
 // src/features/sales/credit-notes/components/CreditNoteDetailsDialog.jsx
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Receipt,
-  RotateCcw,
   Calendar,
-  User,
-  Phone,
-  Building2,
-  FileText,
   Printer,
   CheckCircle2,
   Clock,
   XCircle,
   AlertCircle,
-  X,
-  ArrowRight,
   ArrowUpRight,
-  ShieldCheck,
   Copy,
   Check,
   RefreshCw,
-  Hash,
-  Package,
-  Layers,
-  Percent,
 } from "lucide-react";
 import {
   UIModal,
+  UIModalHeader,
+  UIModalTitle,
+  UIModalDescription,
+  UIModalBody,
+  UIModalFooter,
   UIButton,
   UIBadge,
   UIInput,
+  UITable,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import creditNoteService from "../services/creditNoteService";
+import {
+  printCreditNoteSlip,
+  extractCreditNoteItemDiscounts,
+} from "../utils/printCreditNoteSlip";
 
 const formatCurrency = (val) => {
-  if (val === undefined || val === null || isNaN(Number(val))) return "0.00";
+  if (val === undefined || val === null || Number.isNaN(Number(val))) return "0.00";
   return Number(val).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -66,10 +69,15 @@ const formatTime = (val) => {
   });
 };
 
+const cleanBatchNo = (val) =>
+  String(val || "")
+    .replace(/\s*\[(EXPIRED|BROKEN|SCRAP|FRESH_RETURN|IN|INCOMING)\]/gi, "")
+    .trim();
+
 const getStatusBadge = (status, isApproved = false) => {
   if (status === "APPROVED" || (isApproved && status === "ACTIVE")) {
     return (
-      <UIBadge variant="soft" color="success" className="font-semibold text-xs flex items-center gap-1">
+      <UIBadge variant="soft" color="success" size="xs" className="font-semibold inline-flex items-center gap-1">
         <CheckCircle2 className="size-3" /> Approved
       </UIBadge>
     );
@@ -77,38 +85,32 @@ const getStatusBadge = (status, isApproved = false) => {
   switch (status) {
     case "ACTIVE":
       return (
-        <UIBadge variant="soft" color="success" className="font-semibold text-xs flex items-center gap-1">
+        <UIBadge variant="soft" color="success" size="xs" className="font-semibold inline-flex items-center gap-1">
           <CheckCircle2 className="size-3" /> Active
-        </UIBadge>
-      );
-    case "APPROVED":
-      return (
-        <UIBadge variant="soft" color="success" className="font-semibold text-xs flex items-center gap-1">
-          <CheckCircle2 className="size-3" /> Approved
         </UIBadge>
       );
     case "PARTIALLY_REDEEMED":
       return (
-        <UIBadge variant="soft" color="warning" className="font-semibold text-xs flex items-center gap-1">
+        <UIBadge variant="soft" color="warning" size="xs" className="font-semibold inline-flex items-center gap-1">
           <Clock className="size-3" /> Partially Used
         </UIBadge>
       );
     case "FULLY_REDEEMED":
       return (
-        <UIBadge variant="soft" color="info" className="font-semibold text-xs flex items-center gap-1">
+        <UIBadge variant="soft" color="info" size="xs" className="font-semibold inline-flex items-center gap-1">
           <CheckCircle2 className="size-3" /> Fully Redeemed
         </UIBadge>
       );
     case "CANCELLED":
       return (
-        <UIBadge variant="soft" color="error" className="font-semibold text-xs flex items-center gap-1">
+        <UIBadge variant="soft" color="error" size="xs" className="font-semibold inline-flex items-center gap-1">
           <XCircle className="size-3" /> Cancelled
         </UIBadge>
       );
     default:
       return (
-        <UIBadge variant="soft" color="neutral" className="font-semibold text-xs">
-          {status || "UNKNOWN"}
+        <UIBadge variant="soft" color="neutral" size="xs" className="font-semibold">
+          {status || "ACTIVE"}
         </UIBadge>
       );
   }
@@ -126,8 +128,7 @@ export const CreditNoteDetailsDialog = ({
   const navigate = useNavigate();
   const resolvedId = creditNoteId || creditNote?._id || creditNote?.id;
 
-  const [activeItem, setActiveItem] = useState(creditNote || null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [fetchedItem, setFetchedItem] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -136,42 +137,83 @@ export const CreditNoteDetailsDialog = ({
   const [cancelReason, setCancelReason] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
 
-  const fetchFullDetails = useCallback(async () => {
-    if (!resolvedId || !isVisible) return;
-    setIsLoading(true);
-    setFeedback(null);
-    try {
-      const res = await creditNoteService.getCreditNoteById(resolvedId);
-      const data = res?.data?.data || res?.data;
-      if (data) {
-        setActiveItem(data);
-      }
-    } catch (err) {
-      console.error("Failed to load credit note details:", err);
-      // If we already have initial creditNote prop, keep it
-      if (!activeItem && creditNote) {
-        setActiveItem(creditNote);
-      }
-      setFeedback({
-        type: "error",
-        message: err.response?.data?.message || "Failed to load complete details.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [resolvedId, isVisible]);
-
   useEffect(() => {
-    if (isVisible) {
-      if (creditNote) setActiveItem(creditNote);
-      fetchFullDetails();
-    } else {
-      setActiveItem(null);
-      setFeedback(null);
-      setIsCancelConfirmOpen(false);
-      setCancelReason("");
-    }
+    if (!isVisible || !resolvedId) return;
+
+    let cancelled = false;
+    creditNoteService
+      .getCreditNoteById(resolvedId)
+      .then((res) => {
+        if (cancelled) return;
+        const data = res?.data?.data || res?.data;
+        if (data) setFetchedItem(data);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("Failed to load credit note details:", err);
+        setFeedback({
+          type: "error",
+          message: err.response?.data?.message || "Failed to load complete details.",
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [isVisible, resolvedId]);
+
+  const handleClose = () => {
+    setFeedback(null);
+    setIsCancelConfirmOpen(false);
+    setCancelReason("");
+    onClose?.();
+  };
+
+  if (!isVisible) return null;
+
+  const item =
+    (fetchedItem && String(fetchedItem._id || fetchedItem.id) === String(resolvedId)
+      ? fetchedItem
+      : creditNote) || {};
+  const noteNo = item.creditNoteNo || "Credit Note";
+  const status = item.status || "ACTIVE";
+  const issueTimestamp = item.issueDate || item.date || item.createdAt;
+
+  const totalAmount = Number(item.totalAmount || 0);
+  const redeemedAmount = Number(item.redeemedAmount || 0);
+  const balanceAmount = Number(item.balanceAmount || 0);
+  const isCancelled = status === "CANCELLED";
+  const canCancel =
+    (status === "ACTIVE" || status === "APPROVED" || status === "PARTIALLY_REDEEMED") &&
+    redeemedAmount === 0 &&
+    !isCancelled;
+
+  const isSupplier =
+    item.partyType === "SUPPLIER" ||
+    Boolean(item.supplierId) ||
+    item.source === "PURCHASE_RETURN";
+  const customer = item.customerId;
+  const partyName = isSupplier
+    ? item.supplierId?.businessName || item.supplierName || "Supplier"
+    : (typeof customer === "object" ? customer?.name : null) ||
+      item.customerName ||
+      "Walk-in Retail Customer";
+  const partyPhone = isSupplier
+    ? item.supplierId?.mobile || item.supplierPhone || item.supplierId?.phone || ""
+    : (typeof customer === "object" ? customer?.mobile || customer?.phone : null) ||
+      item.customerPhone ||
+      "";
+  const partyGst = isSupplier
+    ? item.supplierId?.gstNumber || item.supplierGst || ""
+    : (typeof customer === "object" ? customer?.gstNumber || customer?.gst : null) ||
+      item.customerGst ||
+      "";
+
+  const branch = item.branchId;
+  const branchName = typeof branch === "object" ? branch?.name : "Main Branch";
+
+  const redemptions = Array.isArray(item.redemptions) ? item.redemptions : [];
+  const items = Array.isArray(item.items) ? item.items : [];
 
   const handleCopyCode = (code) => {
     if (!code) return;
@@ -181,7 +223,7 @@ export const CreditNoteDetailsDialog = ({
   };
 
   const handlePrint = () => {
-    window.print();
+    printCreditNoteSlip(item);
   };
 
   const handleConfirmCancel = async () => {
@@ -192,11 +234,11 @@ export const CreditNoteDetailsDialog = ({
       const res = await creditNoteService.cancelCreditNote(resolvedId, cancelReason.trim());
       const updated = res?.data?.data || res?.data;
       if (updated) {
-        setActiveItem(updated);
+        setFetchedItem(updated);
       }
       setFeedback({
         type: "success",
-        message: "Credit note has been successfully cancelled and reversed.",
+        message: "Credit note has been cancelled and reversed.",
       });
       setIsCancelConfirmOpen(false);
       setCancelReason("");
@@ -214,458 +256,324 @@ export const CreditNoteDetailsDialog = ({
     }
   };
 
-  if (!isVisible) return null;
-
-  const item = activeItem || {};
-  const noteNo = item.creditNoteNo || "Credit Note";
-  const status = item.status || "ACTIVE";
-  const issueTimestamp = item.issueDate || item.date || item.createdAt;
-
-  const totalAmount = Number(item.totalAmount || 0);
-  const redeemedAmount = Number(item.redeemedAmount || 0);
-  const balanceAmount = Number(item.balanceAmount || 0);
-  const isFullyRedeemed = status === "FULLY_REDEEMED";
-  const isCancelled = status === "CANCELLED";
-  const canCancel =
-    (status === "ACTIVE" || status === "APPROVED" || status === "PARTIALLY_REDEEMED") &&
-    redeemedAmount === 0 &&
-    !isCancelled;
-
-  const isSupplier = item.partyType === "SUPPLIER" || Boolean(item.supplierId) || item.source === "PURCHASE_RETURN";
-  const customer = item.customerId;
-  const customerName = isSupplier
-    ? (item.supplierId?.businessName || item.supplierName || "Supplier")
-    : (typeof customer === "object" ? customer?.name : (item.customerName || "Walk-in Retail Customer"));
-  const customerPhone = isSupplier
-    ? (item.supplierId?.mobile || item.supplierPhone || item.supplierId?.phone || "—")
-    : (typeof customer === "object" ? (customer?.mobile || customer?.phone) : (item.customerPhone || "—"));
-  const customerCode = isSupplier
-    ? (item.supplierId?.supplierCode || item.supplierId?.code || "—")
-    : (typeof customer === "object" ? (customer?.customerCode || customer?.code) : "—");
-  const customerGst = isSupplier
-    ? (item.supplierId?.gstNumber || item.supplierGst || "—")
-    : (typeof customer === "object" ? (customer?.gstNumber || customer?.gst) : (item.customerGst || "—"));
-
-  const branch = item.branchId;
-  const branchName = typeof branch === "object" ? branch?.name : "Main Branch";
-
-  const redemptions = Array.isArray(item.redemptions) ? item.redemptions : [];
-  const items = Array.isArray(item.items) ? item.items : [];
-
   return (
     <UIModal
       isOpen={isVisible}
-      onClose={isCancelling ? undefined : onClose}
+      onClose={isCancelling ? undefined : handleClose}
       closeOnBackdrop={!isCancelling}
       closeOnEsc={!isCancelling}
       showCloseButton={!isCancelling}
       size="xl"
     >
-      <div className="p-5 sm:p-6 font-sans space-y-5 max-h-[88vh] overflow-y-auto">
-        {/* ── 1. Header ───────────────────────────────────────────── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="size-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-              <Receipt className="size-5.5 stroke-[2]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-bold tracking-tight font-mono text-text">
-                  {noteNo}
-                </h2>
-                {getStatusBadge(status, item.isApproved)}
-                {item.isApproved && status !== "APPROVED" && (
-                  <UIBadge variant="soft" color="success" className="font-semibold text-xs flex items-center gap-1">
-                    <ShieldCheck className="size-3" /> Approved
-                  </UIBadge>
-                )}
-                {item.billingMode && (
-                  <UIBadge variant="soft" color="neutral" className="font-semibold text-xs">
-                    {item.billingMode}
-                  </UIBadge>
-                )}
-              </div>
-              <div className="flex items-center gap-3 text-xs text-text-muted mt-1">
-                <button
-                  type="button"
-                  onClick={() => handleCopyCode(noteNo)}
-                  className="text-text-muted hover:text-text transition-colors flex items-center gap-1 text-[11px] font-medium"
-                  title="Copy Credit Note Number"
-                >
-                  {copiedCode ? (
-                    <Check className="size-3 text-emerald-600" />
-                  ) : (
-                    <Copy className="size-3" />
-                  )}
-                  <span>{copiedCode ? "Copied" : "Copy Number"}</span>
-                </button>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  <Calendar className="size-3" />
-                  {formatDate(issueTimestamp)} at {formatTime(issueTimestamp)}
-                </span>
-              </div>
-            </div>
+      {/* ── 1. Compact Header ── */}
+      <UIModalHeader className="px-5 pt-4 pb-3 border-b border-border">
+        <div className="flex items-start gap-3">
+          <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+            <Receipt className="size-4.5" />
           </div>
-
-          <div className="flex items-center gap-2">
-            <UIButton
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handlePrint}
-              startIcon={<Printer className="size-3.5" />}
-              className="text-xs h-9 px-3"
-            >
-              Print Slip
-            </UIButton>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <UIModalTitle className="text-base sm:text-lg font-extrabold font-mono text-text tracking-tight">
+                {noteNo}
+              </UIModalTitle>
+              {getStatusBadge(status, item.isApproved)}
+              {item.billingMode && (
+                <UIBadge variant="soft" color="neutral" size="xs" className="font-semibold">
+                  {item.billingMode}
+                </UIBadge>
+              )}
+            </div>
+            <UIModalDescription className="text-xs text-text-muted flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => handleCopyCode(noteNo)}
+                className="inline-flex items-center gap-1 hover:text-text transition-colors cursor-pointer"
+              >
+                {copiedCode ? (
+                  <Check className="size-3 text-emerald-600" />
+                ) : (
+                  <Copy className="size-3" />
+                )}
+                <span>{copiedCode ? "Copied" : "Copy"}</span>
+              </button>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="size-3" />
+                {formatDate(issueTimestamp)}
+                {formatTime(issueTimestamp) ? ` ${formatTime(issueTimestamp)}` : ""}
+              </span>
+              {item.approvedByName && (
+                <>
+                  <span>·</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                    Approved by {item.approvedByName}
+                  </span>
+                </>
+              )}
+            </UIModalDescription>
           </div>
         </div>
+      </UIModalHeader>
 
-        {/* ── 2. Feedback Alert ─────────────────────────────────────────── */}
+      {/* ── 2. Clean Unboxy Body ── */}
+      <UIModalBody className="px-5 py-3.5 space-y-3.5 max-h-[72vh] overflow-y-auto">
         {feedback && (
           <div
             className={cn(
-              "flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold animate-in fade-in",
+              "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium",
               feedback.type === "success"
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-                : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                : "bg-rose-500/10 text-rose-700 dark:text-rose-300"
             )}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="size-4 shrink-0" />
             ) : (
-              <AlertCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <AlertCircle className="size-4 shrink-0" />
             )}
             <span>{feedback.message}</span>
           </div>
         )}
 
-        {/* ── 3. Cancellation Details Banner ────────────────────────────── */}
         {isCancelled && (
-          <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/5 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-3">
-            <XCircle className="size-4.5 text-rose-600 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <span className="font-bold block">Credit Note Cancelled</span>
-              <p className="text-[11.5px] opacity-90">
-                Reason: <span className="font-medium italic">{item.cancelReason || "No reason specified"}</span>
-              </p>
-              {item.cancelledAt && (
-                <p className="text-[10.5px] opacity-75">
-                  Cancelled on {formatDate(item.cancelledAt)} at {formatTime(item.cancelledAt)}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ── Approved Authorization Banner ────────────────────────────── */}
-        {item.isApproved && (
-          <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-3">
-            <ShieldCheck className="size-4.5 text-emerald-600 shrink-0 mt-0.5" />
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold">Credit Note Approved & Verified</span>
-                {item.approvedAt && (
-                  <span className="text-[11px] opacity-80 font-normal">
-                    • {formatDate(item.approvedAt)} at {formatTime(item.approvedAt)}
-                  </span>
-                )}
-              </div>
-              {item.approvedByName && (
-                <p className="text-[11px] opacity-90">
-                  Approved by: <span className="font-semibold">{item.approvedByName}</span>
-                </p>
-              )}
-              {item.approvalNote && (
-                <p className="text-[11.5px] mt-1 pt-1 border-t border-emerald-500/20 italic">
-                  &ldquo;{item.approvalNote}&rdquo;
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ── 4. Key Metrics 4-Card Grid ─────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {/* Total Issued Value */}
-          <div className="p-3.5 rounded-xl border border-border bg-surface-alt/40 shadow-2xs">
-            <span className="text-[11px] font-medium text-text-muted block">
-              Total Credit Note Value
+          <div className="px-3 py-2 rounded-lg bg-rose-500/10 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+            <span>
+              <strong>Cancelled:</strong> {item.cancelReason || "No reason specified"}
             </span>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-text mt-1 tabular-nums">
+            {item.cancelledAt && (
+              <span className="font-mono text-[11px] opacity-80 shrink-0">
+                {formatDate(item.cancelledAt)}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Flat Financial Strip (No 4 stacked boxes) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-3.5 py-2.5 rounded-lg bg-surface-alt/50">
+          <div>
+            <span className="text-[11px] text-text-muted block">Total Value</span>
+            <span className="text-base font-bold font-mono text-text tabular-nums">
               ₹{formatCurrency(totalAmount)}
-            </div>
-            <span className="text-[10px] text-text-muted mt-0.5 block">
-              Credited from return/adjustment
             </span>
           </div>
-
-          {/* Redeemed Amount */}
-          <div className="p-3.5 rounded-xl border border-blue-500/20 bg-blue-500/5 shadow-2xs">
-            <span className="text-[11px] font-medium text-blue-700 dark:text-blue-300 block">
-              Redeemed in Invoices
-            </span>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-blue-700 dark:text-blue-300 mt-1 tabular-nums">
+          <div>
+            <span className="text-[11px] text-text-muted block">Redeemed</span>
+            <span className="text-base font-bold font-mono text-blue-700 dark:text-blue-300 tabular-nums">
               ₹{formatCurrency(redeemedAmount)}
-            </div>
-            <span className="text-[10px] text-blue-600/80 dark:text-blue-400 mt-0.5 block">
-              {totalAmount > 0
-                ? `${Math.round((redeemedAmount / totalAmount) * 100)}% utilized`
-                : "No redemptions"}
             </span>
           </div>
-
-          {/* Available Balance */}
-          <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 shadow-2xs">
-            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 block">
-              Usable Balance
-            </span>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums">
+          <div>
+            <span className="text-[11px] text-text-muted block">Usable Balance</span>
+            <span className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
               ₹{formatCurrency(balanceAmount)}
-            </div>
-            <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400 mt-0.5 block">
-              {balanceAmount > 0 ? "Available for checkout" : "Fully consumed"}
             </span>
           </div>
-
-          {/* Expiry Date */}
-          <div className="p-3.5 rounded-xl border border-border bg-surface-alt/40 shadow-2xs">
-            <span className="text-[11px] font-medium text-text-muted block">
-              Validity
-            </span>
-            <div className="text-sm sm:text-base font-bold font-mono text-text mt-1 truncate">
+          <div>
+            <span className="text-[11px] text-text-muted block">Validity</span>
+            <span className="text-sm font-semibold text-text block mt-0.5">
               {item.expiryDate ? formatDate(item.expiryDate) : "No Expiry"}
-            </div>
-            <span className="text-[10px] text-text-muted mt-0.5 block">
-              {item.expiryDate ? "Valid until date" : "Permanent credit balance"}
             </span>
           </div>
         </div>
 
-        {/* ── 5. Customer & Source Reference Information ────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {/* Customer Card */}
-          <div className="p-4 rounded-xl border border-border bg-surface shadow-2xs space-y-2.5">
-            <div className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center justify-between pb-1.5 border-b border-border/60">
-              <div className="flex items-center gap-1.5">
-                <User className="size-3.5 text-primary" />
-                <span>{isSupplier ? "Supplier Information" : "Customer Details"}</span>
-              </div>
+        {/* Simple Two-Column Metadata Row (No outer card boxes) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-border/60 text-xs">
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">
+                {isSupplier ? "Supplier" : "Customer"}
+              </span>
               {isSupplier && (item.supplierId?._id || item.supplierId) && (
                 <button
                   type="button"
                   onClick={() => {
                     const suppId = item.supplierId?._id || item.supplierId;
-                    onClose?.();
+                    handleClose();
                     navigate(`/finance/reports/supplier-ledger?supplierId=${suppId}`);
                   }}
-                  className="text-[11px] text-primary hover:underline font-semibold flex items-center gap-0.5 cursor-pointer"
-                  title="Open this supplier's ledger statement"
+                  className="text-[11px] text-primary hover:underline font-semibold inline-flex items-center gap-0.5 cursor-pointer"
                 >
                   View Ledger <ArrowUpRight className="size-3" />
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-[11px] text-text-muted block">{isSupplier ? "Supplier:" : "Name:"}</span>
-                <span className="font-semibold text-text">{customerName}</span>
+            <div className="font-bold text-text truncate">{partyName}</div>
+            {(partyPhone || partyGst) && (
+              <div className="text-[11px] text-text-muted flex flex-wrap gap-x-3">
+                {partyPhone && <span className="font-mono">{partyPhone}</span>}
+                {partyGst && <span className="font-mono">GSTIN: {partyGst}</span>}
               </div>
-              <div>
-                <span className="text-[11px] text-text-muted block">Phone:</span>
-                <span className="font-mono font-medium text-text">{customerPhone}</span>
-              </div>
-              {customerCode !== "—" && (
-                <div>
-                  <span className="text-[11px] text-text-muted block">{isSupplier ? "Supplier Code:" : "Customer Code:"}</span>
-                  <span className="font-mono text-text">{customerCode}</span>
-                </div>
-              )}
-              {customerGst !== "—" && (
-                <div>
-                  <span className="text-[11px] text-text-muted block">GST Number:</span>
-                  <span className="font-mono text-text">{customerGst}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Source Reference Card */}
-          <div className="p-4 rounded-xl border border-border bg-surface shadow-2xs space-y-2.5">
-            <div className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5 pb-1.5 border-b border-border/60">
-              <RotateCcw className="size-3.5 text-indigo-600" />
-              <span>Source & Origin</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-[11px] text-text-muted block">Origin:</span>
-                <span className="font-semibold text-text">
-                  {item.source === "PURCHASE_RETURN"
-                    ? "Purchase Return"
-                    : item.source === "MANUAL_ADJUSTMENT" || item.source === "MANUAL"
-                    ? "Manual Adjustment"
-                    : "Sales Return"}
-                </span>
-              </div>
-              <div>
-                <span className="text-[11px] text-text-muted block">Branch:</span>
-                <span className="font-medium text-text">{branchName}</span>
-              </div>
-              {item.sourceReturnNo && (
-                <div>
-                  <span className="text-[11px] text-text-muted block">Return Voucher #:</span>
-                  <span className="font-mono font-bold text-primary">{item.sourceReturnNo}</span>
-                </div>
-              )}
-              {item.originalInvoiceNo && (
-                <div>
-                  <span className="text-[11px] text-text-muted block">Original Invoice #:</span>
-                  <span className="font-mono text-text">{item.originalInvoiceNo}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Notes / Remarks (If Any) ─────────────────────────── */}
-        {item.notes && !item.approvalNote && (
-          <div className="p-3.5 rounded-xl border border-border bg-surface-alt/30 text-xs space-y-1">
-            <span className="font-bold text-text-muted uppercase tracking-wider text-[11px] block">
-              Notes & Remarks
-            </span>
-            <p className="text-text whitespace-pre-line text-[11.5px]">{item.notes}</p>
-          </div>
-        )}
-
-        {/* ── 6. Returned Items Table (If Any) ─────────────────────────── */}
-        {items.length > 0 && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-                <Package className="size-3.5 text-primary" />
-                Returned Items Breakdown ({items.length})
-              </span>
-            </div>
-            <div className="rounded-xl border border-border overflow-hidden bg-surface shadow-2xs">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-surface-alt/70 text-[11px] font-semibold text-text-muted uppercase tracking-wider border-b border-border">
-                  <tr>
-                    <th className="py-2.5 px-3">Item / Product</th>
-                    <th className="py-2.5 px-3">Batch & Exp</th>
-                    <th className="py-2.5 px-3 text-center">Qty</th>
-                    <th className="py-2.5 px-3 text-right">Unit Rate</th>
-                    <th className="py-2.5 px-3 text-right">GST %</th>
-                    <th className="py-2.5 px-3 text-right">Net Value</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {items.map((it, idx) => (
-                    <tr key={it._id || idx} className="hover:bg-surface-alt/30 transition-colors">
-                      <td className="py-2.5 px-3 font-medium text-text">
-                        {it.productName || it.name || "Product Item"}
-                        {it.pack && (
-                          <span className="block text-[10px] text-text-muted font-normal">
-                            ({it.pack})
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3 text-text-muted font-mono text-[11px]">
-                        {(() => {
-                          const rawBatch = it.batchNo || it.batchNumber || it.batch || "";
-                          const cleanBatch = String(rawBatch)
-                            .replace(/\s*\[(EXPIRED|BROKEN|SCRAP|FRESH_RETURN|IN|INCOMING)\]/gi, "")
-                            .trim() || rawBatch;
-                          const rawExp = it.expiry || it.expiryDate || "";
-                          const expDisplay =
-                            typeof rawExp === "string" && (rawExp.includes("/") || rawExp.includes("-"))
-                              ? rawExp
-                              : rawExp
-                              ? formatDate(rawExp)
-                              : "";
-                          return (
-                            <div>
-                              <span className="font-semibold text-text">{cleanBatch || "—"}</span>
-                              {expDisplay && expDisplay !== "—" && (
-                                <span className="block text-[10.5px] text-text-muted/80 font-sans">
-                                  Exp: {expDisplay}
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })()}
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-text">
-                        {it.quantity || it.qty || it.returnQty || 1}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-text">
-                        ₹{formatCurrency(it.unitPrice || it.rate || 0)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-text-muted">
-                        {it.gstRate || it.taxRate || it.gstPct || 0}%
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-text">
-                        ₹{formatCurrency(it.totalAmount || it.total || 0)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* ── 7. Redemption History Timeline ────────────────────────────── */}
-        <div className="space-y-2">
-          <span className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Clock className="size-3.5 text-blue-600" />
-            Invoice Redemption History ({redemptions.length})
-          </span>
-          <div className="rounded-xl border border-border overflow-hidden bg-surface shadow-2xs">
-            {redemptions.length === 0 ? (
-              <div className="p-4 text-center text-xs text-text-muted">
-                No redemptions logged yet. Full balance is active and available for upcoming sales.
-              </div>
-            ) : (
-              <table className="w-full text-xs text-left">
-                <thead className="bg-surface-alt/70 text-[11px] font-semibold text-text-muted uppercase tracking-wider border-b border-border">
-                  <tr>
-                    <th className="py-2.5 px-3">Redeemed Against Invoice</th>
-                    <th className="py-2.5 px-3">Date & Time</th>
-                    <th className="py-2.5 px-3 text-right">Amount Redeemed</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {redemptions.map((r, i) => (
-                    <tr key={r._id || i} className="hover:bg-surface-alt/30 transition-colors">
-                      <td className="py-2.5 px-3 font-mono font-bold text-primary">
-                        {r.invoiceNo || "Invoice"}
-                      </td>
-                      <td className="py-2.5 px-3 text-text-muted font-mono text-[11px]">
-                        {formatDate(r.redeemedAt)} {formatTime(r.redeemedAt)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-blue-700 dark:text-blue-300">
-                        ₹{formatCurrency(r.amount)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             )}
           </div>
+
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-text-muted block">
+              Reference &amp; Branch
+            </span>
+            <div className="font-semibold text-text">
+              {item.source === "PURCHASE_RETURN"
+                ? "Purchase Return"
+                : item.source === "MANUAL_ADJUSTMENT" || item.source === "MANUAL"
+                ? "Manual Adjustment"
+                : "Sales Return"}
+              <span className="text-text-muted font-normal"> · {branchName}</span>
+            </div>
+            <div className="text-[11px] text-text-muted flex flex-wrap gap-x-3 font-mono">
+              {item.sourceReturnNo && (
+                <span>
+                  Voucher: <strong className="text-primary">{item.sourceReturnNo}</strong>
+                </span>
+              )}
+              {item.originalInvoiceNo && <span>Inv: {item.originalInvoiceNo}</span>}
+            </div>
+          </div>
         </div>
 
-        {/* ── 8. Cancel Confirmation Sub-Panel ─────────────────────────── */}
-        {isCancelConfirmOpen && (
-          <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-3 animate-in fade-in">
-            <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 text-xs font-bold">
-              <AlertCircle className="size-4 shrink-0" />
-              <span>Confirm Credit Note Cancellation</span>
+        {/* Optional Note (Inline, no heavy box) */}
+        {(item.approvalNote || item.notes) && (
+          <p className="text-[11.5px] text-text-muted leading-snug">
+            <strong className="text-text">{item.approvalNote ? "Approval Note:" : "Notes:"}</strong>{" "}
+            {item.approvalNote || item.notes}
+          </p>
+        )}
+
+        {/* Returned Items Table */}
+        {items.length > 0 && (
+          <div className="rounded-lg border border-border overflow-hidden">
+            <UITable containerClassName="rounded-none border-0 shadow-none">
+              <UITableHeader className="bg-surface-alt/60">
+                <UITableRow className="border-b border-border text-[10.5px] font-semibold text-text-muted uppercase">
+                  <UITableHead className="py-2 px-2.5">Item / Product</UITableHead>
+                  <UITableHead className="py-2 px-2.5">Batch &amp; Exp</UITableHead>
+                  <UITableHead className="py-2 px-2.5 text-center">Qty</UITableHead>
+                  <UITableHead className="py-2 px-2.5 text-right">Rate</UITableHead>
+                  <UITableHead className="py-2 px-2.5 text-center">Discounts</UITableHead>
+                  <UITableHead className="py-2 px-2.5 text-right">GST</UITableHead>
+                  <UITableHead className="py-2 px-2.5 text-right">Net Value</UITableHead>
+                </UITableRow>
+              </UITableHeader>
+              <UITableBody>
+                {items.map((it, idx) => {
+                  const { schemePct, tradePct, condPct, flatDisc } =
+                    extractCreditNoteItemDiscounts(it);
+                  const hasAnyDisc =
+                    schemePct > 0 || tradePct > 0 || condPct > 0 || flatDisc > 0;
+                  const cleanBatch = cleanBatchNo(it.batchNo || it.batchNumber || it.batch || "");
+                  const rawExp = it.expiry || it.expiryDate || "";
+                  const expDisplay =
+                    typeof rawExp === "string" && (rawExp.includes("/") || rawExp.includes("-"))
+                      ? rawExp
+                      : rawExp
+                      ? formatDate(rawExp)
+                      : "";
+
+                  return (
+                    <UITableRow key={it._id || idx} className="hover:bg-surface-alt/30">
+                      <UITableCell className="py-2 px-2.5 text-xs font-medium text-text">
+                        <div>{it.productName || it.name || "Product Item"}</div>
+                        {(it.pack || it.purchaseBillNo) && (
+                          <div className="text-[10.5px] text-text-muted font-normal flex items-center gap-2">
+                            {it.pack && <span>{it.pack}</span>}
+                            {it.purchaseBillNo && (
+                              <span className="font-mono text-primary">
+                                Bill #{it.purchaseBillNo}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </UITableCell>
+                      <UITableCell className="py-2 px-2.5 text-[11px] font-mono whitespace-nowrap">
+                        <div className="font-semibold text-text">{cleanBatch || "—"}</div>
+                        {expDisplay && expDisplay !== "—" && (
+                          <div className="text-[10px] text-text-muted">Exp: {expDisplay}</div>
+                        )}
+                      </UITableCell>
+                      <UITableCell className="py-2 px-2.5 text-center font-mono font-bold text-xs">
+                        {it.quantity || it.qty || it.returnQty || 1}
+                      </UITableCell>
+                      <UITableCell className="py-2 px-2.5 text-right font-mono text-xs">
+                        ₹{formatCurrency(it.unitPrice || it.rate || 0)}
+                      </UITableCell>
+                      <UITableCell className="py-2 px-2.5 text-center">
+                        {hasAnyDisc ? (
+                          <div className="flex flex-wrap items-center justify-center gap-1">
+                            {schemePct > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-semibold">
+                                Sch {schemePct}%
+                              </span>
+                            )}
+                            {tradePct > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-semibold">
+                                Disc {tradePct}%
+                              </span>
+                            )}
+                            {condPct > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-semibold">
+                                Cond {condPct}%
+                              </span>
+                            )}
+                            {flatDisc > 0 &&
+                              schemePct === 0 &&
+                              tradePct === 0 &&
+                              condPct === 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-surface-alt text-text font-mono text-[10px] font-semibold">
+                                  -₹{formatCurrency(flatDisc)}
+                                </span>
+                              )}
+                          </div>
+                        ) : (
+                          <span className="text-text-muted font-mono">—</span>
+                        )}
+                      </UITableCell>
+                      <UITableCell className="py-2 px-2.5 text-right font-mono text-xs text-text-muted">
+                        {it.gstRate || it.taxRate || it.gstPct || 0}%
+                      </UITableCell>
+                      <UITableCell className="py-2 px-2.5 text-right font-mono font-bold text-xs text-text">
+                        ₹{formatCurrency(it.totalAmount || it.total || 0)}
+                      </UITableCell>
+                    </UITableRow>
+                  );
+                })}
+              </UITableBody>
+            </UITable>
+          </div>
+        )}
+
+        {/* Redemption History (Only shown when redemptions exist) */}
+        {redemptions.length > 0 && (
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
+              Redemptions ({redemptions.length})
+            </span>
+            <div className="rounded-lg border border-border overflow-hidden">
+              <UITable containerClassName="rounded-none border-0 shadow-none">
+                <UITableBody>
+                  {redemptions.map((r, i) => (
+                    <UITableRow key={r._id || i}>
+                      <UITableCell className="py-1.5 px-2.5 font-mono font-semibold text-xs text-primary">
+                        {r.invoiceNo || "Invoice"}
+                      </UITableCell>
+                      <UITableCell className="py-1.5 px-2.5 text-text-muted font-mono text-[11px]">
+                        {formatDate(r.redeemedAt)} {formatTime(r.redeemedAt)}
+                      </UITableCell>
+                      <UITableCell className="py-1.5 px-2.5 text-right font-mono font-bold text-xs text-blue-700 dark:text-blue-300">
+                        ₹{formatCurrency(r.amount)}
+                      </UITableCell>
+                    </UITableRow>
+                  ))}
+                </UITableBody>
+              </UITable>
             </div>
-            <p className="text-xs text-text-muted">
-              Cancelling this credit note will reverse its balance and subtract ₹{formatCurrency(balanceAmount)} from
-              the customer&apos;s available credit note balance. This action cannot be undone.
-            </p>
+          </div>
+        )}
+
+        {/* Cancel Confirmation Sub-Panel */}
+        {isCancelConfirmOpen && (
+          <div className="p-3 rounded-lg bg-rose-500/10 space-y-2">
+            <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-300 text-xs font-bold">
+              <AlertCircle className="size-3.5 shrink-0" />
+              <span>Confirm Cancellation (Reverses ₹{formatCurrency(balanceAmount)})</span>
+            </div>
             <UIInput
               type="text"
               placeholder="Reason for cancellation (required)..."
@@ -673,64 +581,77 @@ export const CreditNoteDetailsDialog = ({
               onChange={(e) => setCancelReason(e.target.value)}
               size="sm"
             />
-            <div className="flex items-center justify-end gap-2 pt-1">
+            <div className="flex items-center justify-end gap-2">
               <UIButton
                 type="button"
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                size="xs"
                 onClick={() => setIsCancelConfirmOpen(false)}
                 disabled={isCancelling}
-                className="text-xs"
               >
                 Abort
               </UIButton>
               <UIButton
                 type="button"
-                variant="primary"
-                size="sm"
+                variant="destructive"
+                size="xs"
                 onClick={handleConfirmCancel}
                 disabled={isCancelling || !cancelReason.trim()}
-                className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
-                startIcon={isCancelling ? <RefreshCw className="size-3 animate-spin" /> : <XCircle className="size-3.5" />}
+                startIcon={
+                  isCancelling ? (
+                    <RefreshCw className="size-3 animate-spin" />
+                  ) : (
+                    <XCircle className="size-3.5" />
+                  )
+                }
               >
-                {isCancelling ? "Cancelling..." : "Confirm Cancellation"}
+                {isCancelling ? "Cancelling..." : "Confirm Cancel"}
               </UIButton>
             </div>
           </div>
         )}
+      </UIModalBody>
 
-        {/* ── 9. Modal Footer ───────────────────────────────────────────── */}
-        <div className="flex items-center justify-between pt-4 border-t border-border">
+      {/* ── 3. Clean Footer ── */}
+      <UIModalFooter className="px-5 py-3 border-t border-border bg-surface-alt/30">
+        <div className="flex items-center justify-between gap-2 w-full">
           <div>
             {canCancel && !isCancelConfirmOpen && (
               <UIButton
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={() => setIsCancelConfirmOpen(true)}
-                className="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 hover:border-rose-300 text-xs font-semibold"
+                className="text-rose-600 hover:bg-rose-500/10"
                 startIcon={<XCircle className="size-3.5" />}
               >
-                Cancel Credit Note
+                Cancel Note
               </UIButton>
             )}
           </div>
           <div className="flex items-center gap-2">
             <UIButton
               type="button"
-              variant="secondary"
+              variant="ghost"
               size="sm"
-              onClick={onClose}
-              className="text-xs font-semibold px-4"
+              onClick={handleClose}
             >
               Close
             </UIButton>
+            <UIButton
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handlePrint}
+              startIcon={<Printer className="size-3.5" />}
+            >
+              Print Slip
+            </UIButton>
           </div>
         </div>
-      </div>
+      </UIModalFooter>
     </UIModal>
   );
 };
 
 export default CreditNoteDetailsDialog;
-

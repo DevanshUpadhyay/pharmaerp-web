@@ -30,12 +30,22 @@ export const calculatePurchaseReturnLine = (item = {}) => {
   const gstPct = Number(item.gstPct) || 0;
 
   const lineGross = qty * rate;
-  const afterScheme = lineGross - lineGross * (schPct / 100);
-  const afterTradeDisc = afterScheme - afterScheme * (discPct / 100);
-  const lineTaxable = Math.max(0, afterTradeDisc - afterTradeDisc * (condPct / 100));
+  const schemeDiscountAmt = lineGross * (schPct / 100);
+  const afterScheme = lineGross - schemeDiscountAmt;
+  const tradeDiscountAmt = afterScheme * (discPct / 100);
+  const afterTradeDisc = afterScheme - tradeDiscountAmt;
+  const conditionDiscountAmt = afterTradeDisc * (condPct / 100);
+  const lineTaxable = Math.max(0, afterTradeDisc - conditionDiscountAmt);
   const lineTax = (lineTaxable * gstPct) / 100;
   const lineTotal = lineTaxable + lineTax;
 
-  return { lineGross, lineTaxable, lineTax, lineTotal };
+  return {
+    lineGross,
+    schemeDiscountAmt,
+    tradeDiscountAmt,
+    conditionDiscountAmt,
+    lineTaxable,
+    lineTax,
+    lineTotal,
+  };
 };
-

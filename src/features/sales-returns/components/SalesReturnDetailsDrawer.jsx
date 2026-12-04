@@ -358,25 +358,67 @@ export const SalesReturnDetailsDrawer = ({
   // Calculate row details
   const calculatedItems = useMemo(() => {
     return rawItems.map((item, idx) => {
-      const qty = Math.max(1, Number(item.qty || item.quantity || 1));
+      const qty = Math.max(1, Number(item.qty || item.quantity || item.returnQty || 1));
       const mrp = Number(item.mrp || item.price || item.rate || 0);
       const rate = Number(item.rate || item.price || item.unitPrice || mrp);
-      const grossTotal = mrp * qty;
+      const isB2BLine = itemToDisplay?.billingMode === "B2B";
+      const grossTotal = (isB2BLine ? rate : mrp) * qty;
 
-      let itemDisc = Number(item.disc || item.discount || item.itemDiscount || 0);
+      const schemePct = Number(
+        item.schemeDiscountPct ??
+          item.schemeDiscountPercent ??
+          item.schemePercent ??
+          item.saleScheme ??
+          item.schPct ??
+          0
+      );
+      const itemDisc = Number(
+        item.discountPct ??
+          item.discPct ??
+          item.disc ??
+          item.discount ??
+          item.discountPercent ??
+          item.itemDiscount ??
+          0
+      );
+      const conditionPct = Number(item.conditionDiscountPct ?? item.condPct ?? 0);
+
       let discAmount = 0;
-      if (itemDisc > 0 && itemDisc <= 100 && !item.discAmount) {
-        discAmount = (grossTotal * itemDisc) / 100;
+      if (schemePct > 0 || itemDisc > 0 || conditionPct > 0) {
+        const afterScheme = grossTotal * (1 - Math.min(100, Math.max(0, schemePct)) / 100);
+        const afterTrade = afterScheme * (1 - Math.min(100, Math.max(0, itemDisc)) / 100);
+        const afterCond = afterTrade * (1 - Math.min(100, Math.max(0, conditionPct)) / 100);
+        discAmount = Math.max(0, grossTotal - afterCond);
       } else if (item.discAmount) {
         discAmount = Number(item.discAmount);
-      } else if (mrp > rate) {
+      } else if (mrp > rate && !isB2BLine) {
         discAmount = (mrp - rate) * qty;
       }
 
-      const taxable = Math.max(0, grossTotal - discAmount);
-      const gstRate = Number(item.gst || item.gstRate || item.hsnTaxpercent || 0);
-      const gstAmt = (taxable * gstRate) / 100;
-      const finalAmt = Number(item.total || item.amount || (itemToDisplay?.billingMode === "B2B" ? taxable + gstAmt : grossTotal - discAmount));
+      const taxable =
+        item.taxableAmount !== undefined && item.taxableAmount !== null
+          ? Number(item.taxableAmount)
+          : Math.max(0, grossTotal - discAmount);
+      if (
+        item.taxableAmount !== undefined &&
+        item.taxableAmount !== null &&
+        grossTotal > taxable &&
+        discAmount === 0
+      ) {
+        discAmount = Math.max(0, grossTotal - taxable);
+      }
+
+      const gstRate = Number(item.gst || item.gstRate || item.gstPct || item.hsnTaxpercent || 0);
+      const gstAmt =
+        item.totalGst !== undefined && item.totalGst !== null
+          ? Number(item.totalGst)
+          : (taxable * gstRate) / 100;
+      const finalAmt = Number(
+        item.totalAmount ||
+          item.total ||
+          item.amount ||
+          (isB2BLine ? taxable + gstAmt : grossTotal - discAmount)
+      );
 
       const batchNo =
         item.batch ||
@@ -402,7 +444,9 @@ export const SalesReturnDetailsDrawer = ({
         hsn: item.hsn || item.hsnCode || "3004",
         mrp,
         rate,
+        schemePct,
         discPct: itemDisc,
+        conditionPct,
         discAmount,
         qty,
         taxable,
@@ -980,6 +1024,7 @@ export const SalesReturnDetailsDrawer = ({
                     <th className="py-2.5 px-2 font-mono">Batch</th>
                     <th className="py-2.5 px-2 font-mono">Expiry</th>
                     <th className="py-2.5 px-2 text-center">Condition</th>
+                    <th className="py-2.5 px-2 text-center">Discounts</th>
                     <th className="py-2.5 px-2 font-mono text-center">GST</th>
                     <th className="py-2.5 px-2 text-right">Qty</th>
                     <th className="py-2.5 px-3 text-right">Rate</th>
@@ -989,7 +1034,7 @@ export const SalesReturnDetailsDrawer = ({
                 <tbody className="divide-y divide-border/60">
                   {isLoadingDetail && displayedItems.length === 0 ? (
                     <tr>
-                      <td colSpan={isInterCompany ? 9 : 8} className="py-8 text-center text-text-muted">
+                      <td colSpan={isInterCompany ? 10 : 9} className="py-8 text-center text-text-muted">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Loader2 className="size-5 animate-spin text-primary" />
                           <span className="text-xs font-medium">Loading item details...</span>
@@ -1038,6 +1083,37 @@ export const SalesReturnDetailsDrawer = ({
                             {item.motive === "expired" ? "Expired" : item.motive === "broken" ? "Broken" : "General"}
                           </span>
                         </td>
+                        <td className="py-2.5 px-2 text-center">
+                          {item.schemePct > 0 || item.discPct > 0 || item.conditionPct > 0 || item.discAmount > 0 ? (
+                            <div className="flex flex-wrap items-center justify-center gap-1">
+                              {item.schemePct > 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-semibold">
+                                  Sch {item.schemePct}%
+                                </span>
+                              )}
+                              {item.discPct > 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-semibold">
+                                  Disc {item.discPct}%
+                                </span>
+                              )}
+                              {item.conditionPct > 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-semibold">
+                                  Cond {item.conditionPct}%
+                                </span>
+                              )}
+                              {item.discAmount > 0 &&
+                                item.schemePct === 0 &&
+                                item.discPct === 0 &&
+                                item.conditionPct === 0 && (
+                                  <span className="px-1.5 py-0.5 rounded bg-surface-alt text-text font-mono text-[10px] font-semibold">
+                                    -₹{item.discAmount.toFixed(2)}
+                                  </span>
+                                )}
+                            </div>
+                          ) : (
+                            <span className="text-text-muted font-mono">—</span>
+                          )}
+                        </td>
                         <td className="py-2.5 px-2 font-mono text-center text-text-muted">{item.gstRate}%</td>
                         <td className="py-2.5 px-2 font-mono text-right font-bold text-error">
                           {item.qty}
@@ -1048,7 +1124,7 @@ export const SalesReturnDetailsDrawer = ({
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={isInterCompany ? 9 : 8} className="py-6 text-center text-text-muted">
+                      <td colSpan={isInterCompany ? 10 : 9} className="py-6 text-center text-text-muted">
                         No line items found for the selected box.
                       </td>
                     </tr>

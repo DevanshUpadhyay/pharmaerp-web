@@ -68,7 +68,7 @@ const LedgerGroupAccountsMobileView = () => {
 
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [includeSubgroups, setIncludeSubgroups] = useState(false);
+  const [includeSubgroups, setIncludeSubgroups] = useState(true);
   const [balanceDialogAccountId, setBalanceDialogAccountId] = useState(null);
   const [accountDialogState, setAccountDialogState] = useState({
     isOpen: false,

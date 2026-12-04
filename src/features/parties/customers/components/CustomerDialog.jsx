@@ -47,6 +47,16 @@ import {
 } from "lucide-react";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
 import customerService from "../services/customerService";
+import {
+  CUSTOMER_TYPE_OPTIONS,
+  CUSTOMER_CATEGORY_OPTIONS,
+  WALK_IN_CATEGORY_OPTION,
+  formatCustomerCategory,
+  isWalkInCustomer as checkIsWalkInCustomer,
+  isValidGstNumber,
+  normalizeCustomerCategory,
+  normalizeCustomerType,
+} from "../constants/customerConstants";
 
 const RELATION_OPTIONS = [
   "Father",
@@ -57,16 +67,6 @@ const RELATION_OPTIONS = [
   "Son",
   "Daughter",
   "Other",
-];
-
-const customerTypeOptions = [
-  { label: "Walk-in Customer", value: "walk_in", description: "Default counter walk-in retail sales" },
-  { label: "Retail Customer", value: "retail", description: "Walk-in OTC and consumer retail buyer" },
-  { label: "Wholesale Buyer", value: "wholesale", description: "B2B bulk purchaser and local sub-dealers" },
-  { label: "Hospital / Institution", value: "hospital", description: "Medical center, nursing home, or emergency room" },
-  { label: "Doctor / Clinic", value: "clinic", description: "Practitioner and local clinic facility" },
-  { label: "Corporate Account", value: "corporate", description: "Corporate staff healthcare partner" },
-  { label: "Other Segment", value: "other", description: "Miscellaneous party accounts" },
 ];
 
 const statusOptions = [
@@ -82,7 +82,8 @@ const balanceTypeOptions = [
 
 const INITIAL_FORM = {
   name: "",
-  customerType: "retail",
+  customerType: "B2C",
+  customerCategory: "retail",
   mobile: "",
   alternateMobile: "",
   email: "",
@@ -106,7 +107,7 @@ const INITIAL_FORM = {
 };
 
 // Mini Interactive Live Preview Card for Create/Edit
-function CustomerCardPreview({ name, customerType, mobile, email, status, gstNumber, creditLimit }) {
+function CustomerCardPreview({ name, customerType, customerCategory, mobile, email, status, gstNumber, creditLimit }) {
   const initials = (name || "Customer")
     .split(" ")
     .filter(Boolean)
@@ -114,7 +115,8 @@ function CustomerCardPreview({ name, customerType, mobile, email, status, gstNum
     .map((w) => w[0].toUpperCase())
     .join("");
 
-  const typeLabel = customerTypeOptions.find((t) => t.value === customerType)?.label || "Retail";
+  const typeCode = customerType === "B2B" ? "B2B" : "B2C";
+  const categoryLabel = formatCustomerCategory(customerCategory);
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-linear-to-br from-emerald-500/5 via-surface to-surface p-5 shadow-xs transition-all">
@@ -133,8 +135,11 @@ function CustomerCardPreview({ name, customerType, mobile, email, status, gstNum
               </UIBadge>
             </div>
             <div className="flex items-center gap-2 mt-1 text-xs text-text-muted">
+              <span className="font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                {typeCode}
+              </span>
               <span className="font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                {typeLabel}
+                {categoryLabel}
               </span>
               {mobile && (
                 <span className="flex items-center gap-1 font-mono">
@@ -241,9 +246,7 @@ export function CustomerDialog({
 
   const activeCustomer = currentCustomer || customerData;
   const isWalkInCustomer = Boolean(
-    activeCustomer?.isWalkIn ||
-    activeCustomer?.customerType === "walk_in" ||
-    formData.customerType === "walk_in"
+    checkIsWalkInCustomer(activeCustomer) || formData.customerCategory === "walk_in"
   );
 
   const populateFormFromCustomer = useCallback((cust) => {
@@ -251,7 +254,8 @@ export function CustomerDialog({
     const bAddr = cust.billingAddress || {};
     setFormData({
       name: cust.name || cust.customerName || "",
-      customerType: cust.customerType || "retail",
+      customerType: normalizeCustomerType(cust),
+      customerCategory: normalizeCustomerCategory(cust),
       mobile: cust.mobile || cust.phone || "",
       alternateMobile: cust.alternateMobile || "",
       email: cust.email || "",
@@ -571,8 +575,23 @@ export function CustomerDialog({
     if (valueOrEvent && typeof valueOrEvent === "object" && "target" in valueOrEvent) {
       val = valueOrEvent.target.type === "checkbox" ? valueOrEvent.target.checked : valueOrEvent.target.value;
     }
-    setFormData((prev) => ({ ...prev, [name]: val }));
-    setFormErrors((prev) => ({ ...prev, [name]: "", submit: "" }));
+    setFormData((prev) => {
+      const next = { ...prev, [name]: val };
+      if (name === "customerType") {
+        if (val === "B2B" && prev.customerCategory === "retail") {
+          next.customerCategory = "wholesale";
+        } else if (val === "B2C" && prev.customerCategory === "wholesale") {
+          next.customerCategory = "retail";
+        }
+      }
+      return next;
+    });
+    setFormErrors((prev) => ({
+      ...prev,
+      [name]: "",
+      ...(name === "customerType" && val === "B2C" ? { gstNumber: "" } : {}),
+      submit: "",
+    }));
   };
 
   const validate = () => {
@@ -595,7 +614,10 @@ export function CustomerDialog({
       errors.email = "Enter a valid email address";
     }
 
-    if (formData.gstNumber && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(formData.gstNumber.trim().toUpperCase())) {
+    const trimmedGst = formData.gstNumber ? formData.gstNumber.trim().toUpperCase() : "";
+    if (formData.customerType === "B2B" && !trimmedGst) {
+      errors.gstNumber = "GST Number is mandatory for B2B customers";
+    } else if (trimmedGst && !isValidGstNumber(trimmedGst)) {
       errors.gstNumber = "Enter a valid 15-character GSTIN (e.g. 27AAAAA0000A1Z5)";
     }
 
@@ -619,7 +641,8 @@ export function CustomerDialog({
 
     const payload = {
       name: formData.name.trim(),
-      customerType: formData.customerType || "retail",
+      customerType: formData.customerType || "B2C",
+      customerCategory: formData.customerCategory || "retail",
       mobile: cleanMobile || null,
       alternateMobile: formData.alternateMobile.trim() || null,
       email: formData.email.trim().toLowerCase() || null,
@@ -783,7 +806,7 @@ export function CustomerDialog({
 
                     <div className="flex items-center gap-3 mt-2 text-xs text-text-muted flex-wrap">
                       <span className="font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">
-                        {(activeCustomer.customerType || "retail").toUpperCase()}
+                        {normalizeCustomerType(activeCustomer)} • {formatCustomerCategory(normalizeCustomerCategory(activeCustomer))}
                       </span>
                       {activeCustomer.mobile && (
                         <button
@@ -1366,6 +1389,7 @@ export function CustomerDialog({
             <CustomerCardPreview
               name={formData.name}
               customerType={formData.customerType}
+              customerCategory={formData.customerCategory}
               mobile={formData.mobile}
               email={formData.email}
               status={formData.status}
@@ -1405,10 +1429,30 @@ export function CustomerDialog({
                   label="Customer Type"
                   value={formData.customerType}
                   onChange={(val) => handleFieldChange("customerType", val)}
-                  options={customerTypeOptions}
+                  options={CUSTOMER_TYPE_OPTIONS}
                   disabled={isWalkInCustomer}
-                  helperText={isWalkInCustomer ? "System Walk-in Customer type cannot be changed" : undefined}
+                  helperText={
+                    isWalkInCustomer
+                      ? "System Walk-in Customer type cannot be changed"
+                      : formData.customerType === "B2B"
+                        ? "Requires GSTIN & creates dedicated ledger"
+                        : "Ledger created only when Credit or Advance is used"
+                  }
                   required
+                  size="md"
+                />
+
+                <UISelect
+                  label="Customer Category"
+                  value={formData.customerCategory}
+                  onChange={(val) => handleFieldChange("customerCategory", val)}
+                  options={
+                    isWalkInCustomer
+                      ? [WALK_IN_CATEGORY_OPTION, ...CUSTOMER_CATEGORY_OPTIONS]
+                      : CUSTOMER_CATEGORY_OPTIONS
+                  }
+                  disabled={isWalkInCustomer}
+                  helperText={isWalkInCustomer ? "Locked for Walk-in Customer" : undefined}
                   size="md"
                 />
 
@@ -1430,17 +1474,19 @@ export function CustomerDialog({
                   size="md"
                 />
 
-                <UIInput
-                  label="Email Address (Optional)"
-                  placeholder="rajesh.clinic@gmail.com"
-                  value={formData.email}
-                  onChange={(e) => handleFieldChange("email", e.target.value)}
-                  error={Boolean(formErrors.email)}
-                  helperText={formErrors.email}
-                  size="md"
-                />
+                <div className="sm:col-span-2">
+                  <UIInput
+                    label="Email Address (Optional)"
+                    placeholder="rajesh.clinic@gmail.com"
+                    value={formData.email}
+                    onChange={(e) => handleFieldChange("email", e.target.value)}
+                    error={Boolean(formErrors.email)}
+                    helperText={formErrors.email}
+                    size="md"
+                  />
+                </div>
 
-                <div className="sm:col-span-3">
+                <div>
                   <UISelect
                     label="Operational Status"
                     value={formData.status}
@@ -1525,12 +1571,18 @@ export function CustomerDialog({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <UIInput
-                  label="GSTIN (Optional for Retail)"
+                  label={formData.customerType === "B2B" ? "GSTIN (Mandatory for B2B)" : "GSTIN (Optional for B2C)"}
                   placeholder="27AAAAA0000A1Z5"
                   value={formData.gstNumber}
                   onChange={(e) => handleFieldChange("gstNumber", e.target.value.toUpperCase())}
+                  required={formData.customerType === "B2B"}
                   error={Boolean(formErrors.gstNumber)}
-                  helperText={formErrors.gstNumber || "15-digit alphanumeric GST identifier"}
+                  helperText={
+                    formErrors.gstNumber ||
+                    (formData.customerType === "B2B"
+                      ? "Mandatory 15-character GSTIN for B2B customers"
+                      : "Optional 15-digit alphanumeric GST identifier")
+                  }
                   size="md"
                 />
 

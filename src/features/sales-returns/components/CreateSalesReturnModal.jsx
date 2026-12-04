@@ -86,11 +86,13 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
   const isWalkInReturn = useMemo(() => {
     const cust = originalInvoice?.customerId || selectedCustomer;
     const custType = typeof cust === "object" ? cust?.customerType : null;
-    const isWalk = typeof cust === "object" ? (cust?.isWalkIn || cust?.type === "walk_in") : null;
+    const custCat = typeof cust === "object" ? cust?.customerCategory : null;
+    const isWalk = typeof cust === "object" ? (cust?.isWalkIn || cust?.type === "walk_in" || custCat === "walk_in") : null;
     const name = (typeof cust === "object" ? cust?.name : originalInvoice?.customerName) || "";
     return Boolean(
       isWalk ||
       custType === "walk_in" ||
+      custCat === "walk_in" ||
       name.toLowerCase().includes("walk-in")
     );
   }, [originalInvoice, selectedCustomer]);

@@ -288,8 +288,10 @@ export const SalesCheckoutModal = ({
   const effectiveCustomer = customerDetails || customer;
   const isWalkIn = Boolean(
     effectiveCustomer?.isWalkIn ||
+    effectiveCustomer?.customerCategory === "walk_in" ||
     effectiveCustomer?.customerType === "walk_in" ||
     customer?.isWalkIn ||
+    customer?.customerCategory === "walk_in" ||
     customer?.customerType === "walk_in" ||
     (customer?.name && customer.name.toLowerCase().includes("walk-in"))
   );

@@ -36,6 +36,12 @@ import {
   AppText,
   PermissionGate,
 } from "@/components";
+import {
+  formatCustomerCategory,
+  isWalkInCustomer,
+  normalizeCustomerCategory,
+  normalizeCustomerType,
+} from "../../constants/customerConstants";
 
 const typeColorMap = {
   walk_in: "teal",
@@ -184,12 +190,14 @@ const CustomersMobilePage = ({
               value={filters.type}
               onChange={handleFilterChange}
               options={[
-                { label: "Customer Type", value: "all" },
+                { label: "All Categories", value: "all" },
                 { label: "Retail", value: "retail" },
                 { label: "Wholesale", value: "wholesale" },
                 { label: "Hospital", value: "hospital" },
                 { label: "Clinic", value: "clinic" },
                 { label: "Corporate", value: "corporate" },
+                { label: "Walk-in", value: "walk_in" },
+                { label: "Other", value: "other" },
               ]}
               size="small"
               variant="bordered"
@@ -261,8 +269,9 @@ const CustomersMobilePage = ({
           ) : (
             <AppStack direction="column" gap={1}>
               {customers.map((cust) => {
-                const normType = String(cust.customerType || cust.type).toLowerCase();
-                const colorVariant = typeColorMap[normType] || "primary";
+                const normType = normalizeCustomerType(cust);
+                const normCategory = normalizeCustomerCategory(cust);
+                const colorVariant = typeColorMap[normCategory] || "primary";
 
                 return (
                   <AppCard
@@ -290,7 +299,7 @@ const CustomersMobilePage = ({
                           color: `var(--app-color-${colorVariant})`,
                         }}
                       >
-                        {getCategoryIcon(cust.customerType || cust.type)}
+                        {getCategoryIcon(normCategory)}
                       </AppBox>
 
                       {/* Middle Grid: Name & Phone (Line 1), Code/Type & Status (Line 2) */}
@@ -346,7 +355,7 @@ const CustomersMobilePage = ({
                             {cust.displayCode || cust.code || "-"}
                           </AppText>
                           <AppTag
-                            label={cust.displayType || "Retail"}
+                            label={`${normType} • ${formatCustomerCategory(normCategory)}`}
                             variant="soft"
                             colorVariant={colorVariant}
                             rounded="sm"
@@ -495,13 +504,7 @@ const RowActionDropdownTrigger = ({
   onViewCreditNotes,
   onViewHistory,
 }) => {
-  const isWalkIn = Boolean(
-    customer?.isWalkIn ||
-    customer?.customerType === "walk_in" ||
-    customer?.type === "walk_in" ||
-    customer?.displayType?.toLowerCase?.() === "walk_in" ||
-    customer?.displayType?.toLowerCase?.() === "walk-in"
-  );
+  const isWalkIn = isWalkInCustomer(customer);
 
   const menuConfigItems = [
     {

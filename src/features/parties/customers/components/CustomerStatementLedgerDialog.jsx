@@ -187,7 +187,8 @@ export const CustomerStatementLedgerDialog = ({
                     {customer?.status || "active"}
                   </UIBadge>
                   <span className="text-[11px] font-semibold text-primary px-2 py-0.5 bg-primary/10 rounded-md">
-                    {(customer?.customerType || "retail").toUpperCase()}
+                    {String(customer?.customerType || "B2C").toUpperCase()}
+                    {customer?.customerCategory ? ` • ${String(customer.customerCategory).toUpperCase()}` : ""}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-text-muted mt-1 flex-wrap">

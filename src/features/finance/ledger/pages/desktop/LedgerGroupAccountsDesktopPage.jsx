@@ -95,7 +95,7 @@ const LedgerGroupAccountsDesktopPage = () => {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [balanceTypeFilter, setBalanceTypeFilter] = useState("all");
-  const [includeSubgroups, setIncludeSubgroups] = useState(false);
+  const [includeSubgroups, setIncludeSubgroups] = useState(true);
   const [sortBy, setSortBy] = useState("accountName");
   const [sortOrder, setSortOrder] = useState("asc");
 

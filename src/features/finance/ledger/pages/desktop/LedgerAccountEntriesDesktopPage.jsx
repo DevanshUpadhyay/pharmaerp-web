@@ -236,6 +236,14 @@ const LedgerAccountEntriesDesktopPage = () => {
     );
 
     const accTitle = resolvedAccount?.accountName || "Account Statement";
+    const accCode = String(resolvedAccount?.accountCode || "");
+    const closingSubtitle = accCode.startsWith("BCASH-")
+      ? "Opening, Day Close & Bank Slip ledger"
+      : accCode === "SYS-COUNTER-CASH"
+        ? "Daily drawer clearing (settles at Day Close)"
+        : accCode === "INVENTORY-STOCK"
+          ? "Perpetual medicine stock at purchase cost"
+          : stateGroup?.groupName || "Live standing balance";
 
     return [
       {
@@ -268,7 +276,7 @@ const LedgerAccountEntriesDesktopPage = () => {
         key: "closing",
         title: `Closing Balance (${standing})`,
         value: formatCurrency(rawClosing),
-        subtitle: stateGroup?.groupName || "Live standing balance",
+        subtitle: closingSubtitle,
         icon: Scale,
         color: standing === "DR" ? "success" : "purple",
       },

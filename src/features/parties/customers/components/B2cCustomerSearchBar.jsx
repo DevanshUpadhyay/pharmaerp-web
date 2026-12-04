@@ -66,7 +66,8 @@ export const B2cCustomerSearchBar = forwardRef(
               phone: w.mobile || w.phone || "",
               mobile: w.mobile || w.phone || "",
               isWalkIn: true,
-              customerType: "walk_in",
+              customerType: "B2C",
+          customerCategory: "walk_in",
               customerCode: w.customerCode || "WALK-IN",
               ...w,
             });
@@ -137,7 +138,7 @@ export const B2cCustomerSearchBar = forwardRef(
 
         try {
           // Strictly fetch company-scoped customers from API with generous limit for dropdown scrolling
-          const res = await customerService.getCustomers({ search: q, limit: 50 });
+          const res = await customerService.getCustomers({ search: q, customerType: "B2C", limit: 50 });
           const list = res.data?.data?.customers || res.data?.customers || res.data?.data || [];
           if (Array.isArray(list)) {
             const mapped = list.map((apiCust) => {
@@ -294,7 +295,8 @@ export const B2cCustomerSearchBar = forwardRef(
           const targetWalkIn = walkInCustomer || {
             name: "Walk-in Customer",
             isWalkIn: true,
-            customerType: "walk_in",
+            customerType: "B2C",
+          customerCategory: "walk_in",
             customerCode: "WALK-IN",
           };
           handleSelect(targetWalkIn);
@@ -442,7 +444,8 @@ export const B2cCustomerSearchBar = forwardRef(
                       const targetWalkIn = walkInCustomer || {
                         name: "Walk-in Customer",
                         isWalkIn: true,
-                        customerType: "walk_in",
+                        customerType: "B2C",
+          customerCategory: "walk_in",
                         customerCode: "WALK-IN",
                       };
                       handleSelect(targetWalkIn);

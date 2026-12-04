@@ -84,17 +84,17 @@ export const B2bCustomerSearchBar = forwardRef(
 
         let apiResults = [];
         try {
-          const types =
-            b2bPartyType === "all"
-              ? "retail,wholesale"
-              : b2bPartyType === "wholesaler"
-                ? "wholesale"
-                : "retail";
-          const res = await customerService.getCustomers({
+          const params = {
             search: q,
-            customerType: types,
+            customerType: "B2B",
             limit: 50,
-          });
+          };
+          if (b2bPartyType === "wholesaler") {
+            params.customerCategory = "wholesale";
+          } else if (b2bPartyType === "retailer") {
+            params.customerCategory = "retail";
+          }
+          const res = await customerService.getCustomers(params);
           const list =
             res.data?.data?.customers ||
             res.data?.customers ||
@@ -130,7 +130,9 @@ export const B2bCustomerSearchBar = forwardRef(
             gstin: apiCust.gstNumber || "",
             address,
             billingAddress: apiCust.billingAddress,
-            partyType: apiCust.customerType || "wholesale",
+            partyType: apiCust.customerCategory || "wholesale",
+            customerType: apiCust.customerType || "B2B",
+            customerCategory: apiCust.customerCategory || "wholesale",
             creditLimit: apiCust.creditLimit || 0,
             creditDays: apiCust.creditDays || 0,
             outstandingAmount: apiCust.outstandingAmount || 0,

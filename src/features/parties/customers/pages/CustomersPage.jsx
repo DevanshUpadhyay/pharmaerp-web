@@ -19,6 +19,12 @@ import CustomerSettlementDialog from "../components/CustomerSettlementDialog";
 import CustomerStatementLedgerDialog from "../components/CustomerStatementLedgerDialog";
 import CustomerCreditNotesDialog from "../components/CustomerCreditNotesDialog";
 import CustomerHistoryDialog from "../components/CustomerHistoryDialog";
+import {
+  formatCustomerCategory,
+  isWalkInCustomer,
+  normalizeCustomerCategory,
+  normalizeCustomerType,
+} from "../constants/customerConstants";
 
 const initialFilters = {
   search: "",
@@ -26,22 +32,18 @@ const initialFilters = {
   type: "all",
 };
 
-// B2B covers retail & wholesale; B2C covers the rest
-const B2B_TYPES = ["retail", "wholesale"];
-const B2C_TYPES = ["hospital", "clinic", "corporate", "other", "walk_in"];
+const B2B_TYPES = ["B2B"];
+const B2C_TYPES = ["B2C"];
 
 const normalizeText = (value) =>
   String(value || "")
     .trim()
     .toLowerCase();
 
-const formatCustomerType = (type) => {
-  if (!type) return "Retail";
-  if (type === "walk_in") return "Walk-in";
-  return String(type)
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+const formatCustomerType = (customer) => {
+  const cType = normalizeCustomerType(customer);
+  const cCat = normalizeCustomerCategory(customer);
+  return `${cType} (${formatCustomerCategory(cCat)})`;
 };
 
 const formatDate = (value) => {
@@ -61,7 +63,9 @@ const mapCustomerForView = (customer) => {
     id: customer?._id,
     displayName: customer?.name || "",
     displayCode: customer?.customerCode || "",
-    displayType: formatCustomerType(customer?.customerType || customer?.type),
+    displayType: formatCustomerType(customer),
+    normalizedType: normalizeCustomerType(customer),
+    normalizedCategory: normalizeCustomerCategory(customer),
     displayMobile: customer?.mobile || "",
     displayEmail: customer?.email || "",
     displayCreditLimit: customer?.creditLimit || 0,
@@ -133,13 +137,12 @@ const CustomersPage = () => {
 
   const fetchCustomers = useCallback(async () => {
     let apiCustomerType = undefined;
-    if (filters.type !== "all") {
-      apiCustomerType = filters.type;
-    } else if (activeSegment === "b2b") {
-      apiCustomerType = B2B_TYPES.join(",");
+    if (activeSegment === "b2b") {
+      apiCustomerType = "B2B";
     } else if (activeSegment === "b2c") {
-      apiCustomerType = B2C_TYPES.join(",");
+      apiCustomerType = "B2C";
     }
+    const apiCustomerCategory = filters.type !== "all" ? filters.type : undefined;
 
     try {
       await getCustomers({
@@ -148,6 +151,7 @@ const CustomersPage = () => {
         search: filters.search || undefined,
         status: filters.status !== "all" ? filters.status : undefined,
         customerType: apiCustomerType,
+        customerCategory: apiCustomerCategory,
         sort: "-updatedAt",
         companyId: isWorkspaceLevel ? companyFilter.queryCompanyId : undefined,
       });
@@ -201,13 +205,10 @@ const CustomersPage = () => {
 
       const matchesType =
         filters.type === "all" ||
-        normalizeText(customer.customerType || customer.type) ===
-          normalizeText(filters.type);
+        normalizeCustomerCategory(customer) === normalizeText(filters.type);
 
       // Segment-based filtering (B2B / B2C)
-      const customerType = normalizeText(
-        customer.customerType || customer.type,
-      );
+      const customerType = normalizeCustomerType(customer);
       let matchesSegment = true;
       if (activeSegment === "b2b") {
         matchesSegment = B2B_TYPES.includes(customerType);
@@ -220,20 +221,8 @@ const CustomersPage = () => {
 
     // Prioritize Walk-in customer first, then sort by recently updated descending
     list.sort((a, b) => {
-      const aIsWalk = Boolean(
-        a.isWalkIn ||
-          a.customerType === "walk_in" ||
-          a.type === "walk_in" ||
-          a.customerCode === "WALK-IN" ||
-          a.displayCode === "WALK-IN",
-      );
-      const bIsWalk = Boolean(
-        b.isWalkIn ||
-          b.customerType === "walk_in" ||
-          b.type === "walk_in" ||
-          b.customerCode === "WALK-IN" ||
-          b.displayCode === "WALK-IN",
-      );
+      const aIsWalk = isWalkInCustomer(a);
+      const bIsWalk = isWalkInCustomer(b);
       if (aIsWalk && !bIsWalk) return -1;
       if (!aIsWalk && bIsWalk) return 1;
       return (
@@ -313,9 +302,9 @@ const CustomersPage = () => {
     };
 
     mappedCustomers.forEach((cust) => {
-      const t = normalizeText(cust.customerType || cust.type);
-      if (counts[t] !== undefined) {
-        counts[t] += 1;
+      const cat = normalizeCustomerCategory(cust);
+      if (counts[cat] !== undefined) {
+        counts[cat] += 1;
       } else {
         counts.other += 1;
       }

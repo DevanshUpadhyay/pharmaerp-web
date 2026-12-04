@@ -43,7 +43,11 @@ const CustomerImportPreviewModal = ({
     try {
       // Limit to first 50 valid rows to avoid frontend overload
       const rowsToImport = validRows.slice(0, 50);
-      const customersToImport = rowsToImport.map(row => ({ ...row.data, customerType: "retail" }));
+      const customersToImport = rowsToImport.map((row) => ({
+        ...row.data,
+        customerType: row.data?.customerType || "B2B",
+        customerCategory: row.data?.customerCategory || "wholesale",
+      }));
       const res = await customerService.confirmImport(customersToImport);
       
       const { successful, failed, errors } = res.data?.data || {};

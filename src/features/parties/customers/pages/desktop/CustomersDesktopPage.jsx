@@ -69,6 +69,13 @@ import { CompanyFilterSelect, CompanyBadge } from "@/components/shared";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/constants";
 import customerService from "../../services/customerService";
+import {
+  ALL_CATEGORY_FILTER_OPTIONS,
+  formatCustomerCategory,
+  isWalkInCustomer,
+  normalizeCustomerCategory,
+  normalizeCustomerType,
+} from "../../constants/customerConstants";
 import CustomerImportPreviewModal from "../../components/CustomerImportPreviewModal";
 import ImportConfigModal from "../../components/ImportConfigModal";
 import OutstandingImportPreviewModal from "../../components/OutstandingImportPreviewModal";
@@ -95,15 +102,9 @@ const getInitials = (name) => {
     .toUpperCase();
 };
 
-const CUSTOMER_TYPE_OPTIONS = [
-  { label: "All Customer Types", value: "all" },
-  { label: "Walk-in", value: "walk_in" },
-  { label: "Retail", value: "retail" },
-  { label: "Wholesale", value: "wholesale" },
-  { label: "Hospital", value: "hospital" },
-  { label: "Clinic", value: "clinic" },
-  { label: "Corporate", value: "corporate" },
-  { label: "Other", value: "other" },
+const CUSTOMER_CATEGORY_FILTER_OPTIONS = [
+  { label: "All Categories", value: "all" },
+  ...ALL_CATEGORY_FILTER_OPTIONS,
 ];
 
 const BALANCE_FILTER_OPTIONS = [
@@ -133,8 +134,8 @@ const SORT_SELECT_OPTIONS = [
 
 const SCOPE_MODAL_OPTIONS = [
   { value: "all", label: "All Customers", icon: Users },
-  { value: "b2b", label: "B2B Accounts", icon: Building2 },
-  { value: "b2c", label: "B2C Walk-ins", icon: Contact },
+  { value: "b2b", label: "B2B Customers", icon: Building2 },
+  { value: "b2c", label: "B2C Customers", icon: Contact },
 ];
 
 const PAGE_LIMIT = 10;
@@ -294,7 +295,8 @@ export const CustomersDesktopPage = ({
     const customerCode = c.customerCode || c.displayCode || "—";
     const mobile = c.mobile || c.phone || "—";
     const email = c.email || "";
-    const type = String(c.customerType || c.type || "retail").toLowerCase();
+    const customerType = normalizeCustomerType(c);
+    const customerCategory = normalizeCustomerCategory(c);
     const status = c.status || c.displayStatus || "Active";
     const creditLimit = Math.max(0, Number(c.creditLimit || 0));
     const creditDays = Math.max(0, Number(c.creditDays || 0));
@@ -333,7 +335,8 @@ export const CustomersDesktopPage = ({
       customerCode,
       mobile,
       email,
-      customerType: type,
+      customerType,
+      customerCategory,
       status,
       creditLimit,
       creditDays,
@@ -346,7 +349,7 @@ export const CustomersDesktopPage = ({
       state,
       gstNumber,
       drugLicense,
-      isWalkIn: Boolean(c.isWalkIn || type === "walk_in" || customerCode === "WALK-IN"),
+      isWalkIn: isWalkInCustomer(c),
       isSystemCustomer: Boolean(c.isSystemCustomer),
       createdAt: c.createdAt || null,
       updatedAt: c.updatedAt || null,
@@ -375,13 +378,15 @@ export const CustomersDesktopPage = ({
         params.companyId = companyFilter.queryCompanyId;
       }
 
-      // Customer type or segment scope mapping
-      if (selectedType !== "all") {
-        params.customerType = selectedType;
-      } else if (customerScope === "b2b") {
-        params.customerType = "retail,wholesale";
+      // Customer type (B2C/B2B) and category filter compose independently
+      if (customerScope === "b2b") {
+        params.customerType = "B2B";
       } else if (customerScope === "b2c") {
-        params.customerType = "walk_in,hospital,clinic,corporate,other";
+        params.customerType = "B2C";
+      }
+
+      if (selectedType !== "all") {
+        params.customerCategory = selectedType;
       }
 
       // Backend sort query mapping
@@ -640,11 +645,13 @@ export const CustomersDesktopPage = ({
       // Priority: Walk-in customer is always first
       const aIsWalkIn = Boolean(
         a.isWalkIn ||
+          a.customerCategory === "walk_in" ||
           a.customerType === "walk_in" ||
           a.customerCode === "WALK-IN",
       );
       const bIsWalkIn = Boolean(
         b.isWalkIn ||
+          b.customerCategory === "walk_in" ||
           b.customerType === "walk_in" ||
           b.customerCode === "WALK-IN",
       );
@@ -1245,12 +1252,24 @@ export const CustomersDesktopPage = ({
                         {c.isWalkIn ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
                             <Store className="size-3 text-emerald-600 dark:text-emerald-400" />
-                            Walk-in
+                            B2C • Walk-in
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-alt border border-border/60 text-text-muted capitalize">
-                            {c.customerType}
-                          </span>
+                          <div className="inline-flex items-center gap-1.5">
+                            <span
+                              className={cn(
+                                "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wide border",
+                                c.customerType === "B2B"
+                                  ? "bg-purple-500/15 border-purple-500/30 text-purple-700 dark:text-purple-300"
+                                  : "bg-sky-500/15 border-sky-500/30 text-sky-700 dark:text-sky-300",
+                              )}
+                            >
+                              {c.customerType}
+                            </span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-medium bg-surface-alt border border-border/60 text-text-muted">
+                              {formatCustomerCategory(c.customerCategory)}
+                            </span>
+                          </div>
                         )}
                       </UITableCell>
 
@@ -1557,10 +1576,10 @@ export const CustomersDesktopPage = ({
               </div>
             </div>
 
-            {/* 2. Customer Type */}
+            {/* 2. Customer Category */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-text flex items-center justify-between">
-                <span>Customer Type</span>
+                <span>Customer Category</span>
                 {selectedType !== "all" && (
                   <span className="text-[11px] text-primary font-bold">
                     Active Filter
@@ -1570,8 +1589,8 @@ export const CustomersDesktopPage = ({
               <UISelect
                 value={selectedType}
                 onChange={(val) => setSelectedType(val)}
-                options={CUSTOMER_TYPE_OPTIONS}
-                placeholder="All Customer Types"
+                options={CUSTOMER_CATEGORY_FILTER_OPTIONS}
+                placeholder="All Categories"
                 size="md"
               />
             </div>

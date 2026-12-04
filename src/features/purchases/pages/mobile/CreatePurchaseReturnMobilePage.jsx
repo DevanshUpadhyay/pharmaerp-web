@@ -28,6 +28,10 @@ import { IncomingItemBadge, GroupByDropdown, groupInventoryItems } from "@/compo
 import { SupplierSearchBar } from "@/features/parties/suppliers/components/SupplierSearchBar";
 import { ReturnBoxLabelModal } from "../../components/ReturnBoxLabelModal";
 import purchaseReturnService from "../../services/purchaseReturnService";
+import {
+  resolveConditionDiscountPct,
+  calculatePurchaseReturnLine,
+} from "../../utils/purchaseReturnCalc";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
 import { ROUTES } from "@/constants";
@@ -100,49 +104,69 @@ export const CreatePurchaseReturnMobilePage = () => {
 
   useEffect(() => {
     if (prefilledItems.length > 0) {
-      const staged = prefilledItems.map((p, idx) => ({
-        id: `prefilled-${idx}-${p.batchId || p.batchNo}`,
-        productId: p.productId,
-        productName: p.productName || "Product",
-        pack: p.pack || "",
-        batchId: p.batchId,
-        batchNo: cleanBatchNo(p.batchNo),
-        expiry: p.expiry || "",
-        purchaseBillId: p.purchaseBillId || null,
-        purchaseBillNo: p.purchaseBillNo || "",
-        sourceBin:
+      const staged = prefilledItems.map((p, idx) => {
+        const resolvedSourceBin =
           p.sourceBin ||
           (returnMotive === "SELLABLE"
             ? (p.availableScrapStock > 0 || p.scrapStock > 0 ? "SCRAP_FRESH" : "SELLABLE")
             : returnMotive === "BROKEN"
             ? "SCRAP_BROKEN"
-            : "SCRAP_EXPIRED"),
-        availableQty: Number(p.availableQty || p.returnQty || 1),
-        returnQty: Number(p.returnQty || 1),
-        rate: Number(p.rate || 0),
-        discountPct: Number(p.discountPct || 0),
-        gstPct: Number(p.gstPct || 12),
-        supplier: p.supplier || null,
-        supplierId: p.supplierId || p.supplier?._id || null,
-        supplierName: p.supplierName || p.supplier?.businessName || "",
-        subSupplier: p.subSupplier || null,
-        subSupplierId: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
-          ? p.subSupplierId || p.subSupplier?._id || null
-          : null,
-        subSupplierName: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
-          ? p.subSupplierName
-          : "",
-        subSupplierGst: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
-          ? p.subSupplierGst || p.subSupplier?.gstNumber || ""
-          : "",
-        isIncoming: Boolean(p.isIncoming || isCreditNoteMode),
-        sourceBranchId: p.sourceBranchId || sourceBranchId || null,
-        sourceBranchName: p.sourceBranchName || sourceBranchName || "",
-        sourceBranchCode: p.sourceBranchCode || "",
-        sourceTransferOrderId: p.sourceTransferOrderId || sourceTransferOrderId || null,
-        sourceTransferOrderNo: p.sourceTransferOrderNo || sourceTransferOrderNo || "",
-        category: p.category || (returnMotive === "BROKEN" ? "broken" : returnMotive === "SELLABLE" ? "fresh_return" : "scrap_expired"),
-      }));
+            : "SCRAP_EXPIRED");
+        const resolvedCategory =
+          p.category ||
+          (returnMotive === "BROKEN"
+            ? "broken"
+            : returnMotive === "SELLABLE"
+            ? "fresh_return"
+            : "scrap_expired");
+
+        return {
+          id: `prefilled-${idx}-${p.batchId || p.batchNo}`,
+          productId: p.productId,
+          productName: p.productName || "Product",
+          pack: p.pack || "",
+          batchId: p.batchId,
+          batchNo: cleanBatchNo(p.batchNo),
+          expiry: p.expiry || "",
+          purchaseBillId: p.purchaseBillId || null,
+          purchaseBillNo: p.purchaseBillNo || "",
+          sourceBin: resolvedSourceBin,
+          availableQty: Number(p.availableQty || p.returnQty || 1),
+          returnQty: Number(p.returnQty || 1),
+          rate: Number(p.rate || 0),
+          schemeDiscountPct: Number(p.schemeDiscountPct ?? p.schPct ?? 0),
+          discountPct: Number(p.discountPct ?? p.disc ?? 0),
+          conditionDiscountPct:
+            p.conditionDiscountPct !== undefined && p.conditionDiscountPct !== null
+              ? Number(p.conditionDiscountPct)
+              : resolveConditionDiscountPct({
+                  sourceBin: resolvedSourceBin,
+                  category: resolvedCategory,
+                  returnMotive,
+                }),
+          gstPct: p.gstPct !== undefined && p.gstPct !== null ? Number(p.gstPct) : 0,
+          supplier: p.supplier || null,
+          supplierId: p.supplierId || p.supplier?._id || null,
+          supplierName: p.supplierName || p.supplier?.businessName || "",
+          subSupplier: p.subSupplier || null,
+          subSupplierId: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
+            ? p.subSupplierId || p.subSupplier?._id || null
+            : null,
+          subSupplierName: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
+            ? p.subSupplierName
+            : "",
+          subSupplierGst: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
+            ? p.subSupplierGst || p.subSupplier?.gstNumber || ""
+            : "",
+          isIncoming: Boolean(p.isIncoming || isCreditNoteMode),
+          sourceBranchId: p.sourceBranchId || sourceBranchId || null,
+          sourceBranchName: p.sourceBranchName || sourceBranchName || "",
+          sourceBranchCode: p.sourceBranchCode || "",
+          sourceTransferOrderId: p.sourceTransferOrderId || sourceTransferOrderId || null,
+          sourceTransferOrderNo: p.sourceTransferOrderNo || sourceTransferOrderNo || "",
+          category: resolvedCategory,
+        };
+      });
       setItems(staged);
       setSelectedItemIds(staged.map((i) => i.id));
 
@@ -273,6 +297,21 @@ export const CreatePurchaseReturnMobilePage = () => {
         ? b.availableShelfStock
         : b.expiredStock || b.availableScrapStock;
 
+    const resolvedSourceBin =
+      returnMotive === "SELLABLE"
+        ? (b.availableShelfStock > 0 ? "SELLABLE" : "SCRAP_FRESH")
+        : returnMotive === "BROKEN"
+        ? "SCRAP_BROKEN"
+        : returnMotive === "EXPIRED"
+        ? "SCRAP_EXPIRED"
+        : b.brokenStock > 0
+        ? "SCRAP_BROKEN"
+        : b.expiredStock > 0
+        ? "SCRAP_EXPIRED"
+        : b.availableShelfStock > 0
+        ? "SELLABLE"
+        : "SCRAP_FRESH";
+
     setItems((prev) => [
       {
         id: `item-${Date.now()}-${b.batchId}`,
@@ -284,17 +323,17 @@ export const CreatePurchaseReturnMobilePage = () => {
         expiry: b.expiry,
         purchaseBillId: b.purchaseBillId || null,
         purchaseBillNo: b.purchaseBillNo || "",
-        sourceBin:
-          returnMotive === "SELLABLE"
-            ? (b.availableShelfStock > 0 ? "SELLABLE" : "SCRAP_FRESH")
-            : returnMotive === "BROKEN"
-            ? "SCRAP_BROKEN"
-            : "SCRAP_EXPIRED",
+        sourceBin: resolvedSourceBin,
         availableQty: availableStock,
         returnQty: 1,
         rate: Number(b.rate || 0),
-        discountPct: 0,
-        gstPct: Number(b.gstPct || 12),
+        schemeDiscountPct: Number(b.schemeDiscountPct ?? b.schPct ?? 0),
+        discountPct: Number(b.discountPct ?? b.disc ?? 0),
+        conditionDiscountPct: resolveConditionDiscountPct({
+          sourceBin: resolvedSourceBin,
+          returnMotive,
+        }),
+        gstPct: b.gstPct !== undefined && b.gstPct !== null ? Number(b.gstPct) : 0,
         supplier: b.supplier || null,
         supplierId: b.supplierId || b.supplier?._id || null,
         supplierName: b.supplierName || b.supplier?.businessName || b.supplier?.name || "",
@@ -323,12 +362,23 @@ export const CreatePurchaseReturnMobilePage = () => {
     setShowSearchResults(false);
   };
 
-  const handleSetQty = (index, rawValue) => {
+  const handleUpdateItem = (index, field, value) => {
     setItems((prev) => {
       const copy = [...prev];
-      const parsed = parseInt(rawValue, 10);
-      const newQty = isNaN(parsed) ? 1 : Math.max(1, parsed);
-      copy[index] = { ...copy[index], returnQty: newQty };
+      const item = { ...copy[index] };
+      if (field === "returnQty") {
+        const parsed = parseInt(value, 10);
+        item.returnQty = isNaN(parsed) ? 1 : Math.max(1, parsed);
+      } else if (field === "rate") {
+        item.rate = Math.max(0, parseFloat(value) || 0);
+      } else if (field === "schemeDiscountPct") {
+        item.schemeDiscountPct = Math.min(100, Math.max(0, parseFloat(value) || 0));
+      } else if (field === "discountPct") {
+        item.discountPct = Math.min(100, Math.max(0, parseFloat(value) || 0));
+      } else if (field === "conditionDiscountPct") {
+        item.conditionDiscountPct = Math.min(100, Math.max(0, parseFloat(value) || 0));
+      }
+      copy[index] = item;
       return copy;
     });
   };
@@ -356,10 +406,9 @@ export const CreatePurchaseReturnMobilePage = () => {
     let taxable = 0;
     let tax = 0;
     activeItems.forEach((i) => {
-      const gross = (i.returnQty || 0) * (i.rate || 0);
-      const lineTaxable = gross - gross * ((i.discountPct || 0) / 100);
+      const { lineTaxable, lineTax } = calculatePurchaseReturnLine(i);
       taxable += lineTaxable;
-      tax += (lineTaxable * (i.gstPct || 0)) / 100;
+      tax += lineTax;
     });
     return {
       taxable,
@@ -427,7 +476,9 @@ export const CreatePurchaseReturnMobilePage = () => {
             sourceBin: i.sourceBin,
             returnQty: i.returnQty,
             rate: i.rate,
+            schemeDiscountPct: Number(i.schemeDiscountPct || 0),
             discountPct: i.discountPct,
+            conditionDiscountPct: Number(i.conditionDiscountPct || 0),
             gstPct: i.gstPct,
             isIncoming: Boolean(i.isIncoming),
             sourceBranchId: i.sourceBranchId || undefined,
@@ -476,7 +527,9 @@ export const CreatePurchaseReturnMobilePage = () => {
             sourceBin: i.sourceBin,
             returnQty: i.returnQty,
             rate: i.rate,
+            schemeDiscountPct: Number(i.schemeDiscountPct || 0),
             discountPct: i.discountPct,
+            conditionDiscountPct: Number(i.conditionDiscountPct || 0),
             gstPct: i.gstPct,
             isIncoming: Boolean(i.isIncoming),
             sourceBranchId: i.sourceBranchId || undefined,
@@ -579,24 +632,81 @@ export const CreatePurchaseReturnMobilePage = () => {
           </button>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t text-xs">
+        <div className="grid grid-cols-4 gap-2 pt-2 border-t text-xs">
           <div>
-            <div className="text-text-muted text-[11px]">Purchase Rate</div>
-            <div className="font-mono font-bold">{formatCurrency(item.rate)}</div>
+            <div className="text-text-muted text-[10.5px] mb-0.5">Rate (₹)</div>
+            <input
+              type="number"
+              step="0.01"
+              value={item.rate}
+              onChange={(e) => handleUpdateItem(originalIdx, "rate", e.target.value)}
+              aria-label="Purchase Rate"
+              className="w-full h-7 text-right px-1.5 border border-border rounded-md bg-surface-alt/60 text-xs font-mono font-bold text-text outline-hidden"
+            />
           </div>
 
-          {/* Read-only Return Qty */}
-          <div className="flex flex-col items-center">
-            <div className="text-text-muted text-[11px]">Return Qty</div>
+          <div>
+            <div className="text-text-muted text-[10.5px] mb-0.5">Sch %</div>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={item.schemeDiscountPct ?? 0}
+              onChange={(e) => handleUpdateItem(originalIdx, "schemeDiscountPct", e.target.value)}
+              aria-label="Scheme Discount Percentage"
+              className="w-full h-7 text-right px-1.5 border border-border rounded-md bg-surface-alt/60 text-xs font-mono text-text outline-hidden"
+            />
+          </div>
+
+          <div>
+            <div className="text-text-muted text-[10.5px] mb-0.5">Disc %</div>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={item.discountPct ?? 0}
+              onChange={(e) => handleUpdateItem(originalIdx, "discountPct", e.target.value)}
+              aria-label="Discount Percentage"
+              className="w-full h-7 text-right px-1.5 border border-border rounded-md bg-surface-alt/60 text-xs font-mono text-text outline-hidden"
+            />
+          </div>
+
+          <div>
+            <div className="text-text-muted text-[10.5px] mb-0.5">Cond %</div>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={item.conditionDiscountPct ?? 0}
+              onChange={(e) => handleUpdateItem(originalIdx, "conditionDiscountPct", e.target.value)}
+              aria-label="Condition Discount Percentage"
+              className="w-full h-7 text-right px-1.5 border border-border rounded-md bg-surface-alt/60 text-xs font-mono text-text outline-hidden"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
+          <div>
+            <div className="text-text-muted text-[10.5px]">Return Qty</div>
             <div className="font-mono font-bold text-text tabular-nums">
               {item.returnQty}
             </div>
           </div>
 
+          <div className="text-center">
+            <div className="text-text-muted text-[10.5px]">GST %</div>
+            <div className="font-mono font-medium text-text tabular-nums">
+              {item.gstPct || 0}%
+            </div>
+          </div>
+
           <div className="text-right">
-            <div className="text-text-muted text-[11px]">Total</div>
+            <div className="text-text-muted text-[10.5px]">Total</div>
             <div className="font-mono font-bold text-primary">
-              {formatCurrency(item.returnQty * item.rate * (1 + (item.gstPct || 0) / 100))}
+              {formatCurrency(calculatePurchaseReturnLine(item).lineTotal)}
             </div>
           </div>
         </div>

@@ -54,6 +54,10 @@ import { IncomingItemBadge, GroupByDropdown, groupInventoryItems } from "@/compo
 import { SupplierSearchBar } from "@/features/parties/suppliers/components/SupplierSearchBar";
 import { ReturnBoxLabelModal } from "../../components/ReturnBoxLabelModal";
 import purchaseReturnService from "../../services/purchaseReturnService";
+import {
+  resolveConditionDiscountPct,
+  calculatePurchaseReturnLine,
+} from "../../utils/purchaseReturnCalc";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
 import { ROUTES } from "@/constants";
@@ -137,50 +141,70 @@ export const CreatePurchaseReturnDesktopPage = () => {
   // Initialize from Prefilled State
   useEffect(() => {
     if (prefilledItems.length > 0) {
-      const staged = prefilledItems.map((p, idx) => ({
-        id: `prefilled-${idx}-${p.batchId || p.batchNo}`,
-        productId: p.productId,
-        productName: p.productName || "Product",
-        pack: p.pack || "",
-        batchId: p.batchId,
-        batchNo: cleanBatchNo(p.batchNo),
-        expiry: p.expiry || "",
-        purchaseBillId: p.purchaseBillId || null,
-        purchaseBillNo: p.purchaseBillNo || "",
-        sourceBin:
+      const staged = prefilledItems.map((p, idx) => {
+        const resolvedSourceBin =
           p.sourceBin ||
           (returnMotive === "SELLABLE"
             ? (p.availableScrapStock > 0 || p.scrapStock > 0 ? "SCRAP_FRESH" : "SELLABLE")
             : returnMotive === "BROKEN"
             ? "SCRAP_BROKEN"
-            : "SCRAP_EXPIRED"),
-        availableQty: Number(p.availableQty || p.returnQty || 1),
-        returnQty: Number(p.returnQty || 1),
-        rate: Number(p.rate || 0),
-        discountPct: Number(p.discountPct || 0),
-        gstPct: Number(5),
-        supplier: p.supplier || null,
-        supplierId: p.supplierId || p.supplier?._id || null,
-        supplierName: p.supplierName || p.supplier?.businessName || "",
-        supplierGst: p.supplierGst || p.supplier?.gstNumber || "",
-        subSupplier: p.subSupplier || null,
-        subSupplierId: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
-          ? p.subSupplierId || p.subSupplier?._id || null
-          : null,
-        subSupplierName: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
-          ? p.subSupplierName
-          : "",
-        subSupplierGst: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
-          ? p.subSupplierGst || p.subSupplier?.gstNumber || ""
-          : "",
-        isIncoming: Boolean(p.isIncoming || isCreditNoteMode),
-        sourceBranchId: p.sourceBranchId || sourceBranchId || null,
-        sourceBranchName: p.sourceBranchName || sourceBranchName || "",
-        sourceBranchCode: p.sourceBranchCode || "",
-        sourceTransferOrderId: p.sourceTransferOrderId || sourceTransferOrderId || null,
-        sourceTransferOrderNo: p.sourceTransferOrderNo || sourceTransferOrderNo || "",
-        category: p.category || (returnMotive === "BROKEN" ? "broken" : returnMotive === "SELLABLE" ? "fresh_return" : "scrap_expired"),
-      }));
+            : "SCRAP_EXPIRED");
+        const resolvedCategory =
+          p.category ||
+          (returnMotive === "BROKEN"
+            ? "broken"
+            : returnMotive === "SELLABLE"
+            ? "fresh_return"
+            : "scrap_expired");
+
+        return {
+          id: `prefilled-${idx}-${p.batchId || p.batchNo}`,
+          productId: p.productId,
+          productName: p.productName || "Product",
+          pack: p.pack || "",
+          batchId: p.batchId,
+          batchNo: cleanBatchNo(p.batchNo),
+          expiry: p.expiry || "",
+          purchaseBillId: p.purchaseBillId || null,
+          purchaseBillNo: p.purchaseBillNo || "",
+          sourceBin: resolvedSourceBin,
+          availableQty: Number(p.availableQty || p.returnQty || 1),
+          returnQty: Number(p.returnQty || 1),
+          rate: Number(p.rate || 0),
+          schemeDiscountPct: Number(p.schemeDiscountPct ?? p.schPct ?? 0),
+          discountPct: Number(p.discountPct ?? p.disc ?? 0),
+          conditionDiscountPct:
+            p.conditionDiscountPct !== undefined && p.conditionDiscountPct !== null
+              ? Number(p.conditionDiscountPct)
+              : resolveConditionDiscountPct({
+                  sourceBin: resolvedSourceBin,
+                  category: resolvedCategory,
+                  returnMotive,
+                }),
+          gstPct: p.gstPct !== undefined && p.gstPct !== null ? Number(p.gstPct) : 0,
+          supplier: p.supplier || null,
+          supplierId: p.supplierId || p.supplier?._id || null,
+          supplierName: p.supplierName || p.supplier?.businessName || "",
+          supplierGst: p.supplierGst || p.supplier?.gstNumber || "",
+          subSupplier: p.subSupplier || null,
+          subSupplierId: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
+            ? p.subSupplierId || p.subSupplier?._id || null
+            : null,
+          subSupplierName: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
+            ? p.subSupplierName
+            : "",
+          subSupplierGst: isValidSubSupplier(p.subSupplierName, p.supplierName || p.supplier?.businessName)
+            ? p.subSupplierGst || p.subSupplier?.gstNumber || ""
+            : "",
+          isIncoming: Boolean(p.isIncoming || isCreditNoteMode),
+          sourceBranchId: p.sourceBranchId || sourceBranchId || null,
+          sourceBranchName: p.sourceBranchName || sourceBranchName || "",
+          sourceBranchCode: p.sourceBranchCode || "",
+          sourceTransferOrderId: p.sourceTransferOrderId || sourceTransferOrderId || null,
+          sourceTransferOrderNo: p.sourceTransferOrderNo || sourceTransferOrderNo || "",
+          category: resolvedCategory,
+        };
+      });
       setItems(staged);
       setSelectedItemIds(staged.map((i) => i.id));
 
@@ -365,6 +389,21 @@ export const CreatePurchaseReturnDesktopPage = () => {
       b.unreturnedBillQuota || availableStock
     );
 
+    const resolvedSourceBin =
+      returnMotive === "SELLABLE"
+        ? (b.availableShelfStock > 0 ? "SELLABLE" : "SCRAP_FRESH")
+        : returnMotive === "BROKEN"
+        ? "SCRAP_BROKEN"
+        : returnMotive === "EXPIRED"
+        ? "SCRAP_EXPIRED"
+        : b.brokenStock > 0
+        ? "SCRAP_BROKEN"
+        : b.expiredStock > 0
+        ? "SCRAP_EXPIRED"
+        : b.availableShelfStock > 0
+        ? "SELLABLE"
+        : "SCRAP_FRESH";
+
     const newItem = {
       id: `item-${Date.now()}-${b.batchId}`,
       productId: b.productId,
@@ -390,18 +429,18 @@ export const CreatePurchaseReturnDesktopPage = () => {
       subSupplierGst: isValidSubSupplier(b.subSupplierName, batchSupplier?.businessName || batchSupplier?.name)
         ? b.subSupplierGst || b.subSupplier?.gstNumber || ""
         : "",
-      sourceBin:
-        returnMotive === "SELLABLE"
-          ? (b.availableShelfStock > 0 ? "SELLABLE" : "SCRAP_FRESH")
-          : returnMotive === "BROKEN"
-          ? "SCRAP_BROKEN"
-          : "SCRAP_EXPIRED",
+      sourceBin: resolvedSourceBin,
       availableQty: availableStock,
       maxReturnable,
       returnQty: 1,
       rate: Number(b.rate || 0),
-      discountPct: 0,
-      gstPct: Number(5),
+      schemeDiscountPct: Number(b.schemeDiscountPct ?? b.schPct ?? 0),
+      discountPct: Number(b.discountPct ?? b.disc ?? 0),
+      conditionDiscountPct: resolveConditionDiscountPct({
+        sourceBin: resolvedSourceBin,
+        returnMotive,
+      }),
+      gstPct: b.gstPct !== undefined && b.gstPct !== null ? Number(b.gstPct) : 0,
       isIncoming: Boolean(b.isIncoming),
       sourceBranchId: b.sourceBranchId || null,
       sourceBranchName: b.sourceBranchName || "",
@@ -429,10 +468,17 @@ export const CreatePurchaseReturnDesktopPage = () => {
         item.returnQty = isNaN(parsed) ? 1 : Math.max(1, parsed);
       } else if (field === "rate") {
         item.rate = Math.max(0, parseFloat(value) || 0);
+      } else if (field === "schemeDiscountPct") {
+        item.schemeDiscountPct = Math.min(100, Math.max(0, parseFloat(value) || 0));
       } else if (field === "discountPct") {
         item.discountPct = Math.min(100, Math.max(0, parseFloat(value) || 0));
+      } else if (field === "conditionDiscountPct") {
+        item.conditionDiscountPct = Math.min(100, Math.max(0, parseFloat(value) || 0));
+      } else if (field === "gstPct") {
+        item.gstPct = Math.min(100, Math.max(0, parseFloat(value) || 0));
       } else if (field === "sourceBin") {
         item.sourceBin = value;
+        item.conditionDiscountPct = resolveConditionDiscountPct({ sourceBin: value });
       }
 
       copy[index] = item;
@@ -460,12 +506,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
     let totalGst = 0;
 
     activeItems.forEach((item) => {
-      const qty = Number(item.returnQty) || 0;
-      const rate = Number(item.rate) || 0;
-      const disc = Number(item.discountPct) || 0;
-      const lineGross = qty * rate;
-      const lineTaxable = lineGross - lineGross * (disc / 100);
-      const lineTax = (lineTaxable * (Number(item.gstPct) || 0)) / 100;
+      const { lineTaxable, lineTax } = calculatePurchaseReturnLine(item);
 
       taxableSubtotal += lineTaxable;
       totalGst += lineTax;
@@ -523,12 +564,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
       }
       groups[supId].items.push(item);
 
-      const qty = Number(item.returnQty) || 0;
-      const rate = Number(item.rate) || 0;
-      const disc = Number(item.discountPct) || 0;
-      const lineGross = qty * rate;
-      const lineTaxable = lineGross - lineGross * (disc / 100);
-      const lineTax = (lineTaxable * (Number(item.gstPct) || 0)) / 100;
+      const { lineTaxable, lineTax } = calculatePurchaseReturnLine(item);
 
       groups[supId].taxableSubtotal += lineTaxable;
       groups[supId].totalGst += lineTax;
@@ -610,7 +646,9 @@ export const CreatePurchaseReturnDesktopPage = () => {
             sourceBin: i.sourceBin,
             returnQty: i.returnQty,
             rate: i.rate,
+            schemeDiscountPct: Number(i.schemeDiscountPct || 0),
             discountPct: i.discountPct,
+            conditionDiscountPct: Number(i.conditionDiscountPct || 0),
             gstPct: i.gstPct,
             isIncoming: Boolean(i.isIncoming),
             sourceBranchId: i.sourceBranchId || undefined,
@@ -677,7 +715,9 @@ export const CreatePurchaseReturnDesktopPage = () => {
             sourceBin: i.sourceBin,
             returnQty: i.returnQty,
             rate: i.rate,
+            schemeDiscountPct: Number(i.schemeDiscountPct || 0),
             discountPct: i.discountPct,
+            conditionDiscountPct: Number(i.conditionDiscountPct || 0),
             gstPct: i.gstPct,
             isIncoming: Boolean(i.isIncoming),
             sourceBranchId: i.sourceBranchId || undefined,
@@ -1090,7 +1130,13 @@ export const CreatePurchaseReturnDesktopPage = () => {
                       Rate (₹)
                     </UITableHead>
                     <UITableHead className="py-2.5 px-3 font-semibold text-text-muted uppercase text-[11px] text-right w-18">
+                      Sch %
+                    </UITableHead>
+                    <UITableHead className="py-2.5 px-3 font-semibold text-text-muted uppercase text-[11px] text-right w-18">
                       Disc %
+                    </UITableHead>
+                    <UITableHead className="py-2.5 px-3 font-semibold text-text-muted uppercase text-[11px] text-right w-20">
+                      Cond %
                     </UITableHead>
                     <UITableHead className="py-2.5 px-3 font-semibold text-text-muted uppercase text-[11px] text-right w-16">
                       GST %
@@ -1109,13 +1155,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
                     const renderItemRow = (item) => {
                       const isSelected = selectedItemIds.includes(item.id);
                       const originalIdx = items.findIndex((i) => i.id === item.id);
-                      const qty = Number(item.returnQty) || 0;
-                      const rate = Number(item.rate) || 0;
-                      const disc = Number(item.discountPct) || 0;
-                      const lineGross = qty * rate;
-                      const lineTaxable = lineGross - lineGross * (disc / 100);
-                      const lineTotal =
-                        lineTaxable + (lineTaxable * (Number(item.gstPct) || 0)) / 100;
+                      const { lineTotal } = calculatePurchaseReturnLine(item);
 
                       return (
                         <tr
@@ -1214,11 +1254,41 @@ export const CreatePurchaseReturnDesktopPage = () => {
                               type="number"
                               min="0"
                               max="100"
+                              step="0.01"
+                              value={item.schemeDiscountPct ?? 0}
+                              onChange={(e) =>
+                                handleUpdateItem(originalIdx, "schemeDiscountPct", e.target.value)
+                              }
+                              aria-label="Scheme Discount Percentage"
+                              className="w-14 h-7 text-right px-1.5 border border-border/80 rounded-md bg-surface-alt/60 hover:bg-surface text-xs font-mono text-text focus:ring-1 focus:ring-primary focus:border-primary outline-hidden tabular-nums"
+                            />
+                          </td>
+                          <td className="py-2.5 px-3 text-right">
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="0.01"
                               value={item.discountPct}
                               onChange={(e) =>
                                 handleUpdateItem(originalIdx, "discountPct", e.target.value)
                               }
                               aria-label="Discount Percentage"
+                              className="w-14 h-7 text-right px-1.5 border border-border/80 rounded-md bg-surface-alt/60 hover:bg-surface text-xs font-mono text-text focus:ring-1 focus:ring-primary focus:border-primary outline-hidden tabular-nums"
+                            />
+                          </td>
+                          <td className="py-2.5 px-3 text-right">
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="0.01"
+                              value={item.conditionDiscountPct ?? 0}
+                              onChange={(e) =>
+                                handleUpdateItem(originalIdx, "conditionDiscountPct", e.target.value)
+                              }
+                              aria-label="Condition Discount Percentage"
+                              title="Condition discount: Fresh 0%, Damaged 10%, Expired 20%"
                               className="w-14 h-7 text-right px-1.5 border border-border/80 rounded-md bg-surface-alt/60 hover:bg-surface text-xs font-mono text-text focus:ring-1 focus:ring-primary focus:border-primary outline-hidden tabular-nums"
                             />
                           </td>
@@ -1282,7 +1352,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
                                 />
                               </div>
                             </UITableCell>
-                            <UITableCell colSpan={9} className="py-2 px-3">
+                            <UITableCell colSpan={11} className="py-2 px-3">
                               <div className="flex items-center justify-between">
                                 <button
                                   type="button"

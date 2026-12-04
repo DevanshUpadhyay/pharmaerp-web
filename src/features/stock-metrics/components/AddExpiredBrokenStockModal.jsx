@@ -145,7 +145,7 @@ export const AddExpiredBrokenStockModal = ({
           filters: {
             product: prodId,
             ...(branchFilter ? { facility: branchFilter } : {}),
-            inStockOnly: false, // Include all active batches so fresh returns can restock empty batches
+            inStockOnly: true,
           },
           companyId: activeCompanyId,
           limit: 50,
@@ -157,10 +157,11 @@ export const AddExpiredBrokenStockModal = ({
           res.data?.data ||
           [];
 
-        // Only keep batches that are regular shelf batches (not scrap batches)
+        // Only keep regular shelf batches (not scrap batches) with available quantity > 0
         const validShelfBatches = rawList.filter((b) => {
           const isScrap = b.scrapType && b.scrapType !== "NONE";
-          return !isScrap;
+          const qty = Number(b.batchQty ?? b.stock ?? b.qoh ?? 0);
+          return !isScrap && qty > 0;
         });
 
         // Sort with positive shelf stock first
@@ -209,8 +210,6 @@ export const AddExpiredBrokenStockModal = ({
     setQuantity("");
     setError(null);
   };
-
-  const isFreshReturn = reason === "FRESH_RETURN";
 
   const numQuantity = Number(quantity) || 0;
   const availableBatchQty = selectedBatch
@@ -447,8 +446,8 @@ export const AddExpiredBrokenStockModal = ({
             ) : batches.length === 0 ? (
               <div className="p-4 rounded-xl border border-dashed border-border bg-surface-alt/30 text-center text-xs text-text-muted space-y-1">
                 <AlertTriangle className="size-5 text-amber-500 mx-auto" />
-                <div className="font-medium text-text">No registered shelf batch found</div>
-                <div>There are currently no active batches registered for this product in {currentBranchName}.</div>
+                <div className="font-medium text-text">No in-stock shelf batch found</div>
+                <div>There are currently no batches with quantity greater than 0 for this product in {currentBranchName}.</div>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[180px] overflow-y-auto pr-1">
@@ -663,65 +662,6 @@ export const AddExpiredBrokenStockModal = ({
                 className="text-xs"
               />
             </div>
-
-            {/* Summary Review Card */}
-            {numQuantity > 0 && !isQtyExceeded && (
-              <div className="p-3.5 rounded-xl border border-border bg-surface-alt/40 space-y-2.5 transition-all">
-                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
-                  <span className="text-text-muted">Adjustment Summary</span>
-                  <UIBadge
-                    variant={
-                      reason === "BROKEN"
-                        ? "error"
-                        : reason === "FRESH_RETURN"
-                        ? "success"
-                        : "warning"
-                    }
-                    size="sm"
-                  >
-                    {reason === "FRESH_RETURN" ? "FRESH RETURN" : reason}
-                  </UIBadge>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div>
-                    <div className="text-[10.5px] text-text-muted">Batch No</div>
-                    <div className="font-bold font-mono text-text truncate">
-                      {selectedBatch.batchNo}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] text-text-muted">Expiry</div>
-                    <div className="font-semibold font-mono text-text">
-                      {formatExpDisplay(selectedBatch.expiryDate)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] text-text-muted">Units to Scrap</div>
-                    <div className="font-bold font-mono text-primary">
-                      {numQuantity} units
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] text-text-muted">Estimated Loss</div>
-                    <div className="font-bold font-mono text-text">
-                      ₹
-                      {formatCurrency(
-                        Number(selectedBatch.mrp || selectedBatch.rate || 0) *
-                          numQuantity
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs text-text-muted">
-                  <span>Target Scrap Batch:</span>
-                  <span className="font-mono font-semibold text-text">
-                    {selectedBatch.batchNo} [{reason === "FRESH_RETURN" ? "FRESH_RETURN" : reason}]
-                  </span>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </UIModalBody>

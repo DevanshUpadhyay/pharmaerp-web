@@ -1,4 +1,5 @@
 // src/features/purchases/utils/printDebitNote.js
+import { calculatePurchaseReturnLine } from "./purchaseReturnCalc";
 
 const formatDate = (d) => {
   if (!d) return new Date().toLocaleDateString("en-IN");
@@ -92,14 +93,13 @@ export const printPurchaseReturnDebitNote = (
     .map((item, idx) => {
       const qty = Number(item.returnQty || 0);
       const rate = Number(item.rate || 0);
-      const disc = Number(item.discountPct || 0);
       const gstPct = Number(item.gstPct || 0);
 
-      const lineGross = qty * rate;
+      const calc = calculatePurchaseReturnLine(item);
       const lineTaxable =
         item.taxableAmount !== undefined
           ? Number(item.taxableAmount)
-          : lineGross - lineGross * (disc / 100);
+          : calc.lineTaxable;
       const lineTax =
         item.totalGst !== undefined
           ? Number(item.totalGst)

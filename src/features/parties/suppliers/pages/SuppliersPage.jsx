@@ -6,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 import { API_STATUS, ROUTES } from "@/constants";
 import { useIsMobile } from "@/hooks";
 import { UIConfirmDialog } from "@/components/ui";
-import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import { useCompanyFilter } from "@/hooks";
 
 import useSupplier from "../hooks/useSupplier";
@@ -67,13 +66,11 @@ const mapSupplierForView = (supplier) => {
 const SuppliersPage = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const { currentLevel } = useNavigationPipeline();
-  const isWorkspaceLevel =
-    currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
   const companyFilter = useCompanyFilter();
 
-  const { currentCompany } = useCompany();
-  const companyId = currentCompany?._id;
+  const { currentCompany, companies = [] } = useCompany();
+  const companyId =
+    currentCompany?._id || (companies.length === 1 ? companies[0]?._id : null);
 
   const {
     suppliers,
@@ -115,19 +112,19 @@ const SuppliersPage = () => {
         queryParams.supplierType = queryParams.type;
         delete queryParams.type;
       }
-      if (isWorkspaceLevel && companyFilter.queryCompanyId) {
+      if (companyFilter.queryCompanyId) {
         queryParams.companyId = companyFilter.queryCompanyId;
       }
       await getSuppliers(queryParams);
     } catch {
       // Regulated by store selectors
     }
-  }, [getSuppliers, filters, isWorkspaceLevel, companyFilter.queryCompanyId]);
+  }, [getSuppliers, filters, companyFilter.queryCompanyId]);
 
   useEffect(() => {
-    if (!isWorkspaceLevel && !companyId) return;
+    if (!companyFilter.canFilterCompanies && !companyId) return;
     fetchSuppliers();
-  }, [fetchSuppliers, companyId, isWorkspaceLevel, companyFilter.selectedCompanyId]);
+  }, [fetchSuppliers, companyId, companyFilter.canFilterCompanies, companyFilter.selectedCompanyId]);
 
   useEffect(() => {
     if (!message) return undefined;

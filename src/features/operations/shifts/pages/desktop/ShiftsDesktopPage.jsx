@@ -72,7 +72,7 @@ export const ShiftsDesktopPage = ({
   clearMessage,
 
   // Branch filter state (Company Level Only)
-  isCompanyLevel,
+  isBusinessLevel,
   selectedBranchId,
   setSelectedBranchId,
 

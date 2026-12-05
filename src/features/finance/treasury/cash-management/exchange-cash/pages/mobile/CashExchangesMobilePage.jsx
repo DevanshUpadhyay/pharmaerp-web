@@ -38,7 +38,7 @@ const CashExchangesMobilePage = ({
   handleCreateNew,
   canCreateExchange = true,
   handleRefresh,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -86,7 +86,7 @@ const CashExchangesMobilePage = ({
 
         {/* Mobile Search */}
         <div className="px-4 py-3 bg-bg space-y-2">
-          {isCompanyLevel && (
+          {isBusinessLevel && (
             <BranchFilterSelect
               value={selectedBranchId}
               onChange={setSelectedBranchId}

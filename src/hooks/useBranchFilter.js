@@ -6,23 +6,26 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
 
 /**
- * Hook to manage multi-branch filtering when at Company level,
- * automatically yielding undefined query filter when at Branch level or when "all" is selected.
+ * Hook to manage multi-branch filtering at Business level,
+ * automatically yielding undefined query filter when at Store level or when "all" is selected.
  */
 export const useBranchFilter = (defaultBranchId = "all") => {
   const { currentLevel } = useNavigationPipeline();
-  const { currentCompany } = useCompany();
+  const { currentCompany, companies = [] } = useCompany();
   const { branches = [], fetchCompanyBranches } = useBranch();
   const [selectedBranchId, setSelectedBranchId] = useState(defaultBranchId);
 
-  const isCompanyLevel = currentLevel === PIPELINE_LEVELS.COMPANY || currentLevel === "company";
+  const isBusinessLevel =
+    currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
+  const effectiveCompanyId =
+    currentCompany?._id || (companies?.length === 1 ? companies[0]?._id : null);
 
-  // Automatically fetch branches for current company if not yet loaded
+  // Automatically fetch branches for active company at Business level if not yet loaded
   useEffect(() => {
-    if (isCompanyLevel && currentCompany?._id && (!branches || branches.length === 0)) {
-      fetchCompanyBranches(currentCompany._id).catch(() => {});
+    if (isBusinessLevel && effectiveCompanyId && (!branches || branches.length === 0)) {
+      fetchCompanyBranches(effectiveCompanyId).catch(() => {});
     }
-  }, [isCompanyLevel, currentCompany?._id, branches, fetchCompanyBranches]);
+  }, [isBusinessLevel, effectiveCompanyId, branches, fetchCompanyBranches]);
 
   const branchOptions = useMemo(() => {
     const list = [
@@ -42,19 +45,19 @@ export const useBranchFilter = (defaultBranchId = "all") => {
     return (branches || []).find((b) => String(b._id) === String(selectedBranchId)) || null;
   }, [branches, selectedBranchId]);
 
-  // Query branch ID: only pass to API if company level AND a specific branch is selected
+  // Query branch ID: only pass to API if at Business level AND a specific branch is selected
   const queryBranchId = useMemo(() => {
-    if (!isCompanyLevel) return undefined;
+    if (!isBusinessLevel) return undefined;
     if (!selectedBranchId || selectedBranchId === "all") return undefined;
     return selectedBranchId;
-  }, [isCompanyLevel, selectedBranchId]);
+  }, [isBusinessLevel, selectedBranchId]);
 
   const handleBranchChange = useCallback((newBranchId) => {
     setSelectedBranchId(newBranchId || "all");
   }, []);
 
   return {
-    isCompanyLevel,
+    isBusinessLevel,
     currentLevel,
     selectedBranchId,
     setSelectedBranchId: handleBranchChange,

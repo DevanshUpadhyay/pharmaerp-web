@@ -8,7 +8,6 @@ import { Search, ChevronRight, X, Lock } from "lucide-react";
 import { usePermission, FOCUS_SEARCH_EVENT } from "@/hooks";
 import { ROUTES } from "@/constants";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
-import { useWorkMode } from "@/contexts";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import { uiToast } from "@/components/ui";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
@@ -18,7 +17,6 @@ const HeaderSearchBar = ({ className = "" }) => {
   const navigate = useNavigate();
   const { can, canAny, isOwner, workAccess } = usePermission();
   const { isSetupComplete, companyCompleted } = useSetupStatus();
-  const { workMode } = useWorkMode();
   const { currentLevel } = useNavigationPipeline();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -45,8 +43,14 @@ const HeaderSearchBar = ({ className = "" }) => {
 
   // Compute all commands the current user is permitted to see, scoped by currentLevel
   const accessibleCommands = useMemo(() => {
-    return getAccessibleSearchCommands(can, canAny, isOwner, workMode, currentLevel, workAccess);
-  }, [can, canAny, isOwner, workMode, currentLevel, workAccess]);
+    return getAccessibleSearchCommands(
+      can,
+      canAny,
+      isOwner,
+      currentLevel,
+      workAccess,
+    );
+  }, [can, canAny, isOwner, currentLevel, workAccess]);
 
   // Tag commands with setup locked status
   const commandsWithLockStatus = useMemo(() => {

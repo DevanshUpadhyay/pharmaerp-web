@@ -53,12 +53,10 @@ export default function RolesDesktopPage({
     search: "",
     status: "all",
     type: "all",
-    workMode: "all",
     workLevel: "all",
   },
   statusOptions = [],
   typeOptions = [],
-  workModeOptions = [],
   workLevelOptions = [],
   isLoading = false,
   message = null,
@@ -91,7 +89,6 @@ export default function RolesDesktopPage({
     filters.search,
     filters.status,
     filters.type,
-    filters.workMode,
     filters.workLevel,
   ]);
 
@@ -170,7 +167,6 @@ export default function RolesDesktopPage({
     filters.search ||
       (filters.status && filters.status !== "all") ||
       (filters.type && filters.type !== "all") ||
-      (filters.workMode && filters.workMode !== "all") ||
       (filters.workLevel && filters.workLevel !== "all")
   );
 
@@ -254,24 +250,13 @@ export default function RolesDesktopPage({
           />
         </div>
 
-        {/* Work Mode Select */}
-        <div className="w-[135px] sm:w-[155px]">
-          <UISelect
-            value={filters.workMode || "all"}
-            onChange={(val) => handleFilterChange?.({ workMode: val })}
-            options={workModeOptions}
-            placeholder="Work Mode"
-            size="md"
-          />
-        </div>
-
-        {/* Work Level Select */}
-        <div className="w-[135px] sm:w-[155px]">
+        {/* Access Scope Select */}
+        <div className="w-[155px] sm:w-[175px]">
           <UISelect
             value={filters.workLevel || "all"}
             onChange={(val) => handleFilterChange?.({ workLevel: val })}
             options={workLevelOptions}
-            placeholder="Work Level"
+            placeholder="Access Scope"
             size="md"
           />
         </div>

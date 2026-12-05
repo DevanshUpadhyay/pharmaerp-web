@@ -7,7 +7,6 @@ import { Menu, Search, X, ChevronRight, Plus } from "lucide-react";
 
 import { ROUTES } from "@/constants";
 import { usePermission } from "@/hooks";
-import { useWorkMode } from "@/contexts";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import {
@@ -20,12 +19,14 @@ import { getAccessibleSearchCommands } from "@/layouts/app/components/header/acc
 import { UIIconButton } from "@/components/ui";
 
 const getPageTitle = (pathname) => {
-  if (pathname === "/dashboard/branch" || pathname === ROUTES.BRANCH_DASHBOARD)
-    return "Branch Dashboard";
-  if (pathname === "/dashboard/company" || pathname === ROUTES.COMPANY_DASHBOARD)
-    return "Company Dashboard";
-  if (pathname === "/dashboard/workspace" || pathname === ROUTES.WORKSPACE_DASHBOARD)
-    return "Workspace Dashboard";
+  if (pathname === "/dashboard/store" || pathname === ROUTES.STORE_DASHBOARD)
+    return "Store Dashboard";
+  if (pathname === "/dashboard/business" || pathname === ROUTES.BUSINESS_DASHBOARD)
+    return "Business Dashboard";
+  if (pathname === "/dashboard/branch")
+    return "Store Dashboard";
+  if (pathname === "/dashboard/company" || pathname === "/dashboard/workspace")
+    return "Business Dashboard";
   if (!pathname || pathname === "/" || pathname === ROUTES.HOME || pathname.startsWith("/dashboard"))
     return "Dashboard";
   if (pathname.startsWith("/sales/credit-notes")) return "Credit Notes";
@@ -107,10 +108,9 @@ const getPageTitle = (pathname) => {
 const AppMobileHeader = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { can, canAny, isOwner, workAccess, canWorkMode, canWorkLevel } = usePermission();
+  const { can, canAny, isOwner, workAccess, canWorkLevel } = usePermission();
   const { isSetupComplete } = useSetupStatus();
-  const { workMode, isOperationMode } = useWorkMode();
-  const { currentLevel, isBranchLevel } = useNavigationPipeline();
+  const { currentLevel, isStoreLevel } = useNavigationPipeline();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -123,8 +123,14 @@ const AppMobileHeader = ({ onMenuClick }) => {
   );
 
   const accessibleCommands = useMemo(() => {
-    return getAccessibleSearchCommands(can, canAny, isOwner, workMode, currentLevel, workAccess);
-  }, [can, canAny, isOwner, workMode, currentLevel, workAccess]);
+    return getAccessibleSearchCommands(
+      can,
+      canAny,
+      isOwner,
+      currentLevel,
+      workAccess,
+    );
+  }, [can, canAny, isOwner, currentLevel, workAccess]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -144,41 +150,6 @@ const AppMobileHeader = ({ onMenuClick }) => {
         (cmd.category && cmd.category.toLowerCase().includes(query))
     );
   }, [accessibleCommands, searchQuery]);
-
-  if (!workMode) {
-    return (
-      <header className="sticky top-0 z-[60] border-b border-border bg-surface/95 backdrop-blur-md">
-        <div className="flex h-13 items-center justify-between px-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <UIIconButton
-              type="button"
-              onClick={onMenuClick}
-              aria-label="Open navigation menu"
-              variant="ghost"
-              size="sm"
-            >
-              <Menu className="size-5" />
-            </UIIconButton>
-
-            <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2L2 7.5V16.5L12 22L22 16.5V7.5L12 2ZM13 7V11H17V13H13V17H11V13H7V11H11V7H13Z" />
-                </svg>
-              </div>
-              <span className="text-sm font-bold tracking-tight text-text">
-                Pahuch <span className="text-primary font-bold">ERP</span>
-              </span>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5">
-            <HeaderProfileDropdown />
-          </div>
-        </div>
-      </header>
-    );
-  }
 
   return (
     <header className="sticky top-0 z-[60] border-b border-border bg-surface/95 backdrop-blur-md">
@@ -232,10 +203,9 @@ const AppMobileHeader = ({ onMenuClick }) => {
             </>
           )}
 
-          {isOperationMode &&
-            isBranchLevel &&
-            canWorkLevel("branch") &&
-            canWorkMode("operation") && (
+          {isStoreLevel &&
+            canWorkLevel("store") &&
+            canAny(["pos:view", "sale:create", "bill:create"]) && (
             <Link
               to={ROUTES.SALES}
               aria-label="Open POS Billing"

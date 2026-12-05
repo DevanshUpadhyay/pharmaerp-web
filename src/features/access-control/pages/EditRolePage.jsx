@@ -5,7 +5,6 @@ import { API_STATUS, ROUTES } from "@/constants";
 import { useIsMobile, usePermission } from "@/hooks";
 import {
   WORK_LEVELS,
-  WORK_MODES,
   isWorkAccessPermissionKey,
   resolveRoleWorkAccess,
   syncPermissionsWithWorkAccess,
@@ -27,8 +26,7 @@ const INITIAL_FORM_DATA = {
   name: "",
   code: "",
   description: "",
-  workModes: [WORK_MODES.VIEW],
-  workLevel: WORK_LEVELS.BRANCH,
+  workLevel: WORK_LEVELS.STORE,
   permissions: [],
   status: "active",
 };
@@ -43,7 +41,6 @@ const hydrateRoleToFormData = (role) => {
     name: role?.name || "",
     code: role?.code || "",
     description: role?.description || "",
-    workModes: workAccess.allowedWorkModes,
     workLevel: workAccess.highestWorkLevel,
     permissions: modulePermissions,
     status: role?.status || "active",
@@ -53,14 +50,12 @@ const hydrateRoleToFormData = (role) => {
 const buildUpdateRolePayload = (formData) => {
   const synced = syncPermissionsWithWorkAccess({
     permissions: formData.permissions,
-    workModes: formData.workModes,
     workLevel: formData.workLevel,
   });
 
   const payload = {
     name: normalizeText(formData.name),
     description: normalizeText(formData.description),
-    workModes: synced.workModes,
     workLevel: synced.workLevel,
     permissions: synced.permissions,
     status: formData.status || "active",
@@ -80,7 +75,6 @@ const EditRolePage = () => {
 
   const {
     isOwner: isOwnerActor,
-    allowedWorkModes: actorAllowedWorkModes,
     highestWorkLevel: actorHighestWorkLevel,
   } = usePermission();
 
@@ -159,11 +153,9 @@ const EditRolePage = () => {
       name,
       code,
       description,
-      workModes: formData.workModes,
       workLevel: formData.workLevel,
       workAccess: buildWorkAccessDisplaySummary({
-        workModes: formData.workModes,
-        workLevel: formData.workLevel,
+        highestWorkLevel: formData.workLevel,
       }),
       permissionsCount: selectedPermissionOptions.length,
       status: formData.status || "active",
@@ -259,10 +251,8 @@ const EditRolePage = () => {
     }
 
     const workAccessError = validateWorkAccessSelection({
-      workModes: formData.workModes,
       workLevel: formData.workLevel,
       isOwnerActor,
-      actorAllowedWorkModes,
       actorHighestWorkLevel,
     });
     if (workAccessError) {
@@ -285,7 +275,6 @@ const EditRolePage = () => {
 
     return errors;
   }, [
-    actorAllowedWorkModes,
     actorHighestWorkLevel,
     formData,
     isOwnerActor,
@@ -327,22 +316,6 @@ const EditRolePage = () => {
       setFormData((prev) => ({
         ...prev,
         ...eventOrValue,
-      }));
-    },
-    [clearError, error],
-  );
-
-  const handleWorkModesChange = useCallback(
-    (nextModes) => {
-      if (error) clearError();
-      setFormErrors((prev) => ({
-        ...prev,
-        workAccess: "",
-        submit: "",
-      }));
-      setFormData((prev) => ({
-        ...prev,
-        workModes: nextModes,
       }));
     },
     [clearError, error],
@@ -585,7 +558,6 @@ const EditRolePage = () => {
     permissionSearch,
     permissionSummary,
 
-    actorAllowedWorkModes: isOwnerActor ? null : actorAllowedWorkModes,
     actorHighestWorkLevel: isOwnerActor ? null : actorHighestWorkLevel,
     isRoleLocked,
     isOwnerRole,
@@ -603,7 +575,6 @@ const EditRolePage = () => {
     message,
 
     handleChange,
-    handleWorkModesChange,
     handleWorkLevelChange,
     handlePermissionsChange,
     handleTogglePermission,

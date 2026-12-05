@@ -10,9 +10,9 @@ import usePermission from "@/hooks/usePermission";
 
 export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoading = false }) => {
   const navigate = useNavigate();
-  const { enterBranch } = useNavigationPipeline();
+  const { switchToStore } = useNavigationPipeline();
   const { canWorkLevel } = usePermission();
-  const canEnterBranch = canWorkLevel("branch");
+  const canEnterBranch = canWorkLevel("store");
 
   if (isLoading) {
     return (
@@ -91,7 +91,7 @@ export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoadi
                   return (
                     <tr
                       key={item.id || item.name}
-                      onClick={() => canEnterBranch && enterBranch({ _id: item.id, name: item.name })}
+                      onClick={() => canEnterBranch && switchToStore({ _id: item.id, name: item.name })}
                       className={`hover:bg-surface-alt/40 transition-colors group ${canEnterBranch ? "cursor-pointer" : "cursor-default"}`}
                     >
                       <td className="py-2 px-1.5 text-center font-mono text-text-muted">
@@ -135,7 +135,7 @@ export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoadi
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              enterBranch({ _id: item.id, name: item.name });
+                              switchToStore({ _id: item.id, name: item.name });
                             }}
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold text-[10px] transition-colors"
                           >

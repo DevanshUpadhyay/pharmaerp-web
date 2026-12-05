@@ -31,7 +31,6 @@ export default function RolesMobilePage({
     search: "",
     status: "all",
     type: "all",
-    workMode: "all",
     workLevel: "all",
   },
   statusOptions = [],

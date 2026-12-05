@@ -77,7 +77,7 @@ const STATUS_SELECT_OPTIONS = [
 
 export const PurchasesDesktopPage = () => {
   const navigate = useNavigate();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const tableContainerRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -492,7 +492,7 @@ export const PurchasesDesktopPage = () => {
             <UITableHeader sticky className="sticky top-0 z-20 bg-surface-alt/95 backdrop-blur-xs select-none shadow-xs">
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                 <UITableHead sticky className="min-w-[150px]">Bill Number</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[130px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[220px]">Supplier</UITableHead>
@@ -507,10 +507,10 @@ export const PurchasesDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 9 : 8} rows={6} />
+                <UITableLoading colSpan={isBusinessLevel ? 9 : 8} rows={6} />
               ) : bills.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 9 : 8}
+                  colSpan={isBusinessLevel ? 9 : 8}
                   title="No purchase bills found"
                   description={
                     searchQuery || selectedStatus !== "all"
@@ -544,7 +544,7 @@ export const PurchasesDesktopPage = () => {
                     </UITableCell>
 
                     {/* Branch Badge (Only at Company Level) */}
-                    {isCompanyLevel && (
+                    {isBusinessLevel && (
                       <UITableCell className="whitespace-nowrap">
                         <BranchBadge branch={bill.branchId} />
                       </UITableCell>

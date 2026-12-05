@@ -36,7 +36,7 @@ const BankDepositSlipsMobilePage = ({
   handleViewDetails,
   handleCreateNew,
   canCreateSlip = true,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -77,7 +77,7 @@ const BankDepositSlipsMobilePage = ({
         </div>
 
         {/* Company Level Branch Filter */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="mb-3">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -166,7 +166,7 @@ const BankDepositSlipsMobilePage = ({
                   <AppText variant="subtitle2" className="font-bold text-text">
                     {slip.slipNumber}
                   </AppText>
-                  {isCompanyLevel && (
+                  {isBusinessLevel && (
                     <div className="mt-1">
                       <BranchBadge branch={slip.branchId} />
                     </div>

@@ -19,13 +19,13 @@ const BankDepositSlipsPage = () => {
   const [searchParamsUrl, setSearchParamsUrl] = useSearchParams();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
 
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const {
     bankDepositSlips,
@@ -185,8 +185,8 @@ const BankDepositSlipsPage = () => {
     handleViewDetails,
     handleCreateNew,
     handleRefresh,
-    isCompanyLevel,
-    canCreateSlip: !isCompanyLevel,
+    isBusinessLevel,
+    canCreateSlip: !isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
   };
@@ -208,7 +208,7 @@ const BankDepositSlipsPage = () => {
           setActionMessage("Bank deposit slip created successfully.");
         }}
         prefillDayClosingId={prefillDayClosingId}
-        defaultBranchId={isCompanyLevel && selectedBranchId !== "all" ? selectedBranchId : undefined}
+        defaultBranchId={isBusinessLevel && selectedBranchId !== "all" ? selectedBranchId : undefined}
       />
 
       {/* In-Dialog View Slip Details */}

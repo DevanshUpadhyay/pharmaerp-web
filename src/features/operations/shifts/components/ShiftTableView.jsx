@@ -87,7 +87,7 @@ export const ShiftTableView = ({
   onView,
   onCloseShift,
 }) => {
-  const { isCompanyLevel } = useBranchFilter();
+  const { isBusinessLevel } = useBranchFilter();
   const [activeMenuRowId, setActiveMenuRowId] = useState(null);
 
   // Close actions dropdown on click outside
@@ -109,7 +109,7 @@ export const ShiftTableView = ({
             <th className="py-3.5 px-4 font-semibold whitespace-nowrap">
               Shift Name
             </th>
-            {isCompanyLevel && (
+            {isBusinessLevel && (
               <th className="py-3.5 px-4 font-semibold whitespace-nowrap">
                 Branch
               </th>
@@ -254,7 +254,7 @@ export const ShiftTableView = ({
                 </td>
 
                 {/* Branch Badge (Company Level Only) */}
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <BranchBadge branch={shift.branchId} />
                   </td>

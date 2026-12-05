@@ -15,7 +15,6 @@ import {
 import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency } from "@/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccountGroup from "@/features/finance/chart-of-accounts/account-groups/hooks/useAccountGroup";
 import { AccountGroupDialog } from "@/features/finance/chart-of-accounts/account-groups/components/AccountGroupDialog";
@@ -47,7 +46,6 @@ const LedgerGroupsMobileView = () => {
   const companyFilter = useCompanyFilter();
   const { currentBranch } = useBranch();
   const { can } = usePermission();
-  const { workMode } = useWorkMode();
 
   const {
     pyramidGroups = [],
@@ -82,16 +80,14 @@ const LedgerGroupsMobileView = () => {
   });
 
   const queryCompanyId = companyFilter.queryCompanyId;
-  const isWorkspaceLevel = companyFilter.isWorkspaceLevel;
+  const hasCompanyContext = companyFilter.hasCompanyContext;
   const branchId = currentBranch?._id;
   const targetDeleteId = deleteConfirm.groupId;
   const targetDeleteName = deleteConfirm.groupName;
 
-  const isCompanyOperating =
-    !isWorkspaceLevel && workMode === WORK_MODES.OPERATION;
-  const canCreateGroup = isCompanyOperating && can("account-group:create");
-  const canUpdateGroup = isCompanyOperating && can("account-group:update");
-  const canDeleteGroup = isCompanyOperating && can("account-group:delete");
+  const canCreateGroup = hasCompanyContext && can("account-group:create");
+  const canUpdateGroup = hasCompanyContext && can("account-group:update");
+  const canDeleteGroup = hasCompanyContext && can("account-group:delete");
 
   const fetchGroupsPage = useCallback(
     async (pageNum = 1, append = false) => {
@@ -122,7 +118,7 @@ const LedgerGroupsMobileView = () => {
   }, [fetchGroupsPage]);
 
   const handleOpenDialog = (mode, groupData = null) => {
-    if (normalizedNature && !isWorkspaceLevel) {
+    if (normalizedNature && hasCompanyContext) {
       getAccountGroups({ all: true, nature: normalizedNature }).catch(() => {});
     }
     setDialogState({ isOpen: true, mode, groupData });
@@ -226,7 +222,7 @@ const LedgerGroupsMobileView = () => {
           onSearch={(val) => setSearchQuery(val.trim())}
           placeholder={`Search ${natureMeta.shortLabel.toLowerCase()} groups...`}
         />
-        {companyFilter.isWorkspaceLevel && (
+        {companyFilter.canFilterCompanies && (
           <CompanyFilterSelect
             size="sm"
             value={companyFilter.selectedCompanyId}

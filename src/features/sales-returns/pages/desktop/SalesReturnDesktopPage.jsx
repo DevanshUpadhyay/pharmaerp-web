@@ -94,7 +94,7 @@ export const SalesReturnDesktopPage = () => {
   const location = useLocation();
   const { currentBranch } = useBranch();
   const { currentCompany } = useWorkspace();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
 
   const [returns, setReturns] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -131,7 +131,7 @@ export const SalesReturnDesktopPage = () => {
 
   const buildQueryParams = useCallback(
     (targetPage = 1) => {
-      const activeBranchId = isCompanyLevel
+      const activeBranchId = isBusinessLevel
         ? queryBranchId
         : currentBranch?._id || currentBranch?.id || undefined;
 
@@ -170,7 +170,7 @@ export const SalesReturnDesktopPage = () => {
 
       return params;
     },
-    [isCompanyLevel, queryBranchId, currentBranch, debouncedSearch, refundType, billingMode, dateRange],
+    [isBusinessLevel, queryBranchId, currentBranch, debouncedSearch, refundType, billingMode, dateRange],
   );
 
   // Fetch initial batch (Page 1)
@@ -388,7 +388,7 @@ export const SalesReturnDesktopPage = () => {
         </div>
 
         {/* Branch Filter (Only renders at Company Level) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <BranchFilterSelect
             value={selectedBranchId}
             onChange={setSelectedBranchId}
@@ -497,7 +497,7 @@ export const SalesReturnDesktopPage = () => {
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                 <UITableHead sticky className="min-w-[130px]">Return Date</UITableHead>
                 <UITableHead sticky className="min-w-[140px]">Return Memo No</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[130px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[140px]">Debit Note No</UITableHead>
@@ -510,10 +510,10 @@ export const SalesReturnDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={8} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={8} />
               ) : returns.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No sales return records found"
                   description="When items are returned, credit memos and refund transactions appear here."
                 />
@@ -592,7 +592,7 @@ export const SalesReturnDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch Badge (Only Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="py-2.5 px-3">
                           <BranchBadge
                             branch={item.branchId}

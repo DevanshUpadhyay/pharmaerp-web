@@ -2,7 +2,6 @@
 
 import { Outlet, Navigate, useLocation } from "react-router-dom";
 import usePermission from "@/hooks/usePermission";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import {
   useNavigationPipeline,
   getPipelineDefaultRoute,
@@ -12,7 +11,6 @@ import { ROUTES } from "@/constants";
 const PermissionGuard = ({
   permission,
   permissions,
-  requiredWorkMode = null,
   requiredWorkLevel = null,
   requireOwner = false,
   fallback,
@@ -22,14 +20,12 @@ const PermissionGuard = ({
   const {
     can,
     canAny,
-    canWorkMode,
     canWorkLevel,
     isOwner,
     isLoaded,
     workAccess,
   } = usePermission();
   const { currentLevel } = useNavigationPipeline();
-  const { workMode } = useWorkMode();
 
   if (!isLoaded) {
     return null;
@@ -41,8 +37,6 @@ const PermissionGuard = ({
     hasAccess = Boolean(isOwner);
   } else if (requiredWorkLevel && !canWorkLevel(requiredWorkLevel)) {
     hasAccess = false;
-  } else if (requiredWorkMode && !canWorkMode(requiredWorkMode)) {
-    hasAccess = false;
   } else if (permissions?.length) {
     hasAccess = canAny(permissions);
   } else if (permission) {
@@ -53,7 +47,6 @@ const PermissionGuard = ({
     const safeTarget =
       getPipelineDefaultRoute(
         workAccess?.highestWorkLevel || currentLevel,
-        workMode || workAccess?.defaultWorkMode || WORK_MODES.VIEW,
         !isOwner ? workAccess : null,
       ) || ROUTES.DASHBOARD;
 

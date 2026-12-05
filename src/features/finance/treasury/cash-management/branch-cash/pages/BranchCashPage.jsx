@@ -71,16 +71,16 @@ export const BranchCashPage = () => {
   const dispatch = useDispatch();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
     branches,
   } = useBranchFilter();
 
-  const isAllBranches = isCompanyLevel && (!selectedBranchId || selectedBranchId === "all");
+  const isAllBranches = isBusinessLevel && (!selectedBranchId || selectedBranchId === "all");
 
-  const effectiveBranchId = !isCompanyLevel
+  const effectiveBranchId = !isBusinessLevel
     ? currentBranch?._id
     : (selectedBranchId !== "all" ? selectedBranchId : null);
 
@@ -321,7 +321,7 @@ export const BranchCashPage = () => {
 
   const businessDateDisplay = realBusinessDateDisplay || "Today";
 
-  const activeBranchObj = isCompanyLevel
+  const activeBranchObj = isBusinessLevel
     ? branches.find((b) => String(b._id) === String(effectiveBranchId))
     : currentBranch;
   const branchName = isAllBranches
@@ -486,7 +486,7 @@ export const BranchCashPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           {/* Branch Filter (Company Level Only) */}
-          {isCompanyLevel && (
+          {isBusinessLevel && (
             <div className="w-[190px] sm:w-[220px] shrink-0">
               <BranchFilterSelect
                 value={selectedBranchId}
@@ -554,7 +554,7 @@ export const BranchCashPage = () => {
           </UIButton>
 
           {/* Initialize Cash button: Only show when NOT initialized and at Branch level (branch context) */}
-          {!isInitialized && !isCompanyLevel && (
+          {!isInitialized && !isBusinessLevel && (
             <UIButton
               type="button"
               size="sm"
@@ -567,7 +567,7 @@ export const BranchCashPage = () => {
           )}
 
           {/* Deposit & Withdraw Buttons: Only shown when initialized, at Branch level, and shift is active */}
-          {isInitialized && isShiftActive && !isCompanyLevel && (
+          {isInitialized && isShiftActive && !isBusinessLevel && (
             <>
               <UIButton
                 type="button"
@@ -879,7 +879,7 @@ export const BranchCashPage = () => {
               </p>
             </div>
 
-            {!isCompanyLevel ? (
+            {!isBusinessLevel ? (
               <UIButton
                 type="button"
                 onClick={() => setIsInitModalOpen(true)}
@@ -1006,7 +1006,7 @@ export const BranchCashPage = () => {
             </div>
 
             {/* Actions: Only show when shift is active and at Branch level */}
-            {isShiftActive && !isCompanyLevel && (
+            {isShiftActive && !isBusinessLevel && (
               <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-border/60 mt-3">
                 <UIButton
                   type="button"

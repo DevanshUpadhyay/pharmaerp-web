@@ -186,10 +186,10 @@ export const SetupCenterDesktopPage = ({
             </div>
 
             <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs">
-              <span className="text-text-muted font-medium">Tenant Hierarchy</span>
+              <span className="text-text-muted font-medium">Operating Levels</span>
               <span className="font-semibold text-text flex items-center gap-1">
                 <Layers className="size-3.5 text-primary" />
-                Workspace ➔ Company ➔ Branch
+                Business HQ ➔ Store Counter
               </span>
             </div>
           </div>

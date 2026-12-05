@@ -12,7 +12,7 @@ import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
  * Check if a path or any child paths match the active pathname
  */
 const isBranchActive = (item, pathname, search = "") => {
-  if (item.path) {
+  if (typeof item?.path === "string" && item.path) {
     const hasQuery = item.path.includes("?");
     if (hasQuery) {
       const [itemPath, itemQuery] = item.path.split("?");
@@ -21,7 +21,7 @@ const isBranchActive = (item, pathname, search = "") => {
       if (pathname === item.path) return true;
     }
   }
-  if (item.children) {
+  if (item?.children) {
     return item.children.some((child) => isBranchActive(child, pathname, search));
   }
   return false;
@@ -54,18 +54,14 @@ const checkIsItemLocked = (item, setupInfo) => {
     return false;
   }
 
-  // Company Operations, Starter & Branches accessible in Step 2 once company exists
+  // Stores & Branch Operations accessible in Step 2 once company exists
   if (
-    id === "company-operations-starter" ||
-    id === "company-ops" ||
     id === "company-branches" ||
-    id === "company-branches-view" ||
-    id === "company-branch-operations-hub" ||
+    id === "business-branches" ||
+    id === "branch-operations-hub" ||
     id === "branches" ||
-    path === ROUTES.COMPANY_OPERATIONS_STARTER ||
     path === ROUTES.BRANCH_OPERATIONS_HUB ||
     path === ROUTES.BRANCHES ||
-    path.startsWith("/company/operations") ||
     path.startsWith("/branch-operations") ||
     path.includes("/branches")
   ) {
@@ -167,7 +163,7 @@ const SidebarItem = ({
         onMouseLeave={handleMouseLeave}
         className="relative flex justify-center py-0.5"
       >
-        {item.path && !isLocked ? (
+        {typeof item.path === "string" && item.path && !isLocked ? (
           <NavLink
             to={item.path.includes("?") ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` } : item.path}
             onClick={(e) => {
@@ -301,15 +297,20 @@ const SidebarItem = ({
         </button>
       ) : (
         <NavLink
-          to={item.path.includes("?") ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` } : item.path}
+          to={
+            typeof item.path === "string" && item.path.includes("?")
+              ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` }
+              : item.path || ROUTES.DASHBOARD
+          }
           onClick={(e) => {
             e.currentTarget?.blur?.();
             onItemClick?.(e);
           }}
           className={() => {
-            const isItemActive = item.path.includes("?")
-              ? location.pathname === item.path.split("?")[0] && location.search === `?${item.path.split("?")[1]}`
-              : location.pathname === item.path;
+            const safePath = typeof item.path === "string" ? item.path : "";
+            const isItemActive = safePath.includes("?")
+              ? location.pathname === safePath.split("?")[0] && location.search === `?${safePath.split("?")[1]}`
+              : Boolean(safePath) && location.pathname === safePath;
             return cn(
               "group flex h-9 items-center justify-between gap-2.5 rounded-[8px] px-2.5",
               "text-[13px] font-medium transition-colors duration-150 select-none",

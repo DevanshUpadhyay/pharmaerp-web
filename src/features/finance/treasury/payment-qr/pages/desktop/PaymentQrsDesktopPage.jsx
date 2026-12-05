@@ -84,7 +84,7 @@ export const PaymentQrsDesktopPage = ({
   handleSetPrimary,
   clearError,
   clearMessage,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -244,7 +244,7 @@ export const PaymentQrsDesktopPage = ({
       {/* ── 2. Streamlined Single-Row Filter Toolbar ─────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[190px] sm:w-[210px] shrink-0">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -359,7 +359,7 @@ export const PaymentQrsDesktopPage = ({
             >
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text-muted uppercase tracking-wider bg-surface-alt/70 h-10">
                 <UITableHead sticky className="min-w-[220px]">Standee & Label</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[210px]">UPI Address</UITableHead>
@@ -373,10 +373,10 @@ export const PaymentQrsDesktopPage = ({
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={8} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={8} />
               ) : displayedQrs.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No payment QR codes found"
                   description={
                     isFiltered
@@ -445,7 +445,7 @@ export const PaymentQrsDesktopPage = ({
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="py-2.5">
                           <BranchBadge branch={qr.branchId} />
                         </UITableCell>

@@ -80,7 +80,7 @@ export const BankDepositSlipsDesktopPage = ({
   handleCreateNew,
   canCreateSlip = true,
   handleRefresh,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -257,7 +257,7 @@ export const BankDepositSlipsDesktopPage = ({
       {/* ── 2. Streamlined Single-Row Filter Toolbar ─────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[190px] sm:w-[210px] shrink-0">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -372,7 +372,7 @@ export const BankDepositSlipsDesktopPage = ({
             >
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text-muted uppercase tracking-wider bg-surface-alt/70 h-10">
                 <UITableHead sticky className="min-w-[190px]">Slip # & Date</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[150px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[220px]">Destination Bank</UITableHead>
@@ -386,10 +386,10 @@ export const BankDepositSlipsDesktopPage = ({
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={8} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={8} />
               ) : displayedSlips.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No bank deposit slips found"
                   description={
                     isFiltered
@@ -456,7 +456,7 @@ export const BankDepositSlipsDesktopPage = ({
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="py-2">
                           <BranchBadge branch={slip.branchId} />
                         </UITableCell>

@@ -26,7 +26,7 @@ import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 
 export const PurchasesMobilePage = () => {
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId } = useBranchFilter();
   const [orders, setOrders] = useState(PURCHASE_ORDERS);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -135,7 +135,7 @@ export const PurchasesMobilePage = () => {
 
       {/* Search & Tabs */}
       <div className="space-y-2">
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <BranchFilterSelect
             value={selectedBranchId}
             onChange={setSelectedBranchId}

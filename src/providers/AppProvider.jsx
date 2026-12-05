@@ -1,15 +1,12 @@
-import { ReduxProvider } from "./ReduxProvider";
 import { ThemeProvider } from "./ThemeProvider";
+import { ReduxProvider } from "./ReduxProvider";
 import { ToastProvider } from "./ToastProvider";
-import { WorkModeProvider } from "@/contexts";
 
 export const AppProvider = ({ children }) => {
   return (
     <ThemeProvider>
       <ReduxProvider>
-        <WorkModeProvider>
-          <ToastProvider>{children}</ToastProvider>
-        </WorkModeProvider>
+        <ToastProvider>{children}</ToastProvider>
       </ReduxProvider>
     </ThemeProvider>
   );

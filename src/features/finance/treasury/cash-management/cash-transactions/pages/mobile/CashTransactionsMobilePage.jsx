@@ -60,7 +60,7 @@ const CashTransactionsMobilePage = ({
   pageSize,
   totalTransactions,
   isLoading = false,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
   error,
@@ -167,7 +167,7 @@ const CashTransactionsMobilePage = ({
         </AppBox>
 
         {/* Search & Filters Toolbar */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="mb-2">
             <BranchFilterSelect
               value={selectedBranchId}

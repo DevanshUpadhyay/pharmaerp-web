@@ -117,7 +117,7 @@ const PAGE_LIMIT = 20;
 export const CreditNotesDesktopPage = () => {
   const { currentWorkspace } = useWorkspace();
   const { currentBranch } = useBranch();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const tableContainerRef = useRef(null);
 
   // Credit Notes & Infinite Scroll State
@@ -228,7 +228,7 @@ export const CreditNotesDesktopPage = () => {
   const buildQueryParams = (page) => {
     const [sBy, sOrder] = sortOption.split("-");
     const dateParams = computeDateRangeParams(dateRange, customStartDate, customEndDate);
-    const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+    const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
     const params = {
       page,
@@ -251,7 +251,7 @@ export const CreditNotesDesktopPage = () => {
     if (!currentWorkspace) return;
     setIsLoading(true);
     try {
-      const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+      const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
       const params = buildQueryParams(1);
       const [notesRes, statsRes] = await Promise.all([
         creditNoteService.getCreditNotes(params),
@@ -295,7 +295,7 @@ export const CreditNotesDesktopPage = () => {
   }, [
     currentWorkspace,
     currentBranch?._id,
-    isCompanyLevel,
+    isBusinessLevel,
     queryBranchId,
     debouncedSearch,
     statusFilter,
@@ -349,7 +349,7 @@ export const CreditNotesDesktopPage = () => {
     isLoadingMore,
     currentWorkspace,
     currentBranch?._id,
-    isCompanyLevel,
+    isBusinessLevel,
     queryBranchId,
     debouncedSearch,
     statusFilter,
@@ -648,7 +648,7 @@ export const CreditNotesDesktopPage = () => {
             <UITableHeader sticky className="sticky top-0 z-20 bg-surface-alt/95 backdrop-blur-xs select-none shadow-xs">
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                 <UITableHead sticky className="min-w-[180px]">Credit Note #</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[130px]">Issue Date</UITableHead>
@@ -662,10 +662,10 @@ export const CreditNotesDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={8} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={8} />
               ) : creditNotes.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No credit notes found"
                   description={
                     debouncedSearch || statusFilter !== "all" || dateRange !== "all" || billingModeFilter !== "all"
@@ -747,7 +747,7 @@ export const CreditNotesDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch Badge (Only at Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="whitespace-nowrap">
                           <BranchBadge branch={cnItem.branchId} />
                         </UITableCell>

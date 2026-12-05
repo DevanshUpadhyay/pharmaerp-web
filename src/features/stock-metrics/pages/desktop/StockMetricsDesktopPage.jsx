@@ -219,12 +219,12 @@ const PAGE_LIMIT = 25;
 export const StockMetricsDesktopPage = () => {
   const navigate = useNavigate();
   const tableContainerRef = useRef(null);
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter("all");
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter("all");
   const { activeBranchId: userBranchId, activeCompanyId } = useUser();
   const { currentCompany } = useCompany();
   const { currentBranch } = useBranch();
   const effectiveCompanyId = currentCompany?._id || currentCompany?.id || activeCompanyId;
-  const resolvedFacility = isCompanyLevel
+  const resolvedFacility = isBusinessLevel
     ? queryBranchId
     : (currentBranch?._id || currentBranch?.id || userBranchId);
 

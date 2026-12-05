@@ -17,7 +17,6 @@ import {
   NavigationPipelineProvider,
   PIPELINE_LEVELS,
   PIPELINE_STORAGE_KEYS,
-  useWorkMode,
 } from "@/contexts";
 import { resolveMyWorkAccess } from "@/utils/workAccess";
 import { ScrollToTop } from "@/components";
@@ -32,7 +31,6 @@ import {
   needsContextHydration,
   normalizeArrayPayload,
   normalizeStoredId,
-  resolveBootWorkMode,
   resolveRequestedBootLevel,
 } from "./bootContextPolicy";
 
@@ -112,6 +110,7 @@ const AppLayout = () => {
   const { workspaces, currentWorkspace, getMyWorkspaces, setCurrentWorkspace } =
     useWorkspace();
   const {
+    companies,
     currentCompany,
     getWorkspaceCompanies,
     getCompanyById,
@@ -126,7 +125,6 @@ const AppLayout = () => {
     clearCurrentBranch,
   } = useBranch();
   const { getMyAccess } = useAccessControl();
-  const { setWorkMode } = useWorkMode();
 
   const [isSyncComplete, setIsSyncComplete] = useState(() => {
     if (!storage.get(TOKEN_KEY)) return true;
@@ -162,30 +160,21 @@ const AppLayout = () => {
 
         if (isCancelled) return;
 
-        // Await authoritative backend permissions BEFORE resolving boot level or mode
+        // Await authoritative backend permissions BEFORE resolving boot level
         const myAccessPayload = await getMyAccess().catch(() => null);
         if (isCancelled) return;
 
         const resolvedWorkAccess = resolveMyWorkAccess(myAccessPayload);
         const allowedWorkLevels = resolvedWorkAccess?.allowedWorkLevels || null;
-        const allowedWorkModes = resolvedWorkAccess?.allowedWorkModes || null;
 
-        // Clamp/auto-resolve Work Mode according to role
-        const bootMode = resolveBootWorkMode({
-          storedMode: safeGetStorage("pahuch_work_mode"),
-          wasSelected: safeGetStorage("pahuch_work_mode_selected") === "true",
-          allowedWorkModes,
-        });
-        if (bootMode.workMode && (bootMode.autoSelected || bootMode.hasSelectedMode)) {
-          setWorkMode(bootMode.workMode, true);
-        }
+        // Remove legacy work-mode storage keys left from pre-Option B sessions
+        safeRemoveStorage("pahuch_work_mode");
+        safeRemoveStorage("pahuch_work_mode_selected");
 
         const { savedLevel, savedCompanyId, savedBranchId } = readBootStorage();
         const requestedLevel = resolveRequestedBootLevel({
           savedLevel,
           pathname: window.location.pathname,
-          savedCompanyId,
-          savedBranchId,
           allowedWorkLevels,
         });
 
@@ -195,23 +184,18 @@ const AppLayout = () => {
           savedBranchId,
           currentCompany,
           currentBranch,
+          companies: Array.isArray(companies) && companies.length > 0 ? companies : null,
         });
 
         if (!shouldHydrate) {
           applyBootStorageUpdates({
             activeLevel: requestedLevel,
-            activeCompanyId:
-              requestedLevel === PIPELINE_LEVELS.WORKSPACE
-                ? null
-                : normalizeStoredId(currentCompany),
+            activeCompanyId: normalizeStoredId(currentCompany),
             activeBranchId:
-              requestedLevel === PIPELINE_LEVELS.BRANCH
+              requestedLevel === PIPELINE_LEVELS.STORE
                 ? normalizeStoredId(currentBranch)
                 : null,
           });
-          if (requestedLevel === PIPELINE_LEVELS.WORKSPACE) {
-            getWorkspaceCompanies().catch(() => null);
-          }
           if (!isCancelled) setIsSyncComplete(true);
           return;
         }

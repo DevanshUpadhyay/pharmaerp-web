@@ -375,7 +375,7 @@ export const MARG_SHORTCUTS = [
     keyCombo: "Alt+KeyH",
     displayKeys: ["Alt", "H"],
     label: "Branch Dashboard (Home)",
-    path: ROUTES.BRANCH_DASHBOARD,
+    path: ROUTES.STORE_DASHBOARD,
     icon: Sparkles,
     category: SHORTCUT_CATEGORIES.SYSTEM,
     margLegacy: "Gateway / Home Screen (Alt + H in MargBooks)",

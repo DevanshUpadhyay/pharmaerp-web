@@ -13,11 +13,11 @@ export const SidebarContextualStatusWidget = ({ collapsed }) => {
   if (collapsed) return null;
 
   const pathname = location.pathname;
-  const isCompanyView = pathname === ROUTES.COMPANY_DASHBOARD || pathname.startsWith("/dashboard/company");
-  const isWorkspaceView = pathname === ROUTES.WORKSPACE_DASHBOARD || pathname.startsWith("/dashboard/workspace");
+  const isBusinessView =
+    pathname === ROUTES.BUSINESS_DASHBOARD || pathname.startsWith("/dashboard/business");
 
-  // 2. Company Dashboard Context Widget (Image 2)
-  if (isCompanyView) {
+  // Business HQ Context Widget
+  if (isBusinessView && currentCompany) {
     const companyName = currentCompany?.name || "Traveller Medico Pvt. Ltd.";
     const gstin = currentCompany?.gstin || "23ABCDE1234F1Z5";
 
@@ -59,8 +59,8 @@ export const SidebarContextualStatusWidget = ({ collapsed }) => {
     );
   }
 
-  // 3. Workspace Dashboard Context Widget (Image 3)
-  if (isWorkspaceView) {
+  // All-Companies Business Plan Context Widget
+  if (isBusinessView) {
     return (
       <div className="mx-2 mb-2 p-2.5 rounded-xl border border-border bg-surface-alt/60 text-xs shadow-2xs space-y-2">
         <div className="flex items-center gap-2">

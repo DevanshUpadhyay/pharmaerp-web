@@ -1,7 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useCompany from "@/features/company/hooks/useCompany";
 import useBranch from "@/features/branch/hooks/useBranch";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import {
   useNavigationPipeline,
   reconcilePipelineLevel,
@@ -15,12 +14,11 @@ export const ActiveBranchGuard = ({ children }) => {
   const { currentCompany } = useCompany();
   const { currentBranch, isLoading } = useBranch();
   const { currentLevel } = useNavigationPipeline();
-  const { workMode } = useWorkMode();
 
   if (isLoading) {
     return (
       <AnimatePresence mode="wait">
-        <PremiumAppLoader key="loader" message="Verifying branch access..." />
+        <PremiumAppLoader key="loader" message="Verifying store branch access..." />
       </AnimatePresence>
     );
   }
@@ -30,10 +28,7 @@ export const ActiveBranchGuard = ({ children }) => {
       hasActiveCompany: Boolean(currentCompany?._id || currentCompany?.id),
       hasActiveBranch: false,
     });
-    const fallbackRoute = getPipelineDefaultRoute(
-      safeLevel,
-      workMode || WORK_MODES.VIEW
-    );
+    const fallbackRoute = getPipelineDefaultRoute(safeLevel);
     return (
       <Navigate
         to={fallbackRoute}

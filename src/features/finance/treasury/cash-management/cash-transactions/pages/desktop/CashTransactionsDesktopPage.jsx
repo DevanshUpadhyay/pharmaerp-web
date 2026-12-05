@@ -105,12 +105,12 @@ export const CashTransactionsDesktopPage = () => {
   const { currentWorkspace } = useWorkspace();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const { getCashTransactions } = useCashTransaction();
 
@@ -623,7 +623,7 @@ export const CashTransactionsDesktopPage = () => {
       {/* ── 2. Table Filter Toolbar (Using Reusable UI Components) ───────────────── */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[190px] sm:w-[210px] shrink-0">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -784,7 +784,7 @@ export const CashTransactionsDesktopPage = () => {
                 >
                   Transaction / Bill #
                 </UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[150px]">Source / Type</UITableHead>
@@ -815,10 +815,10 @@ export const CashTransactionsDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={7} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={7} />
               ) : transactions.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No Cash Transactions Found"
                   description={
                     debouncedSearch || selectedPartition !== "all" || selectedDirection !== "all" || selectedDateRange !== "today"
@@ -907,7 +907,7 @@ export const CashTransactionsDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell>
                           <BranchBadge branch={txn.branchId} />
                         </UITableCell>

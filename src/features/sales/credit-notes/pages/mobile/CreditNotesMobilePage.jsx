@@ -95,9 +95,9 @@ const PAGE_LIMIT = 20;
 
 export const CreditNotesMobilePage = () => {
   const { currentBranch } = useBranch();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const branchId = currentBranch?._id || currentBranch?.id;
-  const activeBranchId = isCompanyLevel ? queryBranchId : (branchId || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (branchId || undefined);
   const scrollContainerRef = useRef(null);
 
   const [creditNotes, setCreditNotes] = useState([]);
@@ -236,7 +236,7 @@ export const CreditNotesMobilePage = () => {
       </div>
 
       {/* Branch Filter (Company Level Only) */}
-      {isCompanyLevel && (
+      {isBusinessLevel && (
         <BranchFilterSelect
           value={selectedBranchId}
           onChange={setSelectedBranchId}
@@ -341,7 +341,7 @@ export const CreditNotesMobilePage = () => {
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {isCompanyLevel && cnItem.branchId && (
+                    {isBusinessLevel && cnItem.branchId && (
                       <BranchBadge branch={cnItem.branchId} />
                     )}
                     <span className="font-mono text-text-muted text-[11px]">{formatDate(issueTimestamp)}</span>

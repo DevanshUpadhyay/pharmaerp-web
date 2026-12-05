@@ -66,7 +66,7 @@ const STATUS_OPTIONS = [
 const TransferOrdersPage = () => {
   const navigate = useNavigate();
   const tableContainerRef = useRef(null);
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const { branches, getCompanyBranches, currentBranch } = useBranch();
 
   // Core Data & Infinite Scroll states

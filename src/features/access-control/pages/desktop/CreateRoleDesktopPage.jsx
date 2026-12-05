@@ -33,8 +33,7 @@ export default function CreateRoleDesktopPage({
     name: "",
     code: "",
     description: "",
-    workModes: ["view"],
-    workLevel: "branch",
+    workLevel: "store",
     permissions: [],
   },
   formErrors = {},
@@ -45,14 +44,12 @@ export default function CreateRoleDesktopPage({
   permissionSearch = "",
   permissionSummary = { total: 0, selected: 0, groups: 0, remaining: 0 },
 
-  actorAllowedWorkModes = null,
   actorHighestWorkLevel = null,
 
   isCreating = false,
   isLoadingPermissions = false,
 
   handleChange,
-  handleWorkModesChange,
   handleWorkLevelChange,
   handleTogglePermission,
   handleToggleModule,
@@ -67,8 +64,7 @@ export default function CreateRoleDesktopPage({
   setModuleFilter,
 }) {
   const workAccessSummary = buildWorkAccessDisplaySummary({
-    workModes: formData.workModes,
-    workLevel: formData.workLevel,
+    highestWorkLevel: formData.workLevel,
   });
 
   return (
@@ -202,21 +198,18 @@ export default function CreateRoleDesktopPage({
                 <Layers className="size-4 text-primary shrink-0" />
                 <div>
                   <h2 className="text-sm font-bold text-text">
-                    2. Work Modes & Level Hierarchy
+                    2. Operating Access Scope
                   </h2>
                   <p className="text-[11px] text-text-muted">
-                    Control which app modes and organization hierarchy levels staff with this role can enter.
+                    Choose whether staff with this role access Business Head Office + Store Counters, or Store Counter Only.
                   </p>
                 </div>
               </div>
             </div>
 
             <RoleWorkAccessFields
-              workModes={formData.workModes}
               workLevel={formData.workLevel}
-              onChangeWorkModes={handleWorkModesChange}
               onChangeWorkLevel={handleWorkLevelChange}
-              allowedActorWorkModes={actorAllowedWorkModes}
               maxActorWorkLevel={actorHighestWorkLevel}
               error={formErrors.workAccess}
             />
@@ -396,7 +389,6 @@ export default function CreateRoleDesktopPage({
                   code: {formData.code || "role_code"}
                 </div>
                 <RoleWorkAccessBadges
-                  workModes={formData.workModes}
                   workLevel={formData.workLevel}
                   compact
                 />
@@ -408,13 +400,7 @@ export default function CreateRoleDesktopPage({
               {/* Permission Metrics Breakdown */}
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between py-1 border-b border-border/30">
-                  <span className="text-text-muted">Allowed Work Modes</span>
-                  <span className="font-semibold text-text">
-                    {workAccessSummary.modeShortText || "None"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-border/30">
-                  <span className="text-text-muted">Level Hierarchy</span>
+                  <span className="text-text-muted">Access Scope</span>
                   <span className="font-semibold text-text">
                     {workAccessSummary.hierarchyLabel}
                   </span>

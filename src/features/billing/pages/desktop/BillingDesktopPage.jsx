@@ -118,7 +118,7 @@ export const BillingDesktopPage = () => {
   const navigate = useNavigate();
   const { currentWorkspace } = useWorkspace();
   const { currentBranch } = useBranch();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
 
   // ── Hold Bill System ──
   const {
@@ -1615,7 +1615,7 @@ export const BillingDesktopPage = () => {
                 >
                   Invoice No
                 </UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[220px]">Customer / Patient</UITableHead>
@@ -1645,10 +1645,10 @@ export const BillingDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading columns={isCompanyLevel ? 7 : 6} rows={6} />
+                <UITableLoading columns={isBusinessLevel ? 7 : 6} rows={6} />
               ) : invoices.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 7 : 6}
+                  colSpan={isBusinessLevel ? 7 : 6}
                   title="No invoices found"
                   description={
                     debouncedSearch || selectedPaymentType !== "all" || selectedStatus !== "all"
@@ -1716,7 +1716,7 @@ export const BillingDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch Badge (Only at Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="whitespace-nowrap">
                           <BranchBadge
                             branch={inv.branch}

@@ -152,13 +152,12 @@ export default function RoleDetailsMobilePage({
         </div>
       </div>
 
-      {/* Work Modes & Level Hierarchy */}
+      {/* Operating Access Scope */}
       <div className="bg-surface rounded-2xl p-4 border border-border/60 shadow-2xs space-y-2.5">
         <h2 className="text-xs font-bold text-text uppercase tracking-wider">
-          Work Modes & Level Hierarchy
+          Operating Access Scope
         </h2>
         <RoleWorkAccessFields
-          workModes={workAccessSummary.allowedWorkModes}
           workLevel={workAccessSummary.highestWorkLevel}
           viewOnly
           compact

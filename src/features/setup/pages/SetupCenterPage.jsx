@@ -9,8 +9,6 @@ import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useCompany from "@/features/company/hooks/useCompany";
 import {
   useNavigationPipeline,
-  PIPELINE_LEVELS,
-  WORK_MODES,
   PIPELINE_STORAGE_KEYS,
 } from "@/contexts";
 
@@ -34,7 +32,7 @@ const SetupCenterPage = () => {
   const workspaceId = workspace?._id || workspace?.id;
 
   const { companies, currentCompany, getCompanies, setCurrentCompany } = useCompany();
-  const { setLevel, setWorkMode, safeSetStorage, enterCompany } = useNavigationPipeline();
+  const { safeSetStorage } = useNavigationPipeline();
 
   // Single source of truth for all setup step completion
   const setupStatus = useSelector(selectWorkspaceSetupStatus);
@@ -124,10 +122,7 @@ const SetupCenterPage = () => {
       companies,
       currentCompany,
       setCurrentCompany,
-      setLevel,
-      setWorkMode,
       safeSetStorage,
-      enterCompany,
     ],
   );
 

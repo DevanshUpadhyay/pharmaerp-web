@@ -5,7 +5,6 @@ import { ArrowLeft, Eye, FileSpreadsheet, RefreshCw } from "lucide-react";
 import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency, formatDate } from "@/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
 import useAccountBalance from "@/features/finance/account-balances/hooks/useAccountBalance";
@@ -48,7 +47,6 @@ const LedgerAccountEntriesMobileView = () => {
   const companyFilter = useCompanyFilter();
   const { currentBranch } = useBranch();
   const { can } = usePermission();
-  const { workMode } = useWorkMode();
 
   const stateAccount = location.state?.account || null;
 
@@ -81,19 +79,17 @@ const LedgerAccountEntriesMobileView = () => {
   }, [stateAccount]);
 
   const queryCompanyId = companyFilter.queryCompanyId;
-  const isWorkspaceLevel = companyFilter.isWorkspaceLevel;
+  const hasCompanyContext = companyFilter.hasCompanyContext;
   const branchId = currentBranch?._id;
-  const effectiveCompanyId = queryCompanyId || (isWorkspaceLevel ? stateCompanyId : undefined);
-  const canRecalculate =
-    !isWorkspaceLevel &&
-    workMode === WORK_MODES.OPERATION &&
-    can("ledger:view");
+  const effectiveCompanyId = queryCompanyId || companyFilter.activeCompanyId || stateCompanyId;
+  const hasAccountScope = hasCompanyContext || Boolean(effectiveCompanyId);
+  const canRecalculate = hasAccountScope && can("ledger:view");
 
   const fetchAccountMeta = useCallback(() => {
-    if (!accountId || isWorkspaceLevel) return;
+    if (!accountId || !hasAccountScope) return;
     getAccountById(accountId).catch(() => {});
     getAccountBalanceByAccountId(accountId).catch(() => {});
-  }, [accountId, isWorkspaceLevel, getAccountById, getAccountBalanceByAccountId]);
+  }, [accountId, hasAccountScope, getAccountById, getAccountBalanceByAccountId]);
 
   useEffect(() => {
     fetchAccountMeta();
@@ -175,7 +171,7 @@ const LedgerAccountEntriesMobileView = () => {
           </div>
 
           <div className="flex items-center gap-1.5">
-            {!companyFilter.isWorkspaceLevel && (
+            {hasAccountScope && (
               <UIIconButton
                 size="sm"
                 variant="outline"

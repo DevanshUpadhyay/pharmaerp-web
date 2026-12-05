@@ -6,7 +6,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { API_STATUS, ROUTES } from "@/constants";
 import { useIsMobile } from "@/hooks";
 import { UIConfirmDialog } from "@/components/ui";
-import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import { useCompanyFilter } from "@/hooks";
 
 import useCustomer from "../hooks/useCustomer";
@@ -79,13 +78,11 @@ const CustomersPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isMobile = useIsMobile();
-  const { currentLevel } = useNavigationPipeline();
-  const isWorkspaceLevel =
-    currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
   const companyFilter = useCompanyFilter();
 
-  const { currentCompany } = useCompany();
-  const companyId = currentCompany?._id;
+  const { currentCompany, companies = [] } = useCompany();
+  const companyId =
+    currentCompany?._id || (companies.length === 1 ? companies[0]?._id : null);
 
   // Read segment from URL: "b2b" | "b2c" | null
   const activeSegment = searchParams.get("segment") || null;
@@ -153,7 +150,7 @@ const CustomersPage = () => {
         customerType: apiCustomerType,
         customerCategory: apiCustomerCategory,
         sort: "-updatedAt",
-        companyId: isWorkspaceLevel ? companyFilter.queryCompanyId : undefined,
+        companyId: companyFilter.queryCompanyId || undefined,
       });
     } catch {
       // Regulated by store selectors
@@ -166,14 +163,13 @@ const CustomersPage = () => {
     filters.status,
     filters.type,
     activeSegment,
-    isWorkspaceLevel,
     companyFilter.queryCompanyId,
   ]);
 
   useEffect(() => {
-    if (!isWorkspaceLevel && !companyId) return;
+    if (!companyFilter.canFilterCompanies && !companyId) return;
     fetchCustomers();
-  }, [fetchCustomers, companyId, isWorkspaceLevel, companyFilter.selectedCompanyId]);
+  }, [fetchCustomers, companyId, companyFilter.canFilterCompanies, companyFilter.selectedCompanyId]);
 
   useEffect(() => {
     if (!message) return undefined;

@@ -22,12 +22,12 @@ const CashExchangesPage = () => {
   const [searchParamsUrl, setSearchParamsUrl] = useSearchParams();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const { activeShift } = useActiveShift(activeBranchId);
   const isShiftActive = Boolean(activeShift);
@@ -178,8 +178,8 @@ const CashExchangesPage = () => {
     handleViewDetails,
     handleCreateNew,
     handleRefresh,
-    isCompanyLevel,
-    canCreateExchange: !isCompanyLevel,
+    isBusinessLevel,
+    canCreateExchange: !isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
   };

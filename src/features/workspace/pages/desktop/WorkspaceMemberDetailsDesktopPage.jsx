@@ -664,12 +664,11 @@ export default function WorkspaceMemberDetailsDesktopPage({
                 <div className="pt-2 border-t border-border/50">
                   <div className="flex items-center justify-between pb-2">
                     <span className="text-xs font-semibold text-text">
-                      Work Modes & Level Ceiling
+                      Operating Access Scope
                     </span>
                     <RoleWorkAccessBadges workAccess={workAccess} compact />
                   </div>
                   <RoleWorkAccessFields
-                    workModes={workAccess.allowedWorkModes}
                     workLevel={workAccess.highestWorkLevel}
                     viewOnly
                     compact

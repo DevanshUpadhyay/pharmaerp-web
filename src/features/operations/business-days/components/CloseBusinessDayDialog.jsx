@@ -111,10 +111,10 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
       if (companyId) headers["x-company-id"] = companyId;
       const branchId = localStorage.getItem("pahuch_active_branch_id");
       if (branchId) headers["x-branch-id"] = branchId;
-      const workMode = localStorage.getItem("pahuch_work_mode");
-      if (workMode) headers["x-work-mode"] = workMode;
-      const pipelineLevel = localStorage.getItem("pahuch_pipeline_level");
-      if (pipelineLevel) headers["x-pipeline-level"] = pipelineLevel;
+      const workLevel =
+        localStorage.getItem("pahuch_work_level") ||
+        localStorage.getItem("pahuch_pipeline_level");
+      if (workLevel) headers["x-work-level"] = workLevel;
 
       const url = `${env.API_BASE_URL}/operations/business-days/${businessDay._id}/abort-close`;
 

@@ -1,119 +1,83 @@
 // src/hooks/usePermission.js
-//
-// Core permission + work-mode/work-level hook for the ERP frontend.
 
-import { useCallback, useMemo } from "react";
+import { useMemo, useCallback } from "react";
 import { useSelector } from "react-redux";
-
 import {
   selectMyAccess,
+  selectMyPermissions,
+  selectIsWorkspaceOwner,
+  selectIsAccessLoaded,
   selectMyWorkAccess,
-  selectGetMyAccessStatus,
+  selectAllowedWorkLevels,
+  selectHighestWorkLevel,
 } from "@/features/access-control/store/accessControlSelector";
-import { selectWorkspaces, selectCurrentWorkspace } from "@/features/workspace/store/workspaceSelector";
-import { selectUserProfile } from "@/features/user/store/userSelector";
-import { API_STATUS } from "@/constants";
 import {
-  WORK_MODES,
-  isWorkLevelAllowed,
-  isWorkModeAllowed,
+  WORK_LEVELS,
   resolveMyWorkAccess,
+  isWorkLevelAllowed,
 } from "@/utils/workAccess";
 
 const usePermission = () => {
   const myAccess = useSelector(selectMyAccess);
-  const storedWorkAccess = useSelector(selectMyWorkAccess);
-  const getMyAccessStatus = useSelector(selectGetMyAccessStatus);
-  const workspaces = useSelector(selectWorkspaces);
-  const currentWorkspace = useSelector(selectCurrentWorkspace);
-  const userProfile = useSelector(selectUserProfile);
-
-  const isOwner = useMemo(() => {
-    if (userProfile?.isOwner || myAccess?.isOwner || myAccess?.member?.isOwner) {
-      return true;
-    }
-
-    if (!currentWorkspace?._id || !workspaces?.length) {
-      return Boolean(userProfile?.isOwner || myAccess?.isOwner || myAccess?.member?.isOwner);
-    }
-
-    const matchingItem = workspaces.find((item) => {
-      const ws = item?.workspace || item;
-      return ws?._id === currentWorkspace._id;
-    });
-
-    if (!matchingItem) {
-      return Boolean(userProfile?.isOwner || myAccess?.isOwner || myAccess?.member?.isOwner);
-    }
-
-    const member = matchingItem?.member || null;
-    return Boolean(member?.isOwner || matchingItem?.isOwner || matchingItem?.isOwnerWorkspace);
-  }, [workspaces, currentWorkspace, userProfile, myAccess]);
+  const permissions = useSelector(selectMyPermissions);
+  const isOwner = useSelector(selectIsWorkspaceOwner);
+  const isLoaded = useSelector(selectIsAccessLoaded);
+  const selectorWorkAccess = useSelector(selectMyWorkAccess);
+  const selectorAllowedLevels = useSelector(selectAllowedWorkLevels);
+  const selectorHighestLevel = useSelector(selectHighestWorkLevel);
 
   const permissionSet = useMemo(() => {
-    if (!myAccess) return new Set();
-    const perms = myAccess?.permissions || myAccess?.role?.permissions || [];
-    return new Set(Array.isArray(perms) ? perms : []);
-  }, [myAccess]);
+    return new Set(permissions || []);
+  }, [permissions]);
 
   const workAccess = useMemo(() => {
-    if (isOwner) {
-      return resolveMyWorkAccess(myAccess, { isOwnerOverride: true });
-    }
-    return storedWorkAccess || resolveMyWorkAccess(myAccess, { isOwnerOverride: false });
-  }, [isOwner, myAccess, storedWorkAccess]);
+    if (selectorWorkAccess) return selectorWorkAccess;
+    return resolveMyWorkAccess(myAccess, { isOwner });
+  }, [selectorWorkAccess, myAccess, isOwner]);
 
-  const allowedWorkModes = useMemo(
-    () => workAccess?.allowedWorkModes || null,
-    [workAccess],
-  );
+  const allowedWorkLevels = useMemo(() => {
+    if (isOwner) return [WORK_LEVELS.BUSINESS, WORK_LEVELS.STORE];
+    if (selectorAllowedLevels?.length) return selectorAllowedLevels;
+    return workAccess?.allowedWorkLevels || [];
+  }, [isOwner, selectorAllowedLevels, workAccess]);
 
-  const allowedWorkLevels = useMemo(
-    () => workAccess?.allowedWorkLevels || null,
-    [workAccess],
-  );
-
-  const highestWorkLevel = workAccess?.highestWorkLevel || null;
-
-  const isLoaded =
-    isOwner ||
-    getMyAccessStatus === API_STATUS.SUCCESS ||
-    getMyAccessStatus === API_STATUS.ERROR;
+  const highestWorkLevel = useMemo(() => {
+    if (isOwner) return WORK_LEVELS.BUSINESS;
+    return selectorHighestLevel || workAccess?.highestWorkLevel || null;
+  }, [isOwner, selectorHighestLevel, workAccess]);
 
   const can = useCallback(
-    (permissionKey) => {
+    (permission) => {
       if (isOwner) return true;
-      if (!permissionKey) return true;
-      return permissionSet.has(permissionKey);
+      if (!permission) return false;
+      if (permissionSet.has("*")) return true;
+      return permissionSet.has(permission);
     },
     [isOwner, permissionSet],
   );
 
   const canAny = useCallback(
-    (permissionKeys) => {
+    (requiredList = []) => {
       if (isOwner) return true;
-      if (!permissionKeys?.length) return true;
-      return permissionKeys.some((key) => permissionSet.has(key));
+      if (permissionSet.has("*")) return true;
+      if (!Array.isArray(requiredList) || requiredList.length === 0) {
+        return false;
+      }
+      return requiredList.some((perm) => permissionSet.has(perm));
     },
     [isOwner, permissionSet],
   );
 
   const canAll = useCallback(
-    (permissionKeys) => {
+    (requiredList = []) => {
       if (isOwner) return true;
-      if (!permissionKeys?.length) return true;
-      return permissionKeys.every((key) => permissionSet.has(key));
+      if (permissionSet.has("*")) return true;
+      if (!Array.isArray(requiredList) || requiredList.length === 0) {
+        return false;
+      }
+      return requiredList.every((perm) => permissionSet.has(perm));
     },
     [isOwner, permissionSet],
-  );
-
-  const canWorkMode = useCallback(
-    (mode) => {
-      if (isOwner) return true;
-      if (!workAccess) return false;
-      return isWorkModeAllowed(workAccess, mode);
-    },
-    [isOwner, workAccess],
   );
 
   const canWorkLevel = useCallback(
@@ -129,17 +93,12 @@ const usePermission = () => {
     can,
     canAny,
     canAll,
-    canWorkMode,
     canWorkLevel,
-    canViewMode: canWorkMode(WORK_MODES.VIEW),
-    canOperationMode: canWorkMode(WORK_MODES.OPERATION),
-    canSwitchWorkMode: Boolean(isOwner || (allowedWorkModes && allowedWorkModes.length > 1)),
     isOwner,
     isLoaded,
     myAccess,
     permissionSet,
     workAccess,
-    allowedWorkModes,
     allowedWorkLevels,
     highestWorkLevel,
   };

@@ -59,7 +59,7 @@ export const BusinessDaysMobilePage = ({
   handleClearFilters,
   handleRefresh,
   activeFilterChips = [],
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
   openBusinessDay,
@@ -202,7 +202,7 @@ export const BusinessDaysMobilePage = ({
 
       {/* Filter & View Switcher */}
       <div className="bg-surface border border-border/60 rounded-xl p-2.5 shadow-2xs space-y-2">
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <BranchFilterSelect
             value={selectedBranchId}
             onChange={setSelectedBranchId}

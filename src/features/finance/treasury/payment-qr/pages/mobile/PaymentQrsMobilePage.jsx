@@ -75,7 +75,7 @@ const PaymentQrsMobilePage = ({
   clearError,
   clearMessage,
   currentBranch,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -148,7 +148,7 @@ const PaymentQrsMobilePage = ({
         </AppBox>
 
         {/* inline Search Field */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="mb-2">
             <BranchFilterSelect
               value={selectedBranchId}

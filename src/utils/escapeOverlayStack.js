@@ -13,8 +13,8 @@ const AUTH_OR_BOOT_PATHS = new Set([
 
 const ROOT_HUB_PATHS = new Set([
   "/dashboard",
-  "/workspace-operations",
-  "/company-operations",
+  "/dashboard/business",
+  "/dashboard/store",
   "/branch-operations",
 ]);
 

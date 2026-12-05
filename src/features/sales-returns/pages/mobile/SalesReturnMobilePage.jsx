@@ -47,7 +47,7 @@ export const SalesReturnMobilePage = () => {
   const location = useLocation();
   const { currentBranch } = useBranch();
   const { currentCompany } = useWorkspace();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
 
   const [returns, setReturns] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,7 +78,7 @@ export const SalesReturnMobilePage = () => {
   const fetchReturns = useCallback(async () => {
     setIsLoading(true);
     try {
-      const activeBranchId = isCompanyLevel
+      const activeBranchId = isBusinessLevel
         ? queryBranchId
         : (currentBranch?._id || currentBranch?.id || undefined);
 
@@ -95,7 +95,7 @@ export const SalesReturnMobilePage = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentBranch, isCompanyLevel, queryBranchId, debouncedSearch, refundType]);
+  }, [currentBranch, isBusinessLevel, queryBranchId, debouncedSearch, refundType]);
 
   useEffect(() => {
     fetchReturns();
@@ -127,7 +127,7 @@ export const SalesReturnMobilePage = () => {
 
       {/* Search & Filter Pills */}
       <div className="p-3 bg-surface border-b border-border space-y-2">
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <BranchFilterSelect
             value={selectedBranchId}
             onChange={setSelectedBranchId}
@@ -264,7 +264,7 @@ export const SalesReturnMobilePage = () => {
 
                 <div className="mt-1 text-[11px] text-text-muted font-mono flex items-center justify-between">
                   <span>Debit Note: <span className="text-primary font-semibold">{debitNo}</span></span>
-                  {isCompanyLevel && item.branchId && (
+                  {isBusinessLevel && item.branchId && (
                     <BranchBadge branch={item.branchId} />
                   )}
                 </div>

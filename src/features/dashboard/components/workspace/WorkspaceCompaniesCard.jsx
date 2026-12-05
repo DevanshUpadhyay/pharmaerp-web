@@ -25,9 +25,9 @@ import usePermission from "@/hooks/usePermission";
 
 export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, className }) => {
   const navigate = useNavigate();
-  const { enterCompany } = useNavigationPipeline();
+  const { selectCompany } = useNavigationPipeline();
   const { canWorkLevel } = usePermission();
-  const canEnterCompany = canWorkLevel("company");
+  const canEnterCompany = canWorkLevel("business");
 
   return (
     <UICard
@@ -183,10 +183,10 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, clas
                         <UIButton
                           variant="primary"
                           size="xs"
-                          onClick={() => enterCompany({ _id: comp.id, name: comp.name })}
+                          onClick={() => selectCompany({ _id: comp.id, name: comp.name })}
                           className="gap-1 text-xs font-semibold shadow-2xs"
                         >
-                          <span>Enter Company</span>
+                          <span>Focus Company</span>
                           <ArrowRight className="size-3" />
                         </UIButton>
                       )}

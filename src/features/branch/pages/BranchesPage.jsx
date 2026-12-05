@@ -6,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 import { API_STATUS } from "@/constants";
 import { useIsMobile } from "@/hooks";
 import { UIConfirmDialog, UI_TOOLBAR_VIEWS } from "@/components/ui";
-import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import { useCompanyFilter } from "@/hooks";
 
 import useBranch from "../hooks/useBranch";
@@ -101,12 +100,14 @@ const BranchesPage = () => {
   const isMobile = useIsMobile();
   const hasFetchedRef = useRef(false);
 
-  const { currentLevel } = useNavigationPipeline();
-  const isWorkspaceLevel =
-    currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
   const companyFilter = useCompanyFilter();
-
   const { currentCompany } = useCompany();
+
+  const effectiveCompanyId =
+    companyFilter.queryCompanyId ||
+    currentCompany?._id ||
+    (companyFilter.companies?.length === 1 ? companyFilter.companies[0]?._id : null);
+  const isAllCompaniesMode = !effectiveCompanyId;
 
   const {
     branches,
@@ -132,56 +133,44 @@ const BranchesPage = () => {
   const [selectedBranchForEmployees, setSelectedBranchForEmployees] = useState(null);
   const [isEmployeeDrawerOpen, setIsEmployeeDrawerOpen] = useState(false);
 
-  const isLoading = isWorkspaceLevel
+  const isLoading = isAllCompaniesMode
     ? getWorkspaceBranchesStatus === API_STATUS.LOADING ||
       getCompanyBranchesStatus === API_STATUS.LOADING
-    : getCompanyBranchesStatus === API_STATUS.LOADING || !currentCompany?._id;
+    : getCompanyBranchesStatus === API_STATUS.LOADING || !effectiveCompanyId;
   const isDeleting = deleteBranchStatus === API_STATUS.LOADING;
-  const hasError = isWorkspaceLevel
+  const hasError = isAllCompaniesMode
     ? getWorkspaceBranchesStatus === API_STATUS.ERROR
     : getCompanyBranchesStatus === API_STATUS.ERROR;
 
   const fetchBranches = useCallback(async () => {
-    if (isWorkspaceLevel) {
-      try {
-        if (!companyFilter.selectedCompanyId || companyFilter.selectedCompanyId === "all") {
-          await getWorkspaceBranches();
-        } else {
-          await getCompanyBranches(companyFilter.selectedCompanyId);
-        }
-      } catch {
-        // Regulated by store selectors
-      }
-      return;
-    }
-
-    if (!currentCompany?._id) return;
-
     try {
-      await getCompanyBranches();
+      if (isAllCompaniesMode) {
+        await getWorkspaceBranches();
+      } else {
+        await getCompanyBranches(effectiveCompanyId);
+      }
     } catch {
       // Regulated by store selectors
     }
   }, [
-    isWorkspaceLevel,
-    companyFilter.selectedCompanyId,
+    isAllCompaniesMode,
+    effectiveCompanyId,
     getWorkspaceBranches,
     getCompanyBranches,
-    currentCompany?._id,
   ]);
 
   useEffect(() => {
-    if (isWorkspaceLevel) {
+    if (isAllCompaniesMode) {
       fetchBranches();
       return;
     }
 
-    if (!currentCompany?._id) return;
-    if (hasFetchedRef.current === currentCompany._id) return;
+    if (!effectiveCompanyId) return;
+    if (hasFetchedRef.current === effectiveCompanyId && companyFilter.selectedCompanyId === "all") return;
 
-    hasFetchedRef.current = currentCompany._id;
+    hasFetchedRef.current = effectiveCompanyId;
     fetchBranches();
-  }, [isWorkspaceLevel, companyFilter.selectedCompanyId, currentCompany?._id, fetchBranches]);
+  }, [isAllCompaniesMode, effectiveCompanyId, companyFilter.selectedCompanyId, fetchBranches]);
 
   const mappedBranches = useMemo(
     () => (Array.isArray(branches) ? branches : []).map(mapBranchForView),
@@ -476,8 +465,7 @@ const BranchesPage = () => {
     filteredBranchesCount: filteredAndSortedBranches.length,
     hasBranches: mappedBranches.length > 0,
     hasFilteredBranches: filteredAndSortedBranches.length > 0,
-    isWorkspaceLevel,
-    canCreateBranch: !isWorkspaceLevel,
+    canCreateBranch: Boolean(currentCompany?._id || companyFilter.companies?.length === 1),
     canDeleteBranch: mappedBranches.length > 1,
 
     handleFilterChange,

@@ -5,9 +5,7 @@ import { API_STATUS, ROUTES } from "@/constants";
 import { useIsMobile, usePermission } from "@/hooks";
 import {
   WORK_LEVELS,
-  WORK_MODES,
   clampWorkLevelToAllowed,
-  clampWorkModeToAllowed,
   isWorkAccessPermissionKey,
   normalizeWorkLevel,
   syncPermissionsWithWorkAccess,
@@ -30,8 +28,7 @@ const INITIAL_FORM_DATA = {
   name: "",
   code: "",
   description: "",
-  workModes: [WORK_MODES.VIEW],
-  workLevel: WORK_LEVELS.BRANCH,
+  workLevel: WORK_LEVELS.STORE,
   permissions: [],
 };
 
@@ -40,13 +37,11 @@ const CODE_REGEX = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const buildCreateRolePayload = (formData) => {
   const synced = syncPermissionsWithWorkAccess({
     permissions: formData.permissions,
-    workModes: formData.workModes,
     workLevel: formData.workLevel,
   });
 
   const payload = {
     name: normalizeText(formData.name),
-    workModes: synced.workModes,
     workLevel: synced.workLevel,
     permissions: synced.permissions,
   };
@@ -66,7 +61,6 @@ const CreateRolePage = () => {
 
   const {
     isOwner: isOwnerActor,
-    allowedWorkModes: actorAllowedWorkModes,
     allowedWorkLevels: actorAllowedWorkLevels,
     highestWorkLevel: actorHighestWorkLevel,
   } = usePermission();
@@ -92,20 +86,15 @@ const CreateRolePage = () => {
 
   const defaultActorInitialForm = useMemo(() => {
     if (isOwnerActor) return INITIAL_FORM_DATA;
-    const defaultMode = clampWorkModeToAllowed(
-      WORK_MODES.VIEW,
-      actorAllowedWorkModes,
-    );
     const defaultLevel =
       normalizeWorkLevel(
-        clampWorkLevelToAllowed(WORK_LEVELS.BRANCH, actorAllowedWorkLevels),
-      ) || WORK_LEVELS.BRANCH;
+        clampWorkLevelToAllowed(WORK_LEVELS.STORE, actorAllowedWorkLevels),
+      ) || WORK_LEVELS.STORE;
     return {
       ...INITIAL_FORM_DATA,
-      workModes: [defaultMode],
       workLevel: defaultLevel,
     };
-  }, [actorAllowedWorkLevels, actorAllowedWorkModes, isOwnerActor]);
+  }, [actorAllowedWorkLevels, isOwnerActor]);
 
   const [formData, setFormData] = useState(defaultActorInitialForm);
   const [formErrors, setFormErrors] = useState({});
@@ -148,11 +137,9 @@ const CreateRolePage = () => {
       name,
       code: code || "new_role",
       description,
-      workModes: formData.workModes,
       workLevel: formData.workLevel,
       workAccess: buildWorkAccessDisplaySummary({
-        workModes: formData.workModes,
-        workLevel: formData.workLevel,
+        highestWorkLevel: formData.workLevel,
       }),
       permissionsCount: selectedPermissionOptions.length,
       status: "active",
@@ -230,10 +217,8 @@ const CreateRolePage = () => {
     }
 
     const workAccessError = validateWorkAccessSelection({
-      workModes: formData.workModes,
       workLevel: formData.workLevel,
       isOwnerActor,
-      actorAllowedWorkModes,
       actorHighestWorkLevel,
     });
     if (workAccessError) {
@@ -256,7 +241,6 @@ const CreateRolePage = () => {
 
     return errors;
   }, [
-    actorAllowedWorkModes,
     actorHighestWorkLevel,
     formData,
     isOwnerActor,
@@ -317,22 +301,6 @@ const CreateRolePage = () => {
       }));
     },
     [autoCodeEnabled, clearError, error],
-  );
-
-  const handleWorkModesChange = useCallback(
-    (nextModes) => {
-      if (error) clearError();
-      setFormErrors((prev) => ({
-        ...prev,
-        workAccess: "",
-        submit: "",
-      }));
-      setFormData((prev) => ({
-        ...prev,
-        workModes: nextModes,
-      }));
-    },
-    [clearError, error],
   );
 
   const handleWorkLevelChange = useCallback(
@@ -566,7 +534,6 @@ const CreateRolePage = () => {
     permissionSearch,
     permissionSummary,
 
-    actorAllowedWorkModes: isOwnerActor ? null : actorAllowedWorkModes,
     actorHighestWorkLevel: isOwnerActor ? null : actorHighestWorkLevel,
 
     previewRole,
@@ -580,7 +547,6 @@ const CreateRolePage = () => {
     message,
 
     handleChange,
-    handleWorkModesChange,
     handleWorkLevelChange,
     handlePermissionsChange,
     handleTogglePermission,

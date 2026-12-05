@@ -100,7 +100,7 @@ export const BusinessDaysDesktopPage = ({
   hasBusinessDays = false,
 
   // Branch filter state (Company Level Only)
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 
@@ -255,7 +255,7 @@ export const BusinessDaysDesktopPage = ({
       {/* ── 2. Streamlined Single-Row Filter Toolbar ─────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[190px] sm:w-[210px] shrink-0">
             <BranchFilterSelect
               value={selectedBranchId}

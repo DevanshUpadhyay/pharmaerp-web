@@ -68,7 +68,7 @@ export const CashExchangesDesktopPage = ({
   handleCreateNew,
   canCreateExchange = true,
   handleRefresh,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -281,7 +281,7 @@ export const CashExchangesDesktopPage = ({
       {/* ── 2. Table Filter Toolbar ── */}
       <div className="flex flex-wrap items-center gap-2 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[180px] sm:w-[200px]">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -374,7 +374,7 @@ export const CashExchangesDesktopPage = ({
                 <UITableHead className="w-[190px] font-bold text-xs">
                   Exchange # & Date
                 </UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead className="w-[140px] font-bold text-xs">
                     Branch
                   </UITableHead>
@@ -399,10 +399,10 @@ export const CashExchangesDesktopPage = ({
 
             <UITableBody>
               {isLoading && displayedExchanges.length === 0 ? (
-                <UITableLoading rows={7} columns={isCompanyLevel ? 7 : 6} />
+                <UITableLoading rows={7} columns={isBusinessLevel ? 7 : 6} />
               ) : displayedExchanges.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 7 : 6}
+                  colSpan={isBusinessLevel ? 7 : 6}
                   title="No Cash Exchanges Found"
                   description={
                     hasActiveFilters
@@ -461,7 +461,7 @@ export const CashExchangesDesktopPage = ({
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="py-2.5">
                           <BranchBadge branch={exchange.branchId} />
                         </UITableCell>

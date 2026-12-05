@@ -97,12 +97,12 @@ export const UpiTransactionsDesktopPage = () => {
   const { currentWorkspace } = useWorkspace();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const { paymentQrs, getPaymentQrs, getUpiTransactions } = usePaymentQr();
 
@@ -633,7 +633,7 @@ export const UpiTransactionsDesktopPage = () => {
       {/* ── 2. Table Filter Toolbar (Using Reusable UI Components) ───────────────── */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[190px] sm:w-[210px] shrink-0">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -794,7 +794,7 @@ export const UpiTransactionsDesktopPage = () => {
                 >
                   Reference #
                 </UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[150px]">Source</UITableHead>
@@ -825,10 +825,10 @@ export const UpiTransactionsDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={7} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={7} />
               ) : transactions.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No UPI Transactions Found"
                   description={
                     debouncedSearch || selectedPaymentQr !== "all" || selectedDateRange !== "today"
@@ -875,7 +875,7 @@ export const UpiTransactionsDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell>
                           <BranchBadge branch={txn.branchId} />
                         </UITableCell>

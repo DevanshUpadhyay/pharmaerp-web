@@ -40,34 +40,48 @@ export const setupInterceptors = (apiClient, store) => {
       if (store) {
         const state = store.getState();
 
-        let currentLevel = null;
+        let rawLevel = null;
         try {
-          currentLevel = localStorage.getItem("pahuch_pipeline_level") || null;
+          rawLevel = localStorage.getItem("pahuch_pipeline_level") || null;
         } catch {}
+        const currentLevel =
+          rawLevel === "workspace" || rawLevel === "company"
+            ? "business"
+            : rawLevel === "branch"
+              ? "store"
+              : rawLevel;
 
         const workspaceId =
           state.workspace?.currentWorkspace?._id ||
           state.workspace?.currentWorkspace?.id;
-        // Attach company ID automatically if active pipeline level is company/branch OR if request targets branch creation/operations
+
+        const isExplicitAllCompanies =
+          config.params?.companyId === "all" ||
+          (typeof config.url === "string" && config.url.includes("companyId=all"));
+
         let companyId = null;
-        if (!currentLevel || currentLevel !== "workspace" || config.url?.includes("/branches")) {
+        if (!isExplicitAllCompanies) {
           companyId =
             config.headers["x-company-id"] ||
             state.company?.currentCompany?._id ||
             state.company?.currentCompany?.id;
           if (!companyId) {
             try {
-              companyId = localStorage.getItem("pahuch_active_company_id") || null;
+              const storedCompany = localStorage.getItem("pahuch_active_company_id");
+              if (storedCompany && storedCompany !== "all") {
+                companyId = storedCompany;
+              }
             } catch {}
           }
-          if (!companyId && state.company?.companies?.length > 0) {
-            companyId = state.company.companies[0]._id || state.company.companies[0].id;
+          if (!companyId && state.company?.companies?.length === 1) {
+            companyId =
+              state.company.companies[0]._id || state.company.companies[0].id;
           }
         }
 
-        // Only attach branch ID automatically if active pipeline level is branch (or uninitialized)
+        // Only attach branch ID automatically when Store level is active (or uninitialized)
         let branchId = null;
-        if (!currentLevel || currentLevel === "branch") {
+        if (!currentLevel || currentLevel === "store") {
           branchId =
             state.branch?.currentBranch?._id ||
             state.branch?.currentBranch?.id;
@@ -91,13 +105,15 @@ export const setupInterceptors = (apiClient, store) => {
         }
       }
 
-      // Attach fast localStorage active work mode & work level headers
+      // Attach normalized active work level header (no x-work-mode in Option B)
       try {
-        const workMode = localStorage.getItem("pahuch_work_mode");
-        const workLevel = localStorage.getItem("pahuch_pipeline_level");
-        if (workMode) {
-          config.headers["x-work-mode"] = workMode;
-        }
+        const rawWorkLevel = localStorage.getItem("pahuch_pipeline_level");
+        const workLevel =
+          rawWorkLevel === "workspace" || rawWorkLevel === "company"
+            ? "business"
+            : rawWorkLevel === "branch"
+              ? "store"
+              : rawWorkLevel;
         if (workLevel) {
           config.headers["x-work-level"] = workLevel;
         }

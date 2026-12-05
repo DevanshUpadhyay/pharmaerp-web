@@ -18,14 +18,12 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import { usePermission } from "@/hooks";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
-import { useWorkMode } from "@/contexts";
 import { UIConfirmDialog } from "@/components/ui";
 
 import {
   SIDEBAR_NAV_GROUPS,
   SidebarItem,
   SidebarLevelIndicator,
-  SidebarWorkModeSwitcher,
   SidebarUserProfile,
   SidebarScrollArea,
   filterNavByPipeline,
@@ -47,7 +45,6 @@ const AppMobileSidebar = ({ open, onClose }) => {
   const workspaceName = currentWorkspace?.name || activeWorkspace?.name || "Pahuch ERP";
   const { isSetupComplete, companyCompleted, branchCompleted, completedCount } = useSetupStatus();
   const { can, canAny, isOwner, workAccess } = usePermission();
-  const { workMode } = useWorkMode();
   const { currentLevel } = useNavigationPipeline();
 
   useEscapeOverlay({
@@ -108,8 +105,7 @@ const AppMobileSidebar = ({ open, onClose }) => {
 
     const pipelineFiltered = filterNavByPipeline(
       SIDEBAR_NAV_GROUPS,
-      currentLevel,
-      workMode
+      currentLevel
     );
     return filterNavByPermission(pipelineFiltered, can, canAny, isOwner, {
       isSetupComplete,
@@ -121,7 +117,6 @@ const AppMobileSidebar = ({ open, onClose }) => {
     });
   }, [
     currentLevel,
-    workMode,
     can,
     canAny,
     isOwner,
@@ -211,45 +206,6 @@ const AppMobileSidebar = ({ open, onClose }) => {
               </button>
             )}
           </div>
-        ) : !workMode ? (
-          <div className="relative flex h-13 shrink-0 items-center justify-between border-b border-border px-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex size-7.5 shrink-0 items-center justify-center rounded-[8px] bg-primary/10 border border-primary/20 text-primary shadow-2xs">
-                <svg
-                  className="size-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="6" height="6" x="9" y="3" rx="1.5" />
-                  <rect width="6" height="6" x="9" y="15" rx="1.5" />
-                  <rect width="6" height="6" x="3" y="9" rx="1.5" />
-                  <rect width="6" height="6" x="15" y="9" rx="1.5" />
-                </svg>
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-bold text-text leading-tight truncate">
-                  Pahuch ERP
-                </div>
-                <div className="text-[10px] text-text-muted font-medium truncate">
-                  Choose Work Mode
-                </div>
-              </div>
-            </div>
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close sidebar"
-                className="ml-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-text-muted transition hover:bg-surface-hover hover:text-text active:scale-[0.95]"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
         ) : (
           <SidebarLevelIndicator
             collapsed={false}
@@ -284,9 +240,8 @@ const AppMobileSidebar = ({ open, onClose }) => {
           </nav>
         </SidebarScrollArea>
 
-        {/* ── BOTTOM: Work Mode Switcher & User Profile ───────────────────────────────────── */}
+        {/* ── BOTTOM: User Profile & Settings ─────────────────────────────────────────── */}
         <div className="shrink-0">
-          {isSetupComplete && <SidebarWorkModeSwitcher collapsed={false} onModeChange={onClose} />}
           <SidebarUserProfile
             user={user}
             collapsed={false}

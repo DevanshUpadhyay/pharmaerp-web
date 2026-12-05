@@ -1,7 +1,7 @@
 // src/layouts/app/components/header/headerBreadcrumbs.js
 //
 // Pure helper returning hierarchical breadcrumbs ONLY for routes that have a real
-// parent route in the same (level, mode). Single/top-level routes return [].
+// parent route at the same pipeline level. Single/top-level routes return [].
 
 const normalize = (pathname = "") => {
   const clean = String(pathname || "").trim().toLowerCase();
@@ -20,7 +20,6 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
   // 1. Standalone / top-level routes -> NO breadcrumbs
   if (
     path === "/" ||
-    path === "/choose-mode" ||
     path === "/setup" ||
     path === "/dashboard" ||
     path.startsWith("/dashboard/") ||

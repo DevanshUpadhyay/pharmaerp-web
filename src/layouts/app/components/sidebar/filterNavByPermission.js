@@ -1,6 +1,6 @@
 // src/layouts/app/components/sidebar/filterNavByPermission.js
 
-import { isWorkLevelAllowed, isWorkModeAllowed } from "@/utils/workAccess";
+import { isWorkLevelAllowed } from "@/utils/workAccess";
 
 const SETUP_CENTER_IDS = new Set(["setup-center", "workspace-setup-center"]);
 const COMPANY_SETUP_IDS = new Set([
@@ -18,14 +18,6 @@ const isItemAllowedByRoleWorkScope = (item, workAccess, isOwner) => {
   if (isOwner || !workAccess) return true;
 
   if (item.level && item.level !== "all" && !isWorkLevelAllowed(workAccess, item.level)) {
-    return false;
-  }
-
-  if (
-    item.workMode &&
-    item.workMode !== "both" &&
-    !isWorkModeAllowed(workAccess, item.workMode)
-  ) {
     return false;
   }
 

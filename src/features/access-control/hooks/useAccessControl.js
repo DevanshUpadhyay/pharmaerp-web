@@ -51,7 +51,6 @@ import {
   selectCheckBranchAccessStatus,
   selectMyAccess,
   selectMyWorkAccess,
-  selectAllowedWorkModes,
   selectAllowedWorkLevels,
   selectHighestWorkLevel,
   selectGetMyAccessStatus,
@@ -95,7 +94,6 @@ const useAccessControl = () => {
 
   const myAccess = useSelector(selectMyAccess);
   const myWorkAccess = useSelector(selectMyWorkAccess);
-  const allowedWorkModes = useSelector(selectAllowedWorkModes);
   const allowedWorkLevels = useSelector(selectAllowedWorkLevels);
   const highestWorkLevel = useSelector(selectHighestWorkLevel);
   const getMyAccessStatus = useSelector(selectGetMyAccessStatus);
@@ -222,7 +220,6 @@ const useAccessControl = () => {
 
     myAccess,
     myWorkAccess,
-    allowedWorkModes,
     allowedWorkLevels,
     highestWorkLevel,
     getMyAccessStatus,

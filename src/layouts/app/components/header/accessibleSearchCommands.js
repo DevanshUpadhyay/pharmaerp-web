@@ -1,379 +1,273 @@
 // src/layouts/app/components/header/accessibleSearchCommands.js
-// Option B Two-Level ("business" | "store") Global Search Index, Zero Work Modes
+// Unified Global Search Index derived directly from SIDEBAR_NAV_GROUPS so every
+// visible Workspace, Company, and Store sidebar page is guaranteed searchable.
 
-import {
-  LayoutDashboard,
-  Building2,
-  Store,
-  Users,
-  ShieldCheck,
-  ShoppingCart,
-  Receipt,
-  RotateCcw,
-  FileText,
-  Truck,
-  Boxes,
-  Layers,
-  Landmark,
-  BookOpen,
-  Wallet,
-  QrCode,
-  Clock,
-  CalendarDays,
-  BarChart3,
-  Settings,
-  HelpCircle,
-  Stethoscope,
-  Sparkles,
-} from "lucide-react";
+import { Settings, User } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { PIPELINE_LEVELS } from "@/contexts/routePipelinePolicy";
-import { isWorkLevelAllowed } from "@/utils/workAccess";
+import {
+  SIDEBAR_NAV_GROUPS,
+  filterNavByPipeline,
+} from "@/layouts/app/components/sidebar";
+import { filterNavByPermission } from "@/layouts/app/components/sidebar/filterNavByPermission";
 
-const ALL_COMMANDS = [
-  // Dashboards
-  {
-    id: "cmd-business-dash",
-    label: "Business Dashboard",
-    description: "Head-office analytics, companies, accounting & store launcher",
-    category: "Dashboards",
-    path: ROUTES.BUSINESS_DASHBOARD,
-    icon: LayoutDashboard,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    keywords: ["business", "home", "dashboard", "workspace", "company"],
+// Extra synonyms, descriptions, and keywords keyed by sidebar item id
+const COMMAND_META_BY_ID = {
+  "workspace-dashboard": {
+    description: "Organization overview, companies, staff & plan health",
+    keywords: ["workspace", "home", "dashboard", "overview"],
   },
-  {
-    id: "cmd-store-dash",
-    label: "Store Dashboard",
-    description: "Counter billing launchpad, live shift & branch metrics",
-    category: "Dashboards",
-    path: ROUTES.STORE_DASHBOARD,
-    icon: Store,
-    levels: [PIPELINE_LEVELS.STORE],
-    keywords: ["store", "branch", "home", "dashboard", "counter"],
+  "company-dashboard": {
+    description: "Company analytics, treasury, stores & GST summary",
+    keywords: ["company", "business", "home", "dashboard", "overview"],
   },
-
-  // Sales & Counter
-  {
-    id: "cmd-pos-billing",
-    label: "New Bill / POS Counter",
-    description: "Fast medicine retail billing & thermal receipt",
-    category: "Sales & Billing",
-    path: ROUTES.SALES,
-    icon: ShoppingCart,
-    levels: [PIPELINE_LEVELS.STORE],
-    permissions: ["pos:view", "sale:create", "bill:create"],
-    shortcut: "Alt + N",
-    keywords: ["pos", "bill", "sale", "invoice", "checkout", "counter"],
+  "business-companies": {
+    description: "Legal entity, GSTIN & drug license details",
+    keywords: ["company", "companies", "gstin", "license", "entity"],
   },
-  {
-    id: "cmd-sale-invoices",
-    label: "Sale Invoices",
-    description: "All customer bills, pending dues & receipts",
-    category: "Sales & Billing",
-    path: ROUTES.BILLING,
-    icon: Receipt,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permissions: ["bill:view", "sale:view"],
-    shortcut: "Alt + M",
-    keywords: ["invoices", "bills", "sales history"],
+  "business-members": {
+    description: "Invite staff and manage workspace/store access",
+    keywords: ["member", "members", "staff", "user", "users", "invite", "team"],
   },
-  {
-    id: "cmd-sales-returns",
-    label: "Sales Returns",
-    description: "Customer medicine return & stock restock",
-    category: "Sales & Billing",
-    path: ROUTES.SALES_RETURNS,
-    icon: RotateCcw,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "sales-return:view",
-    shortcut: "Alt + R",
-    keywords: ["return", "refund", "sales return"],
+  "business-roles": {
+    description: "Configure Business vs Store roles & permissions",
+    keywords: ["role", "roles", "permission", "permissions", "rbac", "access"],
   },
-  {
-    id: "cmd-credit-notes",
-    label: "Credit Notes",
-    description: "Customer store credits and return adjustments",
-    category: "Sales & Billing",
-    path: ROUTES.CREDIT_NOTES,
-    icon: FileText,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "credit-note:view",
-    keywords: ["credit note", "refund note"],
+  "business-subscription": {
+    description: "Active plan limits, seats & billing",
+    keywords: ["subscription", "plan", "upgrade", "billing", "seats"],
   },
-
-  // Inventory & Purchases
-  {
-    id: "cmd-purchases",
-    label: "Purchases & Inward Bills",
-    description: "Record distributor invoices (GRN) and batches",
-    category: "Inventory & Purchase",
-    path: ROUTES.PURCHASES,
-    icon: Truck,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "purchase:view",
-    shortcut: "Alt + P",
-    keywords: ["purchase", "grn", "supplier bill", "inward"],
+  "business-catalog-masters": {
+    description: "Global medicines, HSN, salt, categories, UOM & bank masters",
+    keywords: ["catalog", "master", "masters", "hsn", "salt", "manufacturer", "uom", "category", "tax", "bank master"],
   },
-  {
-    id: "cmd-purchase-returns",
-    label: "Purchase Returns",
+  "business-reports-hub": {
+    description: "Sales, purchase, expiry & GST business analytics",
+    keywords: ["report", "reports", "analytics", "schedule h", "expiry", "tally"],
+  },
+  "branch-operations-hub": {
+    description: "Inspect bills, purchases, stock & shifts across all store counters",
+    keywords: ["store counters", "branch operations", "all stores", "audit", "counters"],
+  },
+  "business-branches": {
+    description: "Manage pharmacy store outlets & branch settings",
+    keywords: ["branch", "branches", "store", "stores", "outlet", "outlets"],
+  },
+  "business-products": {
+    description: "Company medicine catalog, MRP & batch rules",
+    keywords: ["product", "products", "medicine", "medicines", "catalog", "mrp", "salt"],
+  },
+  "store-products": {
+    description: "Store medicine catalog, MRP & pricing",
+    keywords: ["product", "products", "medicine", "medicines", "mrp"],
+  },
+  "business-purchases": {
+    description: "Record distributor purchase invoices (GRN)",
+    keywords: ["purchase", "purchases", "grn", "supplier bill", "inward"],
+  },
+  "store-purchases": {
+    description: "Record inward distributor bills & stock receipts",
+    keywords: ["purchase", "purchases", "grn", "inward"],
+  },
+  "business-purchase-returns": {
     description: "Return expired or damaged stock to suppliers",
-    category: "Inventory & Purchase",
-    path: ROUTES.PURCHASE_RETURNS,
-    icon: RotateCcw,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permissions: ["purchase-return:view", "purchase:view"],
     keywords: ["purchase return", "debit note", "supplier return"],
   },
-  {
-    id: "cmd-my-products",
-    label: "My Products & Medicines",
-    description: "Pharmacy product catalog, HSN, salt & MRP master",
-    category: "Inventory & Purchase",
-    path: ROUTES.WORKSPACE_PRODUCTS,
-    icon: Boxes,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "product:view",
-    keywords: ["product", "medicine", "catalog", "mrp", "salt"],
+  "store-purchase-returns": {
+    description: "Return expired or damaged stock to suppliers",
+    keywords: ["purchase return", "debit note", "supplier return"],
   },
-  {
-    id: "cmd-stock-metrics",
-    label: "Stock & Batch Matrix",
+  "business-stock-metrics": {
     description: "Batch-wise stock levels, near expiry & low stock",
-    category: "Inventory & Purchase",
-    path: ROUTES.STOCK_METRICS,
-    icon: Layers,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "stock:view",
+    keywords: ["stock", "inventory", "batch", "matrix", "expiry", "near expiry", "low stock"],
+  },
+  "store-stock-metrics": {
+    description: "Store batch stock levels, near expiry & low stock",
     keywords: ["stock", "inventory", "batch", "expiry"],
   },
-  {
-    id: "cmd-transfer-orders",
-    label: "Inter-Store Transfer Orders",
-    description: "Move medicine stock across stores",
-    category: "Inventory & Purchase",
-    path: "/inventory/transfer-orders",
-    icon: Layers,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "transfer-order:view",
-    keywords: ["transfer", "inter-branch", "stock movement"],
+  "business-expired-scrap": {
+    description: "Track and write off expired or damaged inventory",
+    keywords: ["expired", "scrap", "expiry", "damaged", "waste"],
   },
-
-  // Register & Counter Cash
-  {
-    id: "cmd-shifts",
-    label: "Cashier Shifts",
+  "store-expired-scrap": {
+    description: "Expired and damaged counter medicine write-offs",
+    keywords: ["expired", "scrap", "expiry", "damaged"],
+  },
+  "business-transfer-orders": {
+    description: "Move medicine stock across store branches",
+    keywords: ["transfer", "transfer order", "inter-branch", "stock movement"],
+  },
+  "store-transfer-orders": {
+    description: "Send or receive inter-branch stock transfers",
+    keywords: ["transfer", "transfer order", "stock movement"],
+  },
+  "business-general-ledger": {
+    description: "Double-entry accounting hierarchy & group statements",
+    keywords: ["ledger", "general ledger", "accounts", "asset", "liability", "income", "expense"],
+  },
+  "business-all-ledger-accounts": {
+    description: "Searchable directory of all ledger accounts & balances",
+    keywords: ["all ledger", "accounts", "trial balance", "chart of accounts"],
+  },
+  "view-gstr-1": {
+    description: "Outward supplies & B2B/B2C GST sales register",
+    keywords: ["gst", "gstr", "gstr-1", "gstr1", "outward", "tax", "filing"],
+  },
+  "view-gstr-2": {
+    description: "Inward supplies & ITC purchase GST register",
+    keywords: ["gst", "gstr", "gstr-2", "gstr2", "inward", "itc", "tax"],
+  },
+  "view-gstr-3b": {
+    description: "Monthly GST tax liability & summary return",
+    keywords: ["gst", "gstr", "gstr-3b", "gstr3b", "summary", "tax", "return"],
+  },
+  "business-financial-reports": {
+    description: "Profit & Loss, Balance Sheet & Trial Balance",
+    keywords: ["financial statements", "profit loss", "p&l", "balance sheet", "trial balance"],
+  },
+  "business-journal-vouchers": {
+    description: "Manual adjustment & double-entry journal vouchers",
+    keywords: ["journal", "voucher", "jv", "adjustment", "accounting"],
+  },
+  "business-financial-periods": {
+    description: "Fiscal year & accounting period controls",
+    keywords: ["financial period", "fiscal year", "fy", "accounting period"],
+  },
+  "business-bank-accounts": {
+    description: "Company bank accounts, IFSC & live balances",
+    keywords: ["bank", "bank account", "ifsc", "balance"],
+  },
+  "business-bank-deposit-slips": {
+    description: "Bank cash/cheque deposit slips & verification",
+    keywords: ["bank deposit", "deposit slip", "cash deposit"],
+  },
+  "store-bank-deposit-slips": {
+    description: "Submit store cash deposit slips to bank",
+    keywords: ["bank deposit", "deposit slip", "cash deposit"],
+  },
+  "business-customers": {
+    description: "Retail & credit patients directory (Udhar)",
+    keywords: ["customer", "customers", "patient", "udhar", "credit"],
+  },
+  "store-customers": {
+    description: "Counter customers & credit receivables",
+    keywords: ["customer", "customers", "patient", "udhar", "credit"],
+  },
+  "business-suppliers": {
+    description: "Wholesale pharma distributors & payables",
+    keywords: ["supplier", "suppliers", "vendor", "distributor", "stockist"],
+  },
+  "business-doctors": {
+    description: "Prescribing doctors directory",
+    keywords: ["doctor", "doctors", "rx", "prescription"],
+  },
+  "store-doctors": {
+    description: "Prescribing doctors for counter bills",
+    keywords: ["doctor", "doctors", "rx", "prescription"],
+  },
+  "store-dashboard": {
+    description: "Counter billing launchpad, live shift & branch metrics",
+    keywords: ["store", "branch", "home", "dashboard", "counter"],
+  },
+  "store-pos-billing": {
+    description: "Fast medicine retail billing & thermal receipt",
+    keywords: ["pos", "billing", "bill", "sale", "invoice", "checkout", "counter"],
+  },
+  "store-sale-invoices": {
+    description: "All customer bills, pending dues & receipts",
+    keywords: ["invoices", "sale invoices", "bills", "sales history"],
+  },
+  "store-sales-returns": {
+    description: "Customer medicine return & stock restock",
+    keywords: ["return", "refund", "sales return"],
+  },
+  "store-credit-notes": {
+    description: "Customer store credits & return adjustments",
+    keywords: ["credit note", "refund note"],
+  },
+  "store-shifts": {
     description: "Open, inspect & close counter cashier shifts",
-    category: "Register & Cash",
-    path: ROUTES.SHIFTS,
-    icon: Clock,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "shift:view",
-    keywords: ["shift", "cashier", "register"],
+    keywords: ["shift", "shifts", "cashier", "register"],
   },
-  {
-    id: "cmd-business-days",
-    label: "Business Days",
+  "store-business-days": {
     description: "Open & end daily pharmacy business days",
-    category: "Register & Cash",
-    path: ROUTES.BUSINESS_DAYS,
-    icon: CalendarDays,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "business-day:view",
     keywords: ["business day", "day open", "eod"],
   },
-  {
-    id: "cmd-branch-cash",
-    label: "Cash Counter (Till Drawer)",
-    description: "Live cash drawer, running/frozen balance & denominations",
-    category: "Register & Cash",
-    path: ROUTES.BRANCH_CASH,
-    icon: Wallet,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "branch-cash:view",
-    keywords: ["till", "cash", "drawer", "branch cash"],
+  "store-day-closings": {
+    description: "Daily closing reconciliation & summaries",
+    keywords: ["day closing", "eod", "reconciliation", "closing"],
   },
-  {
-    id: "cmd-payment-qr",
-    label: "UPI / Payment QR Codes",
-    description: "Store UPI QR codes and digital settlement",
-    category: "Register & Cash",
-    path: ROUTES.PAYMENT_QRS,
-    icon: QrCode,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "payment-qr:view",
+  "store-cash-counter": {
+    description: "Live cash drawer, running/frozen balance & denominations",
+    keywords: ["till", "cash counter", "drawer", "branch cash", "cash"],
+  },
+  "store-payment-qrs": {
+    description: "Store UPI QR codes & digital settlement",
     keywords: ["upi", "qr", "gpay", "phonepe"],
   },
+  "store-upi-transactions": {
+    description: "Store digital UPI payment logs & verification",
+    keywords: ["upi", "transactions", "digital", "gpay", "phonepe"],
+  },
+  "store-cash-transactions": {
+    description: "Store drawer cash inflows & outflows ledger",
+    keywords: ["cash transaction", "cash", "petty cash"],
+  },
+  "store-cash-exchanges": {
+    description: "Cash transfers & denomination exchanges at counter",
+    keywords: ["cash exchange", "denomination", "transfer"],
+  },
+  "store-reports-hub": {
+    description: "Daily sales, Schedule H & counter reports",
+    keywords: ["report", "reports", "schedule h", "store reports"],
+  },
+  "store-marketplace": {
+    description: "Online pharmacy store orders & marketplace listing",
+    keywords: ["online store", "marketplace", "orders", "delivery"],
+  },
+  help: {
+    description: "Guides, keyboard shortcuts & support center",
+    keywords: ["help", "support", "docs", "shortcuts"],
+  },
+};
 
-  // Business Accounting & Admin
-  {
-    id: "cmd-finance",
-    label: "Finance & Treasury Hub",
-    description: "Accounting, ledger, bank accounts & GST overview",
-    category: "Accounting & Finance",
-    path: ROUTES.FINANCE,
-    icon: Landmark,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permissions: ["account:view", "ledger:view", "bank-account:view"],
-    keywords: ["finance", "accounts", "accounting"],
-  },
-  {
-    id: "cmd-ledger",
-    label: "General Ledger",
-    description: "Double-entry ledger statements & group pyramid",
-    category: "Accounting & Finance",
-    path: ROUTES.LEDGER,
-    icon: BookOpen,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permission: "ledger:view",
-    keywords: ["ledger", "trial balance", "accounts"],
-  },
-  {
-    id: "cmd-gst",
-    label: "GSTR-1 / GSTR-2 / GSTR-3B",
-    description: "GST tax registers & filing summaries",
-    category: "Accounting & Finance",
-    path: ROUTES.GSTR1,
-    icon: Receipt,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permissions: ["ledger:view", "report:view"],
-    keywords: ["gst", "gstr", "tax"],
-  },
-  {
-    id: "cmd-bank-accounts",
-    label: "Bank Accounts",
-    description: "Company bank accounts & balances",
-    category: "Accounting & Finance",
-    path: ROUTES.BANK_ACCOUNTS,
-    icon: Landmark,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permission: "bank-account:view",
-    keywords: ["bank", "account"],
-  },
-
-  // Parties & Org
-  {
-    id: "cmd-customers",
-    label: "Customers",
-    description: "Retail & credit patients directory",
-    category: "Parties",
-    path: ROUTES.CUSTOMERS,
-    icon: Users,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "customer:view",
-    keywords: ["customer", "patient", "credit"],
-  },
-  {
-    id: "cmd-suppliers",
-    label: "Suppliers & Distributors",
-    description: "Wholesale pharma distributors & payables",
-    category: "Parties",
-    path: ROUTES.SUPPLIERS,
-    icon: Truck,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permission: "supplier:view",
-    keywords: ["supplier", "vendor", "distributor", "stockist"],
-  },
-  {
-    id: "cmd-doctors",
-    label: "Doctors",
-    description: "Prescribing doctors directory",
-    category: "Parties",
-    path: ROUTES.DOCTORS,
-    icon: Stethoscope,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "doctor:view",
-    keywords: ["doctor", "rx", "prescription"],
-  },
-  {
-    id: "cmd-branches",
-    label: "Stores & Branches",
-    description: "Manage pharmacy outlets and store settings",
-    category: "Organization",
-    path: ROUTES.BRANCHES,
-    icon: Store,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permission: "branch:view",
-    keywords: ["branch", "store", "outlet"],
-  },
-  {
-    id: "cmd-companies",
-    label: "Companies",
-    description: "Legal entity, GSTIN & drug license details",
-    category: "Organization",
-    path: ROUTES.COMPANIES,
-    icon: Building2,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permission: "company:view",
-    keywords: ["company", "gstin", "license"],
-  },
-  {
-    id: "cmd-members",
-    label: "Staff & Members",
-    description: "Invite staff and manage store assignments",
-    category: "Organization",
-    path: ROUTES.WORKSPACE_MEMBERS,
-    icon: Users,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permission: "workspace-member:view",
-    keywords: ["member", "staff", "user", "invite"],
-  },
-  {
-    id: "cmd-roles",
-    label: "Roles & Permissions",
-    description: "Configure Business vs Store roles",
-    category: "Organization",
-    path: ROUTES.ROLES,
-    icon: ShieldCheck,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    permission: "role:view",
-    keywords: ["role", "permission", "rbac"],
-  },
-  {
-    id: "cmd-setup",
-    label: "Setup Center",
-    description: "Workspace, company & store onboarding checklist",
-    category: "Organization",
-    path: ROUTES.SETUP_CENTER,
-    icon: Sparkles,
-    levels: [PIPELINE_LEVELS.BUSINESS],
-    keywords: ["setup", "onboarding"],
-  },
-
-  // Reports & System
-  {
-    id: "cmd-reports",
-    label: "Reports Hub",
-    description: "Daily sales, Schedule H, expiry & valuation registers",
-    category: "Reports",
-    path: ROUTES.REPORTS_HUB,
-    icon: BarChart3,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    permission: "report:view",
-    keywords: ["report", "schedule h", "expiry", "tally"],
-  },
+const UNIVERSAL_EXTRA_COMMANDS = [
   {
     id: "cmd-settings",
     label: "Settings",
-    description: "Account, appearance & system preferences",
+    fullLabel: "Account & System Preferences",
     category: "System",
     path: ROUTES.SETTINGS,
     icon: Settings,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    keywords: ["settings", "preferences", "theme"],
+    description: "Account, appearance & system preferences",
+    keywords: ["settings", "preferences", "theme", "appearance", "account"],
   },
   {
-    id: "cmd-help",
-    label: "Help & Support",
-    description: "Guides, keyboard shortcuts & assistance",
+    id: "cmd-profile",
+    label: "My Profile",
+    fullLabel: "User Profile & Password",
     category: "System",
-    path: ROUTES.HELP_CENTER,
-    icon: HelpCircle,
-    levels: [PIPELINE_LEVELS.BUSINESS, PIPELINE_LEVELS.STORE],
-    keywords: ["help", "support", "docs"],
+    path: ROUTES.PROFILE,
+    icon: User,
+    description: "Personal profile & security settings",
+    keywords: ["profile", "me", "account", "password"],
   },
 ];
+
+const buildCommandEntry = ({ item, group, parentItem = null }) => {
+  const meta = COMMAND_META_BY_ID[item.id] || {};
+  const category = parentItem ? `${group.label} · ${parentItem.label}` : group.label;
+  return {
+    id: item.id || `${group.id}-${item.label}`,
+    label: item.label,
+    fullLabel: meta.description || category,
+    description: meta.description || "",
+    category,
+    path: item.path,
+    icon: item.icon || parentItem?.icon || Settings,
+    keywords: meta.keywords || [],
+  };
+};
 
 export const getAccessibleSearchCommands = (
   can,
@@ -381,27 +275,89 @@ export const getAccessibleSearchCommands = (
   isOwner = false,
   activeLevel = PIPELINE_LEVELS.BUSINESS,
   workAccess = null,
+  {
+    hasActiveCompany = true,
+    hasActiveBranch = true,
+    isSetupComplete = true,
+    companyCompleted = true,
+    branchCompleted = true,
+  } = {},
 ) => {
-  return ALL_COMMANDS.filter((cmd) => {
-    if (Array.isArray(cmd.levels) && !cmd.levels.includes(activeLevel)) {
-      return false;
-    }
+  const pipelineFiltered = filterNavByPipeline(SIDEBAR_NAV_GROUPS, activeLevel, {
+    hasActiveCompany,
+  });
 
-    if (!isOwner && workAccess) {
-      const allowedByLevel = (cmd.levels || []).some((lvl) =>
-        isWorkLevelAllowed(workAccess, lvl),
-      );
-      if (!allowedByLevel) return false;
-    }
+  const visibleGroups = filterNavByPermission(
+    pipelineFiltered,
+    can,
+    canAny,
+    isOwner,
+    {
+      isSetupComplete,
+      companyCompleted,
+      branchCompleted,
+      hasActiveCompany,
+      hasActiveBranch,
+      workAccess,
+    },
+  );
 
-    if (isOwner) return true;
-    if (cmd.permissions?.length) {
-      return typeof canAny === "function" ? canAny(cmd.permissions) : false;
+  const commands = [];
+  const seenKeys = new Set();
+
+  for (const group of visibleGroups) {
+    for (const item of group.items || []) {
+      if (item.children?.length) {
+        for (const child of item.children) {
+          if (!child.path) continue;
+          const entry = buildCommandEntry({ item: child, group, parentItem: item });
+          const dedupKey = `${entry.path}::${entry.label}`;
+          if (!seenKeys.has(dedupKey)) {
+            seenKeys.add(dedupKey);
+            commands.push(entry);
+          }
+        }
+        continue;
+      }
+
+      if (!item.path) continue;
+      const entry = buildCommandEntry({ item, group });
+      const dedupKey = `${entry.path}::${entry.label}`;
+      if (!seenKeys.has(dedupKey)) {
+        seenKeys.add(dedupKey);
+        commands.push(entry);
+      }
     }
-    if (cmd.permission) {
-      return typeof can === "function" ? can(cmd.permission) : false;
+  }
+
+  for (const extra of UNIVERSAL_EXTRA_COMMANDS) {
+    const dedupKey = `${extra.path}::${extra.label}`;
+    if (extra.path && !seenKeys.has(dedupKey)) {
+      seenKeys.add(dedupKey);
+      commands.push(extra);
     }
-    return true;
+  }
+
+  return commands;
+};
+
+export const filterSearchCommands = (commands = [], rawQuery = "") => {
+  const query = String(rawQuery || "").trim().toLowerCase();
+  if (!query) return commands;
+
+  return commands.filter((cmd) => {
+    if (cmd.label?.toLowerCase().includes(query)) return true;
+    if (cmd.fullLabel?.toLowerCase().includes(query)) return true;
+    if (cmd.category?.toLowerCase().includes(query)) return true;
+    if (cmd.description?.toLowerCase().includes(query)) return true;
+    if (cmd.path?.toLowerCase().includes(query)) return true;
+    if (
+      Array.isArray(cmd.keywords) &&
+      cmd.keywords.some((kw) => String(kw).toLowerCase().includes(query))
+    ) {
+      return true;
+    }
+    return false;
   });
 };
 

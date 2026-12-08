@@ -123,10 +123,10 @@ export const NavigationPipelineProvider = ({
 
   const [transitionState, setTransitionState] = useState({
     isOpen: false,
-    from: "",
-    to: "",
-    level: PIPELINE_LEVELS.BUSINESS,
-    actionType: "elevate",
+    type: "company",
+    fromName: "",
+    toName: "",
+    title: "",
   });
 
   const [rawLevel, setRawLevel] = useState(() =>
@@ -179,24 +179,36 @@ export const NavigationPipelineProvider = ({
     [isPermissionsLoaded, isOwner, allowedWorkLevels],
   );
 
-  const triggerTransition = useCallback((from, to, level, actionType = "elevate", onDone) => {
-    if (transitionTimerRef.current) {
-      clearTimeout(transitionTimerRef.current);
-    }
+  const triggerTransition = useCallback(
+    (
+      {
+        type = "company",
+        fromName = "",
+        toName = "",
+        title = "",
+        delayMs = 520,
+      } = {},
+      onDone,
+    ) => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
 
-    setTransitionState({
-      isOpen: true,
-      from,
-      to,
-      level,
-      actionType,
-    });
+      setTransitionState({
+        isOpen: true,
+        type,
+        fromName,
+        toName,
+        title,
+      });
 
-    transitionTimerRef.current = setTimeout(() => {
-      if (typeof onDone === "function") onDone();
-      setTransitionState((prev) => ({ ...prev, isOpen: false }));
-    }, 320);
-  }, []);
+      transitionTimerRef.current = setTimeout(() => {
+        if (typeof onDone === "function") onDone();
+        setTransitionState((prev) => ({ ...prev, isOpen: false }));
+      }, delayMs);
+    },
+    [],
+  );
 
   useEffect(() => {
     return () => {
@@ -207,8 +219,8 @@ export const NavigationPipelineProvider = ({
   }, []);
 
   /**
-   * Switch UP to Business (Head Office) Level.
-   * Clears active store branch; preserves single company when companies.length === 1.
+   * Switch UP to Business (Workspace or Company) Level.
+   * Clears active store branch; explicitly passing company: null switches to Workspace scope.
    */
   const switchToBusiness = useCallback(
     ({ company = undefined, targetRoute = null } = {}) => {
@@ -217,17 +229,23 @@ export const NavigationPipelineProvider = ({
         return;
       }
 
-      const from = currentBranch?.name || "Store Counter";
+      const fromName =
+        currentBranch?.name ||
+        currentCompany?.name ||
+        currentWorkspace?.name ||
+        "Branch";
+
       const targetCompany =
         company === null
-          ? (companies.length === 1 ? companies[0] : null)
+          ? null
           : company ||
-            (companies.length === 1 ? companies[0] : currentCompany) ||
-            null;
-      const to =
-        targetCompany?.name ||
-        (companies.length > 1 ? "All Companies" : currentWorkspace?.name) ||
-        "Business HQ";
+            currentCompany ||
+            (companies.length === 1 ? companies[0] : null);
+
+      const isTargetWorkspace = !targetCompany;
+      const toName = isTargetWorkspace
+        ? currentWorkspace?.name || "Workspace"
+        : targetCompany?.name || "Company";
 
       const targetPath =
         targetRoute ||
@@ -237,10 +255,14 @@ export const NavigationPipelineProvider = ({
         );
 
       triggerTransition(
-        from,
-        to,
-        PIPELINE_LEVELS.BUSINESS,
-        "elevate",
+        {
+          type: isTargetWorkspace ? "workspace" : "company",
+          fromName,
+          toName,
+          title: isTargetWorkspace
+            ? "Switching to workspace"
+            : "Switching to company",
+        },
         () => {
           clearCurrentBranch();
           safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID);
@@ -324,8 +346,11 @@ export const NavigationPipelineProvider = ({
         if (matchedCompany) resolvedCompany = matchedCompany;
       }
 
-      const from = currentCompany?.name || currentWorkspace?.name || "Business HQ";
-      const to = resolvedBranch?.name || "Store Counter";
+      const fromName =
+        currentLevel === PIPELINE_LEVELS.STORE
+          ? currentBranch?.name || resolvedCompany?.name || "Branch"
+          : currentCompany?.name || currentWorkspace?.name || "Workspace";
+      const toName = resolvedBranch?.name || "Branch";
       const targetPath =
         targetRoute ||
         getPipelineDefaultRoute(
@@ -333,7 +358,14 @@ export const NavigationPipelineProvider = ({
           !isOwner ? workAccess : null,
         );
 
-      triggerTransition(from, to, PIPELINE_LEVELS.STORE, "descend", () => {
+      triggerTransition(
+        {
+          type: "branch",
+          fromName,
+          toName,
+          title: "Switching to branch",
+        },
+        () => {
         if (resolvedCompany) {
           setCurrentCompany(resolvedCompany);
           safeSetStorage(
@@ -353,6 +385,7 @@ export const NavigationPipelineProvider = ({
       });
     },
     [
+      currentLevel,
       isPermissionsLoaded,
       canWorkLevel,
       currentBranch,
@@ -372,21 +405,63 @@ export const NavigationPipelineProvider = ({
   );
 
   /**
-   * Select a company filter/scope inside Business level ("All Companies" = null).
+   * Select Workspace (null) or a specific Company scope inside Business level,
+   * displaying the appropriate Switching to workspace / Switching to company screen.
    */
   const selectCompany = useCallback(
-    (companyOrNull = null) => {
-      if (companyOrNull) {
-        const id = companyOrNull._id || companyOrNull.id;
-        setCurrentCompany(companyOrNull);
-        safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID, id);
-      } else {
-        clearCurrentCompany();
-        safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID);
+    (companyOrNull = null, { withLoader = true, targetRoute = null } = {}) => {
+      const applyScope = () => {
+        if (companyOrNull) {
+          const id = companyOrNull._id || companyOrNull.id;
+          setCurrentCompany(companyOrNull);
+          safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID, id);
+        } else {
+          clearCurrentCompany();
+          safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        }
+        dispatch({ type: "APP/RESET_STATE" });
+        if (targetRoute) {
+          navigate(targetRoute);
+        }
+      };
+
+      if (!withLoader) {
+        applyScope();
+        return;
       }
-      dispatch({ type: "APP/RESET_STATE" });
+
+      const isTargetWorkspace = !companyOrNull;
+      const fromName =
+        currentBranch?.name ||
+        currentCompany?.name ||
+        currentWorkspace?.name ||
+        "Workspace";
+      const toName = isTargetWorkspace
+        ? currentWorkspace?.name || "Workspace"
+        : companyOrNull.name || "Company";
+
+      triggerTransition(
+        {
+          type: isTargetWorkspace ? "workspace" : "company",
+          fromName,
+          toName,
+          title: isTargetWorkspace
+            ? "Switching to workspace"
+            : "Switching to company",
+        },
+        applyScope,
+      );
     },
-    [setCurrentCompany, clearCurrentCompany, dispatch],
+    [
+      currentBranch?.name,
+      currentCompany?.name,
+      currentWorkspace?.name,
+      triggerTransition,
+      setCurrentCompany,
+      clearCurrentCompany,
+      dispatch,
+      navigate,
+    ],
   );
 
   const canAscendToBusiness = isPermissionsLoaded
@@ -435,10 +510,10 @@ export const NavigationPipelineProvider = ({
       {children}
       <ContextSwitchLoader
         isOpen={transitionState.isOpen}
-        from={transitionState.from}
-        to={transitionState.to}
-        level={transitionState.level}
-        actionType={transitionState.actionType}
+        type={transitionState.type}
+        fromName={transitionState.fromName}
+        toName={transitionState.toName}
+        title={transitionState.title}
       />
     </NavigationPipelineContext.Provider>
   );

@@ -152,13 +152,14 @@ const rootReducer = (state, action) => {
   }
 
   if (action.type === "APP/RESET_STATE") {
-    // Keep core states: auth, user, workspace, company, branch
+    // Keep core workspace/auth/session identity & permissions across level/company switches
     state = {
       auth: state?.auth,
       user: state?.user,
       workspace: state?.workspace,
       company: state?.company,
       branch: state?.branch,
+      accessControl: state?.accessControl,
     };
   }
 

@@ -34,6 +34,7 @@ import {
   PIPELINE_STORAGE_KEYS,
 } from "@/contexts/NavigationPipelineContext";
 import { clearAllHeldBillsStorage } from "@/features/sales/services/holdBillStorage";
+import { clearSidebarRememberedBranch } from "../components/sidebar/sidebarBranchMemory";
 
 const AppMobileSidebar = ({ open, onClose }) => {
   const { user, logout, clearCredentials } = useAuth();
@@ -65,7 +66,6 @@ const AppMobileSidebar = ({ open, onClose }) => {
               label: "Setup Center",
               path: ROUTES.SETUP_CENTER,
               icon: Sparkles,
-              badge: `${completedCount}/2`,
             },
             {
               id: "companies",
@@ -103,15 +103,17 @@ const AppMobileSidebar = ({ open, onClose }) => {
       ];
     }
 
+    const hasActiveCompany = Boolean(currentCompany?._id || currentCompany?.id);
     const pipelineFiltered = filterNavByPipeline(
       SIDEBAR_NAV_GROUPS,
-      currentLevel
+      currentLevel,
+      { hasActiveCompany },
     );
     return filterNavByPermission(pipelineFiltered, can, canAny, isOwner, {
       isSetupComplete,
       companyCompleted,
       branchCompleted,
-      hasActiveCompany: !!currentCompany,
+      hasActiveCompany,
       hasActiveBranch: !!currentBranch,
       workAccess,
     });
@@ -124,7 +126,6 @@ const AppMobileSidebar = ({ open, onClose }) => {
     isSetupComplete,
     companyCompleted,
     branchCompleted,
-    completedCount,
     currentCompany,
     currentBranch,
   ]);
@@ -142,6 +143,7 @@ const AppMobileSidebar = ({ open, onClose }) => {
     } finally {
       clearCredentials();
       clearAllHeldBillsStorage();
+      clearSidebarRememberedBranch();
       try {
         localStorage.removeItem("pahuch_work_mode");
         localStorage.removeItem("pahuch_work_mode_selected");

@@ -91,10 +91,10 @@ const AppMobileBottomNav = () => {
             level: "business",
           },
           {
-            label: "Finance",
-            path: ROUTES.FINANCE,
+            label: "Ledger",
+            path: ROUTES.LEDGER,
             icon: <FiCreditCard />,
-            permissions: ["account:view", "ledger:view", "bank-account:view"],
+            permissions: ["account:view", "ledger:view"],
             level: "business",
           },
           {

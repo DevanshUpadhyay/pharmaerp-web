@@ -145,7 +145,7 @@ const LedgerAccountEntriesDesktopPage = () => {
           endDate: toEndOfDayIso(endDate),
           branchId,
           companyId: effectiveCompanyId,
-          sort: "-voucherDate -createdAt",
+          sort: "-updatedAt -createdAt",
         });
         if (!append && scrollContainerRef.current) {
           scrollContainerRef.current.scrollTop = 0;

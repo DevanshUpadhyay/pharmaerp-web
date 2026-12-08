@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import {
   Building2,
   ArrowRight,
-  ExternalLink,
   GitBranch,
   MapPin,
   Mail,
@@ -20,14 +19,9 @@ import {
   UISkeleton,
 } from "@/components/ui";
 import { ROUTES } from "@/constants";
-import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
-import usePermission from "@/hooks/usePermission";
 
-export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, className }) => {
+export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false }) => {
   const navigate = useNavigate();
-  const { selectCompany } = useNavigationPipeline();
-  const { canWorkLevel } = usePermission();
-  const canEnterCompany = canWorkLevel("business");
 
   return (
     <UICard
@@ -169,37 +163,13 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, clas
                     )}
                   </div>
 
-                  {/* Right: Branch Count & Direct Link */}
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 self-stretch sm:self-auto border-t sm:border-t-0 pt-2 sm:pt-0 border-border/50">
+                  {/* Right: Branch Count */}
+                  <div className="flex items-center sm:items-end justify-end shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-border/50">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-text">
                       <GitBranch className="size-3.5 text-primary" />
                       <span>
                         <strong className="font-bold text-text">{comp.branchCount}</strong> {comp.branchCount === 1 ? "Branch" : "Branches"}
                       </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {canEnterCompany && (
-                        <UIButton
-                          variant="primary"
-                          size="xs"
-                          onClick={() => selectCompany({ _id: comp.id, name: comp.name })}
-                          className="gap-1 text-xs font-semibold shadow-2xs"
-                        >
-                          <span>Focus Company</span>
-                          <ArrowRight className="size-3" />
-                        </UIButton>
-                      )}
-
-                      <UIButton
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => navigate(`/companies/${comp.id}`)}
-                        className="gap-1 text-xs text-text-muted hover:text-text"
-                        title="Company Settings"
-                      >
-                        <ExternalLink className="size-3" />
-                      </UIButton>
                     </div>
                   </div>
                 </div>

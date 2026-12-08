@@ -188,11 +188,11 @@ export const HeaderAppMenu = ({ className = "" }) => {
                 {canAny(["ledger:view", "account:view"]) && (
                   <button
                     type="button"
-                    onClick={() => handleNav(ROUTES.FINANCE)}
+                    onClick={() => handleNav(ROUTES.LEDGER)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
                     <Landmark className="size-4 text-amber-600" />
-                    <span>Accounting & Treasury</span>
+                    <span>General Ledger</span>
                   </button>
                 )}
                 {can("workspace-member:view") && (

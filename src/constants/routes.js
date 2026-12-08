@@ -77,9 +77,6 @@ export const ROUTES = {
   DOCTOR_DETAILS: (doctorId = ":doctorId") => `/doctors/${doctorId}`,
   EDIT_DOCTOR: (doctorId = ":doctorId") => `/doctors/${doctorId}/edit`,
 
-  // Finance
-  FINANCE: "/finance",
-
   // Finance - Ledger (4-Tier Pyramid Hierarchy + General All-Accounts Directory)
   LEDGER: "/finance/ledger",
   LEDGER_ACCOUNTS: "/finance/ledger/accounts",
@@ -171,9 +168,6 @@ export const ROUTES = {
   // Finance - Financial Periods
   FINANCIAL_PERIODS: "/finance/financial-periods",
   CREATE_FINANCIAL_PERIOD: "/finance/financial-periods/create",
-
-  // Treasury
-  TREASURY: "/finance/treasury",
 
   // Finance - Treasury - Bank Accounts
 

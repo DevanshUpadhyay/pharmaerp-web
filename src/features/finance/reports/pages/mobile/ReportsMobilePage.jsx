@@ -171,7 +171,7 @@ const ReportsMobilePage = ({ handleReportChange }) => {
         <AppBox sx={headerWrapperSx}>
           <AppStack direction="row" align="center" gap={1.5}>
             <button
-              onClick={() => navigate(ROUTES.FINANCE)}
+              onClick={() => navigate(ROUTES.BUSINESS_DASHBOARD)}
               className="p-1 border border-border hover:bg-surface-hover rounded-md shrink-0 text-text-muted cursor-pointer"
             >
               <FiArrowLeft className="text-[18px]" />

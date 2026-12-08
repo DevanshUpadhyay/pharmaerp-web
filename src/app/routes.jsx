@@ -60,9 +60,7 @@ import marketplaceProductRoutes from "@/features/marketplace/products/routes/mar
 import customerRoutes from "@/features/parties/customers/routes/customerRoutes";
 import supplierRoutes from "@/features/parties/suppliers/routes/supplierRoutes";
 import doctorRoutes from "@/features/doctors/routes/doctorRoutes";
-import financeRoutes from "@/features/finance/routes/financeRoutes";
 import journalVoucherRoutes from "@/features/finance/journal-vouchers/routes/journalVoucherRoutes";
-import treasuryRoutes from "@/features/finance/treasury/routes/treasuryRoutes";
 import fundTransferRoutes from "@/features/finance/treasury/fund-transfers/routes/fundTransferRoutes";
 import cashExchangeRoutes from "@/features/finance/treasury/cash-management/exchange-cash/routes/cashExchangeRoutes";
 import chequeRoutes from "@/features/finance/treasury/cheque-management/routes/chequeRoutes";
@@ -387,23 +385,6 @@ export const router = createBrowserRouter([
                   ...guardRouteList(supplierRoutes, "supplier"),
 
                   // Finance & Chart of Accounts
-                  ...financeRoutes.map((route) => ({
-                    ...route,
-                    element: (
-                      <PermissionGuard
-                        permissions={[
-                          "account:view",
-                          "account-group:view",
-                          "account-balance:view",
-                          "journal-voucher:view",
-                          "ledger:view",
-                          "report:view",
-                        ]}
-                      >
-                        {route.element}
-                      </PermissionGuard>
-                    ),
-                  })),
                   ...guardRouteList(financialPeriodRoutes, "financial-period"),
                   ...guardRouteList(journalVoucherRoutes, "journal-voucher"),
                   ...ledgerRoutes.map((route) => ({
@@ -454,21 +435,6 @@ export const router = createBrowserRouter([
                   })),
 
                   // Corporate Treasury & Bank Management
-                  ...treasuryRoutes.map((route) => ({
-                    ...route,
-                    element: (
-                      <PermissionGuard
-                        permissions={[
-                          "bank-account:view",
-                          "fund-transfer:view",
-                          "cheque:view",
-                          "bank-deposit-slip:view",
-                        ]}
-                      >
-                        {route.element}
-                      </PermissionGuard>
-                    ),
-                  })),
                   ...guardRouteList(bankAccountRoutes, "bank-account"),
                   ...guardRouteList(fundTransferRoutes, "fund-transfer"),
                   ...guardRouteList(chequeRoutes, "cheque"),

@@ -210,7 +210,6 @@ export const ROUTE_POLICY_RULES = [
   {
     id: "finance-accounting",
     match: (p) =>
-      p === "/finance" ||
       p === "/finance/reports" ||
       p.startsWith("/finance/reports/") ||
       p === "/finance/ledger" ||
@@ -295,7 +294,6 @@ export const ROUTE_POLICY_RULES = [
   {
     id: "store-treasury",
     match: (p) =>
-      p === "/finance/treasury" ||
       p === "/finance/treasury/branch-cash" ||
       p.startsWith("/finance/treasury/branch-cash/") ||
       p === "/finance/treasury/payment-qrs" ||

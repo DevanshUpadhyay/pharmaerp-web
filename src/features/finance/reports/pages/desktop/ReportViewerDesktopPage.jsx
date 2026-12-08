@@ -197,10 +197,6 @@ const ReportViewerDesktopPage = ({
                     label: "Dashboard",
                     onClick: () => navigate(ROUTES.DASHBOARD),
                   },
-                  {
-                    label: "Finance & Accounting",
-                    onClick: () => navigate(ROUTES.FINANCE),
-                  },
                   { label: "Reports", onClick: handleBackToDashboard },
                   { label: activeReportTitle, current: true },
                 ]}
@@ -866,28 +862,6 @@ const LedgerBookView = ({
           </tr>
         </thead>
         <tbody>
-          <tr className="border-b border-border/30 bg-surface-hover/5">
-            <td colSpan={4} className="py-2 px-3 text-text-muted italic">
-              Opening balance carried forward
-            </td>
-            <td className="py-2 px-3 text-right font-mono font-semibold text-[#2b8a3e]">
-              {openingBalanceType === "DR" ? (
-                formatCurrency(openingBalance)
-              ) : (
-                <span className="text-text-muted/40 font-normal">₹0.00</span>
-              )}
-            </td>
-            <td className="py-2 px-3 text-right font-mono font-semibold text-[#c92a2a]">
-              {openingBalanceType === "CR" ? (
-                formatCurrency(openingBalance)
-              ) : (
-                <span className="text-text-muted/40 font-normal">₹0.00</span>
-              )}
-            </td>
-            <td className="py-2 px-3 text-right font-mono font-black text-text">
-              {formatCurrency(openingBalance)}
-            </td>
-          </tr>
           {paginatedEntries.map((e, idx) => (
             <tr
               key={e._id || idx}
@@ -924,6 +898,30 @@ const LedgerBookView = ({
               </td>
             </tr>
           ))}
+          {currentPage * pageSize >= entries.length && (
+            <tr className="border-b border-border/30 bg-surface-hover/5">
+              <td colSpan={4} className="py-2 px-3 text-text-muted italic">
+                Opening balance carried forward
+              </td>
+              <td className="py-2 px-3 text-right font-mono font-semibold text-[#2b8a3e]">
+                {openingBalanceType === "DR" ? (
+                  formatCurrency(openingBalance)
+                ) : (
+                  <span className="text-text-muted/40 font-normal">₹0.00</span>
+                )}
+              </td>
+              <td className="py-2 px-3 text-right font-mono font-semibold text-[#c92a2a]">
+                {openingBalanceType === "CR" ? (
+                  formatCurrency(openingBalance)
+                ) : (
+                  <span className="text-text-muted/40 font-normal">₹0.00</span>
+                )}
+              </td>
+              <td className="py-2 px-3 text-right font-mono font-black text-text">
+                {formatCurrency(openingBalance)}
+              </td>
+            </tr>
+          )}
         </tbody>
         <tfoot>
           <tr className="border-t border-b-4 border-double border-text bg-surface-hover/10 font-bold text-text">

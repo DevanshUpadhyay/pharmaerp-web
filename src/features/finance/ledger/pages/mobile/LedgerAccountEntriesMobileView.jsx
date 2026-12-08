@@ -109,7 +109,7 @@ const LedgerAccountEntriesMobileView = () => {
           endDate: toEndOfDayIso(endDate),
           branchId,
           companyId: effectiveCompanyId,
-          sort: "-voucherDate -createdAt",
+          sort: "-updatedAt -createdAt",
         });
       } catch (err) {
         if (!append) {

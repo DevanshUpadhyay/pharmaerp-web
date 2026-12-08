@@ -2,7 +2,11 @@
 
 import { isWorkLevelAllowed } from "@/utils/workAccess";
 
-const SETUP_CENTER_IDS = new Set(["setup-center", "workspace-setup-center"]);
+const SETUP_CENTER_IDS = new Set([
+  "setup-center",
+  "workspace-setup-center",
+  "business-setup-center",
+]);
 const COMPANY_SETUP_IDS = new Set([
   "companies",
   "manage-companies",

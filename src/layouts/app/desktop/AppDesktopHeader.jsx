@@ -8,6 +8,7 @@ import { Sparkles, Plus, Layers } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
+import useCompany from "@/features/company/hooks/useCompany";
 import usePermission from "@/hooks/usePermission";
 import { ProductFacilityTableDialog } from "@/components";
 import {
@@ -21,15 +22,15 @@ import {
 /**
  * Route-to-Title Dictionary & Formatter
  */
-const getPageTitle = (pathname) => {
+const getPageTitle = (pathname, isScopedToCompany = true) => {
   if (pathname === "/dashboard/store" || pathname === ROUTES.STORE_DASHBOARD)
     return "Store Dashboard";
   if (pathname === "/dashboard/business" || pathname === ROUTES.BUSINESS_DASHBOARD)
-    return "Business Dashboard";
+    return isScopedToCompany ? "Company Dashboard" : "Workspace Dashboard";
   if (pathname === "/dashboard/branch")
     return "Store Dashboard";
-  if (pathname === "/dashboard/company" || pathname === "/dashboard/workspace")
-    return "Business Dashboard";
+  if (pathname === "/dashboard/company") return "Company Dashboard";
+  if (pathname === "/dashboard/workspace") return "Workspace Dashboard";
   if (
     !pathname ||
     pathname === "/" ||
@@ -250,11 +251,13 @@ const getPageTitle = (pathname) => {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 };
 
-export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240, onOpenShortcuts }) => {
+export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240 }) => {
   const effectiveWidth = sidebarWidth ?? (sidebarCollapsed ? 68 : 240);
   const location = useLocation();
   const { isSetupComplete, completedCount } = useSetupStatus();
   const { isStoreLevel } = useNavigationPipeline();
+  const { currentCompany } = useCompany();
+  const isScopedToCompany = Boolean(currentCompany?._id || currentCompany?.id);
   const { canAny, canWorkLevel } = usePermission();
   const canOpenWorkspaceSetup = canWorkLevel("business");
   const canQuickPosLaunch =
@@ -262,7 +265,10 @@ export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240, onOpenS
     canWorkLevel("store") &&
     canAny(["pos:view", "sale:create", "bill:create"]);
 
-  const pageTitle = useMemo(() => getPageTitle(location.pathname), [location.pathname]);
+  const pageTitle = useMemo(
+    () => getPageTitle(location.pathname, isScopedToCompany),
+    [location.pathname, isScopedToCompany],
+  );
   const breadcrumbs = useMemo(
     () => getHeaderBreadcrumbs(location.pathname),
     [location.pathname]

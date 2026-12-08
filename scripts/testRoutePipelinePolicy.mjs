@@ -8,6 +8,7 @@ import {
   isRouteAllowedForPipeline,
   filterNavForCollapsedRail,
 } from "../src/contexts/routePipelinePolicy.js";
+import { filterNavByPipeline } from "../src/layouts/app/components/sidebar/filterNavByPipeline.js";
 import { getHeaderBreadcrumbs } from "../src/layouts/app/components/header/headerBreadcrumbs.js";
 
 const BUSINESS_ROUTES = [
@@ -28,11 +29,9 @@ const BUSINESS_ROUTES = [
   "/purchases",
   "/inventory/stock-metrics",
   "/inventory/transfer-orders",
-  "/finance",
   "/finance/reports",
   "/finance/ledger",
   "/finance/gst-ledger/gstr-1",
-  "/finance/treasury",
   "/finance/treasury/bank-accounts",
   "/finance/treasury/fund-transfers",
   "/finance/treasury/cheque-management",
@@ -215,6 +214,56 @@ const run = () => {
   assert.deepEqual(
     curatedRail[0].items.map((item) => item.id),
     ["billing"],
+  );
+
+  // 10. Workspace vs Company sidebar scoping under Business level
+  const sampleNavGroups = [
+    {
+      id: "workspace-org",
+      levels: ["business"],
+      scopes: ["workspace"],
+      items: [{ id: "business-members", label: "Staff & Members" }],
+    },
+    {
+      id: "company-finance",
+      levels: ["business"],
+      scopes: ["company"],
+      items: [{ id: "business-general-ledger", label: "General Ledger" }],
+    },
+    {
+      id: "store-pos",
+      levels: ["store"],
+      items: [{ id: "store-pos-billing", label: "Billing (POS)" }],
+    },
+    {
+      id: "help",
+      levels: ["all"],
+      items: [{ id: "help", label: "Help" }],
+    },
+  ];
+
+  const workspaceGroups = filterNavByPipeline(sampleNavGroups, "business", {
+    hasActiveCompany: false,
+  });
+  assert.deepEqual(
+    workspaceGroups.map((g) => g.id),
+    ["workspace-org", "help"],
+  );
+
+  const companyGroups = filterNavByPipeline(sampleNavGroups, "business", {
+    hasActiveCompany: true,
+  });
+  assert.deepEqual(
+    companyGroups.map((g) => g.id),
+    ["company-finance", "help"],
+  );
+
+  const storeGroups = filterNavByPipeline(sampleNavGroups, "store", {
+    hasActiveCompany: true,
+  });
+  assert.deepEqual(
+    storeGroups.map((g) => g.id),
+    ["store-pos", "help"],
   );
 
   assert.ok(resolveRoutePolicy("/dashboard/business"));

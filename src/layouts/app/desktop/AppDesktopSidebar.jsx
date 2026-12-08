@@ -35,6 +35,7 @@ import {
   PIPELINE_STORAGE_KEYS,
 } from "@/contexts/NavigationPipelineContext";
 import { clearAllHeldBillsStorage } from "@/features/sales/services/holdBillStorage";
+import { clearSidebarRememberedBranch } from "../components/sidebar/sidebarBranchMemory";
 import { DESKTOP_SIDEBAR_COLLAPSE_EVENT } from "@/utils/tableKeyboardNavigation";
 
 const SIDEBAR_EXPANDED_WIDTH = 240;
@@ -148,7 +149,6 @@ const AppDesktopSidebar = ({
               label: "Setup Center",
               path: ROUTES.SETUP_CENTER,
               icon: Sparkles,
-              badge: `${completedCount}/2`,
               collapsedRail: true,
             },
             {
@@ -195,7 +195,10 @@ const AppDesktopSidebar = ({
         : onboardingGroups;
     }
 
-    const pipelineFiltered = filterNavByPipeline(SIDEBAR_NAV_GROUPS, currentLevel);
+    const hasActiveCompany = Boolean(currentCompany?._id || currentCompany?.id);
+    const pipelineFiltered = filterNavByPipeline(SIDEBAR_NAV_GROUPS, currentLevel, {
+      hasActiveCompany,
+    });
     const permissionFiltered = filterNavByPermission(
       pipelineFiltered,
       can,
@@ -205,7 +208,7 @@ const AppDesktopSidebar = ({
         isSetupComplete,
         companyCompleted,
         branchCompleted,
-        hasActiveCompany: !!currentCompany,
+        hasActiveCompany,
         hasActiveBranch: !!currentBranch,
         workAccess,
       },
@@ -223,7 +226,6 @@ const AppDesktopSidebar = ({
     isSetupComplete,
     companyCompleted,
     branchCompleted,
-    completedCount,
     currentCompany,
     currentBranch,
   ]);
@@ -241,6 +243,7 @@ const AppDesktopSidebar = ({
     } finally {
       clearCredentials();
       clearAllHeldBillsStorage();
+      clearSidebarRememberedBranch();
       try {
         localStorage.removeItem("pahuch_work_mode");
         localStorage.removeItem("pahuch_work_mode_selected");

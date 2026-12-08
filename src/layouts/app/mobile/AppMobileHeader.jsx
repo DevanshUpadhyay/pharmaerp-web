@@ -7,6 +7,8 @@ import { Menu, Search, X, ChevronRight, Plus } from "lucide-react";
 
 import { ROUTES } from "@/constants";
 import { usePermission } from "@/hooks";
+import useCompany from "@/features/company/hooks/useCompany";
+import useBranch from "@/features/branch/hooks/useBranch";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import {
@@ -15,18 +17,21 @@ import {
   HeaderBreadcrumbTrail,
   getHeaderBreadcrumbs,
 } from "@/layouts/app/components/header";
-import { getAccessibleSearchCommands } from "@/layouts/app/components/header/accessibleSearchCommands";
+import {
+  getAccessibleSearchCommands,
+  filterSearchCommands,
+} from "@/layouts/app/components/header/accessibleSearchCommands";
 import { UIIconButton } from "@/components/ui";
 
-const getPageTitle = (pathname) => {
+const getPageTitle = (pathname, isScopedToCompany = true) => {
   if (pathname === "/dashboard/store" || pathname === ROUTES.STORE_DASHBOARD)
     return "Store Dashboard";
   if (pathname === "/dashboard/business" || pathname === ROUTES.BUSINESS_DASHBOARD)
-    return "Business Dashboard";
+    return isScopedToCompany ? "Company Dashboard" : "Workspace Dashboard";
   if (pathname === "/dashboard/branch")
     return "Store Dashboard";
-  if (pathname === "/dashboard/company" || pathname === "/dashboard/workspace")
-    return "Business Dashboard";
+  if (pathname === "/dashboard/company") return "Company Dashboard";
+  if (pathname === "/dashboard/workspace") return "Workspace Dashboard";
   if (!pathname || pathname === "/" || pathname === ROUTES.HOME || pathname.startsWith("/dashboard"))
     return "Dashboard";
   if (pathname.startsWith("/sales/credit-notes")) return "Credit Notes";
@@ -109,14 +114,21 @@ const AppMobileHeader = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { can, canAny, isOwner, workAccess, canWorkLevel } = usePermission();
-  const { isSetupComplete } = useSetupStatus();
+  const { isSetupComplete, companyCompleted, branchCompleted } = useSetupStatus();
   const { currentLevel, isStoreLevel } = useNavigationPipeline();
+  const { currentCompany } = useCompany();
+  const { currentBranch } = useBranch();
+  const isScopedToCompany = Boolean(currentCompany?._id || currentCompany?.id);
+  const hasActiveBranch = Boolean(currentBranch?._id || currentBranch?.id);
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef(null);
 
-  const pageTitle = useMemo(() => getPageTitle(location.pathname), [location.pathname]);
+  const pageTitle = useMemo(
+    () => getPageTitle(location.pathname, isScopedToCompany),
+    [location.pathname, isScopedToCompany],
+  );
   const breadcrumbs = useMemo(
     () => getHeaderBreadcrumbs(location.pathname),
     [location.pathname]
@@ -129,8 +141,26 @@ const AppMobileHeader = ({ onMenuClick }) => {
       isOwner,
       currentLevel,
       workAccess,
+      {
+        hasActiveCompany: isScopedToCompany,
+        hasActiveBranch,
+        isSetupComplete,
+        companyCompleted,
+        branchCompleted,
+      },
     );
-  }, [can, canAny, isOwner, currentLevel, workAccess]);
+  }, [
+    can,
+    canAny,
+    isOwner,
+    currentLevel,
+    workAccess,
+    isScopedToCompany,
+    hasActiveBranch,
+    isSetupComplete,
+    companyCompleted,
+    branchCompleted,
+  ]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -139,16 +169,11 @@ const AppMobileHeader = ({ onMenuClick }) => {
   }, [searchOpen]);
 
   const filteredCommands = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = searchQuery.trim();
     if (!query) {
       return accessibleCommands.slice(0, 6);
     }
-    return accessibleCommands.filter(
-      (cmd) =>
-        cmd.label.toLowerCase().includes(query) ||
-        (cmd.fullLabel && cmd.fullLabel.toLowerCase().includes(query)) ||
-        (cmd.category && cmd.category.toLowerCase().includes(query))
-    );
+    return filterSearchCommands(accessibleCommands, query);
   }, [accessibleCommands, searchQuery]);
 
   return (

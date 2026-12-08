@@ -653,7 +653,9 @@ export const CustomerStatementLedgerDialog = ({
                       ledgerData.map((row, idx) => (
                         <tr key={idx} className="hover:bg-surface-hover/70 transition-colors">
                           <td className="p-3 text-text-muted font-mono">
-                            {row.date ? new Date(row.date).toLocaleDateString("en-IN") : "-"}
+                            {(row.voucherDate || row.date || row.createdAt)
+                              ? new Date(row.voucherDate || row.date || row.createdAt).toLocaleDateString("en-IN")
+                              : "-"}
                           </td>
                           <td className="p-3 font-semibold text-text">{row.voucherType || row.type || "SALE"}</td>
                           <td className="p-3 font-mono text-primary font-bold">{row.voucherNumber || row.refNo || "-"}</td>

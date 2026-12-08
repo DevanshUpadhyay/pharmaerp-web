@@ -3,20 +3,15 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Building2,
   Store,
   ShoppingBag,
   Users,
   BarChart3,
   Landmark,
-  ShoppingCart,
-  ArrowRight,
   ChevronRight,
-  Layers,
 } from "lucide-react";
 
 import { ROUTES } from "@/constants";
-import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import usePermission from "@/hooks/usePermission";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useCompany from "@/features/company/hooks/useCompany";
@@ -53,7 +48,6 @@ export const BusinessDashboardPage = () => {
   const navigate = useNavigate();
   const [timeframe, setTimeframe] = useState("This Month");
 
-  const { switchToStore, selectCompany, canEnterStore } = useNavigationPipeline();
   const { can, canAny } = usePermission();
   const { currentWorkspace } = useWorkspace();
   const { companies = [], currentCompany } = useCompany();
@@ -114,10 +108,10 @@ export const BusinessDashboardPage = () => {
         },
         {
           id: "finance",
-          label: "Accounting & Treasury",
-          desc: "Ledgers, banks & GST",
+          label: "General Ledger",
+          desc: "Accounts, ledgers & balances",
           icon: Landmark,
-          path: ROUTES.FINANCE,
+          path: ROUTES.LEDGER,
           accent: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
           visible: canAny([
             PERMISSIONS.LEDGER_VIEW,
@@ -164,52 +158,13 @@ export const BusinessDashboardPage = () => {
         {/* 1. Unified Business Header */}
         <CompanyDashboardHeader
           companyInfo={headerCompanyInfo}
+          isScopedToCompany={isScopedToCompany}
           timeframe={timeframe}
           onTimeframeChange={setTimeframe}
           dateRange={compData?.companyInfo?.dateRangeFormatted}
           onRefresh={handleRefresh}
           isLoading={isWsLoading || (isScopedToCompany && isCompLoading)}
         />
-
-        {/* Multi-company switcher (hidden cleanly when single company!) */}
-        {hasMultiCompany && (
-          <div className="flex items-center gap-2 flex-wrap px-3 py-2 rounded-xl bg-surface border border-border/80 shadow-2xs">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted mr-1">
-              <Layers className="size-3.5 text-primary" />
-              Company Scope:
-            </span>
-            <button
-              type="button"
-              onClick={() => selectCompany(null)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                !activeCompanyId
-                  ? "bg-primary text-primary-contrast shadow-2xs"
-                  : "bg-surface-alt hover:bg-surface-hover text-text-muted hover:text-text border border-border/60"
-              }`}
-            >
-              All Companies ({companies.length})
-            </button>
-            {companies.map((comp) => {
-              const cid = comp._id || comp.id;
-              const isActive = String(activeCompanyId) === String(cid);
-              return (
-                <button
-                  key={cid}
-                  type="button"
-                  onClick={() => selectCompany(comp)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-primary text-primary-contrast shadow-2xs"
-                      : "bg-surface-alt hover:bg-surface-hover text-text-muted hover:text-text border border-border/60"
-                  }`}
-                >
-                  <Building2 className="size-3" />
-                  <span>{comp.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
 
         {/* 2. Top 4 KPI Stat Grid */}
         {isScopedToCompany ? (
@@ -254,7 +209,7 @@ export const BusinessDashboardPage = () => {
             </div>
           )}
 
-          {/* Direct Store Counter Launcher (7 cols or full width if no quick actions) */}
+          {/* Store Counters Overview (7 cols or full width if no quick actions) */}
           <div
             className={`${
               quickActions.length > 0 ? "lg:col-span-7" : "lg:col-span-12"
@@ -264,7 +219,7 @@ export const BusinessDashboardPage = () => {
               <div className="flex items-center gap-2">
                 <Store className="size-4 text-emerald-600 dark:text-emerald-400" />
                 <span className="text-xs font-bold text-text">
-                  Direct Store Counter Launcher
+                  Store Counters
                 </span>
                 <span className="text-[11px] text-text-muted">
                   ({launcherBranches.length}{" "}
@@ -301,7 +256,7 @@ export const BusinessDashboardPage = () => {
                   return (
                     <div
                       key={bid}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border/80 bg-surface-alt/40 hover:border-emerald-500/40 transition-colors"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border/80 bg-surface-alt/40"
                     >
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-text truncate">
@@ -311,29 +266,6 @@ export const BusinessDashboardPage = () => {
                           {b.code || b.city || "Retail Store"}
                         </p>
                       </div>
-                      {canEnterStore && (
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => switchToStore(b)}
-                            className="px-2 py-1 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                            title="Open Store Dashboard"
-                          >
-                            <span>Store</span>
-                            <ArrowRight className="size-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              switchToStore(b, { targetRoute: ROUTES.SALES })
-                            }
-                            className="p-1.5 rounded-md bg-primary/10 hover:bg-primary/20 text-primary cursor-pointer transition-colors"
-                            title="Jump straight to POS Billing"
-                          >
-                            <ShoppingCart className="size-3" />
-                          </button>
-                        </div>
-                      )}
                     </div>
                   );
                 })}

@@ -31,7 +31,18 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     path === "/parties/customers" ||
     path === "/parties/suppliers" ||
     path === "/doctors" ||
-    path === "/finance" ||
+    path === "/finance/ledger" ||
+    path === "/finance/reports" ||
+    path === "/finance/gst-ledger/gstr-1" ||
+    path === "/finance/gst-ledger/gstr-2" ||
+    path === "/finance/gst-ledger/gstr-3b" ||
+    path === "/finance/journal-vouchers" ||
+    path === "/finance/financial-periods" ||
+    path === "/finance/treasury/bank-accounts" ||
+    path === "/finance/treasury/bank-transactions" ||
+    path === "/finance/treasury/fund-transfers" ||
+    path === "/finance/treasury/cheque-management" ||
+    path === "/finance/treasury/bank-deposit-slips" ||
     path === "/sales" ||
     path === "/billing" ||
     path === "/sales-returns" ||
@@ -243,16 +254,9 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     ];
   }
 
-  // 9. Company Finance & Treasury hierarchy (including 4-tier Ledger Pyramid & All-Accounts Directory)
-  if (path === "/finance/ledger") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "General Ledger", to: null },
-    ];
-  }
+  // 9. Company Finance & Ledger hierarchy (4-tier Ledger Pyramid & Subroutes)
   if (path === "/finance/ledger/accounts") {
     return [
-      { label: "Finance", to: "/finance" },
       { label: "General Ledger", to: "/finance/ledger" },
       { label: "All Accounts", to: null },
     ];
@@ -272,7 +276,6 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     // Tier 2: /finance/ledger/:nature
     if (segments.length === 1) {
       return [
-        { label: "Finance", to: "/finance" },
         { label: "General Ledger", to: "/finance/ledger" },
         { label: natureLabel, to: null },
       ];
@@ -281,7 +284,6 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     // Tier 3: /finance/ledger/:nature/groups/:groupId
     if (segments.length === 3 && segments[1] === "groups") {
       return [
-        { label: "Finance", to: "/finance" },
         { label: "General Ledger", to: "/finance/ledger" },
         { label: natureLabel, to: `/finance/ledger/${natureRaw}` },
         { label: "Group Accounts", to: null },
@@ -291,7 +293,6 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     // Tier 4: /finance/ledger/:nature/groups/:groupId/accounts/:accountId
     if (segments.length >= 5 && segments[1] === "groups" && segments[3] === "accounts") {
       return [
-        { label: "Finance", to: "/finance" },
         { label: "General Ledger", to: "/finance/ledger" },
         { label: natureLabel, to: `/finance/ledger/${natureRaw}` },
         {
@@ -303,170 +304,66 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     }
 
     return [
-      { label: "Finance", to: "/finance" },
       { label: "General Ledger", to: "/finance/ledger" },
       { label: natureLabel, to: null },
     ];
   }
-  if (path === "/finance/account-balances") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "General Ledger", to: "/finance/ledger" },
-    ];
-  }
-  if (path === "/finance/reports") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "Financial Reports", to: null },
-    ];
-  }
   if (path.startsWith("/finance/reports/")) {
     return [
-      { label: "Finance", to: "/finance" },
       { label: "Financial Reports", to: "/finance/reports" },
       { label: "Report Viewer", to: null },
     ];
   }
-  if (path === "/finance/gst-ledger/gstr-1") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "GST Reports", to: null },
-      { label: "GSTR-1", to: null },
-    ];
-  }
-  if (path === "/finance/gst-ledger/gstr-2") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "GST Reports", to: null },
-      { label: "GSTR-2", to: null },
-    ];
-  }
-  if (path === "/finance/gst-ledger/gstr-3b") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "GST Reports", to: null },
-      { label: "GSTR-3B", to: null },
-    ];
-  }
-  if (path === "/finance/chart-of-accounts/accounts") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "Chart of Accounts", to: null },
-    ];
-  }
-  if (path === "/finance/chart-of-accounts/account-groups") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "Account Groups", to: null },
-    ];
-  }
-  if (path === "/finance/journal-vouchers") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "Journal Vouchers", to: null },
-    ];
-  }
   if (path === "/finance/journal-vouchers/create") {
     return [
-      { label: "Finance", to: "/finance" },
       { label: "Journal Vouchers", to: "/finance/journal-vouchers" },
       { label: "Create Voucher", to: null },
     ];
   }
   if (/^\/finance\/journal-vouchers\/[^/]+\/edit$/.test(path)) {
     return [
-      { label: "Finance", to: "/finance" },
       { label: "Journal Vouchers", to: "/finance/journal-vouchers" },
       { label: "Edit Voucher", to: null },
     ];
   }
   if (path.startsWith("/finance/journal-vouchers/")) {
     return [
-      { label: "Finance", to: "/finance" },
       { label: "Journal Vouchers", to: "/finance/journal-vouchers" },
       { label: "Voucher Details", to: null },
     ];
   }
-  if (path === "/finance/financial-periods") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "Financial Periods", to: null },
-    ];
-  }
   if (path === "/finance/financial-periods/create") {
     return [
-      { label: "Finance", to: "/finance" },
       { label: "Financial Periods", to: "/finance/financial-periods" },
       { label: "Create Period", to: null },
     ];
   }
-  if (path === "/finance/treasury") {
-    return [
-      { label: "Finance", to: "/finance" },
-      { label: "Treasury", to: null },
-    ];
-  }
-  if (path === "/finance/treasury/bank-accounts") {
-    return [
-      { label: "Treasury", to: "/finance/treasury" },
-      { label: "Bank Accounts", to: null },
-    ];
-  }
-  if (path === "/finance/treasury/bank-transactions") {
-    return [
-      { label: "Treasury", to: "/finance/treasury" },
-      { label: "Bank Transactions", to: null },
-    ];
-  }
   if (path.startsWith("/finance/treasury/bank-transactions/")) {
     return [
-      { label: "Treasury", to: "/finance/treasury" },
       { label: "Bank Transactions", to: "/finance/treasury/bank-transactions" },
       { label: "Transaction Details", to: null },
     ];
   }
-  if (path === "/finance/treasury/fund-transfers") {
-    return [
-      { label: "Treasury", to: "/finance/treasury" },
-      { label: "Fund Transfers", to: null },
-    ];
-  }
   if (path === "/finance/treasury/fund-transfers/create") {
     return [
-      { label: "Treasury", to: "/finance/treasury" },
       { label: "Fund Transfers", to: "/finance/treasury/fund-transfers" },
       { label: "New Transfer", to: null },
     ];
   }
   if (path.startsWith("/finance/treasury/fund-transfers/")) {
     return [
-      { label: "Treasury", to: "/finance/treasury" },
       { label: "Fund Transfers", to: "/finance/treasury/fund-transfers" },
       { label: "Transfer Details", to: null },
     ];
   }
-  if (path === "/finance/treasury/cheque-management") {
-    return [
-      { label: "Treasury", to: "/finance/treasury" },
-      { label: "Cheque Management", to: null },
-    ];
-  }
-  if (path === "/finance/treasury/bank-deposit-slips") {
-    return [
-      { label: "Treasury", to: "/finance/treasury" },
-      { label: "Bank Deposit Slips", to: null },
-    ];
-  }
   if (path === "/finance/treasury/cash-in-transit") {
     return [
-      { label: "Treasury", to: "/finance/treasury" },
       { label: "Bank Deposit Slips", to: "/finance/treasury/bank-deposit-slips" },
       { label: "Cash in Transit", to: null },
     ];
   }
   if (path.startsWith("/finance/treasury/bank-deposit-slips/")) {
     return [
-      { label: "Treasury", to: "/finance/treasury" },
       { label: "Bank Deposit Slips", to: "/finance/treasury/bank-deposit-slips" },
       { label: "Slip Details", to: null },
     ];

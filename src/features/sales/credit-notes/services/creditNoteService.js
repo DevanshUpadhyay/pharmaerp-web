@@ -17,6 +17,10 @@ const creditNoteService = {
     return apiClient.get(ENDPOINTS.SALES.CREDIT_NOTES.BY_CUSTOMER(customerId));
   },
 
+  getSupplierCreditNotes(supplierId, params = {}) {
+    return apiClient.get(ENDPOINTS.SALES.CREDIT_NOTES.BY_SUPPLIER(supplierId), { params });
+  },
+
   issueCreditNote(payload) {
     return apiClient.post(ENDPOINTS.SALES.CREDIT_NOTES.CREATE, payload);
   },

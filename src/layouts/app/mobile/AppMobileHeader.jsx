@@ -39,6 +39,7 @@ const getPageTitle = (pathname, isScopedToCompany = true) => {
   if (pathname.startsWith("/sales-returns")) return "Sales Returns";
   if (pathname.startsWith("/sales") || pathname.startsWith("/sale")) return "POS Billing";
   if (pathname.startsWith("/billing")) return "Sale Invoices";
+  if (pathname.startsWith("/purchase-returns")) return "Purchase Returns";
   if (pathname.startsWith("/purchases")) return "Purchases";
   if (pathname.startsWith("/reports")) return "Reports Hub";
   if (pathname.startsWith("/operations/shifts")) return "Shifts";

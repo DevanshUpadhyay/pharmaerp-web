@@ -107,21 +107,19 @@ export const ReturnBoxLabelModal = ({
     setActiveRecord(returnRecord);
     if (!isOpen || !returnRecord?._id) return;
 
-    const hasMissingSub = (returnRecord.items || []).some((i) => !i.subSupplierName);
-    if (hasMissingSub) {
-      purchaseReturnService
-        .getPurchaseReturnById(returnRecord._id)
-        .then((res) => {
-          const fresh = res.data?.data || res.data;
-          if (fresh?._id) {
-            setActiveRecord(fresh);
-          }
-        })
-        .catch(() => {});
-    }
+    purchaseReturnService
+      .getPurchaseReturnById(returnRecord._id)
+      .then((res) => {
+        const fresh = res.data?.data || res.data;
+        if (fresh?._id) {
+          setActiveRecord(fresh);
+        }
+      })
+      .catch(() => {});
   }, [isOpen, returnRecord?._id]);
 
   const currentRecord = activeRecord || returnRecord;
+  const originSaleContext = currentRecord?.originSaleContext || null;
 
   // Directly fetch all workspace branches (including all companies) on modal mount
   useEffect(() => {
@@ -173,13 +171,26 @@ export const ReturnBoxLabelModal = ({
     );
   }, [companies, currentRecord?.companyId, originCompanyId, currentCompany]);
 
-  // Filter other companies attached to workspace (excluding origin company)
+  // Combine workspace companies with cross-workspace destination company from originSaleContext
+  const knownCompanies = useMemo(() => {
+    const map = new Map();
+    (companies || []).forEach((c) => map.set(String(c._id), c));
+    if (originSaleContext?.destinationCompany?._id) {
+      const cid = String(originSaleContext.destinationCompany._id);
+      if (!map.has(cid)) {
+        map.set(cid, originSaleContext.destinationCompany);
+      }
+    }
+    return Array.from(map.values());
+  }, [companies, originSaleContext?.destinationCompany]);
+
+  // Filter other companies attached to dispatch targets (excluding origin company)
   const otherCompanies = useMemo(() => {
-    const list = companies.filter(
+    const list = knownCompanies.filter(
       (c) => String(c._id) !== String(originCompanyId)
     );
-    return list.length > 0 ? list : companies;
-  }, [companies, originCompanyId]);
+    return list.length > 0 ? list : knownCompanies;
+  }, [knownCompanies, originCompanyId]);
 
   // State management
   const [destinationType, setDestinationType] = useState(
@@ -215,10 +226,23 @@ export const ReturnBoxLabelModal = ({
   const [packingMode, setPackingMode] = useState("SUB_SUPPLIER");
   const [isDispatching, setIsDispatching] = useState(false);
 
-  // Sync modal state when switching between different return records
+  const savedDestCompanyId =
+    currentRecord?.shippingDetails?.destinationCompanyId?._id ||
+    currentRecord?.shippingDetails?.destinationCompanyId ||
+    "";
+  const resolvedInterCompanyId =
+    savedDestCompanyId || originSaleContext?.destinationCompanyId || "";
+  const isInterCompanyPartner = Boolean(
+    originSaleContext?.isInterCompanyPartner ||
+      (resolvedInterCompanyId &&
+        originCompanyId &&
+        String(resolvedInterCompanyId) !== String(originCompanyId))
+  );
+
+  // Reset modal state when opening or switching between different return records
   useEffect(() => {
     if (!isOpen) return;
-    const sd = currentRecord?.shippingDetails || {};
+    const sd = returnRecord?.shippingDetails || {};
     setDestinationType(sd.destinationType || "COMPANY_BRANCH");
     setDestinationCompanyId(sd.destinationCompanyId?._id || sd.destinationCompanyId || "");
     setDestinationBranchId(sd.destinationBranchId?._id || sd.destinationBranchId || "");
@@ -226,18 +250,42 @@ export const ReturnBoxLabelModal = ({
     setTrackingNo(sd.trackingNo || "");
     setBoxCount(sd.boxCount || 1);
     setPackageNotes(sd.packageNotes || "");
-    setCreditNoteNo(currentRecord?.creditNoteNo || "");
+    setCreditNoteNo(returnRecord?.creditNoteNo || "");
     setPreviewTab("MASTER");
-  }, [isOpen, currentRecord?._id, currentRecord?.creditNoteNo]);
+  }, [isOpen, returnRecord?._id]);
+
+  // Apply resolved Sale Bill origin company & branch once getPurchaseReturnById finishes loading
+  useEffect(() => {
+    if (!isOpen) return;
+    const sd = currentRecord?.shippingDetails || {};
+    if (!sd.destinationCompanyId && originSaleContext?.destinationCompanyId) {
+      setDestinationCompanyId(originSaleContext.destinationCompanyId);
+    }
+    if (!sd.destinationBranchId && originSaleContext?.primaryBranchId) {
+      setDestinationBranchId(originSaleContext.primaryBranchId);
+    }
+    if (!creditNoteNo && currentRecord?.creditNoteNo) {
+      setCreditNoteNo(currentRecord.creditNoteNo);
+    }
+  }, [
+    isOpen,
+    currentRecord?.creditNoteNo,
+    originSaleContext?.destinationCompanyId,
+    originSaleContext?.primaryBranchId,
+  ]);
 
   const isSupplierDispatch = destinationType === "SUPPLIER";
 
-  // Default to first other company if unselected
+  // Default to originSaleContext company or first other company if unselected
   useEffect(() => {
-    if (!destinationCompanyId && otherCompanies.length > 0) {
-      setDestinationCompanyId(otherCompanies[0]._id);
+    if (!destinationCompanyId) {
+      if (originSaleContext?.destinationCompanyId) {
+        setDestinationCompanyId(originSaleContext.destinationCompanyId);
+      } else if (otherCompanies.length > 0) {
+        setDestinationCompanyId(otherCompanies[0]._id);
+      }
     }
-  }, [otherCompanies, destinationCompanyId]);
+  }, [otherCompanies, destinationCompanyId, originSaleContext?.destinationCompanyId]);
 
   // If a company is selected and no branches found yet, trigger targeted fetch
   useEffect(() => {
@@ -265,14 +313,19 @@ export const ReturnBoxLabelModal = ({
     }
   }, [isOpen, destinationCompanyId, availableBranches]);
 
-  // Combine all branch sources safely
+  // Combine all branch sources safely (including cross-workspace branches from originSaleContext)
   const allBranches = useMemo(() => {
     const map = new Map();
     (branches || []).forEach((b) => map.set(String(b._id), b));
     (workspaceBranches || []).forEach((b) => map.set(String(b._id), b));
     (availableBranches || []).forEach((b) => map.set(String(b._id), b));
+    (originSaleContext?.destinationBranches || []).forEach((b) => {
+      if (b?._id && !map.has(String(b._id))) {
+        map.set(String(b._id), b);
+      }
+    });
     return Array.from(map.values());
-  }, [branches, workspaceBranches, availableBranches]);
+  }, [branches, workspaceBranches, availableBranches, originSaleContext?.destinationBranches]);
 
   // Filter branches for the chosen destination company (strictly excluding origin facility)
   const eligibleDestinationBranches = useMemo(() => {
@@ -296,23 +349,28 @@ export const ReturnBoxLabelModal = ({
     });
   }, [allBranches, originBranchId, destinationCompanyId]);
 
-  // Default destination branch when eligible branches change
+  // Default destination branch when eligible branches change (preferring Sale Bill origin branch)
   useEffect(() => {
     if (eligibleDestinationBranches.length > 0) {
       const exists = eligibleDestinationBranches.some(
         (b) => String(b._id) === String(destinationBranchId)
       );
       if (!exists) {
-        setDestinationBranchId(eligibleDestinationBranches[0]._id);
+        const originMatch = originSaleContext?.primaryBranchId
+          ? eligibleDestinationBranches.find(
+              (b) => String(b._id) === String(originSaleContext.primaryBranchId)
+            )
+          : null;
+        setDestinationBranchId(originMatch?._id || eligibleDestinationBranches[0]._id);
       }
     } else {
       setDestinationBranchId("");
     }
-  }, [eligibleDestinationBranches, destinationBranchId]);
+  }, [eligibleDestinationBranches, destinationBranchId, originSaleContext?.primaryBranchId]);
 
   const selectedDestinationCompany = useMemo(() => {
-    return companies.find((c) => String(c._id) === String(destinationCompanyId)) || null;
-  }, [companies, destinationCompanyId]);
+    return knownCompanies.find((c) => String(c._id) === String(destinationCompanyId)) || null;
+  }, [knownCompanies, destinationCompanyId]);
 
   const selectedDestinationBranch = useMemo(() => {
     return (
@@ -483,7 +541,11 @@ export const ReturnBoxLabelModal = ({
       ? `
           <div class="route-block to-block">
             <span class="block-tag">TO (SUPPLIER / CREDITOR):</span>
-            <div class="company-sub">DIRECT SUPPLIER RETURN</div>
+            <div class="company-sub">${
+              isInterCompanyPartner && selectedDestinationBranch?.name
+                ? `${selectedDestinationCompany?.name || originSaleContext?.destinationCompanyName || "INTER-COMPANY"} • ${selectedDestinationBranch.name}${selectedDestinationBranch.branchCode ? ` (${selectedDestinationBranch.branchCode})` : ""}`
+                : "DIRECT SUPPLIER RETURN"
+            }</div>
             <div class="facility-name">${supplierName}</div>
             <div class="facility-address">${supplierAddress || "Supplier Address"}</div>
             <div class="tax-line">
@@ -1131,6 +1193,10 @@ export const ReturnBoxLabelModal = ({
         uiToast.error("No supplier is linked to this Debit Note for direct supplier dispatch.");
         return;
       }
+      if (isInterCompanyPartner && !destinationBranchId) {
+        uiToast.error("Please select the destination branch for this inter-company supplier return.");
+        return;
+      }
     } else if (!destinationBranchId) {
       uiToast.error("Please select a destination branch");
       return;
@@ -1138,11 +1204,14 @@ export const ReturnBoxLabelModal = ({
 
     setIsDispatching(true);
     try {
+      const targetIcCompanyId = isInterCompanyPartner
+        ? destinationCompanyId || resolvedInterCompanyId || null
+        : null;
       const payload = isSupplierDispatch
         ? {
             destinationType: "SUPPLIER",
-            destinationCompanyId: null,
-            destinationBranchId: null,
+            destinationCompanyId: targetIcCompanyId,
+            destinationBranchId: isInterCompanyPartner ? destinationBranchId || null : null,
             destinationSupplierId: supplierId,
             courierName: courierName?.trim() || "",
             trackingNo: trackingNo?.trim() || "",
@@ -1243,6 +1312,49 @@ export const ReturnBoxLabelModal = ({
               </div>
             </div>
 
+            {/* Origin Sale Bill & Branch Context */}
+            {(originSaleContext?.invoices?.length > 0 || originSaleContext?.branches?.length > 0) && (
+              <div className="p-2.5 rounded-xl bg-info/5 border border-info/25 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-info uppercase tracking-wider flex items-center gap-1">
+                    <Receipt className="size-3" />
+                    Sale Bill Created At ({originSaleContext?.destinationCompanyName || "Counterparty"})
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(originSaleContext?.invoices || []).map((inv) => {
+                    const isActiveOriginBranch =
+                      inv.branchId && String(inv.branchId) === String(destinationBranchId);
+                    return (
+                      <button
+                        key={inv.invoiceId}
+                        type="button"
+                        onClick={() => {
+                          if (inv.companyId) setDestinationCompanyId(inv.companyId);
+                          if (inv.branchId) setDestinationBranchId(inv.branchId);
+                        }}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] font-medium transition-colors text-left",
+                          isActiveOriginBranch
+                            ? "bg-primary/10 border-primary/40 text-primary font-semibold"
+                            : "bg-surface border-border text-text hover:border-primary/40"
+                        )}
+                        title="Click to route label to this Sale Bill's branch"
+                      >
+                        <span className="font-mono font-bold">#{inv.invoiceNo}</span>
+                        {inv.branchName && (
+                          <span className="text-text-muted">
+                            · {inv.branchName}
+                            {inv.branchCode ? ` (${inv.branchCode})` : ""}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Dispatch Destination Mode Toggle */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-text flex items-center gap-1.5">
@@ -1262,33 +1374,77 @@ export const ReturnBoxLabelModal = ({
             </div>
 
             {isSupplierDispatch ? (
-              /* Direct to Supplier Pre-filled Card */
-              <div className="p-3 rounded-xl bg-primary-soft/40 border border-primary/25 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
-                    <UserSquare2 className="size-3.5" />
-                    Target Supplier
-                  </span>
-                  <UIBadge variant="soft" color="primary" size="xs">
-                    From Debit Note
-                  </UIBadge>
-                </div>
-                <div className="text-sm font-bold text-text leading-snug">
-                  {supplierName}
-                </div>
-                {supplierGst && (
-                  <div className="text-[11px] font-mono text-text-muted">
-                    GSTIN: <strong className="text-text">{supplierGst}</strong>
+              <div className="space-y-3">
+                {/* Direct to Supplier Pre-filled Card */}
+                <div className="p-3 rounded-xl bg-primary-soft/40 border border-primary/25 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                      <UserSquare2 className="size-3.5" />
+                      Target Supplier
+                    </span>
+                    <UIBadge variant="soft" color="primary" size="xs">
+                      {isInterCompanyPartner ? "Inter-Company" : "From Debit Note"}
+                    </UIBadge>
                   </div>
-                )}
-                {supplierPhone && (
-                  <div className="text-[11px] text-text-muted">
-                    Phone: <strong className="text-text">{supplierPhone}</strong>
+                  <div className="text-sm font-bold text-text leading-snug">
+                    {supplierName}
                   </div>
-                )}
-                {supplierAddress && (
-                  <div className="text-[11px] text-text-muted leading-tight">
-                    {supplierAddress}
+                  {supplierGst && (
+                    <div className="text-[11px] font-mono text-text-muted">
+                      GSTIN: <strong className="text-text">{supplierGst}</strong>
+                    </div>
+                  )}
+                  {supplierPhone && (
+                    <div className="text-[11px] text-text-muted">
+                      Phone: <strong className="text-text">{supplierPhone}</strong>
+                    </div>
+                  )}
+                  {supplierAddress && (
+                    <div className="text-[11px] text-text-muted leading-tight">
+                      {supplierAddress}
+                    </div>
+                  )}
+                </div>
+
+                {/* Inter-company Receiving Branch selector so return appears on supplier's Sales Return screen */}
+                {isInterCompanyPartner && (
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-text flex items-center justify-between gap-1.5">
+                      <span className="flex items-center gap-1.5">
+                        <Truck className="size-3.5 text-primary" />
+                        Receiving Branch ({selectedDestinationCompany?.name || originSaleContext?.destinationCompanyName || "Other Party"}) *
+                      </span>
+                      {originSaleContext?.primaryBranchId &&
+                        String(destinationBranchId) === String(originSaleContext.primaryBranchId) && (
+                          <UIBadge variant="soft" color="info" size="xs">
+                            Sale Bill Branch
+                          </UIBadge>
+                        )}
+                    </label>
+                    <UISelect
+                      value={destinationBranchId}
+                      onChange={(val) => setDestinationBranchId(val)}
+                      options={eligibleDestinationBranches.map((b) => ({
+                        value: b._id,
+                        label: `${b.name}${b.branchCode ? ` (${b.branchCode})` : ""}${
+                          originSaleContext?.primaryBranchId &&
+                          String(b._id) === String(originSaleContext.primaryBranchId)
+                            ? " — Sale Bill Branch"
+                            : ""
+                        }`,
+                      }))}
+                      placeholder={
+                        isLoadingBranches
+                          ? "Loading branches..."
+                          : eligibleDestinationBranches.length === 0
+                          ? "No branches available for partner company"
+                          : "Select receiving branch..."
+                      }
+                      size="sm"
+                    />
+                    <span className="text-[11px] text-text-muted block">
+                      Routes this return into <strong className="text-text">{selectedDestinationBranch?.name || "Selected Branch"}</strong>&apos;s Sales Returns.
+                    </span>
                   </div>
                 )}
               </div>
@@ -1317,16 +1473,29 @@ export const ReturnBoxLabelModal = ({
 
                 {/* 2. Destination Branch Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-text flex items-center gap-1.5">
-                    <Truck className="size-3.5 text-primary" />
-                    Destination Branch / Hub *
+                  <label className="text-xs font-bold text-text flex items-center justify-between gap-1.5">
+                    <span className="flex items-center gap-1.5">
+                      <Truck className="size-3.5 text-primary" />
+                      Destination Branch / Hub *
+                    </span>
+                    {originSaleContext?.primaryBranchId &&
+                      String(destinationBranchId) === String(originSaleContext.primaryBranchId) && (
+                        <UIBadge variant="soft" color="info" size="xs">
+                          Sale Bill Branch
+                        </UIBadge>
+                      )}
                   </label>
                   <UISelect
                     value={destinationBranchId}
                     onChange={(val) => setDestinationBranchId(val)}
                     options={eligibleDestinationBranches.map((b) => ({
                       value: b._id,
-                      label: b.branchCode ? `${b.name} (${b.branchCode})` : b.name,
+                      label: `${b.name}${b.branchCode ? ` (${b.branchCode})` : ""}${
+                        originSaleContext?.primaryBranchId &&
+                        String(b._id) === String(originSaleContext.primaryBranchId)
+                          ? " — Sale Bill Branch"
+                          : ""
+                      }`,
                     }))}
                     placeholder={
                       isLoadingBranches
@@ -1680,7 +1849,9 @@ export const ReturnBoxLabelModal = ({
                             TO (Supplier / Creditor):
                           </span>
                           <div className="text-[8px] font-bold text-neutral-700 truncate">
-                            DIRECT SUPPLIER RETURN
+                            {isInterCompanyPartner && selectedDestinationBranch?.name
+                              ? `${selectedDestinationCompany?.name || originSaleContext?.destinationCompanyName || "INTER-COMPANY"} • ${selectedDestinationBranch.name}`
+                              : "DIRECT SUPPLIER RETURN"}
                           </div>
                           <div className="font-extrabold text-[10px] text-black leading-tight truncate">
                             {supplierName}
@@ -1923,7 +2094,9 @@ export const ReturnBoxLabelModal = ({
                           TO (Supplier / Creditor):
                         </span>
                         <div className="text-[8px] font-bold text-neutral-700 truncate">
-                          DIRECT SUPPLIER RETURN
+                          {isInterCompanyPartner && selectedDestinationBranch?.name
+                            ? `${selectedDestinationCompany?.name || originSaleContext?.destinationCompanyName || "INTER-COMPANY"} • ${selectedDestinationBranch.name}`
+                            : "DIRECT SUPPLIER RETURN"}
                         </div>
                         <div className="font-extrabold text-[10px] text-black leading-tight truncate">
                           {supplierName}

@@ -21,7 +21,13 @@ import { ROUTES } from "@/constants";
 import purchaseBillService from "../services/purchaseBillService";
 import useCompany from "@/features/company/hooks/useCompany";
 
-export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) => {
+export const PurchaseBillPreviewModal = ({
+  bill,
+  isOpen,
+  onClose,
+  onRefresh,
+  hideEdit = false,
+}) => {
   const navigate = useNavigate();
   const [isIngesting, setIsIngesting] = useState(false);
   const { currentCompany } = useCompany();
@@ -273,7 +279,7 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
           Close Preview
         </UIButton>
         
-        {(bill.status === "CONFIRMED" || bill.status === "DRAFT") && (
+        {!hideEdit && (bill.status === "CONFIRMED" || bill.status === "DRAFT") && (
           <UIButton
             variant="outline"
             size="sm"

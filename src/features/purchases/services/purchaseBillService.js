@@ -45,6 +45,10 @@ const purchaseBillService = {
     return apiClient.post(`/catalog/purchase-bills/incoming-consignments/${invoiceId}/accept`, payload);
   },
 
+  rejectIncomingConsignment(invoiceId, payload = {}) {
+    return apiClient.post(`/catalog/purchase-bills/incoming-consignments/${invoiceId}/reject`, payload);
+  },
+
   parsePurchaseBillImport(data) {
     if (data instanceof FormData) {
       return apiClient.post(`/catalog/purchase-bills/parse-import`, data, {

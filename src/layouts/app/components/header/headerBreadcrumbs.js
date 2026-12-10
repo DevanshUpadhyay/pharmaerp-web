@@ -48,6 +48,7 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     path === "/sales-returns" ||
     path === "/sales/credit-notes" ||
     path === "/purchases" ||
+    path === "/purchase-returns" ||
     path === "/workspace-products" ||
     path === "/inventory/stock-metrics" ||
     path === "/stock-metrics" ||

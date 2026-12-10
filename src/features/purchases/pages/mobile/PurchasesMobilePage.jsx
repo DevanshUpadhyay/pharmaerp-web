@@ -1,12 +1,13 @@
 // src/features/purchases/pages/mobile/PurchasesMobilePage.jsx
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Search,
   Plus,
   Truck,
   Eye,
   CheckCircle2,
+  ArrowDownLeft,
 } from "lucide-react";
 import {
   UICard,
@@ -22,6 +23,8 @@ import {
 } from "../../constants/purchasesData";
 import { CreatePurchaseOrderModal } from "../../components/CreatePurchaseOrderModal";
 import { PurchaseOrderDetailsModal } from "../../components/PurchaseOrderDetailsModal";
+import { IncomingPurchasesModal } from "../../components/IncomingPurchasesModal";
+import purchaseBillService from "../../services/purchaseBillService";
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 
@@ -32,7 +35,30 @@ export const PurchasesMobilePage = () => {
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedPO, setSelectedPO] = useState(null);
+  const [isIncomingModalOpen, setIsIncomingModalOpen] = useState(false);
+  const [incomingPendingCount, setIncomingPendingCount] = useState(0);
   const [toastMessage, setToastMessage] = useState(null);
+
+  const fetchIncomingPendingCount = useCallback(async () => {
+    try {
+      const res = await purchaseBillService.getIncomingConsignments({
+        status: "PENDING",
+        page: 1,
+        limit: 1,
+      });
+      const data = res.data?.data || {};
+      setIncomingPendingCount(data.pendingCount ?? data.total ?? 0);
+    } catch {
+      // silent count fetch
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchIncomingPendingCount();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchIncomingPendingCount]);
 
   const statusTabs = ["all", "Ordered", "Received", "Draft"];
 
@@ -109,16 +135,28 @@ export const PurchasesMobilePage = () => {
           <p className="text-xs text-text-muted">{orders.length} purchase orders</p>
         </div>
 
-        <PermissionGate permission="purchase:create">
+        <div className="flex items-center gap-1.5">
           <UIButton
-            variant="primary"
+            variant="outline"
             size="xs"
-            onClick={() => setIsCreateOpen(true)}
-            leftIcon={<Plus className="size-3.5" />}
+            onClick={() => setIsIncomingModalOpen(true)}
+            startIcon={<ArrowDownLeft className="size-3.5 text-primary" />}
+            className="border-primary/35 text-primary"
           >
-            Create PO
+            Incoming{incomingPendingCount > 0 ? ` (${incomingPendingCount})` : ""}
           </UIButton>
-        </PermissionGate>
+
+          <PermissionGate permission="purchase:create">
+            <UIButton
+              variant="primary"
+              size="xs"
+              onClick={() => setIsCreateOpen(true)}
+              leftIcon={<Plus className="size-3.5" />}
+            >
+              Create PO
+            </UIButton>
+          </PermissionGate>
+        </div>
       </div>
 
       {/* Mini Stats */}
@@ -213,6 +251,21 @@ export const PurchasesMobilePage = () => {
         onClose={() => setSelectedPO(null)}
         onMarkReceived={handleMarkReceived}
         onCancelPO={handleCancelPO}
+      />
+
+      {/* Incoming Purchases (Inter-Company) Modal */}
+      <IncomingPurchasesModal
+        isOpen={isIncomingModalOpen}
+        onClose={() => {
+          setIsIncomingModalOpen(false);
+          fetchIncomingPendingCount();
+        }}
+        onNotify={(msg) => {
+          setToastMessage(msg);
+          setTimeout(() => setToastMessage(null), 3500);
+        }}
+        onAccepted={fetchIncomingPendingCount}
+        onPendingCountChange={setIncomingPendingCount}
       />
     </section>
   );

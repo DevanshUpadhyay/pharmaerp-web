@@ -27,6 +27,7 @@ export const B2cCustomerSearchBar = forwardRef(
       showAddNewAction = true,
       onAddNewCustomer,
       onInputChange,
+      customerType = "B2C",
       className = "",
       inputClassName = "",
       dropdownClassName = "",
@@ -137,11 +138,29 @@ export const B2cCustomerSearchBar = forwardRef(
         setIsLoading(true);
 
         try {
-          // Strictly fetch company-scoped customers from API with generous limit for dropdown scrolling
-          const res = await customerService.getCustomers({ search: q, customerType: "B2C", limit: 50 });
+          // Strictly fetch company-scoped customers (defaults to B2C; pass customerType="all" to include B2B)
+          const params = { search: q, limit: 50 };
+          if (customerType && customerType !== "all") {
+            params.customerType = customerType;
+          }
+          const res = await customerService.getCustomers(params);
           const list = res.data?.data?.customers || res.data?.customers || res.data?.data || [];
           if (Array.isArray(list)) {
-            const mapped = list.map((apiCust) => {
+            const allowedTypes =
+              customerType && customerType !== "all"
+                ? new Set(
+                    customerType
+                      .split(",")
+                      .map((t) => t.trim().toLowerCase())
+                      .filter(Boolean),
+                  )
+                : null;
+            const filtered = allowedTypes
+              ? list.filter((apiCust) =>
+                  allowedTypes.has(String(apiCust.customerType || "").toLowerCase()),
+                )
+              : list;
+            const mapped = filtered.map((apiCust) => {
               const address =
                 apiCust.address ||
                 (apiCust.billingAddress
@@ -160,7 +179,7 @@ export const B2cCustomerSearchBar = forwardRef(
                 address,
                 billingAddress: apiCust.billingAddress,
                 creditBalance: apiCust.creditBalance || apiCust.advanceBalance || 0,
-                billingType: "B2C",
+                billingType: String(apiCust.customerType || "").toUpperCase() === "B2B" ? "B2B" : "B2C",
                 ...apiCust,
               };
             });
@@ -175,7 +194,7 @@ export const B2cCustomerSearchBar = forwardRef(
           setIsLoading(false);
         }
       },
-      []
+      [customerType]
     );
 
     // Initial load and query change effect - ONLY run if at least 2 characters typed

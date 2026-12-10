@@ -1,6 +1,6 @@
 // src/features/purchases/pages/mobile/CreatePurchaseBillMobilePage.jsx
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   Search,
@@ -16,7 +16,7 @@ import {
   Sparkles,
   X
 } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import {
   UICard,
   UIButton,
@@ -31,6 +31,7 @@ import { ImportPurchaseBillModal } from "@/features/purchases/components/ImportP
 export const CreatePurchaseBillMobilePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { billId } = useParams();
   const [activeTab, setActiveTab] = useState("details"); // "details" | "catalog" | "cart"
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSupplier, setSelectedSupplier] = useState(null);
@@ -50,6 +51,57 @@ export const CreatePurchaseBillMobilePage = () => {
   const [originSaleInvoiceId, setOriginSaleInvoiceId] = useState(null);
   const [originCompanyId, setOriginCompanyId] = useState(null);
   const [originCompanyName, setOriginCompanyName] = useState("");
+  const prefilledConsignmentRef = useRef(null);
+
+  useEffect(() => {
+    const loadBill = async () => {
+      if (!billId) return;
+      try {
+        const res = await purchaseBillService.getPurchaseBillById(billId);
+        const bill = res.data?.data;
+        if (bill) {
+          if (bill.supplierId) {
+            setSelectedSupplier({
+              ...bill.supplierId,
+              id: bill.supplierId._id,
+              name: bill.supplierId.businessName,
+            });
+          }
+          setPurchaseBillNo(bill.purchaseBillNo || "");
+          setSupplierInvoiceNo(bill.supplierInvoiceNo || "");
+          setInvoiceDate(
+            bill.invoiceDate
+              ? String(bill.invoiceDate).slice(0, 10)
+              : (bill.createdAt ? String(bill.createdAt).slice(0, 10) : "")
+          );
+          setRateBasis(bill.rateBasis || "PTS");
+          setOriginSaleInvoiceId(bill.originSaleInvoiceId || null);
+          setOriginCompanyId(bill.originCompanyId || null);
+          if (Array.isArray(bill.items)) {
+            setCart(
+              bill.items.map((item) => {
+                const resolvedSch = Number(
+                  item.saleScheme || item.schPct || item.schemeDiscountPercent || 0
+                );
+                return {
+                  ...item,
+                  id: item._id || item.id || `${Date.now()}-${Math.random()}`,
+                  schPct: resolvedSch,
+                  saleScheme: resolvedSch,
+                  schemeDiscountPercent: resolvedSch,
+                };
+              })
+            );
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load bill for mobile editing:", err);
+        setToastMessage("❌ Failed to load purchase bill");
+        setTimeout(() => setToastMessage(null), 3500);
+      }
+    };
+    loadBill();
+  }, [billId]);
 
   useEffect(() => {
     const trimmed = (supplierInvoiceNo || "").trim();
@@ -88,12 +140,15 @@ export const CreatePurchaseBillMobilePage = () => {
 
     setSupplierInvoiceNo(bill.invoiceNo);
 
-    if (bill.supplier) {
+    const hasMatchedSupplier = Boolean(bill.supplier?._id || bill.supplier?.id);
+    if (hasMatchedSupplier) {
       setSelectedSupplier({
         ...bill.supplier,
         id: bill.supplier._id || bill.supplier.id,
         name: bill.supplier.businessName || bill.supplier.name,
       });
+    } else {
+      setSelectedSupplier(null);
     }
 
     if (bill.date) {
@@ -123,6 +178,13 @@ export const CreatePurchaseBillMobilePage = () => {
           : (it.saleScheme || it.schemeDiscountPercent || it.schemePercent || it.schemeDisc || it.scheme || calculatedSch || 0)
       );
 
+      const resolvedCRatePct = Number(
+        it.cRatePct ||
+        it.rateCPercentage ||
+        it.workspaceProduct?.rateCPercentage ||
+        0
+      );
+
       return {
         id: it.id || `${it.productId || it._id || Date.now()}-${Math.random()}`,
         productId: it.productId || it.product_id || it.workspaceProductId || null,
@@ -136,6 +198,8 @@ export const CreatePurchaseBillMobilePage = () => {
         saleScheme: resolvedScheme,
         schemeDiscountPercent: resolvedScheme,
         disc,
+        cRatePct: resolvedCRatePct,
+        rateCPercentage: resolvedCRatePct,
         mrp,
         hsn: it.hsn ? String(it.hsn).trim() : (it.hsnCode ? String(it.hsnCode).trim() : "3004"),
         gst,
@@ -149,7 +213,11 @@ export const CreatePurchaseBillMobilePage = () => {
     setOriginCompanyName(bill.originCompany?.name || "Sister Company");
 
     setShowSaleBillDropdown(false);
-    setToastMessage(`⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"}`);
+    setToastMessage(
+      hasMatchedSupplier
+        ? `⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"}`
+        : `⚡ Auto-filled ${itemsToLoad.length} items. Please select supplier "${bill.supplier?.businessName || bill.originCompany?.name || ""}" before saving.`,
+    );
     setActiveTab("cart");
     setTimeout(() => setToastMessage(null), 3500);
   };
@@ -318,6 +386,18 @@ export const CreatePurchaseBillMobilePage = () => {
     if (location.state?.prefillData) {
       applyImportedPrefillData(location.state.prefillData);
       window.history.replaceState({}, document.title);
+      return;
+    }
+
+    const incoming = location.state?.incomingConsignment;
+    if (incoming && prefilledConsignmentRef.current !== incoming._id) {
+      const timer = setTimeout(() => {
+        if (prefilledConsignmentRef.current === incoming._id) return;
+        prefilledConsignmentRef.current = incoming._id;
+        handleSelectMatchingSaleBill(incoming);
+        window.history.replaceState({}, document.title);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [location.state]);
 
@@ -558,20 +638,25 @@ export const CreatePurchaseBillMobilePage = () => {
         schemeDiscount: cartSchemeDiscount,
         tradeDiscount: cartTradeDiscount,
         taxableSubtotal: cartSubtotal,
+        taxableAfterExtraDisc: cartSubtotal,
         totalGst: estTax,
         grandTotal: cartGrandTotal,
       };
 
-      purchaseBillService.createPurchaseBill(payload)
+      const savePromise = billId
+        ? purchaseBillService.updatePurchaseBill(billId, payload)
+        : purchaseBillService.createPurchaseBill(payload);
+
+      savePromise
         .then(() => {
-          setToastMessage(`✅ Purchase Bill submitted successfully.`);
+          setToastMessage(`✅ Purchase Bill ${billId ? "updated" : "submitted"} successfully.`);
           setTimeout(() => {
             setToastMessage(null);
             navigate("/purchases");
           }, 1500);
         })
         .catch((err) => {
-          console.error("Failed to create purchase bill:", err);
+          console.error("Failed to save purchase bill:", err);
           setToastMessage(`❌ ${err?.response?.data?.message || err?.message || "Failed to submit"}`);
           setTimeout(() => setToastMessage(null), 3500);
         });

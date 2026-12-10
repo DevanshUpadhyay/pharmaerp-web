@@ -1580,15 +1580,15 @@ export const SalesDesktopPage = () => {
       const resolvedOrigInvoiceNo = saleData.originalInvoiceNo || firstOrigItem?.originalInvoiceNo || (targetInvoiceNo?.startsWith("RET-") ? null : targetInvoiceNo);
       const resolvedOrigInvoiceId = saleData.originalInvoiceId || firstOrigItem?.originalInvoiceId || null;
 
+      const effectiveBillingMode = billingMode || (selectedB2bParty ? "B2B" : "B2C");
       const b2bPartyGst = (selectedB2bParty?.gstNumber || selectedB2bParty?.gstin || activeCustomer?.gstNumber || activeCustomer?.gstin || "").trim().toUpperCase();
       const hasPartyGst = isValidGstNumber(b2bPartyGst);
-      if (billingMode === "B2B" && !hasPartyGst) {
+      if (String(effectiveBillingMode).toUpperCase() === "B2B" && !hasPartyGst) {
         const msg = "Selected B2B party must have a valid 15-character GST Number before billing.";
         setToastMessage(msg);
         setTimeout(() => setToastMessage(null), 5000);
         throw new Error(msg);
       }
-      const effectiveBillingMode = billingMode;
 
       const payload = {
         customerId: targetCustomerId,

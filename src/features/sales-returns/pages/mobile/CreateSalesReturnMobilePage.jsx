@@ -424,9 +424,7 @@ export const CreateSalesReturnMobilePage = () => {
       const customerId = selectedCustomer?._id || selectedCustomer?.id;
 
       const customerGstin = (selectedCustomer?.gstNumber || selectedCustomer?.gstin || "").trim().toUpperCase();
-      const hasCustomerGst = customerGstin.length >= 15 && /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(customerGstin);
-      const originalBillingMode = cart[0]?.billingMode || "B2C";
-      const effectiveBillingMode = (hasCustomerGst && String(originalBillingMode).toUpperCase() === "B2B") ? "B2B" : "B2C";
+      const effectiveBillingMode = cart[0]?.billingMode || "B2C";
 
       const payload = {
         branchId,
@@ -541,6 +539,7 @@ export const CreateSalesReturnMobilePage = () => {
             placeholder="Search customer by name or phone..."
             size="sm"
             showAddNewAction={false}
+            customerType="all"
             className="w-full"
           />
 

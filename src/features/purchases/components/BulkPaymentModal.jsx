@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Layers,
   X,
@@ -7,7 +7,11 @@ import {
   Banknote,
   CheckCircle2,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Receipt,
+  Search,
+  Split,
+  Plus,
 } from "lucide-react";
 import {
   UIModal,
@@ -19,9 +23,10 @@ import {
   UIModalFooter,
   UIBadge
 } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import purchaseBillService from "../services/purchaseBillService";
 import supplierService from "../../parties/suppliers/services/supplierService";
-import { Search } from "lucide-react";
+import SupplierCreditNotesModal from "./SupplierCreditNotesModal";
 
 export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,38 +41,49 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentMode, setPaymentMode] = useState("CASH");
   const [reference, setReference] = useState("");
+  const [isCreditNoteModalOpen, setIsCreditNoteModalOpen] = useState(false);
+  const [selectedCreditNotes, setSelectedCreditNotes] = useState([]);
 
-  // Fetch suppliers whenever search changes
+  // Freshly fetch suppliers and their live balances
+  const fetchSuppliersFresh = useCallback((searchQuery = "") => {
+    supplierService
+      .getSuppliers({ limit: 10, search: searchQuery.trim() || undefined })
+      .then((res) => {
+        const suppliersData = res.data?.data?.suppliers || res.data?.data || [];
+        const list = Array.isArray(suppliersData) ? suppliersData : [];
+        setSuppliers(list);
+        
+        // Re-fetch live outstanding balances for all returned suppliers
+        list.forEach((s) => {
+          const id = s._id || s.id;
+          supplierService
+            .getSupplierOutstanding(id)
+            .then((outRes) => {
+              setSupplierBalances((prev) => ({
+                ...prev,
+                [id]: outRes.data?.data || { outstandingAmount: 0, balanceType: "cr" },
+              }));
+            })
+            .catch(() => {
+              setSupplierBalances((prev) => ({
+                ...prev,
+                [id]: { outstandingAmount: 0, balanceType: "cr" },
+              }));
+            });
+        });
+      })
+      .catch(console.error);
+  }, []);
+
+  // Re-fetch suppliers and fresh balances whenever modal opens or search query changes
   useEffect(() => {
     if (isOpen) {
       const delay = setTimeout(() => {
-        supplierService.getSuppliers({ limit: 10, search: supplierSearch }).then(res => {
-          const suppliersData = res.data?.data?.suppliers || res.data?.data || [];
-          setSuppliers(Array.isArray(suppliersData) ? suppliersData : []);
-        }).catch(console.error);
-      }, 300);
+        fetchSuppliersFresh(supplierSearch);
+      }, supplierSearch ? 300 : 0);
       return () => clearTimeout(delay);
     }
-  }, [isOpen, supplierSearch]);
-
-  // Fetch balances for suppliers in the dropdown
-  useEffect(() => {
-    if (suppliers.length > 0) {
-      suppliers.forEach(s => {
-        const id = s._id || s.id;
-        if (supplierBalances[id] === undefined) {
-          supplierService.getSupplierOutstanding(id).then(res => {
-            setSupplierBalances(prev => ({
-              ...prev,
-              [id]: res.data?.data || { outstandingAmount: 0, balanceType: "cr" }
-            }));
-          }).catch(() => {
-            setSupplierBalances(prev => ({ ...prev, [id]: { outstandingAmount: 0, balanceType: "cr" } }));
-          });
-        }
-      });
-    }
-  }, [suppliers]);
+  }, [isOpen, supplierSearch, fetchSuppliersFresh]);
 
   useEffect(() => {
     if (selectedSupplierId) {
@@ -91,43 +107,265 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
     } else {
       setUnpaidBills([]);
       setSupplierOutstanding(null);
+      setSelectedCreditNotes([]);
+      setPaymentAmount("");
     }
   }, [selectedSupplierId]);
+
+  // Payment split amounts state
+  const [isSplitMode, setIsSplitMode] = useState(false);
+  const [splitAmounts, setSplitAmounts] = useState({
+    cash: "",
+    upi: "",
+    bank: "",
+  });
+
+  const resetForm = () => {
+    setSelectedSupplierId("");
+    setSupplierSearch("");
+    setSupplierOutstanding(null);
+    setSupplierBalances({});
+    setUnpaidBills([]);
+    setPaymentAmount("");
+    setPaymentMode("CASH");
+    setReference("");
+    setSelectedCreditNotes([]);
+    setIsCreditNoteModalOpen(false);
+    setIsSplitMode(false);
+    setSplitAmounts({ cash: "", upi: "", bank: "" });
+  };
+
+  // Reset form to clean empty state whenever modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      resetForm();
+    }
+  }, [isOpen]);
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
+
+  const handleToggleSplit = (enableSplit) => {
+    setIsSplitMode(enableSplit);
+    if (enableSplit) {
+      // Prepopulate the active mode with remaining balance if any
+      const currentPayAmt = Number(paymentAmount) || 0;
+      const nonCn = Math.max(0, currentPayAmt - creditNoteTotal);
+      if (nonCn > 0) {
+        if (paymentMode === "UPI") {
+          setSplitAmounts({ cash: "", upi: nonCn.toString(), bank: "" });
+        } else if (paymentMode === "BANK") {
+          setSplitAmounts({ cash: "", upi: "", bank: nonCn.toString() });
+        } else {
+          setSplitAmounts({ cash: nonCn.toString(), upi: "", bank: "" });
+        }
+      }
+    } else {
+      // Sync back to paymentAmount
+      const splitSum =
+        Number(splitAmounts.cash || 0) +
+        Number(splitAmounts.upi || 0) +
+        Number(splitAmounts.bank || 0) +
+        creditNoteTotal;
+      if (splitSum > 0) {
+        setPaymentAmount(splitSum.toString());
+      }
+    }
+  };
+
+  const updateSplitAmount = (channel, value) => {
+    setSplitAmounts((prev) => ({
+      ...prev,
+      [channel]: value,
+    }));
+  };
+
+  // Fill remaining unpaid balance into a specific channel
+  const fillSplitRemaining = (channel) => {
+    const otherChannelsTotal =
+      (channel === "cash" ? 0 : Number(splitAmounts.cash || 0)) +
+      (channel === "upi" ? 0 : Number(splitAmounts.upi || 0)) +
+      (channel === "bank" ? 0 : Number(splitAmounts.bank || 0)) +
+      creditNoteTotal;
+    const remaining = Math.max(0, Math.round((totalDue - otherChannelsTotal) * 100) / 100);
+    setSplitAmounts((prev) => ({
+      ...prev,
+      [channel]: remaining > 0 ? remaining.toString() : "",
+    }));
+  };
+
+  // Handle Payment Mode Click
+  const handlePaymentModeClick = (modeId) => {
+    setPaymentMode(modeId);
+    if (isSplitMode) {
+      setIsSplitMode(false);
+    }
+    if (modeId === "CREDIT_NOTE") {
+      if (!selectedSupplierId) {
+        alert("Please select a supplier first to view and select credit notes.");
+        return;
+      }
+      if (creditNoteTotal > 0 && Number(paymentAmount) <= 0) {
+        setPaymentAmount(creditNoteTotal.toString());
+      }
+      setIsCreditNoteModalOpen(true);
+    }
+  };
+
+  // Handle applied credit notes from modal
+  const handleApplyCreditNotes = (notes, totalAmount) => {
+    setSelectedCreditNotes(notes);
+    if (notes.length > 0) {
+      if (!isSplitMode && (paymentMode === "CREDIT_NOTE" || Number(paymentAmount) <= 0 || Number(paymentAmount) < totalAmount)) {
+        setPaymentAmount(totalAmount.toString());
+      }
+      const refNumbers = notes.map((n) => n.creditNoteNo).join(", ");
+      if (refNumbers && !reference) {
+        setReference(refNumbers);
+      }
+    } else {
+      if (!isSplitMode && paymentMode === "CREDIT_NOTE") {
+        setPaymentAmount("");
+      }
+    }
+  };
+
+  // Total credit from applied credit notes
+  const creditNoteTotal = useMemo(() => {
+    return selectedCreditNotes.reduce((sum, n) => sum + Number(n.balanceAmount || 0), 0);
+  }, [selectedCreditNotes]);
+
+  // Total entered bulk amount
+  const totalEntered = Number(paymentAmount) || 0;
+
+  // Split sum when in split mode
+  const splitTotal = useMemo(() => {
+    const c = Number(splitAmounts.cash || 0);
+    const u = Number(splitAmounts.upi || 0);
+    const b = Number(splitAmounts.bank || 0);
+    return Math.round((c + u + b + creditNoteTotal) * 100) / 100;
+  }, [splitAmounts, creditNoteTotal]);
+
+  // Effective total (Single Mode vs Split Mode)
+  const effectiveTotal = useMemo(() => {
+    if (isSplitMode) return splitTotal;
+    if (totalEntered > 0) return totalEntered;
+    if (paymentMode === "CREDIT_NOTE" && creditNoteTotal > 0) return creditNoteTotal;
+    return 0;
+  }, [isSplitMode, splitTotal, totalEntered, paymentMode, creditNoteTotal]);
+
+  // Method Breakdown (UPI, Cash, Cheque/Bank, Credit Note, Final Payment)
+  const methodBreakdown = useMemo(() => {
+    if (isSplitMode) {
+      return {
+        upi: Number(splitAmounts.upi || 0),
+        cash: Number(splitAmounts.cash || 0),
+        bank: Number(splitAmounts.bank || 0),
+        creditNote: creditNoteTotal,
+        finalPayment: splitTotal,
+      };
+    }
+
+    const cnAmt = Math.min(effectiveTotal, creditNoteTotal);
+    const nonCnBalance = Math.max(0, effectiveTotal - cnAmt);
+
+    let upi = 0;
+    let cash = 0;
+    let bank = 0;
+    let creditNote =
+      selectedCreditNotes.length > 0
+        ? paymentMode === "CREDIT_NOTE" && (effectiveTotal === 0 || effectiveTotal === creditNoteTotal)
+          ? creditNoteTotal
+          : cnAmt
+        : 0;
+
+    if (paymentMode === "UPI") {
+      upi = nonCnBalance;
+    } else if (paymentMode === "CASH") {
+      cash = nonCnBalance;
+    } else if (paymentMode === "BANK") {
+      bank = nonCnBalance;
+    } else if (paymentMode === "CREDIT_NOTE") {
+      creditNote = Math.min(effectiveTotal, creditNoteTotal) || creditNoteTotal;
+      if (effectiveTotal > creditNoteTotal) {
+        cash = effectiveTotal - creditNoteTotal;
+      }
+    }
+
+    return {
+      upi,
+      cash,
+      bank,
+      creditNote,
+      finalPayment: effectiveTotal,
+    };
+  }, [isSplitMode, splitAmounts, splitTotal, paymentMode, effectiveTotal, creditNoteTotal, selectedCreditNotes.length]);
 
   // Calculate Auto Allocation
   const allocations = useMemo(() => {
     const list = [];
-    let remaining = Number(paymentAmount) || 0;
+    let remaining = effectiveTotal;
 
-    unpaidBills.forEach(b => {
+    unpaidBills.forEach((b) => {
       if (remaining > 0) {
         const allocate = Math.min(b.amountDue, remaining);
-        list.push({ billId: b._id || b.id, purchaseBillNo: b.purchaseBillNo, amountDue: b.amountDue, amountAllocated: allocate });
+        list.push({
+          billId: b._id || b.id,
+          purchaseBillNo: b.purchaseBillNo,
+          amountDue: b.amountDue,
+          amountAllocated: allocate,
+        });
         remaining -= allocate;
       }
     });
 
     return { list, unallocated: Math.max(0, remaining) };
-  }, [unpaidBills, paymentAmount]);
+  }, [unpaidBills, effectiveTotal]);
 
   const totalDue = unpaidBills.reduce((sum, b) => sum + (b.amountDue || 0), 0);
+
+  const remainingToCover = useMemo(() => {
+    return Math.max(0, Math.round((totalDue - effectiveTotal) * 100) / 100);
+  }, [totalDue, effectiveTotal]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedSupplierId) return alert("Please select a supplier");
-    if (Number(paymentAmount) <= 0) return alert("Payment amount must be greater than zero.");
+    const payAmt = effectiveTotal;
+    if (payAmt <= 0) return alert("Payment amount must be greater than zero.");
     if (allocations.list.length === 0) return alert("No bills to allocate this payment to.");
 
     try {
       setIsSubmitting(true);
+      const hasCreditNotes = selectedCreditNotes.length > 0;
       await purchaseBillService.bulkPayPurchaseBills({
         supplierId: selectedSupplierId,
-        totalAmount: Number(paymentAmount),
-        paymentMode,
+        totalAmount: payAmt,
+        paymentMode: isSplitMode ? "SPLIT" : paymentMode,
+        splitPayments: isSplitMode
+          ? {
+              cash: Number(splitAmounts.cash || 0),
+              upi: Number(splitAmounts.upi || 0),
+              bank: Number(splitAmounts.bank || 0),
+              creditNote: creditNoteTotal,
+            }
+          : undefined,
         referenceNumber: reference,
-        narration: `Bulk Paid via ${paymentMode} - Ref: ${reference}`,
-        allocations: allocations.list.map(a => ({ billId: a.billId, amountPaid: a.amountAllocated }))
+        narration: isSplitMode
+          ? `Bulk Split Payment (Cash: ₹${Number(splitAmounts.cash || 0)}, UPI: ₹${Number(splitAmounts.upi || 0)}, Bank: ₹${Number(splitAmounts.bank || 0)}, CN: ₹${creditNoteTotal})`
+          : hasCreditNotes
+          ? `Bulk Paid via ${paymentMode} + Credit Note (${selectedCreditNotes.map((n) => n.creditNoteNo).join(", ")})`
+          : `Bulk Paid via ${paymentMode} - Ref: ${reference}`,
+        creditNoteIds: hasCreditNotes ? selectedCreditNotes.map((n) => n._id || n.id) : undefined,
+        allocations: allocations.list.map((a => ({
+          billId: a.billId,
+          amountPaid: a.amountAllocated,
+          purchaseBillNo: a.purchaseBillNo,
+        }))),
       });
+      resetForm();
       if (onRefresh) onRefresh();
       onClose();
     } catch (error) {
@@ -141,224 +379,574 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
   if (!isOpen) return null;
 
   return (
-    <UIModal isOpen={isOpen} onClose={onClose} size="2xl">
-      <UIModalHeader>
-        <div className="flex items-center justify-between w-full">
-          <div>
-            <UIModalTitle className="flex items-center gap-2">
-              <Layers className="size-5 text-primary" />
-              <span>Bulk Supplier Payment (FIFO)</span>
-            </UIModalTitle>
-            <UIModalDescription>
-              Auto-allocate a single payment amount to the oldest unpaid bills first.
-            </UIModalDescription>
+    <>
+      <UIModal isOpen={isOpen} onClose={handleClose} size="xl">
+        <UIModalHeader className="border-b border-border/50 pb-3">
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                <Layers className="size-4" />
+              </div>
+              <div>
+                <UIModalTitle className="text-base font-bold text-text">
+                  Bulk Supplier Payment
+                </UIModalTitle>
+                <UIModalDescription className="text-xs text-text-muted">
+                  Auto-allocate a single or multi-method payment to oldest unpaid bills via FIFO.
+                </UIModalDescription>
+              </div>
+            </div>
+            <button
+              onClick={handleClose}
+              className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-hover transition-colors cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full text-text-muted hover:text-text hover:bg-surface-hover transition-colors"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-      </UIModalHeader>
+        </UIModalHeader>
 
-      <UIModalBody className="space-y-5">
-        <form id="bulk-payment-form" onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          
-          {/* Left Column: Form Details */}
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-text">Select Supplier</label>
+        <UIModalBody className="p-4 sm:p-5 font-sans space-y-4">
+          <form id="bulk-payment-form" onSubmit={handleSubmit} className="space-y-4">
+            {/* 2-Column Balanced Sleek Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
               
-              {!selectedSupplierId ? (
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-muted" />
-                  <input 
-                    type="text" 
-                    placeholder="Search supplier by name or code..."
-                    value={supplierSearch}
-                    onChange={(e) => setSupplierSearch(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-surface pl-9 pr-3 py-2 text-sm text-text focus:border-primary focus:outline-none"
-                  />
-                  <div className="mt-1 max-h-[160px] overflow-y-auto border border-border rounded-xl bg-surface shadow-sm absolute w-full z-10">
-                    {suppliers.map(s => (
-                      <div 
-                        key={s._id || s.id} 
-                        onClick={() => {
-                          setSelectedSupplierId(s._id || s.id);
-                          setSupplierSearch("");
-                        }}
-                        className="px-3 py-2 text-xs hover:bg-surface-hover cursor-pointer border-b border-border/50 last:border-b-0"
-                      >
-                        <div className="flex justify-between items-start">
-                          <div className="font-bold text-text">{s.businessName || s.name || "Unknown"}</div>
-                          {supplierBalances[s._id || s.id] !== undefined && (
-                            <div className="text-[10px] font-mono font-bold text-text-muted">
-                              ₹{(supplierBalances[s._id || s.id].outstandingAmount || 0).toFixed(2)} {supplierBalances[s._id || s.id].balanceType?.toUpperCase() || "CR"}
-                            </div>
-                          )}
-                        </div>
-                        <div className="text-[10px] text-text-muted">{s.supplierCode || ""}</div>
-                      </div>
-                    ))}
-                    {suppliers.length === 0 && (
-                      <div className="px-3 py-4 text-center text-xs text-text-muted">No suppliers found</div>
+              {/* Left Column (7 cols): Payment Setup */}
+              <div className="lg:col-span-7 space-y-3.5">
+                
+                {/* 1. Supplier Selector */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-text">Supplier</label>
+                    {selectedSupplierId && supplierOutstanding !== null && (
+                      <span className="text-[11px] text-text-muted">
+                        Balance:{" "}
+                        <strong className="font-mono text-text">
+                          ₹{(supplierOutstanding.outstandingAmount || 0).toFixed(2)}
+                        </strong>{" "}
+                        {supplierOutstanding.balanceType?.toUpperCase() || "CR"}
+                      </span>
                     )}
                   </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between p-2.5 border border-primary/30 bg-primary-soft/10 rounded-xl">
-                  <div>
-                    <div className="text-xs font-bold text-primary">
-                      {suppliers.find(s => (s._id || s.id) === selectedSupplierId)?.businessName || "Selected Supplier"}
-                    </div>
-                  </div>
-                  <UIButton size="xs" variant="ghost" onClick={() => setSelectedSupplierId("")} className="text-text-muted hover:text-text">
-                    Change
-                  </UIButton>
-                </div>
-              )}
 
-              {selectedSupplierId && supplierOutstanding !== null && (
-                <div className="text-[10px] text-text-muted mt-1">
-                  Supplier Running Balance: <span className="font-bold font-mono text-text">₹{(supplierOutstanding.outstandingAmount || 0).toFixed(2)}</span> {supplierOutstanding.balanceType?.toLowerCase() === "dr" ? "(Dr/Receivable)" : "(Cr/Payable)"}
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-text">Total Bulk Amount (₹)</label>
-              <input
-                type="number"
-                required
-                min="1"
-                step="0.01"
-                value={paymentAmount}
-                onChange={(e) => setPaymentAmount(e.target.value)}
-                placeholder="Enter amount to allocate..."
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none"
-                disabled={!selectedSupplierId || unpaidBills.length === 0}
-              />
-              {unpaidBills.length > 0 && (
-                <div className="text-[10px] text-text-muted">
-                  Total outstanding for this supplier: <span className="font-bold text-error">₹{totalDue.toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-text">Payment Mode</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: "CASH", label: "Cash", icon: <Banknote className="size-3.5" /> },
-                  { id: "UPI", label: "UPI", icon: <CreditCard className="size-3.5" /> },
-                  { id: "BANK", label: "Bank Transfer", icon: <Building className="size-3.5" /> },
-                ].map((mode) => (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setPaymentMode(mode.id)}
-                    className={`flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl border transition-all ${
-                      paymentMode === mode.id
-                        ? "bg-primary-soft/30 border-primary text-primary"
-                        : "bg-surface border-border text-text-muted hover:border-text-muted"
-                    }`}
-                  >
-                    {mode.icon}
-                    <span className="text-[10px] font-bold">{mode.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-text">Reference / Transaction Number</label>
-              <input
-                type="text"
-                value={reference}
-                onChange={(e) => setReference(e.target.value)}
-                placeholder="e.g., UTR / Cheque Number"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Right Column: Allocation Preview */}
-          <div className="bg-surface-alt/50 border border-border rounded-xl p-4 flex flex-col h-full">
-            <div className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3 flex items-center gap-2">
-              Allocation Preview
-              {isLoadingBills && <Loader2 className="size-3 animate-spin text-primary" />}
-            </div>
-
-            {selectedSupplierId ? (
-              unpaidBills.length > 0 ? (
-                <div className="flex-1 overflow-y-auto pr-2 space-y-2 max-h-[250px]">
-                  {unpaidBills.map((bill, idx) => {
-                    const alloc = allocations.list.find(a => a.billId === (bill._id || bill.id));
-                    const isAllocated = Boolean(alloc);
-                    const isFullyPaid = isAllocated && alloc.amountAllocated >= bill.amountDue;
-
-                    return (
-                      <div key={bill._id || bill.id} className={`flex justify-between items-center p-2.5 rounded-lg border text-xs ${isAllocated ? 'bg-primary-soft/20 border-primary/30' : 'bg-surface border-border/50'}`}>
-                        <div>
-                          <div className="font-mono font-bold text-text">{bill.purchaseBillNo}</div>
-                          <div className="text-[10px] text-text-muted mt-0.5">Due: ₹{bill.amountDue.toFixed(2)}</div>
+                  {!selectedSupplierId ? (
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-muted" />
+                      <input
+                        type="text"
+                        placeholder="Search supplier by name or code..."
+                        value={supplierSearch}
+                        onChange={(e) => setSupplierSearch(e.target.value)}
+                        className="w-full rounded-xl border border-border bg-surface pl-9 pr-3 py-2 text-xs text-text placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary/20 focus:outline-none transition-all"
+                      />
+                      {suppliers.length > 0 && (
+                        <div className="mt-1 max-h-[160px] overflow-y-auto border border-border rounded-xl bg-surface shadow-md absolute w-full z-10">
+                          {suppliers.map((s) => (
+                            <div
+                              key={s._id || s.id}
+                              onClick={() => {
+                                setSelectedSupplierId(s._id || s.id);
+                                setSupplierSearch("");
+                              }}
+                              className="px-3 py-2 text-xs hover:bg-surface-hover cursor-pointer border-b border-border/50 last:border-b-0 transition-colors"
+                            >
+                              <div className="flex justify-between items-start">
+                                <div className="font-bold text-text">
+                                  {s.businessName || s.name || "Unknown"}
+                                </div>
+                                {supplierBalances[s._id || s.id] !== undefined && (
+                                  <div className="text-[10px] font-mono font-bold text-text-muted">
+                                    ₹
+                                    {(
+                                      supplierBalances[s._id || s.id].outstandingAmount || 0
+                                    ).toFixed(2)}{" "}
+                                    {supplierBalances[s._id || s.id].balanceType?.toUpperCase() ||
+                                      "CR"}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-text-muted">
+                                {s.supplierCode || ""}
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                        <div className="text-right">
-                          {isAllocated ? (
-                            <>
-                              <div className="font-bold text-success tabular-nums">-₹{alloc.amountAllocated.toFixed(2)}</div>
-                              {isFullyPaid && <span className="text-[9px] bg-success-soft text-success px-1 py-0.5 rounded font-bold uppercase">Fully Paid</span>}
-                            </>
-                          ) : (
-                            <span className="text-text-muted text-[10px]">Unpaid</span>
-                          )}
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-surface-alt/50">
+                      <div className="flex items-center gap-2">
+                        <div className="size-2 rounded-full bg-emerald-500" />
+                        <div>
+                          <div className="text-xs font-bold text-text">
+                            {suppliers.find((s) => (s._id || s.id) === selectedSupplierId)
+                              ?.businessName || "Selected Supplier"}
+                          </div>
+                          <div className="text-[10px] text-text-muted font-mono">
+                            {suppliers.find((s) => (s._id || s.id) === selectedSupplierId)
+                              ?.supplierCode || ""}
+                          </div>
                         </div>
                       </div>
-                    );
-                  })}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSupplierId("")}
+                        className="text-[11px] font-medium text-text-muted hover:text-text px-2 py-1 rounded-md hover:bg-surface transition-colors cursor-pointer"
+                      >
+                        Change
+                      </button>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="flex-1 flex items-center justify-center text-xs text-text-muted text-center h-[200px]">
-                  No unpaid bills found for this supplier.
-                </div>
-              )
-            ) : (
-              <div className="flex-1 flex items-center justify-center text-xs text-text-muted text-center h-[200px]">
-                Select a supplier to see auto-allocation preview.
-              </div>
-            )}
 
-            {allocations.unallocated > 0 && (
-              <div className="mt-3 p-2 bg-warning-soft border border-warning/25 rounded-lg flex gap-2 items-start text-warning text-xs">
-                <AlertCircle className="size-4 shrink-0 mt-0.5" />
-                <p>
-                  <strong>₹{allocations.unallocated.toFixed(2)} will remain unallocated.</strong> You are paying more than the total outstanding balance.
-                </p>
+                {/* 2. Unified Payment Method Section */}
+                <div className="rounded-2xl border border-border bg-surface p-3.5 space-y-3 shadow-2xs">
+                  {/* Mode Header with Pill Switch */}
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-text">Payment Method</span>
+
+                    <div className="flex items-center p-0.5 rounded-lg bg-surface-alt border border-border">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSplit(false)}
+                        className={cn(
+                          "px-2.5 py-0.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer",
+                          !isSplitMode
+                            ? "bg-surface text-text shadow-2xs border border-border/50 font-bold"
+                            : "text-text-muted hover:text-text"
+                        )}
+                      >
+                        Single
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSplit(true)}
+                        className={cn(
+                          "px-2.5 py-0.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1",
+                          isSplitMode
+                            ? "bg-primary text-primary-contrast shadow-2xs font-bold"
+                            : "text-text-muted hover:text-text"
+                        )}
+                      >
+                        <Split className="size-3" /> Split
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* SINGLE MODE */}
+                  {!isSplitMode ? (
+                    <div className="space-y-3">
+                      {/* 4 Mode Buttons */}
+                      <div className="grid grid-cols-4 gap-2">
+                        {[
+                          { id: "CASH", label: "Cash", icon: <Banknote className="size-3.5" /> },
+                          { id: "UPI", label: "UPI", icon: <CreditCard className="size-3.5" /> },
+                          { id: "BANK", label: "Bank / Cheque", icon: <Building className="size-3.5" /> },
+                          {
+                            id: "CREDIT_NOTE",
+                            label: `Credit Note${
+                              selectedCreditNotes.length > 0
+                                ? ` (${selectedCreditNotes.length})`
+                                : ""
+                            }`,
+                            icon: <Receipt className="size-3.5" />,
+                          },
+                        ].map((m) => {
+                          const isSelected = paymentMode === m.id;
+                          return (
+                            <button
+                              key={m.id}
+                              type="button"
+                              onClick={() => handlePaymentModeClick(m.id)}
+                              className={cn(
+                                "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-xs transition-all cursor-pointer",
+                                isSelected
+                                  ? "bg-primary/10 border-primary text-primary font-bold shadow-2xs"
+                                  : "bg-surface-alt/40 border-border text-text-muted hover:text-text hover:border-text-muted/40"
+                              )}
+                            >
+                              {m.icon}
+                              <span className="text-[10px] text-center truncate w-full">
+                                {m.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Payment Amount */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-medium text-text-muted">
+                            Amount to Pay
+                          </label>
+                          {totalDue > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setPaymentAmount(totalDue.toString())}
+                              className="text-[10px] font-semibold text-primary hover:underline cursor-pointer"
+                            >
+                              Pay Full Due (₹{totalDue.toFixed(2)})
+                            </button>
+                          )}
+                        </div>
+                        <div className="relative">
+                          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-text-muted">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            required
+                            min="0.01"
+                            step="0.01"
+                            value={paymentAmount}
+                            onChange={(e) => setPaymentAmount(e.target.value)}
+                            placeholder="0.00"
+                            className="w-full rounded-xl border border-border bg-surface pl-8 pr-3 py-2 text-sm font-mono font-bold text-text focus:border-primary focus:ring-1 focus:ring-primary/20 focus:outline-none transition-all"
+                            disabled={!selectedSupplierId || unpaidBills.length === 0}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Credit Note Summary in Single Mode */}
+                      {selectedCreditNotes.length > 0 && (
+                        <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+                          <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-200">
+                            <Receipt className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <span>
+                              <strong className="font-mono">₹{creditNoteTotal.toFixed(2)}</strong>{" "}
+                              from {selectedCreditNotes.length} Credit Note
+                              {selectedCreditNotes.length === 1 ? "" : "s"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsCreditNoteModalOpen(true)}
+                            className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer"
+                          >
+                            Change
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    /* SPLIT MODE - Clean Compact Channel Rows */
+                    <div className="space-y-2">
+                      {/* UPI */}
+                      <div className="flex items-center gap-2 p-2 rounded-xl bg-surface-alt/40 border border-border">
+                        <div className="flex items-center gap-1.5 w-24 shrink-0 text-xs font-semibold text-text">
+                          <CreditCard className="size-3.5 text-primary" />
+                          <span>UPI</span>
+                        </div>
+                        <div className="relative flex-1">
+                          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-muted">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={splitAmounts.upi}
+                            onChange={(e) => updateSplitAmount("upi", e.target.value)}
+                            placeholder="0.00"
+                            className="w-full rounded-lg border border-border bg-surface pl-6 pr-2 py-1 text-xs font-mono font-bold text-text focus:border-primary focus:outline-none"
+                          />
+                        </div>
+                        {remainingToCover > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => fillSplitRemaining("upi")}
+                            className="text-[10px] font-semibold text-primary hover:underline px-1.5 py-0.5 rounded hover:bg-primary/10 cursor-pointer"
+                          >
+                            Fill
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Cash */}
+                      <div className="flex items-center gap-2 p-2 rounded-xl bg-surface-alt/40 border border-border">
+                        <div className="flex items-center gap-1.5 w-24 shrink-0 text-xs font-semibold text-text">
+                          <Banknote className="size-3.5 text-amber-600 dark:text-amber-400" />
+                          <span>Cash</span>
+                        </div>
+                        <div className="relative flex-1">
+                          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-muted">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={splitAmounts.cash}
+                            onChange={(e) => updateSplitAmount("cash", e.target.value)}
+                            placeholder="0.00"
+                            className="w-full rounded-lg border border-border bg-surface pl-6 pr-2 py-1 text-xs font-mono font-bold text-text focus:border-primary focus:outline-none"
+                          />
+                        </div>
+                        {remainingToCover > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => fillSplitRemaining("cash")}
+                            className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 hover:underline px-1.5 py-0.5 rounded hover:bg-amber-500/10 cursor-pointer"
+                          >
+                            Fill
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Cheque / Bank */}
+                      <div className="flex items-center gap-2 p-2 rounded-xl bg-surface-alt/40 border border-border">
+                        <div className="flex items-center gap-1.5 w-24 shrink-0 text-xs font-semibold text-text">
+                          <Building className="size-3.5 text-blue-600 dark:text-blue-400" />
+                          <span>Bank</span>
+                        </div>
+                        <div className="relative flex-1">
+                          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-text-muted">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={splitAmounts.bank}
+                            onChange={(e) => updateSplitAmount("bank", e.target.value)}
+                            placeholder="0.00"
+                            className="w-full rounded-lg border border-border bg-surface pl-6 pr-2 py-1 text-xs font-mono font-bold text-text focus:border-primary focus:outline-none"
+                          />
+                        </div>
+                        {remainingToCover > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => fillSplitRemaining("bank")}
+                            className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline px-1.5 py-0.5 rounded hover:bg-blue-500/10 cursor-pointer"
+                          >
+                            Fill
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Credit Notes Row */}
+                      <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
+                        <div className="flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-200">
+                          <Receipt className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span>Credit Notes</span>
+                          {selectedCreditNotes.length > 0 && (
+                            <span className="text-[10px] bg-emerald-500/20 px-1.5 py-0.2 rounded-full font-bold">
+                              {selectedCreditNotes.length}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                            ₹{creditNoteTotal.toFixed(2)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setIsCreditNoteModalOpen(true)}
+                            className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 hover:underline px-1.5 py-0.5 rounded hover:bg-emerald-500/20 cursor-pointer"
+                          >
+                            {selectedCreditNotes.length > 0 ? "Change" : "Select"}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Split Status Line */}
+                      <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs">
+                        <div className="text-text-muted text-[11px]">
+                          {remainingToCover > 0.005 ? (
+                            <span className="text-amber-600 dark:text-amber-400 font-medium">
+                              ₹{remainingToCover.toFixed(2)} remaining to cover
+                            </span>
+                          ) : (
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                              ✓ Balanced with total due
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-mono text-xs">
+                          <span className="text-text-muted">Total Split: </span>
+                          <strong className="text-text font-bold">₹{splitTotal.toFixed(2)}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. Reference Input */}
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-text-muted">
+                    Reference / Notes (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value)}
+                    placeholder="e.g., UTR / Cheque # / Notes"
+                    className="w-full rounded-xl border border-border bg-surface px-3 py-1.5 text-xs text-text placeholder:text-text-muted focus:border-primary focus:outline-none"
+                  />
+                </div>
               </div>
-            )}
+
+              {/* Right Column (5 cols): FIFO Allocation Preview */}
+              <div className="lg:col-span-5 rounded-2xl border border-border bg-surface-alt/30 p-4 space-y-3 flex flex-col h-full min-h-[360px]">
+                <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-text">
+                    <Layers className="size-3.5 text-primary" />
+                    <span>FIFO Bill Allocation</span>
+                  </div>
+                  {unpaidBills.length > 0 && (
+                    <span className="text-[10px] font-mono text-text-muted">
+                      Total Due:{" "}
+                      <strong className="text-rose-600 font-bold">₹{totalDue.toFixed(2)}</strong>
+                    </span>
+                  )}
+                </div>
+
+                {/* Bills List */}
+                <div className="flex-1 overflow-y-auto space-y-1.5 max-h-[300px] pr-1">
+                  {selectedSupplierId ? (
+                    unpaidBills.length > 0 ? (
+                      unpaidBills.map((bill) => {
+                        const alloc = allocations.list.find(
+                          (a) => a.billId === (bill._id || bill.id)
+                        );
+                        const isAllocated = Boolean(alloc);
+                        const isFullyPaid = isAllocated && alloc.amountAllocated >= bill.amountDue;
+
+                        return (
+                          <div
+                            key={bill._id || bill.id}
+                            className={cn(
+                              "flex items-center justify-between p-2 rounded-xl border text-xs transition-colors",
+                              isAllocated
+                                ? "bg-emerald-500/10 border-emerald-500/25 text-text"
+                                : "bg-surface border-border/60 text-text-muted"
+                            )}
+                          >
+                            <div>
+                              <div className="font-mono font-bold text-[11px] text-text">
+                                {bill.purchaseBillNo}
+                              </div>
+                              <div className="text-[10px] text-text-muted">
+                                Due: ₹{bill.amountDue.toFixed(2)}
+                              </div>
+                            </div>
+
+                            <div className="text-right">
+                              {isAllocated ? (
+                                <>
+                                  <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-xs">
+                                    -₹{alloc.amountAllocated.toFixed(2)}
+                                  </div>
+                                  <span
+                                    className={cn(
+                                      "text-[9px] font-bold px-1 py-0.2 rounded uppercase",
+                                      isFullyPaid
+                                        ? "text-emerald-700 bg-emerald-500/20"
+                                        : "text-amber-700 bg-amber-500/20"
+                                    )}
+                                  >
+                                    {isFullyPaid ? "Paid" : "Partial"}
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="text-[10px] text-text-muted font-mono">₹0.00</span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-xs text-text-muted text-center py-10 gap-1.5">
+                        <CheckCircle2 className="size-5 text-emerald-500/50" />
+                        <span>No unpaid bills for this supplier.</span>
+                      </div>
+                    )
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-xs text-text-muted text-center py-10 gap-1.5">
+                      <Search className="size-5 text-text-muted/40" />
+                      <span>Select a supplier to preview FIFO allocation.</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Allocation summary row */}
+                {allocations.list.length > 0 && (
+                  <div className="pt-2 border-t border-border/50 text-[11px] text-text-muted flex items-center justify-between">
+                    <span>
+                      Settling <strong>{allocations.list.length}</strong> of {unpaidBills.length}{" "}
+                      bill{unpaidBills.length === 1 ? "" : "s"}
+                    </span>
+                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      ₹{Math.min(totalDue, effectiveTotal).toFixed(2)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </form>
+        </UIModalBody>
+
+        {/* Footer: Clean, spacious */}
+        <UIModalFooter className="flex items-center justify-between border-t border-border/60 bg-surface-alt/20 px-5 py-3">
+          <div>
+            <div className="text-[10px] uppercase font-semibold text-text-muted">
+              Total Settlement
+            </div>
+            <div className="text-base font-mono font-bold text-emerald-600 dark:text-emerald-400">
+              ₹{effectiveTotal.toFixed(2)}
+            </div>
           </div>
 
-        </form>
-      </UIModalBody>
+          <div className="flex items-center gap-2">
+            <UIButton
+              variant="outline"
+              size="sm"
+              onClick={handleClose}
+              disabled={isSubmitting}
+              className="text-xs"
+            >
+              Cancel
+            </UIButton>
+            <UIButton
+              type="submit"
+              form="bulk-payment-form"
+              variant="primary"
+              size="sm"
+              className="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+              leftIcon={
+                isSubmitting ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="size-3.5" />
+                )
+              }
+              disabled={
+                isSubmitting ||
+                !selectedSupplierId ||
+                effectiveTotal <= 0 ||
+                unpaidBills.length === 0
+              }
+            >
+              {isSubmitting ? "Processing..." : `Confirm Payment (₹${effectiveTotal.toFixed(2)})`}
+            </UIButton>
+          </div>
+        </UIModalFooter>
+      </UIModal>
 
-      <UIModalFooter className="justify-end bg-surface-alt/40 border-t border-border gap-2">
-        <UIButton variant="outline" size="sm" onClick={onClose} className="font-bold text-xs" disabled={isSubmitting}>
-          Cancel
-        </UIButton>
-        
-        <UIButton
-          type="submit"
-          form="bulk-payment-form"
-          variant="primary"
-          size="sm"
-          className="font-bold text-xs bg-primary hover:bg-primary-hover border-primary/25 hover:border-primary/25 text-primary-contrast"
-          leftIcon={isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-          disabled={isSubmitting || !selectedSupplierId || Number(paymentAmount) <= 0 || unpaidBills.length === 0}
-        >
-          {isSubmitting ? "Processing Bulk Payment..." : "Confirm Bulk Payment"}
-        </UIButton>
-      </UIModalFooter>
-    </UIModal>
+    {isCreditNoteModalOpen && (
+      <SupplierCreditNotesModal
+        isOpen={isCreditNoteModalOpen}
+        onClose={() => setIsCreditNoteModalOpen(false)}
+        supplierId={selectedSupplierId}
+        supplierName={
+          suppliers.find((s) => (s._id || s.id) === selectedSupplierId)?.businessName ||
+          "Selected Supplier"
+        }
+        initialSelectedIds={selectedCreditNotes.map((n) => n._id || n.id)}
+        initialSelectedNotes={selectedCreditNotes}
+        onApply={handleApplyCreditNotes}
+      />
+    )}
+  </>
   );
 };

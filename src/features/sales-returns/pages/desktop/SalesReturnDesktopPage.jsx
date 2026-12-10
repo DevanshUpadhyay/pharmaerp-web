@@ -71,6 +71,25 @@ const formatTime = (val) => {
   });
 };
 
+const getDocCreationTime = (doc) => {
+  if (doc?.createdAt) {
+    const t = new Date(doc.createdAt).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  if (doc?._id) {
+    const idStr = String(doc._id);
+    if (idStr.length === 24) {
+      const t = parseInt(idStr.substring(0, 8), 16) * 1000;
+      if (!Number.isNaN(t) && t > 0) return t;
+    }
+  }
+  if (doc?.date) {
+    const t = new Date(doc.date).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  return 0;
+};
+
 const DATE_RANGE_OPTIONS = [
   { label: "All Time", value: "all" },
   { label: "Today", value: "today" },
@@ -142,6 +161,8 @@ export const SalesReturnDesktopPage = () => {
         search: debouncedSearch || undefined,
         returnType: refundType !== "all" ? refundType : undefined,
         billingMode: billingMode !== "all" ? billingMode : undefined,
+        sortBy: "createdAt",
+        sortOrder: "desc",
       };
 
       const now = new Date();
@@ -182,8 +203,10 @@ export const SalesReturnDesktopPage = () => {
       const params = buildQueryParams(1);
       const res = await salesReturnService.getAllSalesReturns(params);
       const data = res?.data?.data || res?.data;
+      const rawReturns = data?.returns || [];
+      const sorted = [...rawReturns].sort((a, b) => getDocCreationTime(b) - getDocCreationTime(a));
 
-      setReturns(data?.returns || []);
+      setReturns(sorted);
       setTotalCount(data?.meta?.total || 0);
       setPage(1);
 
@@ -219,7 +242,19 @@ export const SalesReturnDesktopPage = () => {
       const data = res?.data?.data || res?.data;
       const nextBatch = data?.returns || [];
 
-      setReturns((prev) => [...prev, ...nextBatch]);
+      setReturns((prev) => {
+        const combined = [...prev, ...nextBatch];
+        const seen = new Set();
+        const unique = [];
+        for (const item of combined) {
+          const id = String(item._id || item.id);
+          if (!seen.has(id)) {
+            seen.add(id);
+            unique.push(item);
+          }
+        }
+        return unique.sort((a, b) => getDocCreationTime(b) - getDocCreationTime(a));
+      });
       setPage(nextPage);
       setTotalCount(data?.meta?.total || totalCount);
     } catch (err) {

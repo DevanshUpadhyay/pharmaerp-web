@@ -154,6 +154,7 @@ export const ENDPOINTS = {
       STATS: "/sales/credit-notes/stats",
       BY_ID: (id) => `/sales/credit-notes/${id}`,
       BY_CUSTOMER: (customerId) => `/sales/credit-notes/customer/${customerId}`,
+      BY_SUPPLIER: (supplierId) => `/sales/credit-notes/supplier/${supplierId}`,
       CREATE: "/sales/credit-notes",
       CANCEL: (id) => `/sales/credit-notes/${id}/cancel`,
     },

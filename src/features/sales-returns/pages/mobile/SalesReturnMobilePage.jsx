@@ -42,6 +42,25 @@ const formatDate = (val) => {
   });
 };
 
+const getDocCreationTime = (doc) => {
+  if (doc?.createdAt) {
+    const t = new Date(doc.createdAt).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  if (doc?._id) {
+    const idStr = String(doc._id);
+    if (idStr.length === 24) {
+      const t = parseInt(idStr.substring(0, 8), 16) * 1000;
+      if (!Number.isNaN(t) && t > 0) return t;
+    }
+  }
+  if (doc?.date) {
+    const t = new Date(doc.date).getTime();
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  return 0;
+};
+
 export const SalesReturnMobilePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -87,9 +106,13 @@ export const SalesReturnMobilePage = () => {
         search: debouncedSearch || undefined,
         returnType: refundType !== "all" ? refundType : undefined,
         limit: 50,
+        sortBy: "createdAt",
+        sortOrder: "desc",
       });
       const data = res?.data?.data || res?.data;
-      setReturns(data?.returns || []);
+      const rawReturns = data?.returns || [];
+      const sorted = [...rawReturns].sort((a, b) => getDocCreationTime(b) - getDocCreationTime(a));
+      setReturns(sorted);
     } catch (err) {
       console.error("Mobile returns error:", err);
     } finally {

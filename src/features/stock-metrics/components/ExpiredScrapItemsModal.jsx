@@ -1004,9 +1004,14 @@ export const ExpiredScrapItemsModal = ({ isOpen, onClose }) => {
             ? (item.scrapStock > 0 || !item.shelfStock ? "SCRAP_FRESH" : "SELLABLE")
             : "SCRAP_EXPIRED",
         category: item.category,
-        rate: Number(item.pts || item.rate || 0),
+        rate: Number(item.rate || item.pts || 0),
+        schemeDiscountPct: Number(item.schemeDiscountPct ?? item.schemeDiscountPercent ?? 0),
+        discountPct: Number(item.discountPct ?? 0),
         mrp: item.mrp || 0,
-        gstPct: item.hsnTaxpercent || 12,
+        gstPct:
+          item.gstPct !== undefined && item.gstPct !== null
+            ? Number(item.gstPct)
+            : Number(item.hsnTaxpercent || 0),
         supplier: item.supplier || null,
         supplierId: item.supplierId || item.supplier?._id || null,
         supplierName: item.supplierName || item.supplier?.businessName || item.supplier?.name || "",
@@ -1076,9 +1081,14 @@ export const ExpiredScrapItemsModal = ({ isOpen, onClose }) => {
             ? (item.scrapStock > 0 || !item.shelfStock ? "SCRAP_FRESH" : "SELLABLE")
             : "SCRAP_EXPIRED",
         category: item.category,
-        rate: Number(item.pts || item.rate || 0),
+        rate: Number(item.rate || item.pts || 0),
+        schemeDiscountPct: Number(item.schemeDiscountPct ?? item.schemeDiscountPercent ?? 0),
+        discountPct: Number(item.discountPct ?? 0),
         mrp: item.mrp || 0,
-        gstPct: item.hsnTaxpercent || 12,
+        gstPct:
+          item.gstPct !== undefined && item.gstPct !== null
+            ? Number(item.gstPct)
+            : Number(item.hsnTaxpercent || 0),
         isIncoming: true,
         sourceBranchId: item.sourceBranchId || null,
         sourceBranchName: item.sourceBranchName || "",

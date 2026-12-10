@@ -17,6 +17,7 @@ import {
   Receipt,
   CreditCard,
   Sparkles,
+  ArrowDownLeft,
 } from "lucide-react";
 import {
   UIButton,
@@ -40,6 +41,7 @@ import { PurchaseBillPreviewModal } from "../../components/PurchaseBillPreviewMo
 import { MakePaymentModal } from "../../components/MakePaymentModal";
 import { BulkPaymentModal } from "../../components/BulkPaymentModal";
 import { ImportPurchaseBillModal } from "../../components/ImportPurchaseBillModal";
+import { IncomingPurchasesModal } from "../../components/IncomingPurchasesModal";
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 import purchaseBillService from "../../services/purchaseBillService";
@@ -98,7 +100,30 @@ export const PurchasesDesktopPage = () => {
   const [paymentBill, setPaymentBill] = useState(null);
   const [isBulkPaymentOpen, setIsBulkPaymentOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isIncomingModalOpen, setIsIncomingModalOpen] = useState(false);
+  const [incomingPendingCount, setIncomingPendingCount] = useState(0);
   const [toastMessage, setToastMessage] = useState(null);
+
+  const fetchIncomingPendingCount = useCallback(async () => {
+    try {
+      const res = await purchaseBillService.getIncomingConsignments({
+        status: "PENDING",
+        page: 1,
+        limit: 1,
+      });
+      const data = res.data?.data || {};
+      setIncomingPendingCount(data.pendingCount ?? data.total ?? 0);
+    } catch {
+      // silent count fetch
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchIncomingPendingCount();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchIncomingPendingCount]);
 
   // Initial Fetch & Filter Application
   const fetchInitialBills = useCallback(async () => {
@@ -247,6 +272,11 @@ export const PurchasesDesktopPage = () => {
         return <UIBadge variant="soft" color="info">{status}</UIBadge>;
     }
   };
+
+  const showToast = useCallback((msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4000);
+  }, []);
 
   return (
     <div className="w-full h-full max-h-full flex-1 flex flex-col min-h-0 bg-bg px-2 sm:px-3 pt-0 pb-1 gap-2.5 text-text font-sans transition-colors overflow-hidden">
@@ -456,6 +486,23 @@ export const PurchasesDesktopPage = () => {
               Import Bill (OCR)
             </UIButton>
           </PermissionGate>
+
+          {/* Incoming Purchases (Inter-Company) Dialog Trigger */}
+          <UIButton
+            type="button"
+            variant="outline"
+            size="md"
+            startIcon={<ArrowDownLeft className="size-3.5 text-primary" />}
+            onClick={() => setIsIncomingModalOpen(true)}
+            className="h-10 px-3 text-xs font-semibold border-primary/35 text-primary hover:bg-primary-soft relative"
+          >
+            <span>Incoming Purchases</span>
+            {incomingPendingCount > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-warning text-warning-contrast font-mono text-[10px] font-bold">
+                {incomingPendingCount}
+              </span>
+            )}
+          </UIButton>
 
           {/* Enter Purchase Bill Button */}
           <PermissionGate
@@ -674,6 +721,21 @@ export const PurchasesDesktopPage = () => {
       <ImportPurchaseBillModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
+      />
+
+      {/* Incoming Purchases (Inter-Company) Modal */}
+      <IncomingPurchasesModal
+        isOpen={isIncomingModalOpen}
+        onClose={() => {
+          setIsIncomingModalOpen(false);
+          fetchIncomingPendingCount();
+        }}
+        onNotify={showToast}
+        onAccepted={() => {
+          fetchInitialBills();
+          fetchIncomingPendingCount();
+        }}
+        onPendingCountChange={setIncomingPendingCount}
       />
     </div>
   );

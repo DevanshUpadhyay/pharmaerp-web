@@ -535,14 +535,6 @@ export const SIDEBAR_NAV_GROUPS = [
         level: "store",
       },
       {
-        id: "store-day-closings",
-        label: "Day Closings",
-        path: ROUTES.DAY_CLOSINGS,
-        icon: FileCheck2,
-        permission: "day-closing:view",
-        level: "store",
-      },
-      {
         id: "store-cash-counter",
         label: "Cash Counter (Till)",
         path: ROUTES.BRANCH_CASH,

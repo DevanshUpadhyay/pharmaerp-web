@@ -164,7 +164,7 @@ const OutstandingImportPreviewModal = ({
       key: "totalOutstanding",
       label: "Total Outstanding",
       render: (_, row) => (
-        <span className="text-xs font-semibold text-rose-600">
+        <span className="text-xs font-semibold text-error">
           {formatCurrency(row.totalOutstanding)} DR
         </span>
       )

@@ -263,9 +263,9 @@ export const PurchaseReturnDetailsModal = ({
         <UIModalBody className="space-y-5 py-5 max-h-[75vh] overflow-y-auto">
           {/* Box Transport Banner (Inter-Company or Direct to Supplier) */}
           {shipping?.transitStatus === "IN_TRANSIT" && (
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-warning-soft border border-warning/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="size-9 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0">
                   <Truck className="size-5" />
                 </div>
                 <div>
@@ -327,8 +327,8 @@ export const PurchaseReturnDetailsModal = ({
           )}
 
           {shipping?.transitStatus === "RECEIVED" && (
-            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
-              <div className="size-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="p-3.5 rounded-2xl bg-primary-soft border border-primary/30 flex items-center gap-3">
+              <div className="size-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <CheckCircle2 className="size-5" />
               </div>
               <div>
@@ -350,9 +350,9 @@ export const PurchaseReturnDetailsModal = ({
 
           {/* Fresh Stock Ingested into Store Inventory Banner */}
           {isAlreadyIngested && (
-            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+            <div className="p-3.5 rounded-2xl bg-primary-soft border border-primary/30 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
               <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="size-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Sparkles className="size-5" />
                 </div>
                 <div>
@@ -479,7 +479,7 @@ export const PurchaseReturnDetailsModal = ({
                       {item.subSupplierName &&
                         item.subSupplierName.toLowerCase() !== String(branch?.companyId?.name || currentBranch?.companyId?.name || "").trim().toLowerCase() &&
                         item.subSupplierName.toLowerCase() !== String(supplier?.businessName || supplier?.name || "").trim().toLowerCase() && (
-                          <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 mt-1">
+                          <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-warning-soft text-warning mt-1">
                             Sub: {item.subSupplierName}
                           </span>
                       )}
@@ -561,8 +561,8 @@ export const PurchaseReturnDetailsModal = ({
                   size="sm"
                   onClick={() => setShowIngestConfirm(true)}
                   disabled={isIngesting}
-                  startIcon={<Sparkles className="size-4 text-emerald-600 dark:text-emerald-400" />}
-                  className="font-bold border-emerald-500/40 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 shadow-xs"
+                  startIcon={<Sparkles className="size-4 text-primary" />}
+                  className="font-bold border-primary/40 text-primary bg-primary-soft hover:bg-primary-soft shadow-xs"
                 >
                   Ingest Fresh Stock into Store
                 </UIButton>
@@ -588,7 +588,7 @@ export const PurchaseReturnDetailsModal = ({
                   size="sm"
                   onClick={handlePrintCreditNote}
                   startIcon={<Printer className="size-4" />}
-                  className="font-bold shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="font-bold shadow-xs bg-primary hover:bg-primary-hover text-primary-contrast"
                 >
                   Print Credit Note
                 </UIButton>
@@ -603,7 +603,7 @@ export const PurchaseReturnDetailsModal = ({
         <UIModal isOpen={showIngestConfirm} onClose={() => setShowIngestConfirm(false)} size="md">
           <UIModalHeader className="border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Sparkles className="size-4.5" />
               </div>
               <div>
@@ -627,7 +627,7 @@ export const PurchaseReturnDetailsModal = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-text-muted">Eligible Fresh Items:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-bold text-primary">
                   {freshItems.length} {freshItems.length === 1 ? "item" : "items"} ({totalFreshQty} units)
                 </span>
               </div>
@@ -681,7 +681,7 @@ export const PurchaseReturnDetailsModal = ({
                 onClick={handleIngestFreshStock}
                 disabled={isIngesting}
                 startIcon={isIngesting ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
-                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                className="font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs"
               >
                 {isIngesting ? "Ingesting..." : "Confirm & Ingest"}
               </UIButton>

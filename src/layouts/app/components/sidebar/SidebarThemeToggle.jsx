@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { UISwitch } from "@/components/ui";
 
 const SidebarThemeToggle = ({ className }) => {
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <div
@@ -14,13 +14,13 @@ const SidebarThemeToggle = ({ className }) => {
       )}
     >
       <div className="flex items-center gap-2 text-xs font-medium text-text-muted">
-        {isDarkMode ? <Moon size={14} className="text-primary" /> : <Sun size={14} className="text-amber-500" />}
-        <span>{isDarkMode ? "Dark Theme" : "Light Theme"}</span>
+        {isDark ? <Moon size={14} className="text-primary" /> : <Sun size={14} className="text-primary" />}
+        <span>{isDark ? "Dark Theme" : "Light Theme"}</span>
       </div>
 
       <UISwitch
         id="sidebar-theme-toggle"
-        checked={isDarkMode}
+        checked={isDark}
         onChange={toggleTheme}
       />
     </div>

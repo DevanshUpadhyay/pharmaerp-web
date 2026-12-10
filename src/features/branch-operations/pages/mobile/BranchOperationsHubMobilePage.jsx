@@ -48,15 +48,17 @@ const ICON_MAP = {
   Undo2,
 };
 
+const THEME_STYLE = "bg-primary-soft text-primary border-primary/20";
+
 const COLOR_STYLES = {
-  emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-  blue: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-  indigo: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
-  purple: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-  amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-  rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
-  teal: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
-  cyan: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20",
+  emerald: THEME_STYLE,
+  blue: THEME_STYLE,
+  indigo: THEME_STYLE,
+  purple: THEME_STYLE,
+  amber: THEME_STYLE,
+  rose: THEME_STYLE,
+  teal: THEME_STYLE,
+  cyan: THEME_STYLE,
 };
 
 export const BranchOperationsHubMobilePage = ({
@@ -114,10 +116,10 @@ export const BranchOperationsHubMobilePage = ({
         <div className="p-3 rounded-lg bg-surface border border-border/80 shadow-2xs">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[11px] text-text-muted font-medium">Store Network</span>
-            <Store className="w-3.5 h-3.5 text-emerald-500" />
+            <Store className="w-3.5 h-3.5 text-primary" />
           </div>
           <p className="text-lg font-bold text-text">{branchCount}</p>
-          <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+          <p className="text-[10px] text-primary font-medium">
             Active Branches
           </p>
         </div>
@@ -125,10 +127,10 @@ export const BranchOperationsHubMobilePage = ({
         <div className="p-3 rounded-lg bg-surface border border-border/80 shadow-2xs">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[11px] text-text-muted font-medium">Operations</span>
-            <Layers className="w-3.5 h-3.5 text-blue-500" />
+            <Layers className="w-3.5 h-3.5 text-primary" />
           </div>
           <p className="text-lg font-bold text-text">{filteredModules.length}</p>
-          <p className="text-[10px] text-blue-600 dark:text-blue-400 font-medium">
+          <p className="text-[10px] text-primary font-medium">
             Available Modules
           </p>
         </div>

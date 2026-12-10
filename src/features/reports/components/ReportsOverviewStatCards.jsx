@@ -44,7 +44,7 @@ export const ReportsOverviewStatCards = ({ stats = REPORTS_OVERVIEW_STATS, class
                   {stat.value}
                 </div>
                 <div className="flex items-center gap-1 mt-1 text-[11.5px] truncate">
-                  <span className="inline-flex items-center font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="inline-flex items-center font-semibold text-success">
                     <ArrowUp className="size-3 stroke-[2.5] mr-0.5" />
                     {stat.trend}
                   </span>

@@ -27,15 +27,15 @@ import { useBranchCash } from "../hooks/useBranchCash";
 import useBranch from "@/features/branch/hooks/useBranch";
 
 const DENOMINATIONS_CONFIG = [
-  { note: 500, label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800", icon: "P" },
-  { note: 200, label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800", icon: "P" },
-  { note: 100, label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800", icon: "P" },
-  { note: 50,  label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", icon: "P" },
-  { note: 20,  label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800", icon: "P" },
-  { note: 10,  label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800", icon: "P" },
-  { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800", icon: "P" },
-  { note: 2,   label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
-  { note: 1,   label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
+  { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 200, label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 100, label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 50,  label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 20,  label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 10,  label: "₹ 10",  color: "bg-error-soft text-error border-error/25", icon: "P" },
+  { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 2,   label: "₹ 2",   color: "bg-surface-alt text-text border-border", icon: "i" },
+  { note: 1,   label: "₹ 1",   color: "bg-surface-alt text-text border-border", icon: "i" },
 ];
 
 const SOURCE_OPTIONS = [
@@ -203,7 +203,7 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
       {/* ── Modal Header: Red Icon + Title + Subtitle ── */}
       <UIModalHeader className="border-b border-border/80 px-6 py-4.5 bg-surface shrink-0">
         <div className="flex items-center gap-3.5">
-          <div className="size-11 rounded-2xl bg-[#ef4444] text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-11 rounded-2xl bg-error text-error-contrast flex items-center justify-center shadow-xs shrink-0">
             <ArrowUpFromLine className="size-5" />
           </div>
           <div>
@@ -232,7 +232,7 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Card 1: Branch */}
           <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="size-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-text-muted flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-xl bg-surface-alt text-text-muted flex items-center justify-center shrink-0">
               <Building2 className="size-5" />
             </div>
             <div>
@@ -244,7 +244,7 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
 
           {/* Card 2: Withdraw From */}
           <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="size-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-xl bg-info-soft text-info flex items-center justify-center shrink-0">
               <Wallet className="size-5" />
             </div>
             <div className="flex-1 min-w-0">
@@ -265,14 +265,14 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Available Balance Card */}
           <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="size-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="size-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Wallet className="size-5" />
             </div>
             <div>
               <div className="text-xs font-medium text-text-muted">
                 Available Balance ({source === "running" ? "Running" : "Frozen"})
               </div>
-              <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="text-2xl font-black font-mono text-primary">
                 {formatCurrency(availableSourceBalance)}
               </div>
             </div>
@@ -280,14 +280,14 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
 
           {/* Remaining After Withdrawal Card */}
           <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="size-11 rounded-2xl bg-sky-50 dark:bg-sky-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div className="size-11 rounded-2xl bg-info-soft text-info flex items-center justify-center shrink-0">
               <BarChart3 className="size-5" />
             </div>
             <div>
               <div className="text-xs font-medium text-text-muted">
                 Remaining After Withdrawal
               </div>
-              <div className="text-2xl font-black font-mono text-blue-600 dark:text-blue-400">
+              <div className="text-2xl font-black font-mono text-primary">
                 {formatCurrency(remainingBalance)}
               </div>
             </div>
@@ -300,7 +300,7 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
           <div className="lg:col-span-7 space-y-4">
             <div className="bg-surface rounded-2xl border border-border overflow-hidden shadow-xs">
               <div className="px-4 py-3 border-b border-border bg-surface-alt/50 flex items-center gap-2">
-                <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <Banknote className="size-4 text-primary" />
                 <span className="text-xs font-bold text-text">Cash Denominations</span>
               </div>
 
@@ -405,7 +405,7 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
                 </div>
                 <div className="flex items-center justify-between border-t border-border/50 pt-2">
                   <span className="text-text-muted">Balance After Withdrawal</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                  <span className="font-bold text-primary font-mono">
                     {formatCurrency(remainingBalance)}
                   </span>
                 </div>
@@ -434,12 +434,12 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
             </div>
 
             {/* Card 3: Amber Alert Box */}
-            <div className="bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 rounded-2xl p-3.5 flex items-center gap-3">
-              <div className="size-8 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="bg-warning-soft border border-warning/80 rounded-2xl p-3.5 flex items-center gap-3">
+              <div className="size-8 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0 shadow-2xs">
                 <AlertTriangle className="size-4" />
               </div>
-              <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
-                You can only <strong className="font-bold text-amber-950 dark:text-amber-100">withdraw up to the available</strong> denomination count for each currency.
+              <p className="text-xs text-warning leading-relaxed font-medium">
+                You can only <strong className="font-bold text-warning">withdraw up to the available</strong> denomination count for each currency.
               </p>
             </div>
           </div>
@@ -464,7 +464,7 @@ export const WithdrawModal = ({ isOpen, onClose }) => {
           disabled={isSubmitting || totalWithdrawAmount <= 0}
           isLoading={isSubmitting}
           startIcon={<ArrowUpFromLine className="size-4" />}
-          className="px-6 py-2 rounded-xl bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-bold shadow-xs cursor-pointer"
+          className="px-6 py-2 rounded-xl bg-error hover:bg-error-hover text-error-contrast text-xs font-bold shadow-xs cursor-pointer"
         >
           Withdraw Cash
         </UIButton>

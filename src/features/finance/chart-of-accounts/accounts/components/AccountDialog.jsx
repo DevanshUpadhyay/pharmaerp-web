@@ -332,11 +332,11 @@ export function AccountDialog({
     : "Inspect complete account configuration, group linkage, and standing.";
 
   const natureColorMap = {
-    ASSET: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    LIABILITY: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-    EQUITY: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-    INCOME: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
-    EXPENSE: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    ASSET: "bg-primary-soft text-primary border-primary/20",
+    LIABILITY: "bg-warning-soft text-warning border-warning/20",
+    EQUITY: "bg-primary-soft text-primary border-primary/20",
+    INCOME: "bg-primary-soft text-primary border-primary/20",
+    EXPENSE: "bg-error-soft text-error border-error/20",
   };
 
   return (
@@ -351,7 +351,7 @@ export function AccountDialog({
       {/* ── Modal Header ── */}
       <UIModalHeader className="px-6 py-4.5 border-b border-border bg-surface shrink-0 flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="size-10 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-700 text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary-hover text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
             <Layers className="size-5" />
           </div>
           <div>
@@ -360,12 +360,12 @@ export function AccountDialog({
                 {title}
               </UIModalTitle>
               {isCreate && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/25 flex items-center gap-1">
                   <Sparkles className="size-3" /> CHART OF ACCOUNTS
                 </span>
               )}
               {isEdit && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning-soft text-warning border border-warning/25">
                   EDITING
                 </span>
               )}
@@ -374,7 +374,7 @@ export function AccountDialog({
                   className={cn(
                     "text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1",
                     accountData.status === "active"
-                      ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                      ? "bg-success-soft text-success border-success/25"
                       : "bg-surface-alt text-text-muted border-border"
                   )}
                 >
@@ -397,7 +397,7 @@ export function AccountDialog({
       </UIModalHeader>
 
       {/* ── Modal Body ── */}
-      <UIModalBody className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#f8fafc] dark:bg-bg">
+      <UIModalBody className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-bg">
         {serverError && (
           <UIAlert variant="error" onDismiss={() => setServerError(null)}>
             {serverError}
@@ -408,7 +408,7 @@ export function AccountDialog({
         <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">
+              <div className="size-11 rounded-xl bg-primary-soft border border-primary/25 text-primary flex items-center justify-center font-bold text-sm shrink-0">
                 <Folder className="size-5" />
               </div>
               <div className="min-w-0">
@@ -475,7 +475,7 @@ export function AccountDialog({
                     title="Copy code"
                   >
                     {copiedKey === "accCode" ? (
-                      <Check className="size-3 text-emerald-600" />
+                      <Check className="size-3 text-primary" />
                     ) : (
                       <Copy className="size-3" />
                     )}
@@ -498,7 +498,7 @@ export function AccountDialog({
                 <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                   Account Nature
                 </span>
-                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-1 block">
+                <span className="text-sm font-bold text-primary mt-1 block">
                   {derivedNature || "ASSET"}
                 </span>
               </div>
@@ -507,7 +507,7 @@ export function AccountDialog({
                 <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                   Status
                 </span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1 block capitalize">
+                <span className="text-sm font-bold text-success mt-1 block capitalize">
                   {accountData.status || "active"}
                 </span>
               </div>
@@ -534,7 +534,7 @@ export function AccountDialog({
             {/* Classification & Group Card */}
             <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2">
-                <FolderTree className="size-4 text-indigo-500" />
+                <FolderTree className="size-4 text-primary" />
                 <span className="text-xs uppercase font-bold text-text-muted tracking-wider">
                   Classification & Group Linkage
                 </span>
@@ -543,7 +543,7 @@ export function AccountDialog({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="text-xs font-bold text-text block mb-1">
-                    Account Group <span className="text-rose-500">*</span>
+                    Account Group <span className="text-error">*</span>
                   </label>
                   <UISelect
                     value={formData.accountGroupId}
@@ -559,7 +559,7 @@ export function AccountDialog({
 
                 <div>
                   <label className="text-xs font-bold text-text block mb-1">
-                    Category Mapping <span className="text-rose-500">*</span>
+                    Category Mapping <span className="text-error">*</span>
                   </label>
                   <UISelect
                     value={formData.accountCategory}
@@ -578,7 +578,7 @@ export function AccountDialog({
             {/* Account Details & Balances Card */}
             <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2">
-                <FileText className="size-4 text-indigo-500" />
+                <FileText className="size-4 text-primary" />
                 <span className="text-xs uppercase font-bold text-text-muted tracking-wider">
                   Account Identity & Initial Balance
                 </span>
@@ -587,7 +587,7 @@ export function AccountDialog({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div className="sm:col-span-2">
                   <label className="text-xs font-bold text-text block mb-1">
-                    Account Name <span className="text-rose-500">*</span>
+                    Account Name <span className="text-error">*</span>
                   </label>
                   <UIInput
                     placeholder="e.g. HDFC Current Account, Cash in Register, Rent Expense"
@@ -601,7 +601,7 @@ export function AccountDialog({
 
                 <div>
                   <label className="text-xs font-bold text-text block mb-1">
-                    Account Code <span className="text-rose-500">*</span>
+                    Account Code <span className="text-error">*</span>
                   </label>
                   <UIInput
                     placeholder="e.g. 1010, BANK01"

@@ -102,7 +102,7 @@ const CompanyDetailsMobileSkeleton = () => (
           <div className="size-6 rounded bg-surface-alt/80 shrink-0" />
           <div className="h-3.5 w-36 bg-surface-alt rounded" />
         </div>
-        <div className="h-4 w-12 bg-emerald-500/10 rounded-full" />
+        <div className="h-4 w-12 bg-primary-soft rounded-full" />
       </div>
       <div className="grid grid-cols-2 gap-2">
         {[1, 2, 3, 4].map((i) => (

@@ -106,12 +106,12 @@ export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoadi
                       </td>
                       <td className="py-2 px-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
                         {isPositive ? (
-                          <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-0.5 text-success">
                             <ArrowUpRight className="size-3" />
                             {growth}%
                           </span>
                         ) : isNegative ? (
-                          <span className="inline-flex items-center gap-0.5 text-rose-600 dark:text-rose-400">
+                          <span className="inline-flex items-center gap-0.5 text-error">
                             <ArrowDownRight className="size-3" />
                             {Math.abs(growth)}%
                           </span>

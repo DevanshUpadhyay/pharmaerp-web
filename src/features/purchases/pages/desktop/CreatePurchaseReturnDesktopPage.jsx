@@ -754,7 +754,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
         }
         badge={
           isCreditNoteMode ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-soft text-warning border border-warning/20">
               <span role="img" aria-label="Incoming Box">📦</span>
               Inter-Branch Incoming Stock
             </span>
@@ -820,7 +820,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {isCreditNoteMode ? (
               <div className="flex items-center gap-3 min-w-0">
-                <div className="size-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-400 text-lg">
+                <div className="size-10 rounded-xl bg-warning-soft border border-warning/20 flex items-center justify-center shrink-0 text-warning text-lg">
                   📦
                 </div>
                 <div className="min-w-0">
@@ -946,12 +946,12 @@ export const CreatePurchaseReturnDesktopPage = () => {
                         <span className="text-primary font-medium">Inflow Bill: #{b.purchaseBillNo}</span>
                       )}
                       {(b.supplierName || b.supplier?.businessName) && (
-                        <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span className="text-primary font-medium">
                           Supplier: {b.supplierName || b.supplier?.businessName}
                         </span>
                       )}
                       {isValidSubSupplier(b.subSupplierName, b.supplierName || b.supplier?.businessName) && (
-                        <span className="text-amber-600 dark:text-amber-400 font-medium">
+                        <span className="text-warning font-medium">
                           Sub: {b.subSupplierName}
                         </span>
                       )}
@@ -1167,7 +1167,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
                           <td className="py-2.5 px-3">
                             {isCreditNoteMode ? (
                               <div>
-                                <span className="font-semibold text-xs text-amber-700 dark:text-amber-400 block leading-tight">
+                                <span className="font-semibold text-xs text-warning block leading-tight">
                                   {item.sourceBranchName || sourceBranchName || "Inter-Branch Source"}
                                 </span>
                                 {(item.sourceTransferOrderNo || sourceTransferOrderNo) && (
@@ -1350,8 +1350,8 @@ export const CreatePurchaseReturnDesktopPage = () => {
 
             {/* Compliance Micro-strip */}
             {isCreditNoteMode ? (
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-300">
-                <ShieldCheck className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-warning-soft border border-warning/20 text-xs text-warning">
+                <ShieldCheck className="size-4 text-warning shrink-0" />
                 <span>
                   <strong>Inter-Branch Inventory Settlement:</strong> Confirming will post an inter-branch Credit Note and deduct destination scrap stock atomically. External vendor ledger and GST Section 34 ITC are safely bypassed.
                 </span>

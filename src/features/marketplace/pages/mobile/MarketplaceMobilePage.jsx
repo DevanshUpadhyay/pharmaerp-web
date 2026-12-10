@@ -17,9 +17,14 @@ const moduleIcons = {
   products: <FiBox className="text-[20px]" />,
 };
 
+const THEME_MARKETPLACE_COLOR = {
+  bg: "var(--app-color-primary-soft)",
+  text: "var(--app-color-primary)",
+};
+
 const overviewColors = {
-  stores: { bg: "#f0fdf4", text: "#16a34a" },
-  products: { bg: "#eff6ff", text: "#2563eb" },
+  stores: THEME_MARKETPLACE_COLOR,
+  products: THEME_MARKETPLACE_COLOR,
 };
 
 const MarketplaceMobilePage = ({
@@ -61,7 +66,7 @@ const MarketplaceMobilePage = ({
         <AppBox sx={listingListWrapperSx}>
           <AppStack direction="column" gap={1.2}>
             {modules.map((item) => {
-              const colors = overviewColors[item.id] || { bg: "#f8fafc", text: "#64748b" };
+              const colors = overviewColors[item.id] || THEME_MARKETPLACE_COLOR;
               return (
                 <AppCard
                   key={item.id}

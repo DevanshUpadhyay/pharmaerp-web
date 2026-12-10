@@ -334,7 +334,7 @@ export const StoreDashboardPage = () => {
         hotkey: "Alt + N",
         path: ROUTES.SALES,
         isPrimary: true,
-        accent: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+        accent: "bg-primary-soft text-primary border-primary/25",
       },
       {
         id: "sale-invoices",
@@ -343,7 +343,7 @@ export const StoreDashboardPage = () => {
         icon: Receipt,
         hotkey: "Alt + M",
         path: ROUTES.BILLING,
-        accent: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25",
+        accent: "bg-surface-alt text-primary border-border",
       },
       {
         id: "sales-returns",
@@ -352,7 +352,7 @@ export const StoreDashboardPage = () => {
         icon: RotateCcw,
         hotkey: "Alt + R",
         path: ROUTES.SALES_RETURNS,
-        accent: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25",
+        accent: "bg-surface-alt text-primary border-border",
       },
       {
         id: "purchases",
@@ -361,7 +361,7 @@ export const StoreDashboardPage = () => {
         icon: Truck,
         hotkey: "Alt + P",
         path: ROUTES.PURCHASES,
-        accent: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25",
+        accent: "bg-surface-alt text-primary border-border",
       },
     ],
     [],
@@ -391,7 +391,7 @@ export const StoreDashboardPage = () => {
         {/* 2. Live Shift & Counter Command Bar */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-xl bg-surface border border-border/90 shadow-2xs">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400">
+            <div className="size-10 rounded-xl bg-primary-soft border border-primary/20 flex items-center justify-center shrink-0 text-primary">
               {isShiftOpen ? (
                 <Clock className="size-4.5" />
               ) : (
@@ -407,9 +407,9 @@ export const StoreDashboardPage = () => {
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isShiftOpen
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      ? "bg-success-soft text-success"
                       : isShiftClosing
-                        ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                        ? "bg-warning-soft text-warning"
                         : "bg-surface-alt text-text-muted"
                   }`}
                 >
@@ -435,11 +435,11 @@ export const StoreDashboardPage = () => {
             <button
               type="button"
               onClick={() => navigate(ROUTES.SALES)}
-              className="h-8.5 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+              className="h-8.5 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-contrast text-xs font-bold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
             >
               <ShoppingCart className="size-3.5" />
               <span>Open POS Counter</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono leading-none">
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-primary-contrast/20 text-[10px] font-mono leading-none">
                 Alt+N
               </kbd>
             </button>
@@ -449,10 +449,10 @@ export const StoreDashboardPage = () => {
               onClick={() =>
                 isShiftOpen ? setIsCloseShiftOpen(true) : setIsCreateShiftOpen(true)
               }
-              className="h-8.5 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="h-8.5 px-3 rounded-lg bg-surface-alt hover:bg-surface-hover border border-border text-text text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <span>{isShiftOpen ? "Close Shift" : "Start Shift"}</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.2 rounded bg-black/20 text-[10px] font-mono leading-none">
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-mono leading-none text-text-muted">
                 Alt+S
               </kbd>
             </button>
@@ -501,7 +501,7 @@ export const StoreDashboardPage = () => {
                 onClick={() => navigate(card.path)}
                 className={`group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface border text-left transition-all cursor-pointer shadow-2xs hover:shadow-sm active:scale-[0.99] ${
                   card.isPrimary
-                    ? "border-emerald-500/40 hover:border-emerald-500/80 bg-gradient-to-br from-emerald-500/[0.04] to-transparent"
+                    ? "border-primary/40 hover:border-primary/80 bg-gradient-to-br from-primary/[0.04] to-transparent"
                     : "border-border/90 hover:border-primary/50"
                 }`}
               >
@@ -517,7 +517,7 @@ export const StoreDashboardPage = () => {
                         {card.title}
                       </span>
                       {card.isPrimary && (
-                        <Zap className="size-3 text-emerald-500 shrink-0" />
+                        <Zap className="size-3 text-primary shrink-0" />
                       )}
                     </div>
                     <span className="text-[11px] text-text-muted block truncate">

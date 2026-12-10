@@ -60,7 +60,7 @@ export const Gstr3bDrillDownModal = ({ isOpen, onClose, data }) => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs px-2 py-0.5 rounded-md font-bold bg-primary text-white">
+                <span className="font-mono text-xs px-2 py-0.5 rounded-md font-bold bg-primary text-primary-contrast">
                   {code}
                 </span>
                 <h3 className="text-base font-bold text-text truncate max-w-[600px]">{description}</h3>
@@ -104,7 +104,7 @@ export const Gstr3bDrillDownModal = ({ isOpen, onClose, data }) => {
           </div>
           <div>
             <span className="text-[10px] text-text-muted uppercase font-bold tracking-wider block">Total Tax / ITC</span>
-            <span className="font-mono font-bold text-purple-600 dark:text-purple-400">
+            <span className="font-mono font-bold text-primary">
               {formatCurrency(totalTax !== undefined ? totalTax : (totalItc || 0))}
             </span>
           </div>

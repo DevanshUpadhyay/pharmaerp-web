@@ -124,7 +124,7 @@ const UpgradePlanDesktopPage = ({
               ].join(" ")}
             >
               {plan.type === "starter" && currentPlanType === "free" && (
-                <span className="absolute -top-3 right-4 bg-primary text-surface text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                <span className="absolute -top-3 right-4 bg-primary text-primary-contrast text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
                   Most Popular
                 </span>
               )}

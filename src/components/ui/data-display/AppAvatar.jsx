@@ -68,7 +68,7 @@ const AppAvatar = ({
     neutral: {
       main: isDark ? t.neutral[500] : t.neutral[600],
       soft: isDark ? t.surfaceHover : t.neutral[100],
-      contrast: isDark ? t.neutral[900] : "#ffffff",
+      contrast: isDark ? t.neutral[900] : t.textInverse,
     },
   };
 

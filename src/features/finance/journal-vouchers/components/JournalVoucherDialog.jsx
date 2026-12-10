@@ -345,7 +345,7 @@ export function JournalVoucherDialog({
       {/* ── Modal Header ── */}
       <UIModalHeader className="px-6 py-4.5 border-b border-border bg-surface shrink-0 flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="size-10 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-700 text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary-hover text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
             <BookOpen className="size-5" />
           </div>
           <div>
@@ -354,12 +354,12 @@ export function JournalVoucherDialog({
                 {title}
               </UIModalTitle>
               {isCreate && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/25 flex items-center gap-1">
                   <Sparkles className="size-3" /> DOUBLE-ENTRY
                 </span>
               )}
               {isEdit && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning-soft text-warning border border-warning/25">
                   EDITING
                 </span>
               )}
@@ -368,7 +368,7 @@ export function JournalVoucherDialog({
                   className={cn(
                     "text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1",
                     voucherData.status === "POSTED"
-                      ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                      ? "bg-success-soft text-success border-success/25"
                       : "bg-surface-alt text-text-muted border-border"
                   )}
                 >
@@ -391,7 +391,7 @@ export function JournalVoucherDialog({
       </UIModalHeader>
 
       {/* ── Modal Body ── */}
-      <UIModalBody className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#f8fafc] dark:bg-bg">
+      <UIModalBody className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-bg">
         {serverError && (
           <UIAlert variant="error" onDismiss={() => setServerError(null)}>
             {serverError}
@@ -426,7 +426,7 @@ export function JournalVoucherDialog({
                       title="Copy voucher number"
                     >
                       {copiedKey === "voucherRef" ? (
-                        <Check className="size-3 text-emerald-600" />
+                        <Check className="size-3 text-primary" />
                       ) : (
                         <Copy className="size-3" />
                       )}
@@ -439,7 +439,7 @@ export function JournalVoucherDialog({
                 <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                   Voucher Type
                 </span>
-                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-1 block">
+                <span className="text-sm font-bold text-primary mt-1 block">
                   {voucherData.voucherType || "JOURNAL"}
                 </span>
               </div>
@@ -463,7 +463,7 @@ export function JournalVoucherDialog({
                 <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                   Total Value
                 </span>
-                <span className="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1 block">
+                <span className="text-sm font-black font-mono text-primary mt-1 block">
                   {formatCurrency(
                     (voucherData.lines || []).reduce((acc, l) => acc + (parseFloat(l.debit) || 0), 0)
                   )}
@@ -486,7 +486,7 @@ export function JournalVoucherDialog({
             <div className="bg-surface border border-border rounded-2xl p-4 shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Scale className="size-4 text-indigo-500" />
+                  <Scale className="size-4 text-primary" />
                   <h4 className="text-xs sm:text-sm font-bold text-text">
                     Ledger Allocation Entries
                   </h4>
@@ -519,10 +519,10 @@ export function JournalVoucherDialog({
                         <td className="px-4 py-2.5 text-text-muted italic">
                           {line.narration || "—"}
                         </td>
-                        <td className="px-4 py-2.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        <td className="px-4 py-2.5 text-right font-mono font-bold text-primary">
                           {line.debit > 0 ? formatCurrency(line.debit) : "—"}
                         </td>
-                        <td className="px-4 py-2.5 text-right font-mono font-bold text-sky-600 dark:text-sky-400">
+                        <td className="px-4 py-2.5 text-right font-mono font-bold text-primary">
                           {line.credit > 0 ? formatCurrency(line.credit) : "—"}
                         </td>
                       </tr>
@@ -533,7 +533,7 @@ export function JournalVoucherDialog({
                       <td colSpan={3} className="px-4 py-3 text-right uppercase tracking-wider text-text-muted text-[11px]">
                         Total Ledger Balance:
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-black text-emerald-600 dark:text-emerald-400">
+                      <td className="px-4 py-3 text-right font-mono font-black text-primary">
                         {formatCurrency(
                           (voucherData.lines || []).reduce(
                             (acc, l) => acc + (parseFloat(l.debit) || 0),
@@ -541,7 +541,7 @@ export function JournalVoucherDialog({
                           )
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-black text-sky-600 dark:text-sky-400">
+                      <td className="px-4 py-3 text-right font-mono font-black text-primary">
                         {formatCurrency(
                           (voucherData.lines || []).reduce(
                             (acc, l) => acc + (parseFloat(l.credit) || 0),
@@ -565,7 +565,7 @@ export function JournalVoucherDialog({
             {/* Header Metadata Card */}
             <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2">
-                <Receipt className="size-4 text-indigo-500" />
+                <Receipt className="size-4 text-primary" />
                 <span className="text-xs uppercase font-bold text-text-muted tracking-wider">
                   Voucher Specifications
                 </span>
@@ -574,7 +574,7 @@ export function JournalVoucherDialog({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label className="text-xs font-bold text-text block mb-1">
-                    Voucher Type <span className="text-rose-500">*</span>
+                    Voucher Type <span className="text-error">*</span>
                   </label>
                   <UISelect
                     value={formData.voucherType}
@@ -586,7 +586,7 @@ export function JournalVoucherDialog({
 
                 <div>
                   <label className="text-xs font-bold text-text block mb-1">
-                    Voucher Date <span className="text-rose-500">*</span>
+                    Voucher Date <span className="text-error">*</span>
                   </label>
                   <UIInput
                     type="date"
@@ -614,7 +614,7 @@ export function JournalVoucherDialog({
 
               <div>
                 <label className="text-xs font-bold text-text block mb-1">
-                  Main Narration / Description <span className="text-rose-500">*</span>
+                  Main Narration / Description <span className="text-error">*</span>
                 </label>
                 <UIInput
                   placeholder="State the business reason for this adjustment (e.g., Office expense adjustment, opening entry)..."
@@ -632,7 +632,7 @@ export function JournalVoucherDialog({
             <div className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Scale className="size-4 text-indigo-500" />
+                  <Scale className="size-4 text-primary" />
                   <span className="text-xs uppercase font-bold text-text-muted tracking-wider">
                     Double-Entry Ledger Lines
                   </span>
@@ -683,9 +683,9 @@ export function JournalVoucherDialog({
                           className={cn(
                             "transition-colors",
                             hasDebit
-                              ? "bg-emerald-500/[0.02]"
+                              ? "bg-primary-soft/25"
                               : hasCredit
-                              ? "bg-sky-500/[0.02]"
+                              ? "bg-info-soft/25"
                               : "hover:bg-surface-alt/20"
                           )}
                         >
@@ -715,7 +715,7 @@ export function JournalVoucherDialog({
                               prefix="₹"
                               inputClassName={cn(
                                 "font-mono text-right font-bold tabular-nums",
-                                hasDebit && "text-emerald-600 dark:text-emerald-400"
+                                hasDebit && "text-primary"
                               )}
                             />
                           </td>
@@ -730,7 +730,7 @@ export function JournalVoucherDialog({
                               prefix="₹"
                               inputClassName={cn(
                                 "font-mono text-right font-bold tabular-nums",
-                                hasCredit && "text-sky-600 dark:text-sky-400"
+                                hasCredit && "text-primary"
                               )}
                             />
                           </td>
@@ -756,7 +756,7 @@ export function JournalVoucherDialog({
                                 "size-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
                                 formData.lines.length <= 2
                                   ? "text-text-muted/40 cursor-not-allowed"
-                                  : "text-text-muted hover:text-rose-600 hover:bg-rose-500/10"
+                                  : "text-text-muted hover:text-error hover:bg-error-soft"
                               )}
                             >
                               <Trash2 className="size-3.5" />
@@ -772,7 +772,7 @@ export function JournalVoucherDialog({
               {/* ── Live Balance & Totals Summary Strip ── */}
               <div className="bg-surface-alt/60 border border-border rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-text-muted">
-                  <Scale className="size-4 shrink-0 text-indigo-500" />
+                  <Scale className="size-4 shrink-0 text-primary" />
                   <span>Double-entry rule: Total Debits must strictly equal Total Credits.</span>
                 </div>
 
@@ -781,7 +781,7 @@ export function JournalVoucherDialog({
                     <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                       Total Debit (Dr)
                     </span>
-                    <span className="text-sm sm:text-base font-black font-mono text-emerald-600 dark:text-emerald-400">
+                    <span className="text-sm sm:text-base font-black font-mono text-primary">
                       {formatCurrency(totals.debits)}
                     </span>
                   </div>
@@ -790,18 +790,18 @@ export function JournalVoucherDialog({
                     <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                       Total Credit (Cr)
                     </span>
-                    <span className="text-sm sm:text-base font-black font-mono text-sky-600 dark:text-sky-400">
+                    <span className="text-sm sm:text-base font-black font-mono text-primary">
                       {formatCurrency(totals.credits)}
                     </span>
                   </div>
 
                   <div>
                     {totals.isBalanced ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold shadow-2xs">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success-soft border border-success/25 text-success text-xs font-bold shadow-2xs">
                         <CheckCircle2 className="size-4 shrink-0" /> Balanced
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold shadow-2xs">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error-soft border border-error/25 text-error text-xs font-bold shadow-2xs">
                         <AlertCircle className="size-4 shrink-0" /> Diff: {formatCurrency(totals.diff)}
                       </div>
                     )}
@@ -819,11 +819,11 @@ export function JournalVoucherDialog({
           {!isView && (
             <div className="text-xs">
               {totals.isBalanced ? (
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+                <span className="text-success font-medium flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5" /> Ready to post voucher to ledger
                 </span>
               ) : (
-                <span className="text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5">
+                <span className="text-error font-medium flex items-center gap-1.5">
                   <AlertCircle className="size-3.5" /> Balance difference of {formatCurrency(totals.diff)}
                 </span>
               )}

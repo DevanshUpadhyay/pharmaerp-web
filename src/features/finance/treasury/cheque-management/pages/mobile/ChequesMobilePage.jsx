@@ -70,12 +70,12 @@ const ChequesMobilePage = ({
 
   const getStatusBadge = (status) => {
     const raw = String(status || "").toUpperCase();
-    let bg = "bg-[#fff9db] text-[#f08c00] border-[#ffe066]";
+    let bg = "bg-warning-soft text-warning border-warning/25";
 
-    if (raw === "CLEARED") bg = "bg-[#ebfbee] text-[#2b8a3e] border-[#c3fae8]";
-    else if (raw === "BOUNCED") bg = "bg-[#fff5f5] text-[#fa5252] border-[#ffc9c9]";
-    else if (raw === "CANCELLED") bg = "bg-[#f1f3f5] text-[#868e96] border-[#e9ecef]";
-    else if (raw === "DEPOSITED") bg = "bg-[#e8f0fe] text-[#1a73e8] border-[#adcdfc]";
+    if (raw === "CLEARED") bg = "bg-success-soft text-success border-success/25";
+    else if (raw === "BOUNCED") bg = "bg-error-soft text-error border-error/25";
+    else if (raw === "CANCELLED") bg = "bg-surface-alt text-text-muted border-border";
+    else if (raw === "DEPOSITED") bg = "bg-info-soft text-info border-info/25";
 
     return (
       <span className={`inline-flex items-center rounded px-1.5 py-0.2 text-[8.5px] font-bold uppercase border ${bg}`}>
@@ -86,7 +86,7 @@ const ChequesMobilePage = ({
 
   const getChequeTypeBadge = (type) => {
     const isReceived = type === "RECEIVED";
-    const bg = isReceived ? "bg-primary-soft text-primary border border-primary/20" : "bg-purple-soft text-purple border border-purple/20";
+    const bg = isReceived ? "bg-primary-soft text-primary border border-primary/20" : "bg-info-soft text-info border border-info/20";
     const label = isReceived ? "RCVD" : "ISSUED";
 
     return (
@@ -332,7 +332,7 @@ const ChequesMobilePage = ({
                               p: 0.5,
                               minWidth: 0,
                               "&:hover": {
-                                backgroundColor: "var(--app-color-surface-hover, #f1f5f9)",
+                                backgroundColor: "var(--app-color-surface-hover)",
                               },
                             },
                           }}

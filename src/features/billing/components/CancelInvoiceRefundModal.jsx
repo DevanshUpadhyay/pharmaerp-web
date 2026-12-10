@@ -18,15 +18,15 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import { cn } from "@/lib/utils";
 
 const DENOM_THEMES = {
-  500: { bg: "bg-purple-500/10 dark:bg-purple-950/20", border: "border-purple-500/30", text: "text-purple-700 dark:text-purple-300" },
-  200: { bg: "bg-indigo-500/10 dark:bg-indigo-950/20", border: "border-indigo-500/30", text: "text-indigo-700 dark:text-indigo-300" },
-  100: { bg: "bg-blue-500/10 dark:bg-blue-950/20", border: "border-blue-500/30", text: "text-blue-700 dark:text-blue-300" },
-  50: { bg: "bg-emerald-500/10 dark:bg-emerald-950/20", border: "border-emerald-500/30", text: "text-emerald-700 dark:text-emerald-300" },
-  20: { bg: "bg-amber-500/10 dark:bg-amber-950/20", border: "border-amber-500/30", text: "text-amber-700 dark:text-amber-300" },
-  10: { bg: "bg-orange-500/10 dark:bg-orange-950/20", border: "border-orange-500/30", text: "text-orange-700 dark:text-orange-300" },
-  5: { bg: "bg-rose-500/10 dark:bg-rose-950/20", border: "border-rose-500/30", text: "text-rose-700 dark:text-rose-300" },
-  2: { bg: "bg-slate-500/10 dark:bg-slate-900/30", border: "border-slate-500/30", text: "text-slate-700 dark:text-slate-300" },
-  1: { bg: "bg-slate-500/10 dark:bg-slate-900/30", border: "border-slate-500/30", text: "text-slate-700 dark:text-slate-300" },
+  500: { bg: "bg-primary-soft", border: "border-primary/30", text: "text-primary" },
+  200: { bg: "bg-primary-soft", border: "border-primary/30", text: "text-primary" },
+  100: { bg: "bg-primary-soft", border: "border-primary/30", text: "text-primary" },
+  50: { bg: "bg-primary-soft", border: "border-primary/30", text: "text-primary" },
+  20: { bg: "bg-warning-soft", border: "border-warning/30", text: "text-warning" },
+  10: { bg: "bg-warning-soft", border: "border-warning/30", text: "text-warning" },
+  5: { bg: "bg-error-soft", border: "border-error/30", text: "text-error" },
+  2: { bg: "bg-surface-alt", border: "border-border", text: "text-text" },
+  1: { bg: "bg-surface-alt", border: "border-border", text: "text-text" },
 };
 
 const formatCurrency = (val) => {
@@ -172,7 +172,7 @@ export const CancelInvoiceRefundModal = ({
         <div className="p-5 space-y-4 font-sans">
           {/* Header Warning Strip */}
           <div className="flex items-start gap-3 p-3 rounded-xl border border-error/25 bg-error-soft/30">
-            <div className="size-9 rounded-lg bg-error text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="size-9 rounded-lg bg-error text-error-contrast flex items-center justify-center shrink-0 shadow-xs">
               <AlertTriangle className="size-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -214,11 +214,11 @@ export const CancelInvoiceRefundModal = ({
 
           {/* ── CASH REFUND DENOMINATIONS SECTION (If Cash Paid) ── */}
           {hasCashPortion ? (
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-3">
+            <div className="p-3.5 rounded-xl border border-warning/30 bg-warning-soft space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <Banknote className="size-4 text-amber-600 dark:text-amber-400" />
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                  <Banknote className="size-4 text-warning" />
+                  <span className="text-xs font-bold text-warning">
                     Cash Drawer Refund Notes
                   </span>
                 </div>
@@ -308,15 +308,15 @@ export const CancelInvoiceRefundModal = ({
                     {/* Customer Change Received (if any) */}
                     {activeCustomerChangeList.length > 0 && (
                       <div className="space-y-1 pt-1.5 border-t border-border/50">
-                        <div className="flex items-center justify-between text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <div className="flex items-center justify-between text-[10.5px] font-bold text-primary">
                           <span>Change Received from Customer ({activeCustomerChangeList.reduce((s, n) => s + n.quantity, 0)} pcs):</span>
-                          <span className="font-mono text-emerald-600">+{formatCurrency(customerChangeTotal)}</span>
+                          <span className="font-mono text-primary">+{formatCurrency(customerChangeTotal)}</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {activeCustomerChangeList.map((n) => (
                             <span
                               key={`change-${n.denomination}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold shadow-2xs"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-primary/30 bg-primary-soft text-primary text-xs font-mono font-bold shadow-2xs"
                             >
                               <span>₹{n.denomination}</span>
                               <span className="opacity-60 text-[10.5px]">×</span>
@@ -331,7 +331,7 @@ export const CancelInvoiceRefundModal = ({
                     )}
                   </>
                 ) : (
-                  <div className="p-3 rounded-lg border border-dashed border-amber-500/40 bg-amber-500/5 text-center text-xs text-amber-700 dark:text-amber-300 flex items-center justify-center gap-2">
+                  <div className="p-3 rounded-lg border border-dashed border-warning/40 bg-warning-soft text-center text-xs text-warning flex items-center justify-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>Please open the Cash Drawer to count and select the physical refund notes (Target: ₹{cashAmount.toFixed(2)}).</span>
                   </div>
@@ -339,7 +339,7 @@ export const CancelInvoiceRefundModal = ({
               </div>
 
               {/* Denomination Action Buttons */}
-              <div className="flex items-center gap-2 pt-1 border-t border-amber-500/20">
+              <div className="flex items-center gap-2 pt-1 border-t border-warning/20">
                 {activeNotesList.length > 0 && (
                   <UIButton
                     type="button"
@@ -363,7 +363,7 @@ export const CancelInvoiceRefundModal = ({
                   className={cn(
                     "h-8 text-xs font-bold flex-1 border",
                     activeNotesList.length === 0
-                      ? "border-amber-400/60 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20"
+                      ? "border-warning/60 text-warning bg-warning-soft hover:bg-warning-soft"
                       : "border-primary/30 text-primary hover:bg-primary/10"
                   )}
                 >

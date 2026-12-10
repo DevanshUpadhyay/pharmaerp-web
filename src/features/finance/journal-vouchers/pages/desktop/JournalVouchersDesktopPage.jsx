@@ -71,11 +71,11 @@ const statusOptions = [
 ];
 
 const TYPE_BADGE_MAP = {
-  JOURNAL: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
-  CONTRA: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
-  PAYMENT: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
-  RECEIPT: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-  OPENING_BALANCE: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
+  JOURNAL: "bg-primary-soft text-primary border-primary/20",
+  CONTRA: "bg-primary-soft text-primary border-primary/20",
+  PAYMENT: "bg-warning-soft text-warning border-warning/20",
+  RECEIPT: "bg-primary-soft text-primary border-primary/20",
+  OPENING_BALANCE: "bg-primary-soft text-primary border-primary/20",
 };
 
 export const JournalVouchersDesktopPage = ({
@@ -127,9 +127,9 @@ export const JournalVouchersDesktopPage = ({
         value: totalVouchers || list.length,
         subtitle: "Recorded Double-Entries",
         icon: BookOpen,
-        color: "text-indigo-600 dark:text-indigo-400",
-        bg: "bg-indigo-500/10",
-        border: "border-indigo-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "journals",
@@ -137,9 +137,9 @@ export const JournalVouchersDesktopPage = ({
         value: journalCount,
         subtitle: "General Ledger Adjustments",
         icon: Receipt,
-        color: "text-emerald-600 dark:text-emerald-400",
-        bg: "bg-emerald-500/10",
-        border: "border-emerald-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "payments-receipts",
@@ -147,9 +147,9 @@ export const JournalVouchersDesktopPage = ({
         value: paymentReceiptCount,
         subtitle: "Cash/Bank Settlements",
         icon: ArrowLeftRight,
-        color: "text-sky-600 dark:text-sky-400",
-        bg: "bg-sky-500/10",
-        border: "border-sky-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "contra",
@@ -157,9 +157,9 @@ export const JournalVouchersDesktopPage = ({
         value: contraCount,
         subtitle: "Internal Bank Transfers",
         icon: Scale,
-        color: "text-purple-600 dark:text-purple-400",
-        bg: "bg-purple-500/10",
-        border: "border-purple-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
     ];
   }, [journalVouchers, totalVouchers]);
@@ -414,7 +414,7 @@ export const JournalVouchersDesktopPage = ({
                               title="Copy voucher number"
                             >
                               {copiedKey === `ref-${voucherId}` ? (
-                                <Check className="size-3 text-emerald-600" />
+                                <Check className="size-3 text-primary" />
                               ) : (
                                 <Copy className="size-3" />
                               )}
@@ -454,7 +454,7 @@ export const JournalVouchersDesktopPage = ({
                       </UITableCell>
 
                       {/* Total Amount */}
-                      <UITableCell align="right" className="font-mono tabular-nums text-xs py-2 font-black text-emerald-600 dark:text-emerald-400">
+                      <UITableCell align="right" className="font-mono tabular-nums text-xs py-2 font-black text-primary">
                         ₹{formatCurrency(amt)}
                       </UITableCell>
 
@@ -471,7 +471,7 @@ export const JournalVouchersDesktopPage = ({
                           className={cn(
                             "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border",
                             v.status === "POSTED"
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                              ? "bg-success-soft text-success border-success/20"
                               : "bg-surface-alt text-text-muted border-border"
                           )}
                         >

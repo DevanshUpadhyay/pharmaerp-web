@@ -196,13 +196,13 @@ const LedgerAccountEntriesMobileView = () => {
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/60 text-xs">
           <div>
             <span className="text-[10px] text-text-muted block">Period Debit</span>
-            <span className="font-mono font-bold text-sky-600 dark:text-sky-400">
+            <span className="font-mono font-bold text-primary">
               {formatCurrency(ledgerSummary.totalDebit ?? 0)}
             </span>
           </div>
           <div className="text-right">
             <span className="text-[10px] text-text-muted block">Period Credit</span>
-            <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+            <span className="font-mono font-bold text-warning">
               {formatCurrency(ledgerSummary.totalCredit ?? 0)}
             </span>
           </div>
@@ -281,10 +281,10 @@ const LedgerAccountEntriesMobileView = () => {
               </p>
 
               <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs font-mono">
-                <span className={entry.debit > 0 ? "text-sky-600 font-semibold" : "text-text-muted"}>
+                <span className={entry.debit > 0 ? "text-primary font-semibold" : "text-text-muted"}>
                   Dr {formatCurrency(entry.debit ?? 0)}
                 </span>
-                <span className={entry.credit > 0 ? "text-amber-600 font-semibold" : "text-text-muted"}>
+                <span className={entry.credit > 0 ? "text-warning font-semibold" : "text-text-muted"}>
                   Cr {formatCurrency(entry.credit ?? 0)}
                 </span>
                 <span className="font-bold text-text">

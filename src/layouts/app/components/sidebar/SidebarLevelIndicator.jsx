@@ -482,11 +482,9 @@ export const SidebarLevelIndicator = ({
           title={`${titleText} (${subText}) — Click to expand`}
           className={cn(
             "flex size-8.5 items-center justify-center rounded-lg border transition-colors cursor-pointer",
-            isStoreLevel
-              ? "bg-emerald-500/12 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-              : isWorkspaceScope
-                ? "bg-amber-500/12 border-amber-500/35 text-amber-600 dark:text-amber-400"
-                : "bg-primary/10 border-primary/25 text-primary",
+            isStoreLevel || isWorkspaceScope
+              ? "bg-primary/12 border-primary/30 text-primary"
+              : "bg-primary/10 border-primary/25 text-primary",
           )}
         >
           {isStoreLevel ? (
@@ -504,7 +502,7 @@ export const SidebarLevelIndicator = ({
   return (
     <div
       ref={containerRef}
-      className="relative flex flex-col border-b border-border bg-surface/70 px-2.5 py-2.5 shrink-0"
+      className="relative z-40 flex flex-col border-b border-border bg-surface/70 px-2.5 py-2.5 shrink-0"
     >
       {/* Top Active Context Strip */}
       <div className="flex items-center justify-between gap-2">
@@ -516,11 +514,9 @@ export const SidebarLevelIndicator = ({
           <div
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
-              isStoreLevel
-                ? "bg-emerald-500/12 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                : isWorkspaceScope
-                  ? "bg-amber-500/12 border-amber-500/35 text-amber-600 dark:text-amber-400"
-                  : "bg-primary/10 border-primary/25 text-primary",
+              isStoreLevel || isWorkspaceScope
+                ? "bg-primary/12 border-primary/30 text-primary"
+                : "bg-primary/10 border-primary/25 text-primary",
             )}
           >
             {isStoreLevel ? (
@@ -540,7 +536,7 @@ export const SidebarLevelIndicator = ({
               className={cn(
                 "text-[10px] font-semibold truncate mt-0.5",
                 isWorkspaceScope
-                  ? "text-amber-600 dark:text-amber-400"
+                  ? "text-primary"
                   : "text-text-muted",
               )}
             >
@@ -573,12 +569,13 @@ export const SidebarLevelIndicator = ({
         )}
       </div>
 
-      {/* Symmetric Split Segmented Bar: [ Business | ▾ ] + [ Store | ▾ ] */}
-      <div
-        role="tablist"
-        aria-label="Workspace Level Switcher"
-        className="mt-2.5 relative grid grid-cols-[1.12fr_1fr] gap-1 rounded-xl bg-surface-alt p-1 border border-border/80 shadow-2xs isolate overflow-hidden select-none"
-      >
+      {/* Symmetric Split Segmented Bar + Floating Overlay Dropdown */}
+      <div className="relative mt-2.5">
+        <div
+          role="tablist"
+          aria-label="Workspace Level Switcher"
+          className="relative grid grid-cols-[1.12fr_1fr] gap-1 rounded-xl bg-surface-alt p-1 border border-border/80 shadow-2xs isolate overflow-hidden select-none"
+        >
         {/* Tab 1: Split Business Button ([ Building2 Business | ▾ ]) */}
         <div
           className={cn(
@@ -620,7 +617,7 @@ export const SidebarLevelIndicator = ({
             aria-hidden="true"
             className={cn(
               "relative z-10 w-px h-4 shrink-0 transition-colors",
-              activeTabVisual === "business" ? "bg-white/25" : "bg-border",
+              activeTabVisual === "business" ? "bg-primary-contrast/25" : "bg-border",
             )}
           />
 
@@ -636,7 +633,7 @@ export const SidebarLevelIndicator = ({
             className={cn(
               "relative z-10 flex items-center justify-center w-6 h-full py-1.5 shrink-0 transition-colors",
               activeTabVisual === "business"
-                ? "hover:bg-black/10"
+                ? "hover:bg-primary-contrast/10"
                 : "hover:bg-surface/60",
               canAscendToBusiness || canEnterStore
                 ? "cursor-pointer"
@@ -660,15 +657,15 @@ export const SidebarLevelIndicator = ({
             isStoreDisabled
               ? "opacity-40 cursor-not-allowed text-text-muted"
               : activeTabVisual === "store"
-                ? "text-white"
-                : "text-text-muted hover:text-emerald-600 dark:hover:text-emerald-400",
+                ? "text-primary-contrast"
+                : "text-text-muted hover:text-primary",
           )}
         >
           {activeTabVisual === "store" && !isStoreDisabled && (
             <motion.div
               layoutId={pillLayoutId}
               transition={prefersReducedMotion ? { duration: 0.12 } : SPRING_TAB}
-              className="absolute inset-0 bg-emerald-600 rounded-lg shadow-xs pointer-events-none z-0"
+              className="absolute inset-0 bg-primary rounded-lg shadow-xs pointer-events-none z-0"
             />
           )}
 
@@ -695,7 +692,7 @@ export const SidebarLevelIndicator = ({
             className={cn(
               "relative z-10 w-px h-4 shrink-0 transition-colors",
               activeTabVisual === "store" && !isStoreDisabled
-                ? "bg-white/25"
+                ? "bg-primary-contrast/25"
                 : "bg-border",
             )}
           />
@@ -714,7 +711,7 @@ export const SidebarLevelIndicator = ({
               isStoreDisabled
                 ? "cursor-not-allowed"
                 : activeTabVisual === "store"
-                  ? "hover:bg-black/10 cursor-pointer"
+                  ? "hover:bg-primary-contrast/10 cursor-pointer"
                   : "hover:bg-surface/60 cursor-pointer",
             )}
           >
@@ -748,7 +745,7 @@ export const SidebarLevelIndicator = ({
                 : { opacity: 0, transform: "translateY(-6px) scale(0.98)" }
             }
             transition={PANEL_EASE}
-            className="mt-2 rounded-xl border border-border bg-surface p-2 shadow-lg overflow-hidden max-h-[calc(100dvh-150px)] overflow-y-auto"
+            className="absolute left-0 right-0 top-full z-50 mt-2 rounded-xl border border-border bg-surface p-2 shadow-[var(--app-shadow-xl)] ring-1 ring-border/60 overflow-hidden max-h-[calc(100dvh-136px)] overflow-y-auto"
           >
             <AnimatePresence mode="wait" initial={false}>
               {/* COMPANY DROPDOWN: Distinct Workspace top card + Companies list ONLY */}
@@ -780,8 +777,8 @@ export const SidebarLevelIndicator = ({
                     className={cn(
                       "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer border",
                       isWorkspaceScope
-                        ? "bg-gradient-to-r from-amber-500/18 via-amber-500/10 to-amber-500/5 border-amber-500/45 shadow-2xs"
-                        : "bg-amber-500/[0.07] hover:bg-amber-500/14 border-amber-500/25",
+                        ? "bg-gradient-to-r from-primary/18 via-primary/10 to-primary/5 border-primary/45 shadow-2xs"
+                        : "bg-primary/[0.06] hover:bg-primary/12 border-primary/25",
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -789,8 +786,8 @@ export const SidebarLevelIndicator = ({
                         className={cn(
                           "flex size-7 shrink-0 items-center justify-center rounded-lg border",
                           isWorkspaceScope
-                            ? "bg-amber-500 text-white border-amber-600 shadow-2xs"
-                            : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
+                            ? "bg-primary text-primary-contrast border-primary shadow-2xs"
+                            : "bg-primary/12 text-primary border-primary/25",
                         )}
                       >
                         <Layers className="size-3.5" />
@@ -800,7 +797,7 @@ export const SidebarLevelIndicator = ({
                           <span className="text-xs font-bold text-text truncate">
                             {currentWorkspace?.name || "Workspace"}
                           </span>
-                          <span className="shrink-0 rounded px-1 py-0.2 bg-amber-500/15 border border-amber-500/30 text-[9px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                          <span className="shrink-0 rounded px-1 py-0.2 bg-primary/12 border border-primary/25 text-[9px] font-bold uppercase tracking-wider text-primary">
                             Workspace
                           </span>
                         </div>
@@ -810,7 +807,7 @@ export const SidebarLevelIndicator = ({
                       </div>
                     </div>
                     {isWorkspaceScope && (
-                      <Check className="size-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <Check className="size-3.5 text-primary shrink-0" />
                     )}
                   </button>
 
@@ -915,12 +912,12 @@ export const SidebarLevelIndicator = ({
                             className={cn(
                               "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors cursor-pointer",
                               isSelected
-                                ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold"
+                                ? "bg-primary/12 text-primary font-semibold"
                                 : "hover:bg-surface-hover text-text",
                             )}
                           >
                             <div className="min-w-0 flex items-center gap-2">
-                              <Store className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <Store className="size-3.5 text-primary shrink-0" />
                               <div className="min-w-0">
                                 <div className="truncate leading-tight">
                                   {b.name}
@@ -946,6 +943,7 @@ export const SidebarLevelIndicator = ({
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 };

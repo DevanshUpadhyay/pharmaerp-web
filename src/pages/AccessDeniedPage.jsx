@@ -94,7 +94,7 @@ const AccessDeniedPage = ({
           <motion.div
             animate={{ scale: [1, 1.2, 1] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-error text-white shadow-md border-2 border-bg"
+            className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-error text-error-contrast shadow-md border-2 border-bg"
           >
             <Lock className="size-3.5" />
           </motion.div>
@@ -151,7 +151,7 @@ const AccessDeniedPage = ({
 
             {Array.isArray(allowedWorkLevels) && (
               <div className="flex items-center gap-2 rounded-xl bg-bg/80 p-2.5 border border-border/40 sm:col-span-2">
-                <Layers className="size-4 text-emerald-600 shrink-0" />
+                <Layers className="size-4 text-primary shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-text-muted text-[11px]">Allowed Levels</p>
                   <p className="font-semibold text-text capitalize truncate">

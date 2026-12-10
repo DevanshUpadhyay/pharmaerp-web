@@ -45,13 +45,13 @@ const colorThemes = {
     title: "text-info",
   },
   purple: {
-    accent: "border-l-purple-500",
-    soft: "bg-purple-500/10 border-purple-500/20 text-text",
-    iconBg: "bg-purple-500/15 text-purple-600 dark:text-purple-400",
-    title: "text-purple-600 dark:text-purple-400",
+    accent: "border-l-primary",
+    soft: "bg-primary-soft/40 border-primary/20 text-text",
+    iconBg: "bg-primary-soft text-primary",
+    title: "text-primary",
   },
   neutral: {
-    accent: "border-l-neutral-400",
+    accent: "border-l-border-strong",
     soft: "bg-surface-alt/80 border-border text-text",
     iconBg: "bg-surface-alt text-text-muted",
     title: "text-text",

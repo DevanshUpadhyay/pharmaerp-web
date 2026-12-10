@@ -51,6 +51,13 @@ const AppStepper = ({
     return t.borderStrong;
   };
 
+  const getContrastColor = (status) => {
+    if (status === "completed") return t.successContrast;
+    if (status === "error") return t.errorContrast;
+    if (status === "active") return t.primaryContrast;
+    return t.textMuted;
+  };
+
   const renderIcon = (status, index) => {
     if (status === "completed") {
       return <CheckRoundedIcon sx={{ fontSize: activeSize.icon * 0.58 }} />;
@@ -116,7 +123,7 @@ const AppStepper = ({
                     color:
                       status === "pending"
                         ? "var(--color-text-muted)"
-                        : "#ffffff",
+                        : getContrastColor(status),
                     border: `1px solid ${color}`,
                     fontSize: activeSize.font,
                     fontWeight: 800,

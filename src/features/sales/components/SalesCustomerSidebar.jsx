@@ -178,7 +178,7 @@ export const SalesCustomerSidebar = ({ customer, onAddProduct, onSwitchCustomer 
               className={cn(
                 "px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 transition-all cursor-pointer border",
                 selectedMemberFilter === "all"
-                  ? "bg-primary text-white border-primary shadow-2xs"
+                  ? "bg-primary text-primary-contrast border-primary shadow-2xs"
                   : "bg-surface text-text-muted hover:text-text border-border hover:bg-surface-hover"
               )}
             >
@@ -198,7 +198,7 @@ export const SalesCustomerSidebar = ({ customer, onAddProduct, onSwitchCustomer 
                   className={cn(
                     "px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 transition-all cursor-pointer border flex items-center gap-1",
                     isSelected
-                      ? "bg-primary text-white border-primary shadow-2xs"
+                      ? "bg-primary text-primary-contrast border-primary shadow-2xs"
                       : "bg-surface text-text-muted hover:text-text border-border hover:bg-surface-hover"
                   )}
                   title={`${m.name} (${m.relation})`}
@@ -302,7 +302,7 @@ export const SalesCustomerSidebar = ({ customer, onAddProduct, onSwitchCustomer 
                           "px-1.5 py-0.5 rounded text-[9px] font-bold border truncate max-w-[150px]",
                           inv.isSelf
                             ? "bg-primary/10 text-primary border-primary/20"
-                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                            : "bg-warning-soft text-warning border-warning/20"
                         )}
                         title={inv.memberName ? `${inv.memberRelation}: ${inv.memberName}` : inv.memberRelation}
                       >
@@ -350,7 +350,7 @@ export const SalesCustomerSidebar = ({ customer, onAddProduct, onSwitchCustomer 
                         <button
                           type="button"
                           onClick={() => onAddProduct && onAddProduct(item.productId, item, inv)}
-                          className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg transition-all shrink-0 cursor-pointer bg-primary/10 text-primary hover:bg-primary hover:text-white"
+                          className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg transition-all shrink-0 cursor-pointer bg-primary/10 text-primary hover:bg-primary hover:text-primary-contrast"
                           title="Reorder this product into current cart"
                         >
                           <ArrowRight className="size-3.5" />

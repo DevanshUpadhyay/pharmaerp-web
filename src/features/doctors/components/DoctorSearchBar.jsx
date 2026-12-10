@@ -250,7 +250,7 @@ export const DoctorSearchBar = forwardRef(
             className={cn(
               "absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors",
               isSm ? "size-3.5" : "size-4",
-              selectedDoctor ? "text-sky-600 dark:text-sky-400" : "text-text-muted"
+              selectedDoctor ? "text-primary" : "text-text-muted"
             )}
           />
 
@@ -272,7 +272,7 @@ export const DoctorSearchBar = forwardRef(
               "w-full rounded-lg border border-border pl-8 pr-7 text-text bg-surface",
               "focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all placeholder:text-text-muted/60",
               isSm ? "h-[34px] text-[12px]" : "h-10 text-sm",
-              selectedDoctor && "font-semibold border-sky-500/50 bg-sky-500/5",
+              selectedDoctor && "font-semibold border-primary/50 bg-primary-soft",
               inputClassName
             )}
           />
@@ -304,7 +304,7 @@ export const DoctorSearchBar = forwardRef(
           >
             {/* Dropdown Top Bar */}
             <div className="flex items-center justify-between border-b border-border/60 bg-surface-alt/60 px-3.5 py-2 text-[11px] font-semibold text-text-muted shrink-0">
-              <span className="flex items-center gap-1 text-sky-700 dark:text-sky-400">
+              <span className="flex items-center gap-1 text-primary">
                 <Stethoscope className="size-3" /> Prescribing Doctors
               </span>
               <span className="text-[10px] text-text-muted/70">
@@ -360,8 +360,8 @@ export const DoctorSearchBar = forwardRef(
                           className={cn(
                             "size-8 rounded-lg flex items-center justify-center shrink-0 font-bold text-[11px] border mt-0.5",
                             isSelected || isHighlighted
-                              ? "bg-primary text-white border-primary"
-                              : "bg-sky-500/10 text-sky-600 border-sky-500/20"
+                              ? "bg-primary text-primary-contrast border-primary"
+                              : "bg-primary-soft text-primary border-primary/20"
                           )}
                         >
                           {doc.name?.replace(/^(Dr\.?|Doctor)\s+/i, "").charAt(0)?.toUpperCase() || "D"}
@@ -372,7 +372,7 @@ export const DoctorSearchBar = forwardRef(
                           </div>
                           <div className="text-[10px] text-text-muted flex flex-wrap items-center gap-1.5 mt-0.5">
                             {doc.specialty && (
-                              <span className="text-sky-700 dark:text-sky-400 font-medium truncate max-w-[120px]">
+                              <span className="text-primary font-medium truncate max-w-[120px]">
                                 {doc.specialty}
                               </span>
                             )}
@@ -432,7 +432,7 @@ export const DoctorSearchBar = forwardRef(
                   className={cn(
                     "w-full flex items-center justify-between gap-2 p-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
                     selectedIndex === results.length
-                      ? "bg-primary text-white font-bold shadow-xs"
+                      ? "bg-primary text-primary-contrast font-bold shadow-xs"
                       : "hover:bg-primary/10 text-primary font-semibold bg-primary/5 border border-primary/20"
                   )}
                 >
@@ -440,7 +440,7 @@ export const DoctorSearchBar = forwardRef(
                     <div
                       className={cn(
                         "size-6 rounded-md flex items-center justify-center shrink-0",
-                        selectedIndex === results.length ? "bg-white/20 text-white" : "bg-primary/20 text-primary"
+                        selectedIndex === results.length ? "bg-primary-contrast/20 text-primary-contrast" : "bg-primary/20 text-primary"
                       )}
                     >
                       <Plus className="size-3.5 stroke-[2.5]" />
@@ -452,7 +452,7 @@ export const DoctorSearchBar = forwardRef(
                   <span
                     className={cn(
                       "text-[10px] uppercase font-mono tracking-wider font-bold shrink-0 px-1.5 py-0.5 rounded",
-                      selectedIndex === results.length ? "bg-white/20 text-white" : "bg-primary/15 text-primary"
+                      selectedIndex === results.length ? "bg-primary-contrast/20 text-primary-contrast" : "bg-primary/15 text-primary"
                     )}
                   >
                     + Add New

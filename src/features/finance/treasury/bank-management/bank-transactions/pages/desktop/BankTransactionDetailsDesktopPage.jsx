@@ -83,11 +83,11 @@ const BankTransactionDetailsDesktopPage = ({
 
   const getStatusBadge = (status) => {
     const raw = String(status || "").toUpperCase();
-    let bg = "bg-[#f8f9fa] text-[#495057] border-[#dee2e6]";
+    let bg = "bg-surface-alt text-text-muted border-border";
 
-    if (raw === "DRAFT") bg = "bg-[#fff9db] text-[#f08c00] border-[#ffe066]";
-    else if (raw === "POSTED") bg = "bg-[#ebfbee] text-[#2b8a3e] border-[#c3fae8]";
-    else if (raw === "CANCELLED") bg = "bg-[#f1f3f5] text-[#868e96] border-[#e9ecef]";
+    if (raw === "DRAFT") bg = "bg-warning-soft text-warning border-warning/25";
+    else if (raw === "POSTED") bg = "bg-success-soft text-success border-success/25";
+    else if (raw === "CANCELLED") bg = "bg-surface-alt text-text-muted border-border";
 
     return (
       <span className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase border ${bg}`}>
@@ -210,7 +210,7 @@ const BankTransactionDetailsDesktopPage = ({
                   <span className="text-[11px] text-text-muted uppercase tracking-wider block">Transaction Amount</span>
                   <span
                     className={`text-[23px] font-black mt-1 block ${
-                      isCredit ? "text-[#2b8a3e]" : "text-[#fa5252]"
+                      isCredit ? "text-success" : "text-error"
                     }`}
                   >
                     {isCredit ? "+" : "-"} {formatCurrency(transaction.amount)}
@@ -326,7 +326,7 @@ const BankTransactionDetailsDesktopPage = ({
                 {/* Posted By */}
                 {transaction.postedAt && (
                   <div className="flex items-center gap-4 py-1 border-b border-border/30">
-                    <FiCheckCircle className="text-[#2b8a3e]" />
+                    <FiCheckCircle className="text-success" />
                     <div className="flex-1">
                       <span className="text-[11px] text-text-muted block">Posted & Ledger Cleared</span>
                       <span className="font-bold text-text mt-0.5 block">
@@ -342,7 +342,7 @@ const BankTransactionDetailsDesktopPage = ({
                 {/* Cancelled By & Reason */}
                 {isCancelled && (
                   <div className="flex items-start gap-4 py-1.5 p-3 bg-danger-soft/10 border border-danger/15 rounded-md">
-                    <FiXCircle className="text-[#fa5252] mt-0.5 shrink-0" />
+                    <FiXCircle className="text-error mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <span className="text-[11px] text-danger font-extrabold block">Void / Cancelled</span>
                       <span className="font-bold text-text mt-0.5 block">

@@ -235,7 +235,7 @@ const AppMobileHeader = ({ onMenuClick }) => {
               to={ROUTES.SALES}
               aria-label="Open POS Billing"
               title="POS Billing"
-              className="flex size-8 items-center justify-center rounded-full bg-primary text-white shadow-xs active:scale-95 transition"
+              className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-xs active:scale-95 transition"
             >
               <Plus className="size-4" />
             </Link>

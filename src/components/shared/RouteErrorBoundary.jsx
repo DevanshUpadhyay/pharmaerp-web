@@ -25,7 +25,7 @@ export const RouteErrorBoundary = () => {
         className="max-w-xl w-full rounded-2xl border border-border bg-surface shadow-md overflow-hidden text-center p-6 sm:p-8 space-y-5"
       >
         {/* Icon */}
-        <div className="size-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/50 flex items-center justify-center mx-auto shadow-2xs">
+        <div className="size-14 rounded-2xl bg-error-soft text-error border border-error/25 flex items-center justify-center mx-auto shadow-2xs">
           <AlertTriangle className="size-7" />
         </div>
 
@@ -50,7 +50,7 @@ export const RouteErrorBoundary = () => {
             <summary className="font-semibold text-text-muted cursor-pointer hover:text-text select-none">
               Technical Details
             </summary>
-            <pre className="mt-2 text-[11px] font-mono text-rose-700 dark:text-rose-400 whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
+            <pre className="mt-2 text-[11px] font-mono text-error whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
               {errorStack}
             </pre>
           </details>

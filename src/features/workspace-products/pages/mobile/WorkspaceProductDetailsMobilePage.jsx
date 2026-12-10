@@ -237,7 +237,7 @@ const WorkspaceProductDetailsMobilePage = ({
             {/* Warning / Alert Banner */}
             <AppBox sx={infoBannerSx}>
               <AppStack direction="row" align="flex-start" gap={1}>
-                <FiInfo className="text-[16px] shrink-0 mt-0.5" style={{ color: "#9333ea" }} />
+                <FiInfo className="text-[16px] shrink-0 mt-0.5 text-primary" />
                 <AppBox>
                   <AppText variant="body2" weight={700} sx={infoBannerTitleSx}>
                     This is a workspace product.
@@ -250,7 +250,7 @@ const WorkspaceProductDetailsMobilePage = ({
             </AppBox>
 
             {/* Quick Micro Stats Grid */}
-            <div className="grid grid-cols-3 divide-x divide-gray-100 border border-gray-200/50 rounded-xl bg-white py-3.5 mt-4 shadow-sm">
+            <div className="grid grid-cols-3 divide-x divide-border border border-border rounded-xl bg-surface py-3.5 mt-4 shadow-sm">
               <QuickFactCell
                 icon={<FiBox className="text-[16px] stroke-[2]" />}
                 label="Product Type"
@@ -342,7 +342,7 @@ const WorkspaceProductDetailsMobilePage = ({
                 />
                 
                 {/* Status Badge Row */}
-                <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-gray-100">
+                <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-border">
                   <AppStack direction="row" align="center" gap={0.75} sx={{ minWidth: 0 }}>
                     <span className="text-[14px] text-text-muted shrink-0 flex items-center">
                       <FiCheckCircle />
@@ -581,9 +581,9 @@ const MobilePricingTabSection = ({ product }) => {
           Pricing Rates Matrix
         </AppHeading>
         <div className="grid grid-cols-2 gap-2 p-3">
-          <div className="p-2.5 rounded-lg border border-purple-soft/30 bg-purple-soft/10">
+          <div className="p-2.5 rounded-lg border border-primary/25 bg-primary-soft">
             <span className="block text-[10px] font-bold text-text-muted uppercase">MRP</span>
-            <span className="block text-[15px] font-extrabold text-purple">₹{product?.mrp ?? 0}</span>
+            <span className="block text-[15px] font-extrabold text-primary">₹{product?.mrp ?? 0}</span>
           </div>
           <div className="p-2.5 rounded-lg border border-border bg-surface-alt/40">
             <span className="block text-[10px] font-bold text-text-muted uppercase">PTR</span>
@@ -627,7 +627,7 @@ const QuickFactCell = ({ icon, label, value }) => (
 );
 
 const InfoRow = ({ label, icon, value }) => (
-  <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-gray-100 last:border-b-0">
+  <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-border last:border-b-0">
     <AppStack direction="row" align="center" gap={0.75} sx={{ minWidth: 0 }}>
       <span className="text-[14px] text-text-muted shrink-0 flex items-center">{icon}</span>
       <AppText variant="body2" sx={infoLabelSx}>{label}</AppText>
@@ -694,8 +694,8 @@ const pillIconBoxSx = {
   width: 60,
   height: 60,
   borderRadius: "12px",
-  bgcolor: "#faf5ff",
-  color: "#9333ea",
+  bgcolor: "var(--app-color-primary-soft)",
+  color: "var(--app-color-primary)",
   flexShrink: 0,
 };
 
@@ -718,9 +718,9 @@ const globalTagSx = {
   fontSize: "9px",
   fontWeight: 800,
   px: 0.8,
-  bgcolor: "#faf5ff",
-  color: "#9333ea",
-  border: "1px solid #e8d5ff",
+  bgcolor: "var(--app-color-primary-soft)",
+  color: "var(--app-color-primary)",
+  border: "1px solid var(--app-color-primary)",
 };
 
 const metaTextSx = {
@@ -741,20 +741,20 @@ const infoBannerSx = {
   mt: 2,
   p: 1.5,
   borderRadius: "8px",
-  bgcolor: "#faf5ff",
-  border: "1px solid #f3e8ff",
+  bgcolor: "var(--app-color-primary-soft)",
+  border: "1px solid var(--app-color-border)",
 };
 
 const infoBannerTitleSx = {
   fontSize: "12px",
   fontWeight: 700,
-  color: "#6b21a8",
+  color: "var(--app-color-primary)",
 };
 
 const infoBannerDescSx = {
   mt: 0.5,
   fontSize: "11px",
-  color: "#7e22ce",
+  color: "var(--app-color-text-muted)",
   lineHeight: 1.4,
 };
 
@@ -878,11 +878,11 @@ const actionBtnRightSx = {
   height: 38,
   fontSize: "11.5px",
   fontWeight: 700,
-  bgcolor: "var(--app-color-success)",
-  color: "#fff",
+  bgcolor: "var(--app-color-primary)",
+  color: "var(--app-color-primary-contrast)",
   px: 1,
   "&:hover": {
-    bgcolor: "color-mix(in_srgb, var(--app-color-success) 90%, black)",
+    bgcolor: "var(--app-color-primary-hover)",
   },
 };
 

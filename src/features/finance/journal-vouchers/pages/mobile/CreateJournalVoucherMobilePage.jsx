@@ -312,12 +312,12 @@ const CreateJournalVoucherMobilePage = ({
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border p-3.5 flex flex-col gap-2.5 shadow-lg max-w-[460px] mx-auto w-full">
           <div className="flex justify-between items-center text-[12.5px]">
             {totals.isBalanced ? (
-              <div className="inline-flex items-center gap-1 text-[#2b8a3e] font-bold">
+              <div className="inline-flex items-center gap-1 text-success font-bold">
                 <FiCheckCircle />
                 <span>Balanced</span>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-1 text-[#fa5252] font-bold">
+              <div className="inline-flex items-center gap-1 text-error font-bold">
                 <FiAlertTriangle />
                 <span>Imbalanced</span>
               </div>
@@ -326,11 +326,11 @@ const CreateJournalVoucherMobilePage = ({
             <div className="flex gap-4 font-extrabold text-[12px]">
               <div>
                 <span className="text-text-muted font-normal text-[10px] block">Debit:</span>
-                <span className="text-[#2b8a3e]">{formatCurrency(totals.debitSum)}</span>
+                <span className="text-success">{formatCurrency(totals.debitSum)}</span>
               </div>
               <div>
                 <span className="text-text-muted font-normal text-[10px] block">Credit:</span>
-                <span className="text-[#e64980]">{formatCurrency(totals.creditSum)}</span>
+                <span className="text-error">{formatCurrency(totals.creditSum)}</span>
               </div>
             </div>
           </div>
@@ -348,7 +348,7 @@ const CreateJournalVoucherMobilePage = ({
               type="button"
               disabled={isLoading}
               onClick={handleSubmit}
-              className="flex-1 py-2 text-[12px] font-bold bg-primary text-surface rounded-md hover:bg-primary-hover transition"
+              className="flex-1 py-2 text-[12px] font-bold bg-primary text-primary-contrast rounded-md hover:bg-primary-hover transition"
             >
               {isLoading ? "Saving..." : "Create Voucher"}
             </button>

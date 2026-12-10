@@ -24,15 +24,15 @@ import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import salesReturnService from "../services/salesReturnService";
 
 const DENOM_CONFIG = {
-  500: { label: "₹500", color: "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20" },
-  200: { label: "₹200", color: "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20" },
-  100: { label: "₹100", color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20" },
-  50: { label: "₹50", color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
-  20: { label: "₹20", color: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20" },
-  10: { label: "₹10", color: "text-orange-600 dark:text-orange-400 bg-orange-500/10 border-orange-500/20" },
-  5: { label: "₹5", color: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20" },
-  2: { label: "₹2", color: "text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20" },
-  1: { label: "₹1", color: "text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20" },
+  500: { label: "₹500", color: "text-primary bg-primary-soft border-primary/20" },
+  200: { label: "₹200", color: "text-primary bg-primary-soft border-primary/20" },
+  100: { label: "₹100", color: "text-primary bg-primary-soft border-primary/20" },
+  50: { label: "₹50", color: "text-primary bg-primary-soft border-primary/20" },
+  20: { label: "₹20", color: "text-warning bg-warning-soft border-warning/20" },
+  10: { label: "₹10", color: "text-warning bg-warning-soft border-warning/20" },
+  5: { label: "₹5", color: "text-error bg-error-soft border-error/20" },
+  2: { label: "₹2", color: "text-text-muted bg-surface-alt border-border" },
+  1: { label: "₹1", color: "text-text-muted bg-surface-alt border-border" },
 };
 
 const formatCurrency = (val) => {
@@ -724,9 +724,9 @@ export const SalesReturnDetailsDrawer = ({
                   <UIBadge
                     variant="soft"
                     color="success"
-                    className="text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                    className="text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 bg-primary-soft text-primary border border-primary/30"
                   >
-                    <CheckCircle2 className="size-3 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="size-3 text-primary" />
                     Approved
                   </UIBadge>
                 )}
@@ -734,7 +734,7 @@ export const SalesReturnDetailsDrawer = ({
                   <UIBadge
                     variant="outline"
                     color="purple"
-                    className="px-1.5 py-0.5 inline-flex items-center justify-center bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30"
+                    className="px-1.5 py-0.5 inline-flex items-center justify-center bg-primary-soft text-primary border-primary/30"
                     title="Inter-Company Consignment"
                   >
                     <Truck className="size-3.5" />
@@ -777,7 +777,7 @@ export const SalesReturnDetailsDrawer = ({
             {/* Right side refund header */}
             <div className="text-right flex flex-col items-end">
               <span className="text-[11px] font-medium text-text-muted flex items-center gap-1.5">
-                <CheckCircle2 className="size-3 text-emerald-600" />
+                <CheckCircle2 className="size-3 text-primary" />
                 {isAdvance ? "Advance Credit" : isCredit ? "Credit Note" : "Cash Refund"}
               </span>
               <span className="text-xl font-extrabold font-mono text-error tabular-nums tracking-tight">
@@ -805,9 +805,9 @@ export const SalesReturnDetailsDrawer = ({
 
           {/* Approved status & note strip */}
           {isInterCompany && isApproved && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs">
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-success-soft text-success border border-success/20 text-xs">
               <span className="flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="size-3.5 text-primary shrink-0" />
                 <span>
                   Return Approved
                   {itemToDisplay?.approvedByName ? ` by ${itemToDisplay.approvedByName}` : ""}
@@ -821,7 +821,7 @@ export const SalesReturnDetailsDrawer = ({
                   {itemToDisplay?.approvalNote ? `: "${itemToDisplay.approvalNote}"` : ""}
                 </span>
               </span>
-              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
                 Authorized
               </span>
             </div>
@@ -829,19 +829,19 @@ export const SalesReturnDetailsDrawer = ({
 
           {/* Scrap Transfer notice (if applicable) */}
           {itemToDisplay?.transferOrderNo && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20 text-xs">
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-warning-soft text-warning border border-warning/20 text-xs">
               <span className="flex items-center gap-1.5 font-medium">
                 <Archive className="size-3.5" /> Scrap Transfer Order: <strong>#{itemToDisplay.transferOrderNo}</strong>
               </span>
-              <span className="text-[10.5px] text-amber-700/80 dark:text-amber-400">Scrap Bin Isolated</span>
+              <span className="text-[10.5px] text-warning/80">Scrap Bin Isolated</span>
             </div>
           )}
 
           {/* Fresh Stock Ingestion notice (if already ingested) */}
           {isAlreadyIngested && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs">
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-primary-soft text-primary border border-primary/20 text-xs">
               <span className="flex items-center gap-1.5 font-medium">
-                <Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Sparkles className="size-3.5 text-primary" />
                 <span>
                   Fresh Stock Ingested into{" "}
                   <strong>
@@ -861,7 +861,7 @@ export const SalesReturnDetailsDrawer = ({
                     : ""}
                 </span>
               </span>
-              <span className="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+              <span className="text-[10.5px] font-bold text-primary uppercase tracking-wider">
                 Stock Matrix Active
               </span>
             </div>
@@ -869,9 +869,9 @@ export const SalesReturnDetailsDrawer = ({
 
           {/* Scrap Quarantined notice (if already moved to scrap bin) */}
           {isScrapQuarantined && hasScrapItems && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20 text-xs">
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-warning-soft text-warning border border-warning/20 text-xs">
               <span className="flex items-center gap-1.5 font-medium">
-                <Archive className="size-3.5 text-amber-600 dark:text-amber-400" />
+                <Archive className="size-3.5 text-warning" />
                 <span>
                   Damaged/Expired Stock Quarantined in Scrap Depot (
                   {totalScrapQty} units)
@@ -884,7 +884,7 @@ export const SalesReturnDetailsDrawer = ({
                     : ""}
                 </span>
               </span>
-              <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-warning uppercase tracking-wider">
                 Scrap Bin Isolated
               </span>
             </div>
@@ -931,7 +931,7 @@ export const SalesReturnDetailsDrawer = ({
                       className={cn(
                         "text-[10px] px-1 rounded font-mono",
                         selectedBoxFilter === "ALL"
-                          ? "bg-white/20 text-white"
+                          ? "bg-primary-contrast/20 text-primary-contrast"
                           : "bg-surface-alt text-text-muted"
                       )}
                     >
@@ -946,7 +946,7 @@ export const SalesReturnDetailsDrawer = ({
                       className={cn(
                         "px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
                         selectedBoxFilter === box.boxKey
-                          ? "bg-purple-600 text-white font-semibold shadow-2xs"
+                          ? "bg-primary text-primary-contrast font-semibold shadow-2xs"
                           : "bg-surface hover:bg-surface-hover text-text-muted border border-border/60"
                       )}
                       title={box.boxLabel}
@@ -956,7 +956,7 @@ export const SalesReturnDetailsDrawer = ({
                         className={cn(
                           "text-[10px] px-1 rounded font-mono",
                           selectedBoxFilter === box.boxKey
-                            ? "bg-purple-700/60 text-white"
+                            ? "bg-primary-contrast/20 text-primary-contrast"
                             : "bg-surface-alt text-text-muted"
                         )}
                       >
@@ -1008,7 +1008,7 @@ export const SalesReturnDetailsDrawer = ({
                         {isInterCompany && (
                           <td className="py-2.5 px-2 text-center whitespace-nowrap">
                             <div className="inline-flex flex-col items-center">
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10.5px] font-mono font-bold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10.5px] font-mono font-bold bg-primary-soft text-primary border border-primary/30">
                                 📦 {item.boxShortLabel || `Box ${item.boxNo || 1}`}
                               </span>
                               {item.subSupplierName && (
@@ -1029,10 +1029,10 @@ export const SalesReturnDetailsDrawer = ({
                             className={cn(
                               "inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider",
                               item.motive === "expired"
-                                ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                                ? "bg-warning-soft text-warning border border-warning/30"
                                 : item.motive === "broken"
-                                ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30"
-                                : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                                ? "bg-error-soft text-error border border-error/30"
+                                : "bg-primary-soft text-primary border border-primary/30"
                             )}
                           >
                             {item.motive === "expired" ? "Expired" : item.motive === "broken" ? "Broken" : "General"}
@@ -1068,7 +1068,7 @@ export const SalesReturnDetailsDrawer = ({
                   {isAdvance ? "Customer Advance Credit" : isCredit ? "Credit Note Ledger" : "Cash Refund"}
                 </span>
                 {creditNoteNo && (
-                  <span className="text-[10.5px] font-mono font-bold text-purple-700 dark:text-purple-300 bg-purple-500/10 border border-purple-500/25 px-1.5 py-0.5 rounded">
+                  <span className="text-[10.5px] font-mono font-bold text-primary bg-primary-soft border border-primary/25 px-1.5 py-0.5 rounded">
                     CN #{creditNoteNo} {isApproved ? "• Approved" : ""}
                   </span>
                 )}
@@ -1111,7 +1111,7 @@ export const SalesReturnDetailsDrawer = ({
                 <span>₹{totalTaxable.toFixed(2)}</span>
               </div>
               {totalDiscount > 0 && (
-                <div className="flex justify-between sm:justify-end sm:gap-6 text-emerald-600 dark:text-emerald-400">
+                <div className="flex justify-between sm:justify-end sm:gap-6 text-primary">
                   <span className="font-sans">Discount:</span>
                   <span>-₹{totalDiscount.toFixed(2)}</span>
                 </div>
@@ -1157,14 +1157,14 @@ export const SalesReturnDetailsDrawer = ({
                       <Sparkles className="size-3.5" />
                     )
                   }
-                  className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                  className="font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs"
                 >
                   Import Fresh Stock to Matrix
                 </UIButton>
               )}
 
               {isInterCompany && isApproved && isAlreadyIngested && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
+                <span className="hidden sm:inline-flex items-center gap-1 text-primary text-xs font-semibold px-2.5 py-1 rounded bg-primary-soft border border-primary/20">
                   <CheckCircle2 className="size-3.5" /> Ingested to Matrix
                 </span>
               )}
@@ -1180,18 +1180,18 @@ export const SalesReturnDetailsDrawer = ({
                     isQuarantining ? (
                       <Loader2 className="size-3.5 animate-spin" />
                     ) : (
-                      <Archive className="size-3.5 text-amber-600 dark:text-amber-400" />
+                      <Archive className="size-3.5 text-warning" />
                     )
                   }
-                  className="font-bold border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 shadow-xs"
+                  className="font-bold border-warning/40 text-warning bg-warning-soft hover:bg-warning-soft shadow-xs"
                 >
                   Move Broken & Expired to Scrap Bin
                 </UIButton>
               )}
 
               {isInterCompany && isApproved && hasScrapItems && isScrapQuarantined && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 text-xs font-semibold px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20">
-                  <Archive className="size-3.5 text-amber-600 dark:text-amber-400" /> Scrap Bin Isolated
+                <span className="hidden sm:inline-flex items-center gap-1 text-warning text-xs font-semibold px-2.5 py-1 rounded bg-warning-soft border border-warning/20">
+                  <Archive className="size-3.5 text-warning" /> Scrap Bin Isolated
                 </span>
               )}
 
@@ -1210,12 +1210,12 @@ export const SalesReturnDetailsDrawer = ({
                         <CheckCircle2 className="size-3.5" />
                       )
                     }
-                    className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                    className="font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs"
                   >
                     Approve Return
                   </UIButton>
                 ) : (
-                  <span className="hidden sm:inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
+                  <span className="hidden sm:inline-flex items-center gap-1 text-primary text-xs font-semibold px-2.5 py-1 rounded bg-primary-soft border border-primary/20">
                     <CheckCircle2 className="size-3.5" /> Approved
                   </span>
                 )
@@ -1238,7 +1238,7 @@ export const SalesReturnDetailsDrawer = ({
         >
           <div className="p-5 font-sans space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-              <div className="size-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Sparkles className="size-4.5" />
               </div>
               <div>
@@ -1260,7 +1260,7 @@ export const SalesReturnDetailsDrawer = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-text-muted">Fresh General Items:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-bold text-primary">
                   {freshItems.length} {freshItems.length === 1 ? "item" : "items"} ({totalFreshQty} units)
                 </span>
               </div>
@@ -1289,7 +1289,7 @@ export const SalesReturnDetailsDrawer = ({
                       </td>
                       <td className="py-2 px-2 font-mono text-[11px] text-text-muted">{item.batch || "—"}</td>
                       <td className="py-2 px-2 font-mono text-[11px] text-center text-text-muted">{item.expiry || "—"}</td>
-                      <td className="py-2 px-3 font-mono font-bold text-right text-emerald-600 dark:text-emerald-400">
+                      <td className="py-2 px-3 font-mono font-bold text-right text-primary">
                         +{item.qty}
                       </td>
                     </tr>
@@ -1323,7 +1323,7 @@ export const SalesReturnDetailsDrawer = ({
                     <Sparkles className="size-3.5" />
                   )
                 }
-                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                className="font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs"
               >
                 {isIngesting ? "Importing..." : "Confirm & Import to Matrix"}
               </UIButton>
@@ -1341,7 +1341,7 @@ export const SalesReturnDetailsDrawer = ({
         >
           <div className="p-5 font-sans space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-              <div className="size-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                 <Archive className="size-4.5" />
               </div>
               <div>
@@ -1363,7 +1363,7 @@ export const SalesReturnDetailsDrawer = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-text-muted">Eligible Scrap Items:</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400">
+                <span className="font-bold text-warning">
                   {scrapItems.length} {scrapItems.length === 1 ? "item" : "items"} ({totalScrapQty} units)
                   {totalBrokenQty > 0 && ` • ${totalBrokenQty} broken`}
                   {totalExpiredQty > 0 && ` • ${totalExpiredQty} expired`}
@@ -1403,14 +1403,14 @@ export const SalesReturnDetailsDrawer = ({
                           className={cn(
                             "inline-block px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider",
                             item.motive === "broken" || item.condition === "broken"
-                              ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30"
-                              : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                              ? "bg-error-soft text-error border border-error/30"
+                              : "bg-warning-soft text-warning border border-warning/30"
                           )}
                         >
                           {item.motive === "broken" || item.condition === "broken" ? "Broken" : "Expired"}
                         </span>
                       </td>
-                      <td className="py-2 px-3 font-mono font-bold text-right text-amber-600 dark:text-amber-400">
+                      <td className="py-2 px-3 font-mono font-bold text-right text-warning">
                         {item.qty}
                       </td>
                     </tr>
@@ -1444,7 +1444,7 @@ export const SalesReturnDetailsDrawer = ({
                     <Archive className="size-3.5" />
                   )
                 }
-                className="font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
+                className="font-bold bg-warning hover:bg-warning-hover text-warning-contrast shadow-xs"
               >
                 {isQuarantining ? "Quarantining..." : "Confirm & Move to Scrap Bin"}
               </UIButton>
@@ -1462,7 +1462,7 @@ export const SalesReturnDetailsDrawer = ({
         >
           <div className="p-5 font-sans space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-              <div className="size-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <CheckCircle2 className="size-4.5" />
               </div>
               <div>
@@ -1490,7 +1490,7 @@ export const SalesReturnDetailsDrawer = ({
                   value={approvalNote}
                   onChange={(e) => setApprovalNote(e.target.value)}
                   placeholder="Add approval note (e.g., Goods inspected & approved by manager)..."
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all resize-none"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/25 transition-all resize-none"
                 />
               </div>
             </div>
@@ -1516,7 +1516,7 @@ export const SalesReturnDetailsDrawer = ({
                     <CheckCircle2 className="size-3.5" />
                   )
                 }
-                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                className="font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs"
               >
                 {isApproving ? "Approving..." : "Confirm Approval"}
               </UIButton>

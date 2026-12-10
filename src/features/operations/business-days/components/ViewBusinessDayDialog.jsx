@@ -449,7 +449,7 @@ export const ViewBusinessDayDialog = ({
         {/* ── 1. Dialog Header (Fixed, shrink-0) ────────────────────────────── */}
         <div className="flex items-center justify-between w-full shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="size-9 sm:size-9.5 rounded-xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs ring-1 ring-emerald-500/20">
+            <div className="size-9 sm:size-9.5 rounded-xl bg-gradient-to-br from-primary via-primary to-primary-hover text-primary-contrast flex items-center justify-center shrink-0 shadow-xs ring-1 ring-primary/20">
               <CalendarDays className="size-4.5 stroke-[2]" />
             </div>
 
@@ -468,16 +468,16 @@ export const ViewBusinessDayDialog = ({
             <div
               className={`flex items-center gap-2 px-3 py-1 rounded-xl border transition-all ${
                 isOpen_
-                  ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400"
+                  ? "bg-primary-soft border-primary/25 text-primary"
                   : isClosed
                   ? "bg-surface-alt border-border text-text"
-                  : "bg-rose-500/10 border-rose-500/25 text-rose-600"
+                  : "bg-error-soft border-error/25 text-error"
               }`}
             >
               <div
                 className={`size-2 rounded-full ${
                   isOpen_
-                    ? "bg-emerald-500 animate-pulse ring-2 ring-emerald-500/20"
+                    ? "bg-primary animate-pulse ring-2 ring-primary/20"
                     : "bg-text-muted"
                 }`}
               />
@@ -507,7 +507,7 @@ export const ViewBusinessDayDialog = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-2.5 shrink-0">
           {/* Card 1: Business Day No. */}
           <div className="bg-surface border border-border rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
-            <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Calendar className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -526,7 +526,7 @@ export const ViewBusinessDayDialog = ({
                     title="Copy session number"
                   >
                     {copied ? (
-                      <Check className="size-3 text-emerald-600" />
+                      <Check className="size-3 text-primary" />
                     ) : (
                       <Copy className="size-3" />
                     )}
@@ -538,7 +538,7 @@ export const ViewBusinessDayDialog = ({
 
           {/* Card 2: Business Date */}
           <div className="bg-surface border border-border rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
-            <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
               <Calendar className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -550,7 +550,7 @@ export const ViewBusinessDayDialog = ({
                   {formatFullDate(bd.businessDate)}
                 </span>
                 {bd.businessDate && (
-                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-primary-soft text-primary border border-primary/20 shrink-0">
                     Session
                   </span>
                 )}
@@ -560,7 +560,7 @@ export const ViewBusinessDayDialog = ({
 
           {/* Card 3: Branch */}
           <div className="bg-surface border border-border rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
-            <div className="size-8 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Building2 className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -589,7 +589,7 @@ export const ViewBusinessDayDialog = ({
               onClick={() => setActiveTab(id)}
               className={`flex items-center justify-center gap-2 pb-2 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-[1px] w-full text-center ${
                 activeTab === id
-                  ? "border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400"
+                  ? "border-primary/25 text-primary"
                   : "border-transparent text-text-muted hover:text-text"
               }`}
             >
@@ -603,7 +603,7 @@ export const ViewBusinessDayDialog = ({
         <div className="flex-1 min-h-0 overflow-y-auto pr-1">
           {loading ? (
             <div className="py-16 text-center text-text-muted space-y-2">
-              <div className="size-6 border-2 border-emerald-500/30 border-t-emerald-600 rounded-full animate-spin mx-auto" />
+              <div className="size-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
               <p className="text-xs font-medium">Loading session details...</p>
             </div>
           ) : (
@@ -624,8 +624,8 @@ export const ViewBusinessDayDialog = ({
                         <div className="space-y-1.5 text-xs">
                           <div className="flex items-center justify-between py-0.5">
                             <span className="text-text-muted text-[11px]">Status</span>
-                            <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                              <span className="size-1.5 rounded-full bg-emerald-500" />
+                            <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-success bg-success-soft px-2 py-0.5 rounded-full border border-success/20">
+                              <span className="size-1.5 rounded-full bg-success" />
                               {isOpen_ ? "Open" : isClosed ? "Closed" : bd.status || "—"}
                             </span>
                           </div>
@@ -668,7 +668,7 @@ export const ViewBusinessDayDialog = ({
                           <div className="flex items-center justify-between py-0.5">
                             <span className="text-text-muted text-[11px]">Opened By</span>
                             <div className="flex items-center gap-1.5">
-                              <div className="size-5.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[9.5px] font-bold flex items-center justify-center shrink-0">
+                              <div className="size-5.5 rounded-full bg-primary-soft text-primary text-[9.5px] font-bold flex items-center justify-center shrink-0">
                                 {openedByInitials}
                               </div>
                               <div className="text-right">
@@ -710,13 +710,13 @@ export const ViewBusinessDayDialog = ({
                       </div>
 
                       {/* Live Branch Cash Balances Strip */}
-                      <div className="bg-emerald-500/[0.05] border border-emerald-500/20 rounded-xl p-2 mb-2 flex items-center justify-between">
+                      <div className="bg-primary-soft/50 border border-primary/20 rounded-xl p-2 mb-2 flex items-center justify-between">
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="size-6.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <div className="size-6.5 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <Landmark className="size-3.5" />
                           </div>
                           <div className="min-w-0 truncate">
-                            <span className="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-400 tracking-wider block leading-none truncate">
+                            <span className="text-[10px] uppercase font-bold text-primary tracking-wider block leading-none truncate">
                               Branch Cash Balances
                             </span>
                             <span className="text-[9px] text-text-muted mt-0.5 block leading-none truncate">
@@ -727,14 +727,14 @@ export const ViewBusinessDayDialog = ({
                         <div className="flex items-center gap-2 text-right font-mono shrink-0">
                           <div>
                             <span className="text-[8.5px] text-text-muted block leading-none">Running Drawer</span>
-                            <span className="font-bold text-[10.5px] text-emerald-600 dark:text-emerald-400 block mt-0.5">
+                            <span className="font-bold text-[10.5px] text-primary block mt-0.5">
                               ₱ {fmt(liveRunningCash)}
                             </span>
                           </div>
                           <div className="h-4.5 w-px bg-border/80" />
                           <div>
                             <span className="text-[8.5px] text-text-muted block leading-none">Frozen Vault</span>
-                            <span className="font-bold text-[10.5px] text-blue-600 dark:text-blue-400 block mt-0.5">
+                            <span className="font-bold text-[10.5px] text-primary block mt-0.5">
                               ₱ {fmt(liveFrozenCash)}
                             </span>
                           </div>
@@ -752,7 +752,7 @@ export const ViewBusinessDayDialog = ({
                       <div className="grid grid-cols-2 gap-2">
                         {/* 1. Total Sales */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <Banknote className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -767,7 +767,7 @@ export const ViewBusinessDayDialog = ({
 
                         {/* 2. Total Cash */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <Wallet className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -782,7 +782,7 @@ export const ViewBusinessDayDialog = ({
 
                         {/* 3. Total Deposits */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <ArrowDownToLine className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -797,7 +797,7 @@ export const ViewBusinessDayDialog = ({
 
                         {/* 4. Total Withdrawals */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                             <ArrowUpFromLine className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -812,7 +812,7 @@ export const ViewBusinessDayDialog = ({
 
                         {/* 5. Net Transfers */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <ArrowLeftRight className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -822,9 +822,9 @@ export const ViewBusinessDayDialog = ({
                             <span
                               className={`font-bold text-xs font-mono block mt-0.5 truncate ${
                                 netTransferAmount > 0
-                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  ? "text-primary"
                                   : netTransferAmount < 0
-                                  ? "text-rose-600 dark:text-rose-400"
+                                  ? "text-error"
                                   : "text-text"
                               }`}
                             >
@@ -835,14 +835,14 @@ export const ViewBusinessDayDialog = ({
 
                         {/* 6. Bank Deposit Slips */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <Landmark className="size-3.5" />
                           </div>
                           <div className="min-w-0">
                             <span className="text-[10px] text-text-muted font-medium block leading-none">
                               Bank Slips ({bankSlipsCount})
                             </span>
-                            <span className="font-bold text-xs text-indigo-600 dark:text-indigo-400 font-mono block mt-0.5 truncate">
+                            <span className="font-bold text-xs text-primary font-mono block mt-0.5 truncate">
                               ₱ {fmt(totalBankSlipsAmount)}
                             </span>
                           </div>
@@ -850,7 +850,7 @@ export const ViewBusinessDayDialog = ({
 
                         {/* 7. Expected Closing Cash */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <Percent className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -865,7 +865,7 @@ export const ViewBusinessDayDialog = ({
 
                         {/* 8. Cash Difference */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                          <div className="size-7 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
                             <Percent className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -874,7 +874,7 @@ export const ViewBusinessDayDialog = ({
                             </span>
                             <span
                               className={`font-bold text-xs font-mono block mt-0.5 truncate ${
-                                cashDifference < 0 ? "text-rose-600" : "text-emerald-600"
+                                cashDifference < 0 ? "text-error" : "text-primary"
                               }`}
                             >
                               {cashDifference < 0 ? "- " : ""}₱ {fmt(Math.abs(cashDifference))}
@@ -883,9 +883,56 @@ export const ViewBusinessDayDialog = ({
                         </div>
                       </div>
 
+                      {/* Consolidated Sales Revenue, GST, COGS & Gross Profit (populated on Day Close) */}
+                      {bd.salesSettlementSummary &&
+                        (bd.salesSettlementStatus === "SETTLED" ||
+                          Number(bd.salesSettlementSummary.invoiceCount || 0) > 0 ||
+                          Number(bd.salesSettlementSummary.returnCount || 0) > 0) && (
+                          <div className="mt-2 bg-primary-soft/50 border border-primary/20 rounded-xl p-2.5 grid grid-cols-4 gap-2 text-center">
+                            <div>
+                              <span className="text-[9.5px] text-text-muted font-medium block leading-none">
+                                Sales Rev (Ex-GST)
+                              </span>
+                              <span className="font-bold text-[11px] font-mono text-primary block mt-1">
+                                ₹ {fmt(bd.salesSettlementSummary.netSalesRevenue || 0)}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[9.5px] text-text-muted font-medium block leading-none">
+                                Output GST
+                              </span>
+                              <span className="font-bold text-[11px] font-mono text-text block mt-1">
+                                ₹ {fmt(bd.salesSettlementSummary.netOutputGst || 0)}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[9.5px] text-text-muted font-medium block leading-none">
+                                Stock Cost (COGS)
+                              </span>
+                              <span className="font-bold text-[11px] font-mono text-error block mt-1">
+                                ₹ {fmt(bd.salesSettlementSummary.netCogs || 0)}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[9.5px] text-text-muted font-medium block leading-none">
+                                Gross Profit
+                              </span>
+                              <span
+                                className={`font-bold text-[11px] font-mono block mt-1 ${
+                                  Number(bd.salesSettlementSummary.grossProfit || 0) >= 0
+                                    ? "text-primary"
+                                    : "text-error"
+                                }`}
+                              >
+                                ₹ {fmt(bd.salesSettlementSummary.grossProfit || 0)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
                       {/* Day-End Summary Info Banner */}
-                      <div className="bg-blue-500/[0.06] border border-blue-500/15 rounded-xl p-2 flex items-start gap-2 mt-2">
-                        <div className="size-4.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="bg-info-soft/50 border border-info/15 rounded-xl p-2 flex items-start gap-2 mt-2">
+                        <div className="size-4.5 rounded-full bg-info-soft text-info flex items-center justify-center shrink-0 mt-0.5">
                           <Info className="size-3" />
                         </div>
                         <div className="min-w-0">
@@ -904,7 +951,7 @@ export const ViewBusinessDayDialog = ({
                   <div className="bg-surface border border-border/80 rounded-xl p-3 shadow-2xs space-y-2.5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="size-6.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                        <div className="size-6.5 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                           <Sparkles className="size-3.5" />
                         </div>
                         <div>
@@ -913,8 +960,8 @@ export const ViewBusinessDayDialog = ({
                             <span
                               className={`text-[9.5px] font-bold px-2 py-0.2 rounded-full border ${
                                 isUpiSettled
-                                  ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30"
-                                  : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                                  ? "bg-primary-soft text-primary border-primary/30"
+                                  : "bg-warning-soft text-warning border-warning/20"
                               }`}
                             >
                               {isUpiSettled ? "Settled in Treasury" : "Pending Day Close"}
@@ -930,7 +977,7 @@ export const ViewBusinessDayDialog = ({
 
                       <div className="flex items-center gap-2">
                         {totalSettlementUpiAmount > 0 && (
-                          <div className="text-right font-mono font-bold text-xs text-purple-700 dark:text-purple-300">
+                          <div className="text-right font-mono font-bold text-xs text-primary">
                             ₹ {fmt(totalSettlementUpiAmount)}
                             <span className="text-[10px] text-text-muted font-normal block">
                               {totalSettlementUpiCount} payments
@@ -955,7 +1002,7 @@ export const ViewBusinessDayDialog = ({
                             className="bg-surface-alt/40 border border-border/60 rounded-lg p-2.5 flex items-center justify-between"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="size-7 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                              <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                                 <Landmark className="size-3.5" />
                               </div>
                               <div className="min-w-0">
@@ -981,9 +1028,9 @@ export const ViewBusinessDayDialog = ({
                   </div>
 
                   {/* Bottom Workflow & Rules Strip */}
-                  <div className="bg-emerald-500/[0.03] dark:bg-surface-alt/30 border border-border/80 rounded-xl p-2.5 sm:p-3">
+                  <div className="bg-primary-soft/30 dark:bg-surface-alt/30 border border-border/80 rounded-xl p-2.5 sm:p-3">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className="size-5.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-5.5 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Sparkles className="size-3" />
                       </div>
                       <h4 className="text-xs font-bold text-text leading-tight">
@@ -993,7 +1040,7 @@ export const ViewBusinessDayDialog = ({
 
                     <div className="grid grid-cols-3 gap-2 sm:gap-3">
                       <div className="flex items-start gap-2">
-                        <div className="size-5.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="size-5.5 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0 mt-0.5">
                           <Clock className="size-3" />
                         </div>
                         <div>
@@ -1005,7 +1052,7 @@ export const ViewBusinessDayDialog = ({
                       </div>
 
                       <div className="flex items-start gap-2">
-                        <div className="size-5.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="size-5.5 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0 mt-0.5">
                           <Stethoscope className="size-3" />
                         </div>
                         <div>
@@ -1017,7 +1064,7 @@ export const ViewBusinessDayDialog = ({
                       </div>
 
                       <div className="flex items-start gap-2">
-                        <div className="size-5.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="size-5.5 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0 mt-0.5">
                           <ShieldCheck className="size-3" />
                         </div>
                         <div>
@@ -1046,7 +1093,7 @@ export const ViewBusinessDayDialog = ({
                   {/* 4 Mini Stat Summary Cards */}
                   <div className="grid grid-cols-4 gap-2">
                     <div className="bg-surface border border-border/80 rounded-xl p-2 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Users className="size-3.5" />
                       </div>
                       <div>
@@ -1060,7 +1107,7 @@ export const ViewBusinessDayDialog = ({
                     </div>
 
                     <div className="bg-surface border border-border/80 rounded-xl p-2 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <CheckSquare className="size-3.5" />
                       </div>
                       <div>
@@ -1074,7 +1121,7 @@ export const ViewBusinessDayDialog = ({
                     </div>
 
                     <div className="bg-surface border border-border/80 rounded-xl p-2 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Clock className="size-3.5" />
                       </div>
                       <div>
@@ -1088,14 +1135,14 @@ export const ViewBusinessDayDialog = ({
                     </div>
 
                     <div className="bg-surface border border-border/80 rounded-xl p-2 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                      <div className="size-7 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
                         <XCircle className="size-3.5" />
                       </div>
                       <div>
-                        <span className="font-bold text-xs text-rose-600 block leading-none">
+                        <span className="font-bold text-xs text-error block leading-none">
                           {cancelledShiftsCount}
                         </span>
-                        <span className="text-[10px] text-rose-600 block leading-none mt-1">
+                        <span className="text-[10px] text-error block leading-none mt-1">
                           Cancelled Shifts
                         </span>
                       </div>
@@ -1161,7 +1208,7 @@ export const ViewBusinessDayDialog = ({
                                   </td>
                                   <td className="py-2 px-3">
                                     <div className="flex items-center gap-1.5">
-                                      <div className="size-5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[9px] font-bold flex items-center justify-center shrink-0">
+                                      <div className="size-5 rounded-full bg-primary-soft text-primary text-[9px] font-bold flex items-center justify-center shrink-0">
                                         {row.cashierInitials}
                                       </div>
                                       <span className="text-text truncate max-w-[100px] font-medium">
@@ -1173,8 +1220,8 @@ export const ViewBusinessDayDialog = ({
                                     <span
                                       className={`inline-flex items-center px-1.5 py-0.2 rounded-full text-[9.5px] font-bold capitalize ${
                                         isRowOpen
-                                          ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
-                                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                                          ? "bg-primary-soft text-primary border border-primary/20"
+                                          : "bg-primary-soft text-primary border border-primary/20"
                                       }`}
                                     >
                                       {row.status}
@@ -1182,7 +1229,7 @@ export const ViewBusinessDayDialog = ({
                                   </td>
                                   <td className="py-2 px-3 font-mono text-[9.5px] text-text-muted leading-tight whitespace-nowrap">
                                     <div>{openTime}</div>
-                                    <div className={isRowOpen ? "text-blue-600 dark:text-blue-400 font-medium" : ""}>{closeTime}</div>
+                                    <div className={isRowOpen ? "text-primary font-medium" : ""}>{closeTime}</div>
                                   </td>
                                   <td className="py-2 px-3 text-right font-mono text-text whitespace-nowrap">
                                     ₱ {fmt(row.openingFloatAmount || 0)}
@@ -1192,12 +1239,12 @@ export const ViewBusinessDayDialog = ({
                                   </td>
                                   <td className="py-2 px-3 text-right font-mono whitespace-nowrap">
                                     {netTransfer > 0 ? (
-                                      <span className="inline-flex items-center justify-end gap-0.5 text-emerald-600 dark:text-emerald-400 font-bold">
+                                      <span className="inline-flex items-center justify-end gap-0.5 text-primary font-bold">
                                         <Plus className="size-3 stroke-[2.5]" />
                                         ₱ {fmt(netTransfer)}
                                       </span>
                                     ) : netTransfer < 0 ? (
-                                      <span className="inline-flex items-center justify-end gap-0.5 text-rose-600 dark:text-rose-400 font-bold">
+                                      <span className="inline-flex items-center justify-end gap-0.5 text-error font-bold">
                                         <Minus className="size-3 stroke-[2.5]" />
                                         ₱ {fmt(Math.abs(netTransfer))}
                                       </span>
@@ -1239,7 +1286,7 @@ export const ViewBusinessDayDialog = ({
 
                       <div className="grid grid-cols-5 gap-1 text-center">
                         <div className="bg-surface-alt/40 border border-border/50 rounded-lg p-1.5">
-                          <div className="size-5 rounded-full bg-blue-500/10 text-blue-600 mx-auto flex items-center justify-center mb-1">
+                          <div className="size-5 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center mb-1">
                             <Banknote className="size-3" />
                           </div>
                           <span className="font-mono font-bold text-[10px] text-text block leading-none truncate">
@@ -1251,7 +1298,7 @@ export const ViewBusinessDayDialog = ({
                         </div>
 
                         <div className="bg-surface-alt/40 border border-border/50 rounded-lg p-1.5">
-                          <div className="size-5 rounded-full bg-emerald-500/10 text-emerald-600 mx-auto flex items-center justify-center mb-1">
+                          <div className="size-5 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center mb-1">
                             <Wallet className="size-3" />
                           </div>
                           <span className="font-mono font-bold text-[10px] text-text block leading-none truncate">
@@ -1263,7 +1310,7 @@ export const ViewBusinessDayDialog = ({
                         </div>
 
                         <div className="bg-surface-alt/40 border border-border/50 rounded-lg p-1.5">
-                          <div className="size-5 rounded-full bg-purple-500/10 text-purple-600 mx-auto flex items-center justify-center mb-1">
+                          <div className="size-5 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center mb-1">
                             <ArrowDownToLine className="size-3" />
                           </div>
                           <span className="font-mono font-bold text-[10px] text-text block leading-none truncate">
@@ -1275,7 +1322,7 @@ export const ViewBusinessDayDialog = ({
                         </div>
 
                         <div className="bg-surface-alt/40 border border-border/50 rounded-lg p-1.5">
-                          <div className="size-5 rounded-full bg-orange-500/10 text-orange-600 mx-auto flex items-center justify-center mb-1">
+                          <div className="size-5 rounded-full bg-warning-soft text-warning mx-auto flex items-center justify-center mb-1">
                             <ArrowUpFromLine className="size-3" />
                           </div>
                           <span className="font-mono font-bold text-[10px] text-text block leading-none truncate">
@@ -1287,10 +1334,10 @@ export const ViewBusinessDayDialog = ({
                         </div>
 
                         <div className="bg-surface-alt/40 border border-border/50 rounded-lg p-1.5">
-                          <div className="size-5 rounded-full bg-indigo-500/10 text-indigo-600 mx-auto flex items-center justify-center mb-1">
+                          <div className="size-5 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center mb-1">
                             <Landmark className="size-3" />
                           </div>
-                          <span className="font-mono font-bold text-[10px] text-indigo-600 dark:text-indigo-400 block leading-none truncate">
+                          <span className="font-mono font-bold text-[10px] text-primary block leading-none truncate">
                             ₱ {fmt(totalBankSlipsAmount)}
                           </span>
                           <span className="text-[8px] text-text-muted block mt-0.5 leading-tight truncate">
@@ -1301,27 +1348,27 @@ export const ViewBusinessDayDialog = ({
                     </div>
 
                     {/* Right (6/12): Shift Rules */}
-                    <div className="sm:col-span-6 bg-emerald-500/[0.03] dark:bg-surface-alt/30 border border-border/80 rounded-xl p-2.5">
+                    <div className="sm:col-span-6 bg-primary-soft/30 dark:bg-surface-alt/30 border border-border/80 rounded-xl p-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-text mb-1.5">
-                        <ShieldCheck className="size-3.5 text-emerald-600" />
+                        <ShieldCheck className="size-3.5 text-success" />
                         <span>Shift Rules</span>
                       </div>
 
                       <ul className="space-y-1 text-[10px] text-text-muted leading-tight">
                         <li className="flex items-start gap-1.5">
-                          <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1" />
+                          <span className="size-1 rounded-full bg-primary shrink-0 mt-1" />
                           <span>All cashier shifts created today automatically link to this Business Day.</span>
                         </li>
                         <li className="flex items-start gap-1.5">
-                          <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1" />
+                          <span className="size-1 rounded-full bg-primary shrink-0 mt-1" />
                           <span>Cannot close the Business Day while any shift is still open.</span>
                         </li>
                         <li className="flex items-start gap-1.5">
-                          <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1" />
+                          <span className="size-1 rounded-full bg-primary shrink-0 mt-1" />
                           <span>Each shift's cash sales, deposits, and withdrawals are included in the final summary.</span>
                         </li>
                         <li className="flex items-start gap-1.5">
-                          <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1" />
+                          <span className="size-1 rounded-full bg-primary shrink-0 mt-1" />
                           <span>Shifts cannot be deleted once transactions exist.</span>
                         </li>
                       </ul>
@@ -1337,11 +1384,11 @@ export const ViewBusinessDayDialog = ({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {/* Card 1: Total Deposits */}
                     <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <ArrowDownToLine className="size-4" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block leading-none">
+                        <span className="text-[10px] font-bold text-primary block leading-none">
                           Total Deposits ({rawDeposits.length})
                         </span>
                         <span className="text-sm font-bold text-text font-mono block mt-1 leading-none truncate">
@@ -1355,11 +1402,11 @@ export const ViewBusinessDayDialog = ({
 
                     {/* Card 2: Total Withdrawals */}
                     <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-xl bg-error-soft text-error flex items-center justify-center shrink-0">
                         <ArrowUpFromLine className="size-4" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 block leading-none">
+                        <span className="text-[10px] font-bold text-error block leading-none">
                           Total Withdrawals ({rawWithdrawals.length})
                         </span>
                         <span className="text-sm font-bold text-text font-mono block mt-1 leading-none truncate">
@@ -1373,7 +1420,7 @@ export const ViewBusinessDayDialog = ({
 
                     {/* Card 3: Net Transfer */}
                     <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-xl bg-info-soft text-info flex items-center justify-center shrink-0">
                         <ArrowLeftRight className="size-4" />
                       </div>
                       <div className="min-w-0">
@@ -1383,9 +1430,9 @@ export const ViewBusinessDayDialog = ({
                         <span
                           className={`text-sm font-bold font-mono block mt-1 leading-none truncate ${
                             netTransferAmount > 0
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-primary"
                               : netTransferAmount < 0
-                              ? "text-rose-600 dark:text-rose-400"
+                              ? "text-error"
                               : "text-text"
                           }`}
                         >
@@ -1399,14 +1446,14 @@ export const ViewBusinessDayDialog = ({
 
                     {/* Card 4: Bank Deposit Slips */}
                     <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-                      <div className="size-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Landmark className="size-4" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 block leading-none">
+                        <span className="text-[10px] font-bold text-primary block leading-none">
                           Bank Slips ({bankSlipsCount})
                         </span>
-                        <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 font-mono block mt-1 leading-none truncate">
+                        <span className="text-sm font-bold text-primary font-mono block mt-1 leading-none truncate">
                           ₱ {fmt(totalBankSlipsAmount)}
                         </span>
                         <span className="text-[9px] text-text-muted block mt-0.5 truncate">
@@ -1417,9 +1464,9 @@ export const ViewBusinessDayDialog = ({
                   </div>
 
                   {/* Branch Cash Balances Strip */}
-                  <div className="bg-emerald-500/[0.04] border border-border/80 rounded-xl px-3 py-1.5 flex items-center justify-between shadow-2xs">
+                  <div className="bg-primary-soft/40 border border-border/80 rounded-xl px-3 py-1.5 flex items-center justify-between shadow-2xs">
                     <div className="flex items-center gap-2">
-                      <div className="size-6 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-6 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Landmark className="size-3" />
                       </div>
                       <div>
@@ -1435,14 +1482,14 @@ export const ViewBusinessDayDialog = ({
                     <div className="flex items-center gap-3.5 text-xs font-mono">
                       <div>
                         <span className="text-[8.5px] text-text-muted block leading-none">Running Drawer</span>
-                        <span className="font-bold text-[11px] text-emerald-600 dark:text-emerald-400 block mt-0.5">
+                        <span className="font-bold text-[11px] text-primary block mt-0.5">
                           ₱ {fmt(liveRunningCash)}
                         </span>
                       </div>
                       <div className="h-4.5 w-px bg-border/80" />
                       <div>
                         <span className="text-[8.5px] text-text-muted block leading-none">Frozen Vault</span>
-                        <span className="font-bold text-[11px] text-blue-600 dark:text-blue-400 block mt-0.5">
+                        <span className="font-bold text-[11px] text-primary block mt-0.5">
                           ₱ {fmt(liveFrozenCash)}
                         </span>
                       </div>
@@ -1463,7 +1510,7 @@ export const ViewBusinessDayDialog = ({
                         variant={transferFilter === "all" ? "primary" : "outline"}
                         size="xs"
                         onClick={() => setTransferFilter("all")}
-                        className={transferFilter === "all" ? "bg-emerald-600 hover:bg-emerald-700 text-white font-bold" : ""}
+                        className={transferFilter === "all" ? "bg-primary hover:bg-primary-hover text-primary-contrast font-bold" : ""}
                       >
                         All ({allTransfers.length})
                       </UIButton>
@@ -1471,7 +1518,7 @@ export const ViewBusinessDayDialog = ({
                         variant={transferFilter === "deposit" ? "primary" : "outline"}
                         size="xs"
                         onClick={() => setTransferFilter("deposit")}
-                        className={transferFilter === "deposit" ? "bg-emerald-600 hover:bg-emerald-700 text-white font-bold" : ""}
+                        className={transferFilter === "deposit" ? "bg-primary hover:bg-primary-hover text-primary-contrast font-bold" : ""}
                       >
                         Deposits ({rawDeposits.length})
                       </UIButton>
@@ -1479,7 +1526,7 @@ export const ViewBusinessDayDialog = ({
                         variant={transferFilter === "withdrawal" ? "primary" : "outline"}
                         size="xs"
                         onClick={() => setTransferFilter("withdrawal")}
-                        className={transferFilter === "withdrawal" ? "bg-emerald-600 hover:bg-emerald-700 text-white font-bold" : ""}
+                        className={transferFilter === "withdrawal" ? "bg-primary hover:bg-primary-hover text-primary-contrast font-bold" : ""}
                       >
                         Withdrawals ({rawWithdrawals.length})
                       </UIButton>
@@ -1487,7 +1534,7 @@ export const ViewBusinessDayDialog = ({
                         variant={transferFilter === "bank_slip" ? "primary" : "outline"}
                         size="xs"
                         onClick={() => setTransferFilter("bank_slip")}
-                        className={transferFilter === "bank_slip" ? "bg-indigo-600 hover:bg-indigo-700 text-white font-bold" : ""}
+                        className={transferFilter === "bank_slip" ? "bg-primary hover:bg-primary-hover text-primary-contrast font-bold" : ""}
                       >
                         Bank Slips ({rawBankSlips.length})
                       </UIButton>
@@ -1558,7 +1605,7 @@ export const ViewBusinessDayDialog = ({
                                     onClick={() => setSelectedTransfer(item)}
                                     className={`cursor-pointer transition-colors ${
                                       isSelected
-                                        ? "bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12]"
+                                        ? "bg-primary-soft/60"
                                         : "hover:bg-surface-alt/30"
                                     }`}
                                   >
@@ -1570,10 +1617,10 @@ export const ViewBusinessDayDialog = ({
                                       <span
                                         className={`inline-flex items-center px-1.5 py-0.2 rounded-md text-[9.5px] font-bold ${
                                           isDeposit
-                                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                                            ? "bg-primary-soft text-primary border border-primary/20"
                                             : isWithdrawal
-                                            ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                                            : "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+                                            ? "bg-error-soft text-error border border-error/20"
+                                            : "bg-primary-soft text-primary border border-primary/20"
                                         }`}
                                       >
                                         {item.type}
@@ -1590,7 +1637,7 @@ export const ViewBusinessDayDialog = ({
                                     </td>
                                     <td className="py-1.5 px-2">
                                       <div className="flex items-center gap-1.5">
-                                        <div className="size-5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[9px] font-bold flex items-center justify-center shrink-0">
+                                        <div className="size-5 rounded-full bg-primary-soft text-primary text-[9px] font-bold flex items-center justify-center shrink-0">
                                           {item.creatorInitials}
                                         </div>
                                         <span className="text-text text-[10.5px] truncate max-w-[80px]">
@@ -1646,10 +1693,10 @@ export const ViewBusinessDayDialog = ({
                             <div
                               className={`size-9 rounded-xl flex items-center justify-center shrink-0 ${
                                 activeTransferItem.type === "Withdrawal"
-                                  ? "bg-rose-500/10 text-rose-600"
+                                  ? "bg-error-soft text-error"
                                   : activeTransferItem.type === "Bank Slip"
-                                  ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                                  : "bg-emerald-500/10 text-emerald-600"
+                                  ? "bg-primary-soft text-primary"
+                                  : "bg-primary-soft text-primary"
                               }`}
                             >
                               {activeTransferItem.type === "Withdrawal" ? (
@@ -1672,10 +1719,10 @@ export const ViewBusinessDayDialog = ({
                                 <span
                                   className={`text-[9px] font-bold px-1.5 py-0.2 rounded uppercase ${
                                     activeTransferItem.type === "Withdrawal"
-                                      ? "bg-rose-500/10 text-rose-600 border border-rose-500/20"
+                                      ? "bg-error-soft text-error border border-error/20"
                                       : activeTransferItem.type === "Bank Slip"
-                                      ? "bg-indigo-500/10 text-indigo-600 border border-indigo-500/20"
-                                      : "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                                      ? "bg-primary-soft text-primary border border-primary/20"
+                                      : "bg-primary-soft text-primary border border-primary/20"
                                   }`}
                                 >
                                   {activeTransferItem.type}
@@ -1729,7 +1776,7 @@ export const ViewBusinessDayDialog = ({
                                 </div>
                                 <div className="flex items-center justify-between text-[11px]">
                                   <span className="text-text-muted">Status</span>
-                                  <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-500/10 text-indigo-600 capitalize">
+                                  <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-primary-soft text-primary capitalize">
                                     {activeTransferItem.status || "Prepared"}
                                   </span>
                                 </div>
@@ -1754,7 +1801,7 @@ export const ViewBusinessDayDialog = ({
                             <div className="flex items-center justify-between text-[11px]">
                               <span className="text-text-muted">Created By</span>
                               <div className="flex items-center gap-1.5">
-                                <div className="size-4.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[8.5px] font-bold flex items-center justify-center">
+                                <div className="size-4.5 rounded-full bg-primary-soft text-primary text-[8.5px] font-bold flex items-center justify-center">
                                   {activeTransferItem.creatorInitials}
                                 </div>
                                 <div className="text-right">
@@ -1821,7 +1868,7 @@ export const ViewBusinessDayDialog = ({
                 }
               }}
               startIcon={<LockKeyhole className="size-3.5" />}
-              className="h-8.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-medium border-none shadow-xs text-xs rounded-lg transition-all cursor-pointer"
+              className="h-8.5 px-4 bg-primary hover:bg-primary-hover text-primary-contrast font-medium border-none shadow-xs text-xs rounded-lg transition-all cursor-pointer"
             >
               Close Business Day
             </UIButton>

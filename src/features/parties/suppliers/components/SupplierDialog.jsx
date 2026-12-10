@@ -99,10 +99,10 @@ function SupplierCardPreview({ businessName, supplierType, contactPersonName, mo
   const typeLabel = supplierTypeOptions.find((t) => t.value === supplierType)?.label || "Distributor";
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-linear-to-br from-blue-500/5 via-surface to-surface p-5 shadow-xs transition-all">
+    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-linear-to-br from-primary via-surface to-surface p-5 shadow-xs transition-all">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="size-12 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          <div className="size-12 rounded-xl bg-primary text-primary-contrast flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
             {initials || "S"}
           </div>
           <div className="min-w-0">
@@ -115,7 +115,7 @@ function SupplierCardPreview({ businessName, supplierType, contactPersonName, mo
               </UIBadge>
             </div>
             <div className="flex items-center gap-2 mt-1 text-xs text-text-muted flex-wrap">
-              <span className="font-medium text-blue-700 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md">
+              <span className="font-medium text-primary bg-primary-soft px-2 py-0.5 rounded-md">
                 {typeLabel}
               </span>
               {contactPersonName && (
@@ -405,10 +405,10 @@ export function SupplierDialog({
         {isView && supplierData && (
           <div className="space-y-6">
             {/* Top Supplier Hero Card */}
-            <div className="rounded-2xl border border-border/80 bg-linear-to-br from-blue-500/10 via-surface to-surface-alt/40 p-6 shadow-xs">
+            <div className="rounded-2xl border border-border/80 bg-linear-to-br from-primary via-surface to-surface-alt/40 p-6 shadow-xs">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="size-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
+                  <div className="size-16 rounded-2xl bg-primary text-primary-contrast flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
                     {supplierInitials || "S"}
                   </div>
                   <div className="min-w-0">
@@ -429,7 +429,7 @@ export function SupplierDialog({
                     </div>
 
                     <div className="flex items-center gap-3 mt-2 text-xs text-text-muted flex-wrap">
-                      <span className="font-semibold text-blue-700 dark:text-blue-400 bg-blue-500/15 px-2.5 py-0.5 rounded-full">
+                      <span className="font-semibold text-primary bg-primary-soft px-2.5 py-0.5 rounded-full">
                         {(supplierData.supplierType || "distributor").toUpperCase()}
                       </span>
                       {supplierData.contactPersonName && (
@@ -494,7 +494,7 @@ export function SupplierDialog({
                     >
                       <ArrowUpRight className="size-3.5" />
                     </button>
-                    <Wallet className="size-4 text-amber-500" />
+                    <Wallet className="size-4 text-warning" />
                   </div>
                 </div>
 
@@ -518,11 +518,11 @@ export function SupplierDialog({
                       SETTLED
                     </span>
                   ) : (liveBalance?.balanceType ?? supplierData.balanceType ?? supplierData.openingBalanceType ?? "cr").toLowerCase() === "dr" ? (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-primary-soft text-primary border border-primary/20">
                       DR (ADVANCE)
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-error-soft text-error border border-error/20">
                       CR (PAYABLE)
                     </span>
                   )}
@@ -549,7 +549,7 @@ export function SupplierDialog({
               <div className="rounded-xl border border-border bg-surface p-4 shadow-2xs">
                 <div className="flex items-center justify-between text-xs font-semibold text-text-muted uppercase tracking-wider">
                   <span>Settlement Grace</span>
-                  <Clock className="size-4 text-blue-600" />
+                  <Clock className="size-4 text-primary" />
                 </div>
                 <div className="mt-2 text-lg font-bold text-text font-mono">
                   {supplierData.creditDays || 0} <span className="text-xs font-normal text-text-muted">Days</span>
@@ -560,7 +560,7 @@ export function SupplierDialog({
               <div className="rounded-xl border border-border bg-surface p-4 shadow-2xs">
                 <div className="flex items-center justify-between text-xs font-semibold text-text-muted uppercase tracking-wider">
                   <span>Drug License (DL)</span>
-                  <ShieldCheck className="size-4 text-emerald-600" />
+                  <ShieldCheck className="size-4 text-success" />
                 </div>
                 <div className="mt-2 text-sm font-bold text-text font-mono truncate">
                   {supplierData.drugLicenseNumber || supplierData.dlNumber || "Not Registered"}
@@ -638,7 +638,7 @@ export function SupplierDialog({
             {/* SECTION 1: Identity & Primary Representative */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Building2 className="size-4" />
                 </div>
                 <div>
@@ -723,7 +723,7 @@ export function SupplierDialog({
             {/* SECTION 2: Warehouse Premises Address */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <MapPin className="size-4" />
                 </div>
                 <div>
@@ -780,7 +780,7 @@ export function SupplierDialog({
             {/* SECTION 3: Statutory Compliances & Drug Licenses */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                   <ShieldCheck className="size-4" />
                 </div>
                 <div>
@@ -824,7 +824,7 @@ export function SupplierDialog({
             {/* SECTION 4: Settlement Banking & Remittance Account */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Landmark className="size-4" />
                 </div>
                 <div>
@@ -873,7 +873,7 @@ export function SupplierDialog({
             {/* SECTION 5: Credit Terms & Initial Balance */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Wallet className="size-4" />
                 </div>
                 <div>

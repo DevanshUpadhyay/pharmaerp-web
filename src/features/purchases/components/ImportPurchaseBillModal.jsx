@@ -150,7 +150,7 @@ export const ImportPurchaseBillModal = ({
         <div className="flex items-center justify-between w-full">
           <div>
             <UIModalTitle className="flex items-center gap-2 text-base font-bold text-text">
-              <Sparkles className="size-5 text-emerald-600 dark:text-emerald-400" />
+              <Sparkles className="size-5 text-primary" />
               <span>Import Purchase Bill (PDF / OCR)</span>
             </UIModalTitle>
             <UIModalDescription className="text-xs text-text-muted mt-0.5">
@@ -170,10 +170,10 @@ export const ImportPurchaseBillModal = ({
 
       <UIModalBody className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 dark:border-rose-800 p-3 text-xs text-rose-700 dark:text-rose-300">
+          <div className="flex items-start gap-2.5 rounded-xl border border-error/25 bg-error-soft p-3 text-xs text-error">
             <AlertCircle className="size-4.5 shrink-0 mt-0.5" />
             <div className="flex-1 font-medium">{error}</div>
-            <button onClick={() => setError(null)} className="text-rose-500 hover:text-rose-700">
+            <button onClick={() => setError(null)} className="text-error hover:text-error">
               <X className="size-3.5" />
             </button>
           </div>
@@ -190,8 +190,8 @@ export const ImportPurchaseBillModal = ({
               onClick={() => fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ${
                 dragActive
-                  ? "border-emerald-500 bg-emerald-500/10 scale-[1.01]"
-                  : "border-border hover:border-emerald-500/60 hover:bg-surface-alt/60 bg-surface"
+                  ? "border-primary/25 bg-primary-soft scale-[1.01]"
+                  : "border-border hover:border-primary/60 hover:bg-surface-alt/60 bg-surface"
               }`}
             >
               <input
@@ -206,7 +206,7 @@ export const ImportPurchaseBillModal = ({
                 }}
               />
               <div className="flex flex-col items-center justify-center gap-2.5">
-                <div className="size-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-xs">
+                <div className="size-12 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shadow-xs">
                   {isLoading ? (
                     <Loader2 className="size-6 animate-spin" />
                   ) : (
@@ -233,7 +233,7 @@ export const ImportPurchaseBillModal = ({
             <div className="rounded-2xl border border-border bg-surface-alt/50 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-text flex items-center gap-1.5">
-                  <Sparkles className="size-3.5 text-amber-500" />
+                  <Sparkles className="size-3.5 text-warning" />
                   Or Try Built-in Pharma Invoices (1-Click)
                 </span>
                 <span className="text-[10px] text-text-muted font-mono">Instant OCR Test</span>
@@ -243,45 +243,45 @@ export const ImportPurchaseBillModal = ({
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleSampleClick("galaxy-pharma")}
-                  className="flex flex-col items-start p-2.5 rounded-xl border border-border/80 bg-surface hover:border-emerald-500 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left transition-all shadow-2xs group"
+                  className="flex flex-col items-start p-2.5 rounded-xl border border-border/80 bg-surface hover:border-primary/25 hover:bg-primary-soft text-left transition-all shadow-2xs group"
                 >
-                  <span className="text-[11px] font-bold text-text group-hover:text-emerald-600 truncate w-full">
+                  <span className="text-[11px] font-bold text-text group-hover:text-primary truncate w-full">
                     Galaxy Pharma
                   </span>
                   <span className="text-[10px] text-text-muted font-mono mt-0.5">
                     INV01671 · 4 Items
                   </span>
-                  <span className="text-[10px] font-semibold text-emerald-600 mt-1">₹5,458.00</span>
+                  <span className="text-[10px] font-semibold text-primary mt-1">₹5,458.00</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleSampleClick("agam-medical")}
-                  className="flex flex-col items-start p-2.5 rounded-xl border border-border/80 bg-surface hover:border-emerald-500 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left transition-all shadow-2xs group"
+                  className="flex flex-col items-start p-2.5 rounded-xl border border-border/80 bg-surface hover:border-primary/25 hover:bg-primary-soft text-left transition-all shadow-2xs group"
                 >
-                  <span className="text-[11px] font-bold text-text group-hover:text-emerald-600 truncate w-full">
+                  <span className="text-[11px] font-bold text-text group-hover:text-primary truncate w-full">
                     Agam Medical Agency
                   </span>
                   <span className="text-[10px] text-text-muted font-mono mt-0.5">
                     A003183 · 11 Items
                   </span>
-                  <span className="text-[10px] font-semibold text-emerald-600 mt-1">₹11,707.00</span>
+                  <span className="text-[10px] font-semibold text-primary mt-1">₹11,707.00</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleSampleClick("basant-medical")}
-                  className="flex flex-col items-start p-2.5 rounded-xl border border-border/80 bg-surface hover:border-emerald-500 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left transition-all shadow-2xs group"
+                  className="flex flex-col items-start p-2.5 rounded-xl border border-border/80 bg-surface hover:border-primary/25 hover:bg-primary-soft text-left transition-all shadow-2xs group"
                 >
-                  <span className="text-[11px] font-bold text-text group-hover:text-emerald-600 truncate w-full">
+                  <span className="text-[11px] font-bold text-text group-hover:text-primary truncate w-full">
                     Basant Medical Stores
                   </span>
                   <span className="text-[10px] text-text-muted font-mono mt-0.5">
                     2627/R01252 · 28 Items
                   </span>
-                  <span className="text-[10px] font-semibold text-emerald-600 mt-1">₹45,646.00</span>
+                  <span className="text-[10px] font-semibold text-primary mt-1">₹45,646.00</span>
                 </button>
               </div>
             </div>
@@ -291,7 +291,7 @@ export const ImportPurchaseBillModal = ({
               <button
                 type="button"
                 onClick={() => setRawTextMode(!rawTextMode)}
-                className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-medium"
+                className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
               >
                 <span>{rawTextMode ? "▾ Hide raw invoice text paste" : "▸ Paste raw invoice text instead"}</span>
               </button>
@@ -302,7 +302,7 @@ export const ImportPurchaseBillModal = ({
                     value={pastedText}
                     onChange={(e) => setPastedText(e.target.value)}
                     placeholder="Paste full text of invoice (e.g. copied from Marg ERP invoice or PDF)..."
-                    className="w-full text-xs font-mono p-2.5 rounded-xl border border-border bg-surface focus:outline-none focus:border-emerald-500"
+                    className="w-full text-xs font-mono p-2.5 rounded-xl border border-border bg-surface focus:outline-none focus:border-primary/25"
                   />
                   <div className="flex justify-end">
                     <UIButton
@@ -370,12 +370,12 @@ export const ImportPurchaseBillModal = ({
               <div className="space-y-1 md:text-right">
                 <div className="text-[10px] uppercase font-bold text-text-muted">Parsed Items</div>
                 <div className="text-xs font-bold text-text">
-                  <span className="text-emerald-600 font-extrabold">{items.length} Items</span>
+                  <span className="text-primary font-extrabold">{items.length} Items</span>
                   <span className="text-text-muted font-normal text-[11px] ml-1.5">
                     ({matchedCount} matched, {newProductCount} new)
                   </span>
                 </div>
-                <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
+                <div className="text-sm font-extrabold text-primary font-mono">
                   Total: ₹{(parsedResult.totals?.grandTotal || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </div>
               </div>
@@ -410,11 +410,11 @@ export const ImportPurchaseBillModal = ({
                           </div>
                           <div className="flex items-center gap-1.5 mt-0.5">
                             {item.isMatched ? (
-                              <span className="text-[9.5px] font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-1 py-0.2 rounded border border-emerald-200 dark:border-emerald-800">
+                              <span className="text-[9.5px] font-medium text-success bg-success-soft px-1 py-0.2 rounded border border-success/25">
                                 Matched Catalog
                               </span>
                             ) : (
-                              <span className="text-[9.5px] font-medium text-amber-600 bg-amber-50 dark:bg-amber-950/50 px-1 py-0.2 rounded border border-amber-200 dark:border-amber-800">
+                              <span className="text-[9.5px] font-medium text-warning bg-warning-soft px-1 py-0.2 rounded border border-warning/25">
                                 New Item
                               </span>
                             )}
@@ -431,7 +431,7 @@ export const ImportPurchaseBillModal = ({
                         <td className="py-1.5 px-2 text-right font-mono text-text font-bold">{item.qty}</td>
                         <td className="py-1.5 px-2 text-right font-mono text-text-muted text-[11px]">{item.freeQty || 0}</td>
                         <td className="py-1.5 px-2 text-right font-mono text-text-muted text-[11px]">₹{item.mrp?.toFixed(2) || "0.00"}</td>
-                        <td className="py-1.5 px-2 text-right font-mono text-text font-semibold text-emerald-700 dark:text-emerald-400">
+                        <td className="py-1.5 px-2 text-right font-mono text-text font-semibold text-primary">
                           ₹{item.rate?.toFixed(2) || "0.00"}
                         </td>
                         <td className="py-1.5 px-2 text-center font-mono text-[11px] text-text-muted">{item.gst}%</td>
@@ -457,7 +457,7 @@ export const ImportPurchaseBillModal = ({
                 {parsedResult.totals?.discount > 0 && (
                   <div>
                     <span>Discount: </span>
-                    <span className="font-mono font-semibold text-rose-600">
+                    <span className="font-mono font-semibold text-error">
                       -₹{parsedResult.totals.discount.toFixed(2)}
                     </span>
                   </div>
@@ -471,7 +471,7 @@ export const ImportPurchaseBillModal = ({
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-text-muted font-medium">Grand Total:</span>
-                <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
+                <span className="text-base font-extrabold text-primary font-mono">
                   ₹{(parsedResult.totals?.grandTotal || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </span>
               </div>
@@ -500,10 +500,10 @@ export const ImportPurchaseBillModal = ({
                 type="button"
                 variant="primary"
                 size="md"
-                startIcon={<CheckCircle2 className="size-4 text-white" />}
-                endIcon={<ArrowRight className="size-4 text-white" />}
+                startIcon={<CheckCircle2 className="size-4 text-primary-contrast" />}
+                endIcon={<ArrowRight className="size-4 text-primary-contrast" />}
                 onClick={handleConvertToPurchaseBill}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md"
+                className="bg-primary hover:bg-primary-hover text-primary-contrast font-bold shadow-md"
               >
                 OK - Convert into Purchase Bill
               </UIButton>

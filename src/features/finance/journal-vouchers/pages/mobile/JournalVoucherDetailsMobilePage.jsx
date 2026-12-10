@@ -73,14 +73,14 @@ const JournalVoucherDetailsMobilePage = ({
 
   const getStatusBadge = (status) => {
     const raw = String(status || "").toUpperCase();
-    let bg = "bg-[#f8f9fa] text-[#495057] border-[#dee2e6]";
+    let bg = "bg-surface-alt text-text-muted border-border";
 
-    if (raw === "DRAFT") bg = "bg-[#f1f3f5] text-[#868e96] border-[#e9ecef]";
-    else if (raw === "PENDING_APPROVAL" || raw === "PENDING") bg = "bg-[#fff9db] text-[#f08c00] border-[#ffe066]";
-    else if (raw === "APPROVED") bg = "bg-[#e8f2ff] text-[#1864ab] border-[#c3e3ff]";
-    else if (raw === "POSTED") bg = "bg-[#ebfbee] text-[#2b8a3e] border-[#c3fae8]";
-    else if (raw === "CANCELLED") bg = "bg-[#fff5f5] text-[#fa5252] border-[#ffc9c9]";
-    else if (raw === "REVERSED") bg = "bg-[#fff0f6] text-[#d6336c] border-[#fcc2d7]";
+    if (raw === "DRAFT") bg = "bg-surface-alt text-text-muted border-border";
+    else if (raw === "PENDING_APPROVAL" || raw === "PENDING") bg = "bg-warning-soft text-warning border-warning/25";
+    else if (raw === "APPROVED") bg = "bg-info-soft text-info border-info/25";
+    else if (raw === "POSTED") bg = "bg-success-soft text-success border-success/25";
+    else if (raw === "CANCELLED") bg = "bg-error-soft text-error border-error/25";
+    else if (raw === "REVERSED") bg = "bg-error-soft text-error border-error/25";
 
     return (
       <span className={`inline-flex items-center rounded px-1.5 py-0.2 text-[8px] font-bold uppercase border ${bg}`}>
@@ -168,7 +168,7 @@ const JournalVoucherDetailsMobilePage = ({
 
             <div className="border-t border-border/65 p-4 bg-surface-alt/5 text-center">
               <span className="text-[10px] text-text-muted uppercase tracking-wider block">Total Voucher Value</span>
-              <span className="text-[22px] font-black text-[#2b8a3e] mt-1 block">
+              <span className="text-[22px] font-black text-success mt-1 block">
                 {formatCurrency(voucher.totalDebit)}
               </span>
             </div>
@@ -199,9 +199,9 @@ const JournalVoucherDetailsMobilePage = ({
                     <div className="flex items-center justify-between text-[11.5px] font-bold">
                       <span className="text-text-muted">Row #{idx + 1}</span>
                       {line.debit > 0 ? (
-                        <span className="text-[#2b8a3e]">DEBIT</span>
+                        <span className="text-success">DEBIT</span>
                       ) : (
-                        <span className="text-[#e64980]">CREDIT</span>
+                        <span className="text-error">CREDIT</span>
                       )}
                     </div>
 
@@ -216,7 +216,7 @@ const JournalVoucherDetailsMobilePage = ({
                           </span>
                         )}
                       </div>
-                      <span className={`text-[14.5px] font-black shrink-0 ${line.debit > 0 ? "text-[#2b8a3e]" : "text-[#e64980]"}`}>
+                      <span className={`text-[14.5px] font-black shrink-0 ${line.debit > 0 ? "text-success" : "text-error"}`}>
                         {line.debit > 0 ? formatCurrency(line.debit) : formatCurrency(line.credit)}
                       </span>
                     </div>

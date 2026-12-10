@@ -127,9 +127,9 @@ const FinancialPeriodsDesktopPage = ({
         title: "Defined Periods",
         value: stats.total,
         subtitle: "Total fiscal calendars",
-        color: "text-indigo-600 dark:text-indigo-400",
-        bg: "bg-indigo-500/10",
-        border: "border-indigo-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
         icon: Calendar,
       },
       {
@@ -137,9 +137,9 @@ const FinancialPeriodsDesktopPage = ({
         title: "Active Period",
         value: currentActivePeriod,
         subtitle: `${stats.open} open periods`,
-        color: "text-emerald-600 dark:text-emerald-400",
-        bg: "bg-emerald-500/10",
-        border: "border-emerald-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
         icon: Activity,
       },
       {
@@ -147,9 +147,9 @@ const FinancialPeriodsDesktopPage = ({
         title: "Closed Periods",
         value: stats.closed,
         subtitle: "Awaiting audit & locking",
-        color: "text-amber-600 dark:text-amber-400",
-        bg: "bg-amber-500/10",
-        border: "border-amber-500/20",
+        color: "text-warning",
+        bg: "bg-warning-soft",
+        border: "border-warning/20",
         icon: CheckCircle2,
       },
       {
@@ -157,9 +157,9 @@ const FinancialPeriodsDesktopPage = ({
         title: "Locked Periods",
         value: stats.locked,
         subtitle: "Fully frozen books",
-        color: "text-rose-600 dark:text-rose-400",
-        bg: "bg-rose-500/10",
-        border: "border-rose-500/20",
+        color: "text-error",
+        bg: "bg-error-soft",
+        border: "border-error/20",
         icon: Lock,
       },
     ],
@@ -459,7 +459,7 @@ const FinancialPeriodsDesktopPage = ({
                                   size="sm"
                                   onClick={() => handleUpdateStatus(p._id, "CLOSED")}
                                   disabled={isUpdating}
-                                  className="h-7 px-2 text-[11px] font-medium border-amber-500/30 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+                                  className="h-7 px-2 text-[11px] font-medium border-warning/30 text-warning hover:bg-warning-soft"
                                 >
                                   Close Period
                                 </UIButton>
@@ -473,7 +473,7 @@ const FinancialPeriodsDesktopPage = ({
                                     size="sm"
                                     onClick={() => handleUpdateStatus(p._id, "LOCKED")}
                                     disabled={isUpdating}
-                                    className="h-7 px-2 text-[11px] font-medium border-rose-500/30 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                                    className="h-7 px-2 text-[11px] font-medium border-error/30 text-error hover:bg-error-soft"
                                   >
                                     <Lock className="size-3 mr-1" />
                                     Lock Period

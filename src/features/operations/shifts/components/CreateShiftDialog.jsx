@@ -30,15 +30,15 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import { getOpenBusinessDay } from "@/features/operations/business-days/store/businessDayThunk";
 
 const DENOMINATIONS = [
-  { note: 500, color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800" },
-  { note: 200, color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800" },
-  { note: 100, color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800" },
-  { note: 50,  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" },
-  { note: 20,  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800" },
-  { note: 10,  color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800" },
-  { note: 5,   color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800" },
-  { note: 2,   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700" },
-  { note: 1,   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700" },
+  { note: 500, color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 200, color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 100, color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 50,  color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 20,  color: "bg-warning-soft text-warning border-warning/25" },
+  { note: 10,  color: "bg-warning-soft text-warning border-warning/25" },
+  { note: 5,   color: "bg-error-soft text-error border-error/25" },
+  { note: 2,   color: "bg-surface-alt text-text border-border" },
+  { note: 1,   color: "bg-surface-alt text-text border-border" },
 ];
 
 const formatCurrency = (val) => {
@@ -245,7 +245,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
       <UIModalHeader className="py-4 px-6 border-b border-border/60 shrink-0">
         <UIModalTitle>
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="size-10 rounded-xl bg-primary text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
               <Clock className="size-5.5 stroke-[2]" />
             </div>
             <div>
@@ -310,7 +310,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Card 1: Business Day No. */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-xs transition-colors">
-            <div className="size-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
               <Calendar className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0 flex-1">
@@ -328,7 +328,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
                   title="Copy code"
                 >
                   {copied ? (
-                    <Check className="size-3 text-emerald-600" />
+                    <Check className="size-3 text-primary" />
                   ) : (
                     <Copy className="size-3" />
                   )}
@@ -339,7 +339,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
 
           {/* Card 2: Business Date */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-xs transition-colors">
-            <div className="size-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
               <Calendar className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0 flex-1">
@@ -359,7 +359,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
 
           {/* Card 3: Branch */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-xs transition-colors">
-            <div className="size-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
               <Building2 className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0 flex-1">
@@ -387,7 +387,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
                 {/* Shift Name */}
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold text-text">
-                    Shift Name <span className="text-red-500">*</span>
+                    Shift Name <span className="text-error">*</span>
                   </label>
                   <UIInput
                     type="text"
@@ -417,7 +417,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
                 {/* Shift Date */}
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold text-text">
-                    Shift Date <span className="text-red-500">*</span>
+                    Shift Date <span className="text-error">*</span>
                   </label>
                   <UIInput
                     type="text"
@@ -446,15 +446,15 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
               </div>
 
               {/* Auto Shift Name Callout */}
-              <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/80 rounded-xl p-3 flex items-start gap-2.5">
-                <div className="size-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <div className="bg-info-soft border border-info/80 rounded-xl p-3 flex items-start gap-2.5">
+                <div className="size-5 rounded-full bg-primary text-primary-contrast flex items-center justify-center shrink-0 mt-0.5">
                   <Info className="size-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-blue-900 dark:text-blue-200">
+                  <div className="text-xs font-bold text-primary">
                     Auto Shift Name
                   </div>
-                  <div className="text-[11px] text-blue-700/90 dark:text-blue-300/90 mt-0.5 leading-snug">
+                  <div className="text-[11px] text-primary/90 mt-0.5 leading-snug">
                     We've suggested "{autoShiftName}" based on current time.
                   </div>
                 </div>
@@ -466,7 +466,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
           <div className="md:col-span-7 bg-surface rounded-xl border border-border p-4 space-y-3 shadow-xs">
             {/* Header */}
             <div className="flex items-center gap-2 pb-2 border-b border-border/60">
-              <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Banknote className="size-4" />
               </div>
               <h3 className="text-xs font-bold text-text">
@@ -522,16 +522,16 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
             </div>
 
             {/* Total Opening Float Card */}
-            <div className="bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-3 px-4 flex items-center justify-between">
+            <div className="bg-primary-soft border border-primary/20 rounded-xl p-3 px-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="size-7 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Banknote className="size-4" />
                 </div>
                 <span className="text-xs font-bold text-text">
                   Total Opening Float
                 </span>
               </div>
-              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+              <span className="text-lg font-bold text-primary font-mono tabular-nums">
                 {loadingCash ? "Loading..." : formatCurrency(totalAmount)}
               </span>
             </div>
@@ -559,7 +559,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
           isLoading={createShiftStatus === API_STATUS.LOADING}
           disabled={hasOpenShift || isShiftClosing || isDayClosing || !branchCash || loadingCash || !openBusinessDay || openBusinessDay?.status !== "open"}
           startIcon={<Play className="size-3.5 fill-current" />}
-          className="h-9 px-4.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-9 px-4.5 text-xs font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Create Shift
         </UIButton>

@@ -72,27 +72,27 @@ const moduleIconMap = {
 
 const actionColorMap = {
   view: {
-    bg: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+    bg: "bg-primary-soft text-primary border-primary/20",
     icon: Eye,
     label: "Read",
   },
   create: {
-    bg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    bg: "bg-primary-soft text-primary border-primary/20",
     icon: Plus,
     label: "Create",
   },
   manage: {
-    bg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    bg: "bg-warning-soft text-warning border-warning/20",
     icon: Edit2,
     label: "Update",
   },
   delete: {
-    bg: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    bg: "bg-error-soft text-error border-error/20",
     icon: Trash2,
     label: "Delete",
   },
   export: {
-    bg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+    bg: "bg-primary-soft text-primary border-primary/20",
     icon: Download,
     label: "Export",
   },
@@ -172,9 +172,9 @@ export default function PermissionDesktopPage({
         value: totalCaps,
         subtitle: "Granular system keys",
         icon: FileKey,
-        color: "text-indigo-600 dark:text-indigo-400",
-        bg: "bg-indigo-500/10",
-        border: "border-indigo-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "modules",
@@ -182,9 +182,9 @@ export default function PermissionDesktopPage({
         value: moduleCount,
         subtitle: "Policy & domain modules",
         icon: Layers,
-        color: "text-purple-600 dark:text-purple-400",
-        bg: "bg-purple-500/10",
-        border: "border-purple-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "view_keys",
@@ -192,9 +192,9 @@ export default function PermissionDesktopPage({
         value: viewStat,
         subtitle: "Auditing & inspection",
         icon: Eye,
-        color: "text-blue-600 dark:text-blue-400",
-        bg: "bg-blue-500/10",
-        border: "border-blue-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "manage_keys",
@@ -202,9 +202,9 @@ export default function PermissionDesktopPage({
         value: manageStat,
         subtitle: "Create, update, delete",
         icon: ShieldCheck,
-        color: "text-emerald-600 dark:text-emerald-400",
-        bg: "bg-emerald-500/10",
-        border: "border-emerald-500/20",
+        color: "text-success",
+        bg: "bg-success-soft",
+        border: "border-primary/20",
       },
     ];
   }, [allModules, permissions, stats, totalPermissionsCount]);

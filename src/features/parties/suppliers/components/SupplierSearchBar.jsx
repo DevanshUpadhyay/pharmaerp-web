@@ -195,7 +195,7 @@ export const SupplierSearchBar = forwardRef(
             inputClassName
           )}
         >
-          <div className="flex items-center text-emerald-600 dark:text-emerald-400 shrink-0 mr-2.5">
+          <div className="flex items-center text-primary shrink-0 mr-2.5">
             {isLoading ? (
               <Loader2 className="size-4 animate-spin text-primary" />
             ) : (
@@ -236,7 +236,7 @@ export const SupplierSearchBar = forwardRef(
             )}
           >
             <div className="flex items-center justify-between border-b border-border/60 bg-surface-alt/60 px-3.5 py-2 text-[11px] font-semibold text-text-muted">
-              <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+              <span className="flex items-center gap-1 text-primary">
                 <Truck className="size-3" /> Suppliers
               </span>
               <span className="text-[10px] text-text-muted/70">
@@ -267,8 +267,8 @@ export const SupplierSearchBar = forwardRef(
                           className={cn(
                             "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors mt-0.5",
                             isSelected
-                              ? "bg-primary text-white border-primary"
-                              : "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                              ? "bg-primary text-primary-contrast border-primary"
+                              : "bg-primary-soft text-primary border-primary/20"
                           )}
                         >
                           <Building2 className="size-4" />
@@ -280,7 +280,7 @@ export const SupplierSearchBar = forwardRef(
                               {supp.name}
                             </span>
                             {supp.partyType && (
-                              <span className="rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider">
+                              <span className="rounded bg-primary-soft text-primary px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider">
                                 {supp.partyType}
                               </span>
                             )}
@@ -294,7 +294,7 @@ export const SupplierSearchBar = forwardRef(
                             )}
                             {supp.gstin && (
                               <span className="flex items-center gap-1 truncate max-w-[160px]">
-                                <Briefcase className="size-3 text-emerald-500" /> {supp.gstin}
+                                <Briefcase className="size-3 text-primary" /> {supp.gstin}
                               </span>
                             )}
                           </div>
@@ -303,7 +303,7 @@ export const SupplierSearchBar = forwardRef(
 
                       <div className="flex items-center gap-1 shrink-0 ml-2">
                         {supp.creditLimit > 0 && (
-                          <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          <span className="text-[10px] font-mono font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20">
                             Limit: ₹{supp.creditLimit}
                           </span>
                         )}
@@ -332,7 +332,7 @@ export const SupplierSearchBar = forwardRef(
                         handleSelect(newSupp);
                         if (onAddNewSupplier) onAddNewSupplier(currentValue);
                       }}
-                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-primary/90 transition-all cursor-pointer"
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-contrast shadow-xs hover:bg-primary/90 transition-all cursor-pointer"
                     >
                       <Plus className="size-3.5" /> Use &quot;{currentValue}&quot; as Supplier
                     </button>

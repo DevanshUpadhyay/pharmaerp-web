@@ -441,7 +441,7 @@ export default function UIShowcasePage() {
                 placement={tooltipPlacement}
               >
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-alt border border-border text-xs font-semibold cursor-help">
-                  <ShieldCheck className="size-4 text-purple-500" />
+                  <ShieldCheck className="size-4 text-primary" />
                   <span>Schedule H1 Rx</span>
                   <HelpCircle className="size-3.5 text-text-muted" />
                 </div>

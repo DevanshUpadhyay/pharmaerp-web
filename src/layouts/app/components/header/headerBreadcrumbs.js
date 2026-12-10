@@ -54,7 +54,6 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     path === "/inventory/transfer-orders" ||
     path === "/operations/shifts" ||
     path === "/operations/business-days" ||
-    path === "/operations/day-closings" ||
     path === "/finance/treasury/branch-cash" ||
     path === "/finance/treasury/payment-qrs" ||
     path === "/finance/treasury/upi-transactions" ||

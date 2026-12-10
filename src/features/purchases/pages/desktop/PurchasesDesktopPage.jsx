@@ -297,7 +297,7 @@ export const PurchasesDesktopPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {stats.received}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               Confirmed stock receipts
             </div>
           </div>
@@ -435,7 +435,7 @@ export const PurchasesDesktopPage = () => {
             variant="outline"
             size="md"
             onClick={() => setIsBulkPaymentOpen(true)}
-            className="h-10 px-3 text-xs font-semibold border-emerald-600/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+            className="h-10 px-3 text-xs font-semibold border-primary/40 text-primary hover:bg-primary-soft"
           >
             Bulk Payment
           </UIButton>
@@ -449,9 +449,9 @@ export const PurchasesDesktopPage = () => {
               type="button"
               variant="outline"
               size="md"
-              startIcon={<Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
+              startIcon={<Sparkles className="size-3.5 text-primary" />}
               onClick={() => setIsImportModalOpen(true)}
-              className="h-10 px-3.5 text-xs font-semibold border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+              className="h-10 px-3.5 text-xs font-semibold border-primary/40 text-primary hover:bg-primary-soft"
             >
               Import Bill (OCR)
             </UIButton>
@@ -597,7 +597,7 @@ export const PurchasesDesktopPage = () => {
                             variant="ghost"
                             size="xs"
                             onClick={() => setPaymentBill(bill)}
-                            className="text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 font-bold text-xs"
+                            className="text-primary hover:bg-primary-soft font-bold text-xs"
                           >
                             Pay
                           </UIButton>

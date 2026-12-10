@@ -79,7 +79,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                 isStoreLevel
-                  ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                  ? "bg-primary/12 text-primary"
                   : "bg-primary/12 text-primary"
               }`}
             >
@@ -126,9 +126,9 @@ export const HeaderAppMenu = ({ className = "" }) => {
               }}
               className={`flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition-all ${
                 isStoreLevel
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 cursor-pointer"
+                  ? "border-primary/40 bg-primary/10 text-primary cursor-pointer"
                   : canEnterStore
-                    ? "border-border hover:border-emerald-500/40 text-text cursor-pointer"
+                    ? "border-border hover:border-primary/40 text-text cursor-pointer"
                     : "border-border/50 text-text-muted/40 cursor-not-allowed"
               }`}
             >
@@ -148,7 +148,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
                     onClick={() => handleNav(ROUTES.SALES)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
-                    <ShoppingCart className="size-4 text-emerald-600" />
+                    <ShoppingCart className="size-4 text-primary" />
                     <span>POS Billing Counter</span>
                   </button>
                 )}
@@ -158,7 +158,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
                     onClick={() => handleNav(ROUTES.BILLING)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
-                    <Receipt className="size-4 text-blue-600" />
+                    <Receipt className="size-4 text-primary" />
                     <span>Sale Invoices</span>
                   </button>
                 )}
@@ -168,7 +168,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
                     onClick={() => handleNav(ROUTES.PURCHASES)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
-                    <Truck className="size-4 text-amber-600" />
+                    <Truck className="size-4 text-primary" />
                     <span>Purchase Inward</span>
                   </button>
                 )}
@@ -181,7 +181,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
                     onClick={() => handleNav(ROUTES.PURCHASES)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
-                    <Truck className="size-4 text-blue-600" />
+                    <Truck className="size-4 text-primary" />
                     <span>Purchases & Distributors</span>
                   </button>
                 )}
@@ -191,7 +191,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
                     onClick={() => handleNav(ROUTES.LEDGER)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
-                    <Landmark className="size-4 text-amber-600" />
+                    <Landmark className="size-4 text-primary" />
                     <span>General Ledger</span>
                   </button>
                 )}
@@ -201,7 +201,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
                     onClick={() => handleNav(ROUTES.WORKSPACE_MEMBERS)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
-                    <Users className="size-4 text-purple-600" />
+                    <Users className="size-4 text-primary" />
                     <span>Staff & Team Access</span>
                   </button>
                 )}
@@ -211,7 +211,7 @@ export const HeaderAppMenu = ({ className = "" }) => {
                     onClick={() => handleNav(ROUTES.REPORTS)}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-text hover:bg-surface-hover cursor-pointer"
                   >
-                    <BarChart3 className="size-4 text-emerald-600" />
+                    <BarChart3 className="size-4 text-primary" />
                     <span>GST & Business Reports</span>
                   </button>
                 )}

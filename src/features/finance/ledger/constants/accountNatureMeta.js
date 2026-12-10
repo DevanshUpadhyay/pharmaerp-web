@@ -19,7 +19,7 @@ export const ACCOUNT_NATURE_META = {
     icon: Landmark,
     badgeColor: "info",
     statColor: "info",
-    accentBg: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
+    accentBg: "bg-info-soft text-info border-info/20",
   },
   LIABILITY: {
     nature: "LIABILITY",
@@ -31,7 +31,7 @@ export const ACCOUNT_NATURE_META = {
     icon: Scale,
     badgeColor: "warning",
     statColor: "warning",
-    accentBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    accentBg: "bg-warning-soft text-warning border-warning/20",
   },
   EQUITY: {
     nature: "EQUITY",
@@ -43,7 +43,7 @@ export const ACCOUNT_NATURE_META = {
     icon: ShieldCheck,
     badgeColor: "purple",
     statColor: "purple",
-    accentBg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+    accentBg: "bg-primary-soft text-primary border-primary/20",
   },
   INCOME: {
     nature: "INCOME",
@@ -55,7 +55,7 @@ export const ACCOUNT_NATURE_META = {
     icon: TrendingUp,
     badgeColor: "success",
     statColor: "success",
-    accentBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    accentBg: "bg-primary-soft text-primary border-primary/20",
   },
   EXPENSE: {
     nature: "EXPENSE",
@@ -67,7 +67,7 @@ export const ACCOUNT_NATURE_META = {
     icon: TrendingDown,
     badgeColor: "error",
     statColor: "error",
-    accentBg: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    accentBg: "bg-error-soft text-error border-error/20",
   },
 };
 

@@ -58,7 +58,7 @@ export const UIFileUpload = forwardRef(
     const getFileIcon = (fileName = "") => {
       const ext = fileName.split(".").pop().toLowerCase();
       if (["jpg", "jpeg", "png", "webp", "svg"].includes(ext)) {
-        return <ImageIcon className="size-4 text-purple-500" />;
+        return <ImageIcon className="size-4 text-primary" />;
       }
       if (["pdf"].includes(ext)) {
         return <FileText className="size-4 text-error" />;

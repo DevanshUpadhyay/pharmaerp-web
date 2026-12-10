@@ -205,7 +205,6 @@ const getPageTitle = (pathname, isScopedToCompany = true) => {
   if (pathname.startsWith("/finance/treasury/branch-cash"))
     return "Cash Counter (Till)";
   if (pathname.startsWith("/operations/shifts")) return "Shifts";
-  if (pathname.startsWith("/operations/day-closings")) return "Day Closings";
   if (pathname.startsWith("/operations/business-days")) return "Business Days";
   if (pathname.startsWith("/finance/journal-vouchers")) return "Journal Vouchers";
   if (pathname === "/finance/ledger/accounts" || pathname.startsWith("/finance/ledger/accounts/")) {
@@ -361,11 +360,11 @@ export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240 }) => {
           {canQuickPosLaunch && (
             <Link
               to={ROUTES.SALES}
-              className="flex items-center justify-center size-9 rounded-full bg-primary hover:bg-primary/90 transition-all hover:scale-105 active:scale-95 shadow-sm ring-2 ring-primary/20 shrink-0"
+              className="flex items-center justify-center size-9 rounded-full bg-primary text-primary-contrast hover:bg-primary/90 transition-all hover:scale-105 active:scale-95 shadow-sm ring-2 ring-primary/20 shrink-0"
               title="POS Billing (Alt + N)"
               aria-label="Open POS Billing"
             >
-              <Plus className="size-5 text-white dark:text-white" color="white" />
+              <Plus className="size-5 text-primary-contrast" />
             </Link>
           )}
 

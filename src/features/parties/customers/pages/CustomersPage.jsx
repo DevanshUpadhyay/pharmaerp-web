@@ -310,37 +310,37 @@ const CustomersPage = () => {
       {
         name: "Retail",
         count: counts.retail,
-        color: "#16a34a",
+        color: "var(--app-color-primary)",
         percent: Math.round((counts.retail / total) * 100),
       },
       {
         name: "Wholesale",
         count: counts.wholesale,
-        color: "#2563eb",
+        color: "var(--app-color-info)",
         percent: Math.round((counts.wholesale / total) * 100),
       },
       {
         name: "Hospital",
         count: counts.hospital,
-        color: "#a855f7",
+        color: "var(--app-color-success)",
         percent: Math.round((counts.hospital / total) * 100),
       },
       {
         name: "Clinic",
         count: counts.clinic,
-        color: "#eab308",
+        color: "var(--app-color-warning)",
         percent: Math.round((counts.clinic / total) * 100),
       },
       {
         name: "Corporate",
         count: counts.corporate,
-        color: "#06b6d4",
+        color: "var(--app-color-primary-hover)",
         percent: Math.round((counts.corporate / total) * 100),
       },
       {
         name: "Other",
         count: counts.other,
-        color: "#6b7280",
+        color: "var(--app-color-text-muted)",
         percent: Math.round((counts.other / total) * 100),
       },
     ];

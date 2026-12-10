@@ -208,7 +208,7 @@ export const BankDepositSlipsDesktopPage = ({
             <div className="text-[11.5px] font-medium text-success truncate">
               Cash Deposited to Bank
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.totalDepositedAmount)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -219,11 +219,11 @@ export const BankDepositSlipsDesktopPage = ({
 
         {/* Card 3: Prepared / In-Transit */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <Clock className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+            <div className="text-[11.5px] font-medium text-warning truncate">
               Prepared / In Transit
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -237,11 +237,11 @@ export const BankDepositSlipsDesktopPage = ({
 
         {/* Card 4: Cancelled Slips */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
             <XCircle className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-rose-600 dark:text-rose-400 truncate">
+            <div className="text-[11.5px] font-medium text-error truncate">
               Cancelled Slips
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -498,7 +498,7 @@ export const BankDepositSlipsDesktopPage = ({
 
                       {/* 5. Deposit Amount */}
                       <UITableCell align="right" className="whitespace-nowrap font-mono tabular-nums text-xs py-2">
-                        <span className="font-bold text-text text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">
+                        <span className="font-bold text-text text-xs sm:text-sm text-primary">
                           ₹{formatCurrency(slip.amount)}
                         </span>
                       </UITableCell>
@@ -509,20 +509,20 @@ export const BankDepositSlipsDesktopPage = ({
                           className={cn(
                             "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase border tracking-wider",
                             isDeposited
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                              ? "bg-primary-soft text-primary border-primary/30"
                               : isCancelled
-                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30"
-                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                              ? "bg-error-soft text-error border-error/30"
+                              : "bg-warning-soft text-warning border-warning/30"
                           )}
                         >
                           <span
                             className={cn(
                               "size-1.5 rounded-full",
                               isDeposited
-                                ? "bg-emerald-500"
+                                ? "bg-primary"
                                 : isCancelled
-                                ? "bg-rose-500"
-                                : "bg-amber-500"
+                                ? "bg-error"
+                                : "bg-warning"
                             )}
                           />
                           <span>{slip.status}</span>
@@ -553,7 +553,7 @@ export const BankDepositSlipsDesktopPage = ({
                             {isPrepared && (
                               <>
                                 <UIDropdownItem
-                                  icon={<CheckCircle2 className="size-4 text-emerald-600 shrink-0" />}
+                                  icon={<CheckCircle2 className="size-4 text-primary shrink-0" />}
                                   onClick={() => handleConfirmDeposit(slip)}
                                 >
                                   Confirm Deposit

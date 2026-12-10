@@ -106,7 +106,7 @@ export const CashTransactionsFilterModal = ({
         {/* ── 2. Ledger Post Status ── */}
         <div className="p-3.5 rounded-xl border border-border bg-surface-alt/25 space-y-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="size-4 text-emerald-500" />
+            <ShieldCheck className="size-4 text-success" />
             <h4 className="text-xs font-bold uppercase tracking-wider text-text">
               Post Status
             </h4>

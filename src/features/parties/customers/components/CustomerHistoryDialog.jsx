@@ -256,7 +256,7 @@ function ExpandedItemsBreakdown({ items = [], isReturn = false, onOpenFullDetail
                     <td className="py-1.5 px-3 font-medium text-text">
                       <span>{item.name || item.productName || "Product"}</span>
                       {!isReturn && Number(item.returnedQty || 0) > 0 && (
-                        <span className="ml-2 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                        <span className="ml-2 text-[10px] font-semibold text-error">
                           (Returned: {item.returnedQty})
                         </span>
                       )}
@@ -514,7 +514,7 @@ function CustomerHistoryDialogContent({
         {/* ── Pinned Header ─────────────────────────────────────────────── */}
         <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-3 shrink-0 pr-14">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-xl bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <History className="size-5" />
             </div>
             <div className="min-w-0">
@@ -570,7 +570,7 @@ function CustomerHistoryDialogContent({
                 className={cn(
                   "ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold",
                   activeTab === "purchases"
-                    ? "bg-white/20 text-white"
+                    ? "bg-primary-contrast/20 text-primary-contrast"
                     : "bg-surface-alt text-text-muted"
                 )}
               >
@@ -584,7 +584,7 @@ function CustomerHistoryDialogContent({
               className={cn(
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border cursor-pointer",
                 activeTab === "returns"
-                  ? "bg-rose-600 text-white border-rose-600 shadow-2xs"
+                  ? "bg-error text-error-contrast border-error/25 shadow-2xs"
                   : "bg-surface text-text-muted border-border hover:text-text hover:bg-surface-alt"
               )}
             >
@@ -594,7 +594,7 @@ function CustomerHistoryDialogContent({
                 className={cn(
                   "ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold",
                   activeTab === "returns"
-                    ? "bg-white/20 text-white"
+                    ? "bg-primary-contrast/20 text-primary-contrast"
                     : "bg-surface-alt text-text-muted"
                 )}
               >
@@ -611,7 +611,7 @@ function CustomerHistoryDialogContent({
                 className={cn(
                   "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer shrink-0",
                   includeFamily
-                    ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30"
+                    ? "bg-primary-soft text-primary border-primary/30"
                     : "bg-surface text-text-muted border-border hover:text-text"
                 )}
                 title="Toggle linked family members' history"
@@ -750,7 +750,7 @@ function CustomerHistoryDialogContent({
                                     {inv.invoiceNo}
                                   </span>
                                   {includeFamily && !inv.isSelf && inv.memberName && (
-                                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium truncate">
+                                    <span className="text-[10px] text-primary font-medium truncate">
                                       {inv.memberName} ({inv.memberRelation || "Family"})
                                     </span>
                                   )}
@@ -782,7 +782,7 @@ function CustomerHistoryDialogContent({
                                 ₹{formatCurrency(inv.grandTotal)}
                               </div>
                               {Number(inv.totalReturnedAmount || 0) > 0 && (
-                                <div className="text-[10px] font-mono text-rose-600 dark:text-rose-400">
+                                <div className="text-[10px] font-mono text-error">
                                   Ret: ₹{formatCurrency(inv.totalReturnedAmount)}
                                 </div>
                               )}
@@ -835,18 +835,18 @@ function CustomerHistoryDialogContent({
                             onClick={() => toggleExpandRow(rowId)}
                             className={cn(
                               "cursor-pointer transition-colors hover:bg-surface-hover/70",
-                              isExpanded && "bg-rose-500/[0.04]"
+                              isExpanded && "bg-error-soft/40"
                             )}
                           >
                             <UITableCell className="py-2.5 px-3.5 whitespace-nowrap">
                               <div className="flex items-center gap-2">
                                 {isExpanded ? (
-                                  <ChevronDown className="size-3.5 text-rose-600 shrink-0" />
+                                  <ChevronDown className="size-3.5 text-error shrink-0" />
                                 ) : (
                                   <ChevronRight className="size-3.5 text-text-muted shrink-0" />
                                 )}
                                 <div className="flex flex-col min-w-0">
-                                  <span className="font-mono font-bold text-xs text-rose-600 dark:text-rose-400 tracking-tight">
+                                  <span className="font-mono font-bold text-xs text-error tracking-tight">
                                     {ret.returnNo || ret.invoiceNo}
                                   </span>
                                   {ret.originalInvoiceNo && ret.originalInvoiceNo !== "—" && (
@@ -855,7 +855,7 @@ function CustomerHistoryDialogContent({
                                     </span>
                                   )}
                                   {includeFamily && !ret.isSelf && ret.memberName && (
-                                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium truncate">
+                                    <span className="text-[10px] text-primary font-medium truncate">
                                       {ret.memberName} ({ret.memberRelation || "Family"})
                                     </span>
                                   )}
@@ -883,7 +883,7 @@ function CustomerHistoryDialogContent({
                             </UITableCell>
 
                             <UITableCell align="right" className="py-2.5 px-3.5 whitespace-nowrap">
-                              <span className="font-mono font-bold text-xs text-rose-600 dark:text-rose-400 tabular-nums">
+                              <span className="font-mono font-bold text-xs text-error tabular-nums">
                                 ₹{formatCurrency(amount)}
                               </span>
                             </UITableCell>
@@ -897,7 +897,7 @@ function CustomerHistoryDialogContent({
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 w-7 p-0 text-text-muted hover:text-rose-600 cursor-pointer"
+                                className="h-7 w-7 p-0 text-text-muted hover:text-error cursor-pointer"
                                 title="View Full Sales Return"
                                 aria-label={`View full sales return ${ret.returnNo || ret.invoiceNo}`}
                                 onClick={(e) => handleOpenReturnDialog(ret, e)}
@@ -959,7 +959,7 @@ function CustomerHistoryDialogContent({
             ) : (
               <span>
                 Total Returns:{" "}
-                <strong className="text-rose-600 dark:text-rose-400">
+                <strong className="text-error">
                   ₹{formatCurrency(returnHistory.totalAmount)}
                 </strong>{" "}
                 ({returnHistory.total || 0} memos)

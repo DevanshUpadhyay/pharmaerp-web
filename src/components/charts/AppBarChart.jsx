@@ -36,7 +36,7 @@ const AppBarChart = ({
       warning: t.warning,
       info: t.info,
       neutral: t.textMuted,
-      dark: activeMode === "dark" ? "#fff" : "#000",
+      dark: t.text,
     };
     return map[variant] || t.primary;
   };

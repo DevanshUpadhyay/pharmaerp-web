@@ -40,15 +40,15 @@ const formatCurrency = (val) =>
   })}`;
 
 const DENOMINATIONS_CONFIG = {
-  500: { label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800", icon: "₹" },
-  200: { label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800", icon: "₹" },
-  100: { label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800", icon: "₹" },
-  50:  { label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", icon: "₹" },
-  20:  { label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800", icon: "₹" },
-  10:  { label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800", icon: "₹" },
-  5:   { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800", icon: "₹" },
-  2:   { label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "•" },
-  1:   { label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "•" },
+  500: { label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  200: { label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25", icon: "₹" },
+  100: { label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  50:  { label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  20:  { label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25", icon: "₹" },
+  10:  { label: "₹ 10",  color: "bg-error-soft text-error border-error/25", icon: "₹" },
+  5:   { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  2:   { label: "₹ 2",   color: "bg-surface-alt text-text border-border", icon: "•" },
+  1:   { label: "₹ 1",   color: "bg-surface-alt text-text border-border", icon: "•" },
 };
 
 export const ViewBankDepositSlipDialog = ({
@@ -141,12 +141,12 @@ export const ViewBankDepositSlipDialog = ({
         <div className="flex items-center gap-3.5">
           <div
             className={cn(
-              "size-11 rounded-2xl flex items-center justify-center text-white shadow-xs shrink-0",
+              "size-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0",
               isDeposited
-                ? "bg-emerald-600"
+                ? "bg-primary text-primary-contrast"
                 : isCancelled
-                ? "bg-rose-600"
-                : "bg-amber-500"
+                ? "bg-error text-error-contrast"
+                : "bg-warning text-warning-contrast"
             )}
           >
             {isDeposited ? (
@@ -166,10 +166,10 @@ export const ViewBankDepositSlipDialog = ({
                 className={cn(
                   "px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase border tracking-wider",
                   isDeposited
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                    ? "bg-primary-soft text-primary border-primary/30"
                     : isCancelled
-                    ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30"
-                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                    ? "bg-error-soft text-error border-error/30"
+                    : "bg-warning-soft text-warning border-warning/30"
                 )}
               >
                 {slip.status}
@@ -206,7 +206,7 @@ export const ViewBankDepositSlipDialog = ({
           {/* Card 1: Deposit Amount */}
           <div className="bg-surface rounded-2xl border border-border p-3.5 shadow-2xs">
             <div className="text-[11px] font-medium text-text-muted">Total Deposit Amount</div>
-            <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-2xl font-black font-mono text-primary mt-0.5">
               {formatCurrency(slip.amount)}
             </div>
             <div className="text-[10px] text-text-muted mt-0.5 font-mono">
@@ -239,17 +239,17 @@ export const ViewBankDepositSlipDialog = ({
 
         {/* ── Confirmation Details Card (if DEPOSITED) ── */}
         {isDeposited && (
-          <div className="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 rounded-2xl p-4 flex items-start gap-3">
-            <ShieldCheck className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <div className="bg-success-soft border border-success/25 rounded-2xl p-4 flex items-start gap-3">
+            <ShieldCheck className="size-5 text-success shrink-0 mt-0.5" />
             <div className="space-y-1 text-xs">
-              <div className="font-bold text-emerald-900 dark:text-emerald-200">
+              <div className="font-bold text-success">
                 Confirmed Bank Deposit
               </div>
-              <div className="text-emerald-800/90 dark:text-emerald-300/80 font-mono text-[11.5px]">
+              <div className="text-primary/90 font-mono text-[11.5px]">
                 Bank Acknowledgment Ref: {slip.bankAcknowledgmentRef || "—"}
               </div>
               {slip.actualDepositDate && (
-                <div className="text-emerald-800/70 dark:text-emerald-400/70 text-[11px]">
+                <div className="text-primary/70 text-[11px]">
                   Deposited On: {dayjs(slip.actualDepositDate).format("DD MMM YYYY")}
                 </div>
               )}
@@ -260,7 +260,7 @@ export const ViewBankDepositSlipDialog = ({
         {/* ── Denominations Table Breakdown ── */}
         <div className="bg-surface rounded-2xl border border-border overflow-hidden shadow-xs">
           <div className="px-4 py-2.5 border-b border-border bg-surface-alt/50 flex items-center gap-2">
-            <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
+            <Banknote className="size-4 text-primary" />
             <span className="text-xs font-bold text-text">Denomination Note Breakdown</span>
           </div>
 
@@ -317,8 +317,8 @@ export const ViewBankDepositSlipDialog = ({
 
         {/* ── Inline Action Panel: Confirm Deposit ── */}
         {isConfirming && (
-          <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 rounded-2xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+          <div className="bg-primary-soft border border-primary/25 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-primary">
               <CheckCircle2 className="size-4" />
               <span>Confirm Bank Deposit Entry</span>
             </div>
@@ -332,7 +332,7 @@ export const ViewBankDepositSlipDialog = ({
                   value={bankReference}
                   onChange={(e) => setBankReference(e.target.value)}
                   placeholder="e.g. ACK-994821 or Stamped Ref"
-                  className="w-full text-xs bg-surface border border-border rounded-lg px-3 py-1.5 outline-none focus:border-emerald-500 text-text font-mono"
+                  className="w-full text-xs bg-surface border border-border rounded-lg px-3 py-1.5 outline-none focus:border-primary/25 text-text font-mono"
                 />
               </div>
               <div>
@@ -343,7 +343,7 @@ export const ViewBankDepositSlipDialog = ({
                   type="date"
                   value={depositDate}
                   onChange={(e) => setDepositDate(e.target.value)}
-                  className="w-full text-xs bg-surface border border-border rounded-lg px-3 py-1.5 outline-none focus:border-emerald-500 text-text font-mono"
+                  className="w-full text-xs bg-surface border border-border rounded-lg px-3 py-1.5 outline-none focus:border-primary/25 text-text font-mono"
                 />
               </div>
             </div>
@@ -364,7 +364,7 @@ export const ViewBankDepositSlipDialog = ({
                 isLoading={isSubmitting}
                 loadingText="Confirming..."
                 disabled={isSubmitting || !bankReference.trim()}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                className="bg-primary hover:bg-primary-hover text-primary-contrast font-bold cursor-pointer"
               >
                 Submit Confirmation
               </UIButton>
@@ -374,8 +374,8 @@ export const ViewBankDepositSlipDialog = ({
 
         {/* ── Inline Action Panel: Cancel Slip ── */}
         {isCancelling && (
-          <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 rounded-2xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-rose-800 dark:text-rose-300">
+          <div className="bg-error-soft border border-error/25 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-error">
               <AlertTriangle className="size-4" />
               <span>Cancel Bank Deposit Slip</span>
             </div>
@@ -388,7 +388,7 @@ export const ViewBankDepositSlipDialog = ({
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Explain why this slip is being cancelled..."
                 rows={2}
-                className="w-full text-xs bg-surface border border-border rounded-lg p-2.5 outline-none focus:border-rose-500 text-text resize-none"
+                className="w-full text-xs bg-surface border border-border rounded-lg p-2.5 outline-none focus:border-error/25 text-text resize-none"
               />
             </div>
             <div className="flex items-center justify-end gap-2 pt-1">
@@ -428,7 +428,7 @@ export const ViewBankDepositSlipDialog = ({
                 variant="outline"
                 size="sm"
                 onClick={() => setIsCancelling(true)}
-                className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-800 cursor-pointer"
+                className="text-error hover:text-error hover:bg-error-soft border-error/25 cursor-pointer"
               >
                 Cancel Slip
               </UIButton>
@@ -437,7 +437,7 @@ export const ViewBankDepositSlipDialog = ({
                 variant="primary"
                 size="sm"
                 onClick={() => setIsConfirming(true)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                className="bg-primary hover:bg-primary-hover text-primary-contrast font-bold cursor-pointer"
               >
                 Confirm Deposit
               </UIButton>

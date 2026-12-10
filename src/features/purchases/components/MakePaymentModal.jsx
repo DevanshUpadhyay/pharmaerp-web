@@ -95,11 +95,11 @@ export const MakePaymentModal = ({ bill, isOpen, onClose, onRefresh }) => {
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Already Paid</span>
-            <span className="font-mono font-bold text-emerald-600 block">₹{(bill.amountPaid || 0).toFixed(2)}</span>
+            <span className="font-mono font-bold text-success block">₹{(bill.amountPaid || 0).toFixed(2)}</span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-rose-700 block">Pending Due</span>
-            <span className="font-mono font-bold text-rose-600 block text-lg">₹{(bill.amountDue || 0).toFixed(2)}</span>
+            <span className="text-[10px] uppercase font-bold text-error block">Pending Due</span>
+            <span className="font-mono font-bold text-error block text-lg">₹{(bill.amountDue || 0).toFixed(2)}</span>
           </div>
         </div>
 
@@ -166,7 +166,7 @@ export const MakePaymentModal = ({ bill, isOpen, onClose, onRefresh }) => {
           form="payment-form"
           variant="primary"
           size="sm"
-          className="font-bold text-xs bg-emerald-600 hover:bg-emerald-700 border-emerald-600 hover:border-emerald-700 text-white"
+          className="font-bold text-xs bg-primary hover:bg-primary-hover border-primary/25 hover:border-primary/25 text-primary-contrast"
           leftIcon={isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
           disabled={isSubmitting || paymentAmount <= 0}
         >

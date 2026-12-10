@@ -275,12 +275,12 @@ const AppMobileContextSheetContent = ({ onClose }) => {
                   onClick={() => handleSelectCompany(null)}
                   className={`flex w-full items-center justify-between rounded-xl p-3 text-left border ${
                     !currentCompany && !isStoreLevel
-                      ? "bg-amber-500/15 border-amber-500/40"
-                      : "bg-amber-500/[0.06] border-amber-500/20"
+                      ? "bg-primary/15 border-primary/40"
+                      : "bg-primary/[0.06] border-primary/20"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary border border-primary/25">
                       <FiLayers className="size-4" />
                     </div>
                     <div className="min-w-0">
@@ -288,7 +288,7 @@ const AppMobileContextSheetContent = ({ onClose }) => {
                         <span className="text-xs font-bold text-text truncate">
                           {currentWorkspace?.name || "Workspace"}
                         </span>
-                        <span className="rounded px-1.5 py-0.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-bold uppercase tracking-wider">
+                        <span className="rounded px-1.5 py-0.5 bg-primary/12 text-primary text-[9px] font-bold uppercase tracking-wider">
                           Workspace
                         </span>
                       </div>
@@ -298,7 +298,7 @@ const AppMobileContextSheetContent = ({ onClose }) => {
                     </div>
                   </div>
                   {!currentCompany && !isStoreLevel && (
-                    <FiCheck className="text-amber-600 dark:text-amber-400 shrink-0" />
+                    <FiCheck className="text-primary shrink-0" />
                   )}
                 </button>
 
@@ -383,7 +383,7 @@ const AppMobileContextSheetContent = ({ onClose }) => {
                         onClick={() => handleSelectStore(br)}
                         className={`flex w-full items-center justify-between rounded-xl p-3.5 text-left transition-all ${
                           isActive
-                            ? "bg-emerald-500/10 border border-emerald-500/30"
+                            ? "bg-primary/10 border border-primary/30"
                             : "bg-bg/60 border border-transparent hover:bg-bg"
                         }`}
                       >
@@ -391,7 +391,7 @@ const AppMobileContextSheetContent = ({ onClose }) => {
                           <div
                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                               isActive
-                                ? "bg-emerald-600 text-white"
+                                ? "bg-primary text-primary-contrast"
                                 : "bg-surface text-text-muted border border-divider/60"
                             }`}
                           >
@@ -407,7 +407,7 @@ const AppMobileContextSheetContent = ({ onClose }) => {
                           </div>
                         </div>
                         {isActive ? (
-                          <FiCheck className="text-emerald-600" />
+                          <FiCheck className="text-primary" />
                         ) : (
                           <FiChevronRight className="text-text-muted/60" />
                         )}

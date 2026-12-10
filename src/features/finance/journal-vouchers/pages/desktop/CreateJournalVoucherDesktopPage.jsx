@@ -349,12 +349,12 @@ const CreateJournalVoucherDesktopPage = ({
                   {/* Balanced alert status */}
                   <div className="flex items-center gap-2">
                     {totals.isBalanced ? (
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#ebfbee] text-[#2b8a3e] border border-[#c3fae8] rounded-md text-[11.5px] font-bold">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-success-soft text-success border border-success/25 rounded-md text-[11.5px] font-bold">
                         <FiCheckCircle />
                         <span>Double-Entry Balanced</span>
                       </div>
                     ) : (
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#fff5f5] text-[#fa5252] border border-[#ffc9c9] rounded-md text-[11.5px] font-bold">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-error-soft text-error border border-error/25 rounded-md text-[11.5px] font-bold">
                         <FiAlertTriangle />
                         <span>
                           {totals.debitSum === 0
@@ -369,11 +369,11 @@ const CreateJournalVoucherDesktopPage = ({
                   <div className="flex items-center gap-6 text-[13px] font-extrabold text-text">
                     <div>
                       <span className="text-text-muted font-normal text-[11px] block text-right">Total Debit:</span>
-                      <span className="text-[#2b8a3e] text-[15px]">{formatCurrency(totals.debitSum)}</span>
+                      <span className="text-success text-[15px]">{formatCurrency(totals.debitSum)}</span>
                     </div>
                     <div>
                       <span className="text-text-muted font-normal text-[11px] block text-right">Total Credit:</span>
-                      <span className="text-[#e64980] text-[15px]">{formatCurrency(totals.creditSum)}</span>
+                      <span className="text-error text-[15px]">{formatCurrency(totals.creditSum)}</span>
                     </div>
                   </div>
                 </div>

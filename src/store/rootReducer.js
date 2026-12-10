@@ -56,7 +56,6 @@ import creditNoteReducer from '@/features/sales/credit-notes/store/creditNoteSli
 
 // Operations
 import shiftReducer from "@/features/operations/shifts/store/shiftSlice";
-import dayClosingReducer from "@/features/operations/day-closings/store/dayClosingSlice";
 import businessDayReducer from "@/features/operations/business-days/store/businessDaySlice";
 
 // ---------------------
@@ -130,7 +129,6 @@ const appReducer = combineReducers({
 
   // Operations
   shift: shiftReducer,
-  dayClosing: dayClosingReducer,
   businessDay: businessDayReducer,
 });
 

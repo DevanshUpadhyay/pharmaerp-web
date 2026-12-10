@@ -168,7 +168,7 @@ export function RoleWorkAccessFields({
                   selected
                     ? "border-primary bg-primary/5 shadow-2xs"
                     : inheritedOnly
-                      ? "border-emerald-500/40 bg-emerald-500/5"
+                      ? "border-primary/40 bg-primary-soft"
                       : "border-border/70 bg-surface-alt/30",
                   !viewOnly && !isCardDisabled && "cursor-pointer hover:border-primary/50",
                   isCardDisabled && !viewOnly && "opacity-55 cursor-not-allowed",
@@ -180,9 +180,9 @@ export function RoleWorkAccessFields({
                       className={cn(
                         "size-7 rounded-lg border flex items-center justify-center shrink-0",
                         selected
-                          ? "bg-primary text-white border-primary"
+                          ? "bg-primary text-primary-contrast border-primary"
                           : inheritedOnly
-                            ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
+                            ? "bg-primary-soft text-primary border-primary/30"
                             : "bg-surface text-text-muted border-border/60",
                       )}
                     >
@@ -199,7 +199,7 @@ export function RoleWorkAccessFields({
                   </div>
 
                   {selected ? (
-                    <span className="size-4 rounded-full bg-primary text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="size-4 rounded-full bg-primary text-primary-contrast flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="size-2.5 stroke-[3]" />
                     </span>
                   ) : restrictedByActor ? (
@@ -208,7 +208,7 @@ export function RoleWorkAccessFields({
                     <span
                       className={cn(
                         "size-4 rounded-full border shrink-0 mt-0.5",
-                        inheritedOnly ? "border-emerald-500/60 bg-emerald-500/15" : "border-border",
+                        inheritedOnly ? "border-primary/60 bg-primary-soft" : "border-border",
                       )}
                     />
                   )}
@@ -233,7 +233,7 @@ export function RoleWorkAccessFields({
             return allowed ? (
               <span
                 key={lvl}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-soft border border-primary/20 text-primary text-[11px] font-semibold"
               >
                 <Check className="size-2.5 stroke-[3]" />
                 <span>{label}</span>

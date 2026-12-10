@@ -34,7 +34,7 @@ export const PostShiftCloseDialog = ({
   isOpen,
   onClose,
   onOpenNewShift,
-  onCreateDayClosing,
+  onGoToBusinessDay,
   frozenAmount = 0,
   runningAmount = 0,
 }) => {
@@ -48,7 +48,7 @@ export const PostShiftCloseDialog = ({
       {/* ── 1. Dialog Header (Fixed) ── */}
       <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-border/60 shrink-0">
         <div className="flex items-center gap-3.5">
-          <div className="size-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-10 rounded-xl bg-primary text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
             <CheckCircle2 className="size-5.5 stroke-[2.2]" />
           </div>
           <div>
@@ -76,14 +76,14 @@ export const PostShiftCloseDialog = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Card 1: Carry Forward (Drawer) */}
           <div className="bg-surface rounded-xl border border-border/80 p-3.5 shadow-xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Banknote className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-text-muted leading-tight">
                 Carry Forward (Drawer)
               </div>
-              <div className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
+              <div className="text-base font-bold font-mono text-primary mt-0.5 truncate">
                 {formatCurrency(runningAmount)}
               </div>
               <div className="text-[10px] text-text-muted leading-tight mt-0.5">
@@ -94,14 +94,14 @@ export const PostShiftCloseDialog = ({
 
           {/* Card 2: Frozen Reserve */}
           <div className="bg-surface rounded-xl border border-border/80 p-3.5 shadow-xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
               <Snowflake className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-text-muted leading-tight">
                 Frozen Reserve
               </div>
-              <div className="text-base font-bold font-mono text-sky-600 dark:text-sky-400 mt-0.5 truncate">
+              <div className="text-base font-bold font-mono text-primary mt-0.5 truncate">
                 {formatCurrency(frozenAmount)}
               </div>
               <div className="text-[10px] text-text-muted leading-tight mt-0.5">
@@ -126,15 +126,15 @@ export const PostShiftCloseDialog = ({
             <button
               type="button"
               onClick={onOpenNewShift}
-              className="w-full p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 hover:border-emerald-500/50 transition-all duration-150 flex items-center justify-between group cursor-pointer text-left shadow-xs hover:shadow-sm"
+              className="w-full p-4 rounded-xl border border-primary/30 bg-primary-soft hover:bg-primary-soft hover:border-primary/50 transition-all duration-150 flex items-center justify-between group cursor-pointer text-left shadow-xs hover:shadow-sm"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="size-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
+                <div className="size-10 rounded-xl bg-primary text-primary-contrast flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
                   <Clock className="size-5 stroke-[2]" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-text group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <span className="font-bold text-sm text-text group-hover:text-primary dark:group-hover:text-primary transition-colors">
                       Start Next Shift
                     </span>
                     <UIBadge variant="soft" color="success" className="text-[9px] font-bold py-0 px-1.5">
@@ -147,7 +147,7 @@ export const PostShiftCloseDialog = ({
                 </div>
               </div>
 
-              <div className="size-8 rounded-lg bg-surface border border-border/80 flex items-center justify-center text-text-muted group-hover:text-emerald-600 group-hover:border-emerald-500/40 group-hover:translate-x-0.5 transition-all shrink-0 ml-3">
+              <div className="size-8 rounded-lg bg-surface border border-border/80 flex items-center justify-center text-text-muted group-hover:text-primary group-hover:border-primary/40 group-hover:translate-x-0.5 transition-all shrink-0 ml-3">
                 <ArrowRight className="size-4" />
               </div>
             </button>
@@ -155,11 +155,11 @@ export const PostShiftCloseDialog = ({
             {/* Action 2: Go to Business Day Page */}
             <button
               type="button"
-              onClick={onCreateDayClosing}
+              onClick={onGoToBusinessDay}
               className="w-full p-4 rounded-xl border border-border/80 bg-surface hover:bg-surface-alt/70 hover:border-border transition-all duration-150 flex items-center justify-between group cursor-pointer text-left shadow-xs hover:shadow-sm"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="size-10 rounded-xl bg-surface-alt border border-border text-text-muted flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:scale-105 transition-all shadow-xs">
+                <div className="size-10 rounded-xl bg-surface-alt border border-border text-text-muted flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-contrast group-hover:border-primary group-hover:scale-105 transition-all shadow-xs">
                   <FileCheck className="size-5 stroke-[2]" />
                 </div>
                 <div className="min-w-0">

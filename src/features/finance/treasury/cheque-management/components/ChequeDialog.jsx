@@ -155,7 +155,7 @@ export const ChequeLeafCard = ({ formData = {}, bankAccount = null }) => {
     : "D D  M M  Y Y Y Y";
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border-2 border-border/80 bg-gradient-to-br from-[#f8fafc] via-[#f1f5f9] to-[#e2e8f0] dark:from-surface dark:via-surface-alt dark:to-surface p-5 sm:p-6 shadow-sm select-none font-sans transition-all">
+    <div className="relative w-full overflow-hidden rounded-2xl border-2 border-border/80 bg-gradient-to-br from-surface via-surface-alt to-surface dark:from-surface dark:via-surface-alt dark:to-surface p-5 sm:p-6 shadow-sm select-none font-sans transition-all">
       {/* Background Watermark */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.03] dark:opacity-[0.04]">
         <Landmark className="size-64 stroke-[1.2]" />
@@ -230,8 +230,8 @@ export const ChequeLeafCard = ({ formData = {}, bankAccount = null }) => {
             className={cn(
               "text-[10px] font-bold px-2 py-0.5 rounded-full border",
               isReceived
-                ? "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200"
-                : "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200"
+                ? "bg-primary-soft text-primary border-primary/25"
+                : "bg-warning-soft text-warning border-warning/25"
             )}
           >
             {isReceived ? "CUSTOMER CHEQUE (RECEIVED)" : "SUPPLIER CHEQUE (ISSUED)"}
@@ -505,7 +505,7 @@ export function ChequeDialog({
       {/* ── Modal Header ── */}
       <UIModalHeader className="px-6 py-4 border-b border-border bg-surface shrink-0 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-white flex items-center justify-center shadow-xs">
+          <div className="size-10 rounded-xl bg-gradient-to-br from-warning via-warning to-warning-hover text-warning-contrast flex items-center justify-center shadow-xs">
             <CreditCard className="size-5" />
           </div>
           <div>
@@ -522,17 +522,17 @@ export function ChequeDialog({
                   className={cn(
                     "text-[10px] font-bold px-2 py-0.5 rounded-full border",
                     isCleared
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200"
+                      ? "bg-primary-soft text-primary border-primary/25"
                       : isBounced || isCancelled
-                      ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border-rose-200"
-                      : "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200"
+                      ? "bg-error-soft text-error border-error/25"
+                      : "bg-warning-soft text-warning border-warning/25"
                   )}
                 >
                   {details.status}
                 </span>
               )}
               {isCreate && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-info-soft text-info border border-info/25">
                   NEW CHEQUE
                 </span>
               )}
@@ -555,7 +555,7 @@ export function ChequeDialog({
       </UIModalHeader>
 
       {/* ── Modal Body ── */}
-      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#f8fafc] dark:bg-bg">
+      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-bg">
         {isFetching ? (
           <div className="space-y-4">
             <UISkeleton className="h-44 rounded-2xl" />
@@ -586,7 +586,7 @@ export function ChequeDialog({
                     <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                       Cheque Amount
                     </span>
-                    <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+                    <span className="text-sm font-bold font-mono text-primary mt-0.5 block">
                       ₹{formatCurrency(details.amount)}
                     </span>
                     <span className="text-[10px] text-text-muted">Cleared upon credit</span>
@@ -654,7 +654,7 @@ export function ChequeDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold text-text block mb-1">
-                      Cheque Type <span className="text-rose-500">*</span>
+                      Cheque Type <span className="text-error">*</span>
                     </label>
                     <UISelect
                       value={formData.type}
@@ -665,7 +665,7 @@ export function ChequeDialog({
 
                   <div>
                     <label className="text-xs font-bold text-text block mb-1">
-                      Cheque Number <span className="text-rose-500">*</span>
+                      Cheque Number <span className="text-error">*</span>
                     </label>
                     <UIInput
                       type="text"
@@ -682,7 +682,7 @@ export function ChequeDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold text-text block mb-1">
-                      Party Name (Customer / Vendor) <span className="text-rose-500">*</span>
+                      Party Name (Customer / Vendor) <span className="text-error">*</span>
                     </label>
                     <UIInput
                       type="text"
@@ -709,7 +709,7 @@ export function ChequeDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold text-text block mb-1">
-                      Bank Account <span className="text-rose-500">*</span>
+                      Bank Account <span className="text-error">*</span>
                     </label>
                     <UISelect
                       value={formData.bankAccountId}
@@ -722,7 +722,7 @@ export function ChequeDialog({
 
                   <div>
                     <label className="text-xs font-bold text-text block mb-1">
-                      Cheque Date <span className="text-rose-500">*</span>
+                      Cheque Date <span className="text-error">*</span>
                     </label>
                     <UIInput
                       type="date"
@@ -737,7 +737,7 @@ export function ChequeDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold text-text block mb-1">
-                      Cheque Amount (₹) <span className="text-rose-500">*</span>
+                      Cheque Amount (₹) <span className="text-error">*</span>
                     </label>
                     <UIInput
                       type="number"
@@ -796,7 +796,7 @@ export function ChequeDialog({
                   loadingText="Depositing..."
                   disabled={Boolean(activeAction && activeAction !== "deposit")}
                   onClick={() => handleActionClick("deposit", onDepositCheque)}
-                  className="rounded-xl text-xs font-semibold px-4 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer transition-all duration-150"
+                  className="rounded-xl text-xs font-semibold px-4 bg-primary hover:bg-primary-hover text-primary-contrast cursor-pointer transition-all duration-150"
                 >
                   Deposit to Bank
                 </UIButton>
@@ -811,7 +811,7 @@ export function ChequeDialog({
                   loadingText="Clearing..."
                   disabled={Boolean(activeAction && activeAction !== "clear")}
                   onClick={() => handleActionClick("clear", onClearCheque)}
-                  className="rounded-xl text-xs font-semibold px-4 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition-all duration-150"
+                  className="rounded-xl text-xs font-semibold px-4 bg-primary hover:bg-primary-hover text-primary-contrast cursor-pointer transition-all duration-150"
                 >
                   Mark Cleared
                 </UIButton>
@@ -826,7 +826,7 @@ export function ChequeDialog({
                   loadingText="Marking Bounced..."
                   disabled={Boolean(activeAction && activeAction !== "bounce")}
                   onClick={() => handleActionClick("bounce", onBounceCheque)}
-                  className="rounded-xl text-xs font-semibold px-4 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 border-rose-200 cursor-pointer transition-all duration-150"
+                  className="rounded-xl text-xs font-semibold px-4 text-error hover:bg-error-soft border-error/25 cursor-pointer transition-all duration-150"
                 >
                   Mark Bounced
                 </UIButton>
@@ -841,7 +841,7 @@ export function ChequeDialog({
                   loadingText="Cancelling..."
                   disabled={Boolean(activeAction && activeAction !== "cancel")}
                   onClick={() => handleActionClick("cancel", onCancelCheque)}
-                  className="rounded-xl text-xs font-semibold px-4 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 cursor-pointer transition-all duration-150"
+                  className="rounded-xl text-xs font-semibold px-4 text-error hover:bg-error-soft border-error/25 cursor-pointer transition-all duration-150"
                 >
                   Cancel Cheque
                 </UIButton>
@@ -894,7 +894,7 @@ export function ChequeDialog({
               isLoading={isSubmitting}
               loadingText={isEdit ? "Updating..." : "Registering..."}
               startIcon={<CreditCard className="size-3.5" />}
-              className="rounded-xl text-xs font-bold px-5 bg-amber-600 hover:bg-amber-700 text-white shadow-xs cursor-pointer transition"
+              className="rounded-xl text-xs font-bold px-5 bg-warning hover:bg-warning-hover text-warning-contrast shadow-xs cursor-pointer transition"
             >
               {isEdit ? "Update Cheque" : "Register Cheque"}
             </UIButton>

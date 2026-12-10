@@ -293,7 +293,7 @@ export const CreditNoteDetailsDialog = ({
                   title="Copy Credit Note Number"
                 >
                   {copiedCode ? (
-                    <Check className="size-3 text-emerald-600" />
+                    <Check className="size-3 text-primary" />
                   ) : (
                     <Copy className="size-3" />
                   )}
@@ -328,14 +328,14 @@ export const CreditNoteDetailsDialog = ({
             className={cn(
               "flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold animate-in fade-in",
               feedback.type === "success"
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-                : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"
+                ? "bg-primary-soft border-primary/30 text-primary"
+                : "bg-error-soft border-error/30 text-error"
             )}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="size-4 shrink-0 text-primary" />
             ) : (
-              <AlertCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <AlertCircle className="size-4 shrink-0 text-error" />
             )}
             <span>{feedback.message}</span>
           </div>
@@ -343,8 +343,8 @@ export const CreditNoteDetailsDialog = ({
 
         {/* ── 3. Cancellation Details Banner ────────────────────────────── */}
         {isCancelled && (
-          <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/5 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-3">
-            <XCircle className="size-4.5 text-rose-600 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl border border-error/30 bg-error-soft text-xs text-error flex items-start gap-3">
+            <XCircle className="size-4.5 text-error shrink-0 mt-0.5" />
             <div className="space-y-1">
               <span className="font-bold block">Credit Note Cancelled</span>
               <p className="text-[11.5px] opacity-90">
@@ -361,8 +361,8 @@ export const CreditNoteDetailsDialog = ({
 
         {/* ── Approved Authorization Banner ────────────────────────────── */}
         {item.isApproved && (
-          <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-3">
-            <ShieldCheck className="size-4.5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl border border-success/30 bg-success-soft text-xs text-success flex items-start gap-3">
+            <ShieldCheck className="size-4.5 text-success shrink-0 mt-0.5" />
             <div className="space-y-1 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold">Credit Note Approved & Verified</span>
@@ -378,7 +378,7 @@ export const CreditNoteDetailsDialog = ({
                 </p>
               )}
               {item.approvalNote && (
-                <p className="text-[11.5px] mt-1 pt-1 border-t border-emerald-500/20 italic">
+                <p className="text-[11.5px] mt-1 pt-1 border-t border-primary/20 italic">
                   &ldquo;{item.approvalNote}&rdquo;
                 </p>
               )}
@@ -402,14 +402,14 @@ export const CreditNoteDetailsDialog = ({
           </div>
 
           {/* Redeemed Amount */}
-          <div className="p-3.5 rounded-xl border border-blue-500/20 bg-blue-500/5 shadow-2xs">
-            <span className="text-[11px] font-medium text-blue-700 dark:text-blue-300 block">
+          <div className="p-3.5 rounded-xl border border-primary/20 bg-primary-soft shadow-2xs">
+            <span className="text-[11px] font-medium text-primary block">
               Redeemed in Invoices
             </span>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-blue-700 dark:text-blue-300 mt-1 tabular-nums">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-primary mt-1 tabular-nums">
               ₹{formatCurrency(redeemedAmount)}
             </div>
-            <span className="text-[10px] text-blue-600/80 dark:text-blue-400 mt-0.5 block">
+            <span className="text-[10px] text-primary/80 mt-0.5 block">
               {totalAmount > 0
                 ? `${Math.round((redeemedAmount / totalAmount) * 100)}% utilized`
                 : "No redemptions"}
@@ -417,14 +417,14 @@ export const CreditNoteDetailsDialog = ({
           </div>
 
           {/* Available Balance */}
-          <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 shadow-2xs">
-            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 block">
+          <div className="p-3.5 rounded-xl border border-primary/20 bg-primary-soft shadow-2xs">
+            <span className="text-[11px] font-medium text-primary block">
               Usable Balance
             </span>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-primary mt-1 tabular-nums">
               ₹{formatCurrency(balanceAmount)}
             </div>
-            <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400 mt-0.5 block">
+            <span className="text-[10px] text-primary/80 mt-0.5 block">
               {balanceAmount > 0 ? "Available for checkout" : "Fully consumed"}
             </span>
           </div>
@@ -494,7 +494,7 @@ export const CreditNoteDetailsDialog = ({
           {/* Source Reference Card */}
           <div className="p-4 rounded-xl border border-border bg-surface shadow-2xs space-y-2.5">
             <div className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5 pb-1.5 border-b border-border/60">
-              <RotateCcw className="size-3.5 text-indigo-600" />
+              <RotateCcw className="size-3.5 text-primary" />
               <span>Source & Origin</span>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
@@ -618,7 +618,7 @@ export const CreditNoteDetailsDialog = ({
         {/* ── 7. Redemption History Timeline ────────────────────────────── */}
         <div className="space-y-2">
           <span className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Clock className="size-3.5 text-blue-600" />
+            <Clock className="size-3.5 text-primary" />
             Invoice Redemption History ({redemptions.length})
           </span>
           <div className="rounded-xl border border-border overflow-hidden bg-surface shadow-2xs">
@@ -644,7 +644,7 @@ export const CreditNoteDetailsDialog = ({
                       <td className="py-2.5 px-3 text-text-muted font-mono text-[11px]">
                         {formatDate(r.redeemedAt)} {formatTime(r.redeemedAt)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-blue-700 dark:text-blue-300">
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-primary">
                         ₹{formatCurrency(r.amount)}
                       </td>
                     </tr>
@@ -657,8 +657,8 @@ export const CreditNoteDetailsDialog = ({
 
         {/* ── 8. Cancel Confirmation Sub-Panel ─────────────────────────── */}
         {isCancelConfirmOpen && (
-          <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-3 animate-in fade-in">
-            <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 text-xs font-bold">
+          <div className="p-4 rounded-xl border border-error/30 bg-error-soft space-y-3 animate-in fade-in">
+            <div className="flex items-center gap-2 text-error text-xs font-bold">
               <AlertCircle className="size-4 shrink-0" />
               <span>Confirm Credit Note Cancellation</span>
             </div>
@@ -690,7 +690,7 @@ export const CreditNoteDetailsDialog = ({
                 size="sm"
                 onClick={handleConfirmCancel}
                 disabled={isCancelling || !cancelReason.trim()}
-                className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                className="bg-error hover:bg-error-hover text-error-contrast text-xs font-semibold"
                 startIcon={isCancelling ? <RefreshCw className="size-3 animate-spin" /> : <XCircle className="size-3.5" />}
               >
                 {isCancelling ? "Cancelling..." : "Confirm Cancellation"}
@@ -708,7 +708,7 @@ export const CreditNoteDetailsDialog = ({
                 variant="outline"
                 size="sm"
                 onClick={() => setIsCancelConfirmOpen(true)}
-                className="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 hover:border-rose-300 text-xs font-semibold"
+                className="text-error hover:bg-error-soft hover:border-error/25 text-xs font-semibold"
                 startIcon={<XCircle className="size-3.5" />}
               >
                 Cancel Credit Note

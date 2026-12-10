@@ -69,26 +69,26 @@ export const BusinessDayCard = ({
       onClick={() => onView?.(businessDay)}
       className={`group relative flex flex-col justify-between rounded-[16px] p-5 shadow-sm transition-all duration-200 cursor-pointer select-none ${
         isOpen
-          ? "border-2 border-emerald-500/80 dark:border-emerald-500/70 shadow-lg shadow-emerald-500/15 ring-2 ring-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.07] via-surface to-surface hover:border-emerald-500 hover:shadow-emerald-500/20"
+          ? "border-2 border-primary/80 shadow-lg shadow-primary/20 ring-2 ring-primary/20 bg-gradient-to-br from-primary/[0.07] via-surface to-surface hover:border-primary/25 hover:shadow-primary/20"
           : isClosing
-          ? "border-2 border-amber-500/80 dark:border-amber-500/70 shadow-lg shadow-amber-500/15 ring-2 ring-amber-500/20 bg-gradient-to-br from-amber-500/[0.07] via-surface to-surface hover:border-amber-500 hover:shadow-amber-500/20"
+          ? "border-2 border-warning/80 shadow-lg shadow-warning/20 ring-2 ring-warning/20 bg-gradient-to-br from-warning/[0.07] via-surface to-surface hover:border-warning/25 hover:shadow-warning/20"
           : "border border-border bg-surface hover:border-border-strong hover:shadow-md"
       }`}
     >
       {/* ── Active Session Banner ── */}
       {isOpen && (
-        <div className="flex items-center justify-between gap-2 mb-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-2.5 py-1 text-emerald-600 dark:text-emerald-400">
+        <div className="flex items-center justify-between gap-2 mb-3 bg-success-soft border border-success/30 rounded-lg px-2.5 py-1 text-success">
           <span className="flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />
             Active Business Day Session
           </span>
           <span className="text-[10px] font-bold font-mono">LIVE DAY</span>
         </div>
       )}
       {isClosing && (
-        <div className="flex items-center justify-between gap-2 mb-3 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1 text-amber-700 dark:text-amber-300">
+        <div className="flex items-center justify-between gap-2 mb-3 bg-warning-soft border border-warning/30 rounded-lg px-2.5 py-1 text-warning">
           <span className="flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase">
-            <span className="size-2 rounded-full bg-amber-500 animate-ping shrink-0" />
+            <span className="size-2 rounded-full bg-warning animate-ping shrink-0" />
             Closing in Progress (RECONCILING)
           </span>
           <span className="text-[10px] font-bold font-mono">RECONCILING</span>
@@ -101,11 +101,11 @@ export const BusinessDayCard = ({
           <div
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] ${
               isOpen
-                ? "bg-gradient-to-br from-emerald-500 to-teal-600 ring-4 ring-emerald-500/30 shadow-lg shadow-emerald-500/30"
+                ? "bg-gradient-to-br from-primary to-primary-hover text-primary-contrast ring-4 ring-primary/30 shadow-lg shadow-primary/20"
                 : isClosing
-                ? "bg-gradient-to-br from-amber-500 to-amber-600 ring-4 ring-amber-500/30 shadow-lg shadow-amber-500/30"
-                : "bg-gradient-to-br from-blue-600 to-indigo-700 shadow-md shadow-blue-500/20"
-            } text-white transition-transform duration-200 group-hover:scale-105`}
+                ? "bg-gradient-to-br from-warning to-warning-hover text-warning-contrast ring-4 ring-warning/30 shadow-lg shadow-warning/20"
+                : "bg-gradient-to-br from-primary to-primary-hover text-primary-contrast shadow-md shadow-primary/20"
+            } transition-transform duration-200 group-hover:scale-105`}
           >
             <CalendarDays className="h-5.5 w-5.5 stroke-[2.2]" />
           </div>
@@ -128,8 +128,8 @@ export const BusinessDayCard = ({
         {/* Status Badge, Direct "i" Info Button & Lock Icon Button */}
         <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
           {isClosing ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs uppercase font-bold tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-              <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs uppercase font-bold tracking-wider bg-warning-soft text-warning border border-warning/30">
+              <span className="size-1.5 rounded-full bg-warning animate-pulse" />
               Closing
             </span>
           ) : (
@@ -137,7 +137,7 @@ export const BusinessDayCard = ({
               variant="soft"
               color={isOpen ? "success" : isClosed ? "neutral" : "error"}
               className={`text-xs uppercase font-bold tracking-wider ${
-                isOpen ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30" : ""
+                isOpen ? "bg-success-soft text-success border border-success/30" : ""
               }`}
             >
               {businessDay?.status || "open"}
@@ -164,8 +164,8 @@ export const BusinessDayCard = ({
               onClick={() => onCloseDay?.(businessDay)}
               className={`h-8 w-8 rounded-lg transition-colors ${
                 isClosing
-                  ? "text-amber-700 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40"
-                  : "text-amber-600 hover:text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 border border-amber-500/30"
+                  ? "text-warning bg-warning-soft hover:bg-warning-soft border border-warning/40"
+                  : "text-warning hover:text-warning hover:bg-warning-soft border border-warning/30"
               }`}
             >
               <LockKeyhole className="h-4 w-4" />
@@ -207,7 +207,7 @@ export const BusinessDayCard = ({
         {/* Opening Float */}
         <div className="min-w-0">
           <p className="text-[11.5px] font-medium text-text-muted flex items-center gap-1">
-            <Banknote className="size-3 shrink-0 text-emerald-600" />
+            <Banknote className="size-3 shrink-0 text-primary" />
             Opening Float
           </p>
           <p className="text-[13.5px] font-bold text-text font-mono tabular-nums mt-0.5">
@@ -226,13 +226,13 @@ export const BusinessDayCard = ({
               {formatCurrency(businessDay?.actualClosingCashAmount)}
             </p>
           ) : isClosing ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 mt-0.5">
-              <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-warning mt-0.5">
+              <span className="size-1.5 rounded-full bg-warning animate-pulse" />
               Closing in Progress
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary mt-0.5">
+              <span className="size-1.5 rounded-full bg-primary animate-pulse" />
               Active Day
             </span>
           )}

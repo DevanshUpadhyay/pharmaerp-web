@@ -4,6 +4,7 @@ export const THEME_NAMES = {
   SLATE: "slate",
   WARM: "warm",
   INDIGO: "indigo",
+  CLASSIC_BW: "classicBw",
 };
 
 export const DEFAULT_COLOR_THEME = THEME_NAMES.EMERALD;
@@ -33,6 +34,11 @@ export const colorThemeOptions = [
     value: THEME_NAMES.INDIGO,
     label: "Indigo Pro",
     description: "Premium SaaS theme for dashboards and analytics.",
+  },
+  {
+    value: THEME_NAMES.CLASSIC_BW,
+    label: "Classic B&W",
+    description: "Crisp black & white theme with inverted buttons across light and dark modes.",
   },
 ];
 
@@ -446,6 +452,104 @@ export const colorTokens = {
         700: "#d8d6ef",
         800: "#efeffb",
         900: "#f8fafc",
+      },
+    },
+  },
+
+  classicBw: {
+    light: {
+      ...lightBase,
+
+      bg: "#fafafa",
+      surface: "#ffffff",
+      surfaceAlt: "#f4f4f5",
+      surfaceHover: "rgba(0, 0, 0, 0.04)",
+      surfaceActive: "rgba(0, 0, 0, 0.08)",
+
+      text: "#0a0a0a",
+      textMuted: "rgba(10, 10, 10, 0.62)",
+      textDisabled: "rgba(10, 10, 10, 0.38)",
+      textInverse: "#ffffff",
+
+      border: "rgba(0, 0, 0, 0.12)",
+      borderStrong: "rgba(0, 0, 0, 0.24)",
+      divider: "rgba(0, 0, 0, 0.08)",
+
+      primary: "#111111",
+      primaryHover: "#262626",
+      primarySoft: "rgba(17, 17, 17, 0.08)",
+      primaryContrast: "#ffffff",
+
+      readOnlyBg: "rgba(0, 0, 0, 0.03)",
+
+      disabledBg: "rgba(0, 0, 0, 0.04)",
+      disabledText: "rgba(0, 0, 0, 0.38)",
+      disabledBorder: "rgba(0, 0, 0, 0.08)",
+
+      hoverOverlay: "rgba(0, 0, 0, 0.05)",
+      activeOverlay: "rgba(0, 0, 0, 0.09)",
+
+      focusRing: "0 0 0 2px rgba(17, 17, 17, 0.28)",
+
+      shadowXs: "0 1px 2px rgba(0, 0, 0, 0.05)",
+      shadowSm: "0 2px 8px rgba(0, 0, 0, 0.07)",
+      shadowMd: "0 8px 20px rgba(0, 0, 0, 0.11)",
+      shadowLg: "0 18px 45px rgba(0, 0, 0, 0.14)",
+      shadowXl: "0 28px 70px rgba(0, 0, 0, 0.2)",
+
+      neutral: {
+        50: "#fafafa",
+        100: "#f4f4f5",
+        200: "#e4e4e7",
+        300: "#d4d4d8",
+        400: "#a1a1aa",
+        500: "#71717a",
+        600: "#52525b",
+        700: "#3f3f46",
+        800: "#27272a",
+        900: "#171717",
+      },
+    },
+
+    dark: {
+      ...darkBase,
+
+      bg: "#0a0a0a",
+      surface: "#141414",
+      surfaceAlt: "#1c1c1c",
+      surfaceHover: "rgba(255, 255, 255, 0.06)",
+      surfaceActive: "rgba(255, 255, 255, 0.1)",
+
+      text: "#fafafa",
+      textMuted: "rgba(250, 250, 250, 0.68)",
+      textDisabled: "rgba(250, 250, 250, 0.4)",
+      textInverse: "#0a0a0a",
+
+      border: "rgba(255, 255, 255, 0.14)",
+      borderStrong: "rgba(255, 255, 255, 0.28)",
+      divider: "rgba(255, 255, 255, 0.08)",
+
+      primary: "#ffffff",
+      primaryHover: "#e5e5e5",
+      primarySoft: "rgba(255, 255, 255, 0.12)",
+      primaryContrast: "#111111",
+
+      hoverOverlay: "rgba(255, 255, 255, 0.08)",
+      activeOverlay: "rgba(255, 255, 255, 0.14)",
+
+      focusRing: "0 0 0 2px rgba(255, 255, 255, 0.45)",
+
+      neutral: {
+        50: "#0a0a0a",
+        100: "#141414",
+        200: "#1f1f1f",
+        300: "#2e2e2e",
+        400: "#525252",
+        500: "#737373",
+        600: "#a3a3a3",
+        700: "#d4d4d4",
+        800: "#e5e5e5",
+        900: "#fafafa",
       },
     },
   },

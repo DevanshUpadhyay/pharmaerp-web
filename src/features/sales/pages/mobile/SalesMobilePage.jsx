@@ -650,7 +650,7 @@ export const SalesMobilePage = () => {
               setIsCloseShiftModalOpen(false);
               setIsShiftModalOpen(true);
             }}
-            onCreateDayClosing={() => {
+            onGoToBusinessDay={() => {
               setIsCloseShiftModalOpen(false);
               navigate("/operations/business-days");
             }}
@@ -692,9 +692,9 @@ export const SalesMobilePage = () => {
       {/* Header & Mode Switcher */}
       <div className="space-y-2">
         {isEditMode && (
-          <div className="px-3 py-2 bg-amber-500/10 border border-amber-500/25 rounded-xl flex items-center justify-between">
+          <div className="px-3 py-2 bg-warning-soft border border-warning/25 rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded-md bg-warning text-warning-contrast text-[10px] font-black uppercase tracking-wider">
                 Editing
               </span>
               <span className="text-xs font-bold text-text font-mono">
@@ -722,11 +722,11 @@ export const SalesMobilePage = () => {
               className={cn(
                 "flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer",
                 heldBillsCount > 0
-                  ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
+                  ? "bg-warning-soft border-warning/35 text-warning"
                   : "bg-surface-alt border-border text-text-muted"
               )}
             >
-              <PauseCircle className="size-3 text-amber-500 shrink-0" />
+              <PauseCircle className="size-3 text-warning shrink-0" />
               <span>Held ({heldBillsCount})</span>
             </button>
             <span className="text-xs font-mono font-bold text-primary bg-primary-soft px-2.5 py-1 rounded-full">
@@ -896,7 +896,7 @@ export const SalesMobilePage = () => {
                 size="md"
                 disabled={cart.length === 0}
                 onClick={handleOpenHoldModal}
-                className="px-3 border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 font-bold text-xs shrink-0 cursor-pointer"
+                className="px-3 border-warning/30 text-warning hover:bg-warning-soft font-bold text-xs shrink-0 cursor-pointer"
                 title="Hold Bill"
               >
                 <PauseCircle className="size-4" />

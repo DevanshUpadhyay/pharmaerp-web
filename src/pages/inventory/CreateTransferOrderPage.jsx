@@ -382,7 +382,7 @@ const CreateTransferOrderPage = () => {
                   : "Create Transfer Order"}
               </h1>
               {isScrapOrder ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-error-soft text-error border border-error/20">
                   <Trash2 className="size-3" />
                   Quarantined Scrap Mode
                 </span>
@@ -406,7 +406,7 @@ const CreateTransferOrderPage = () => {
         {/* Quick summary status badge */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-border text-xs text-text-muted shadow-2xs">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="size-2 rounded-full bg-primary animate-pulse" />
             <span>Origin: <strong className="text-text font-semibold">{currentBranch?.name || "Active Facility"}</strong></span>
           </div>
         </div>
@@ -425,7 +425,7 @@ const CreateTransferOrderPage = () => {
                 <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
                   Source Facility (Origin)
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-primary-soft text-primary border border-primary/25">
                   <Lock className="size-2.5" />
                   Active Branch Only
                 </span>
@@ -440,7 +440,7 @@ const CreateTransferOrderPage = () => {
                 {currentBranch?.code && (
                   <span className="font-mono text-[11px]">Code: {currentBranch.code}</span>
                 )}
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                <span className="text-[11px] text-primary font-medium">
                   • Dispatches Outward
                 </span>
               </div>
@@ -456,7 +456,7 @@ const CreateTransferOrderPage = () => {
 
           {/* Destination Facility (Dropdown with Current Branch Removed) */}
           <div className="flex-1 bg-surface-alt/70 dark:bg-surface-alt/40 rounded-xl p-3.5 border border-border flex items-start gap-3">
-            <div className="size-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="size-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0 mt-0.5">
               <Truck className="size-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -491,7 +491,7 @@ const CreateTransferOrderPage = () => {
                   </p>
                 </div>
               ) : (
-                <div className="mt-1 p-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                <div className="mt-1 p-2 rounded-lg bg-warning-soft border border-warning/25 text-xs text-warning flex items-center gap-2">
                   <AlertCircle className="size-4 shrink-0" />
                   <span>No other facilities available in this company to receive inventory.</span>
                 </div>
@@ -503,10 +503,10 @@ const CreateTransferOrderPage = () => {
 
       {/* Quarantined Scrap Notice Banner */}
       {isScrapOrder && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3 shadow-2xs">
-          <AlertTriangle className="size-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+        <div className="p-4 rounded-2xl bg-warning-soft border border-warning/20 text-xs text-warning flex items-start gap-3 shadow-2xs">
+          <AlertTriangle className="size-5 shrink-0 mt-0.5 text-warning" />
           <div className="space-y-1">
-            <div className="font-bold text-sm text-amber-900 dark:text-amber-100">
+            <div className="font-bold text-sm text-warning">
               Quarantined Stock Transfer Mode
             </div>
             <p className="leading-relaxed text-text-muted">
@@ -570,7 +570,7 @@ const CreateTransferOrderPage = () => {
                 <button
                   type="button"
                   onClick={handleClearAllItems}
-                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-error hover:text-error hover:bg-error-soft px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="size-3.5" />
                   Clear List
@@ -614,19 +614,19 @@ const CreateTransferOrderPage = () => {
                         {isScrapOrder && (
                           <td className="py-3.5 px-4">
                             {item.scrapType === "FRESH_RETURN" || item.category === "fresh_return" ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-soft text-primary border border-primary/20">
                                 Fresh Return
                               </span>
                             ) : item.scrapType === "BROKEN" || item.category === "broken" ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-error-soft text-error border border-error/20">
                                 Broken Return
                               </span>
                             ) : item.scrapType === "EXPIRED" || item.category === "scrap_expired" ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warning-soft text-warning border border-warning/20">
                                 Expired Return
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-soft text-primary border border-primary/20">
                                 Shelf Expired
                               </span>
                             )}
@@ -662,7 +662,7 @@ const CreateTransferOrderPage = () => {
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(index)}
-                            className="p-1.5 text-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-text-muted hover:text-error hover:bg-error-soft rounded-lg transition-colors cursor-pointer"
                             title="Remove item"
                           >
                             <Trash2 className="size-4" />
@@ -726,7 +726,7 @@ const CreateTransferOrderPage = () => {
               </div>
               <div className="flex items-center justify-between text-text-muted">
                 <span>To (Target):</span>
-                <strong className={destinationBranch ? "text-indigo-600 dark:text-indigo-400 font-bold" : "text-amber-600"}>
+                <strong className={destinationBranch ? "text-primary font-bold" : "text-warning"}>
                   {destinationBranch ? destinationBranch.name : "Not selected"}
                 </strong>
               </div>
@@ -751,7 +751,7 @@ const CreateTransferOrderPage = () => {
             <button
               type="submit"
               disabled={submitting || items.length === 0 || !destinationBranchId}
-              className="w-full py-3 px-4 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl text-sm font-bold text-primary-contrast bg-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -780,7 +780,7 @@ const CreateTransferOrderPage = () => {
 
             {/* Helper tips */}
             <div className="flex items-start gap-2 pt-2 text-[11px] text-text-muted">
-              <ShieldCheck className="size-3.5 text-emerald-600 shrink-0 mt-0.5" />
+              <ShieldCheck className="size-3.5 text-success shrink-0 mt-0.5" />
               <span>
                 {isEditMode
                   ? "Changes to items will automatically recalculate and adjust inventory stock in the source facility."

@@ -119,10 +119,10 @@ function CustomerCardPreview({ name, customerType, customerCategory, mobile, ema
   const categoryLabel = formatCustomerCategory(customerCategory);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-linear-to-br from-emerald-500/5 via-surface to-surface p-5 shadow-xs transition-all">
+    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-linear-to-br from-primary via-surface to-surface p-5 shadow-xs transition-all">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="size-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          <div className="size-12 rounded-xl bg-primary text-primary-contrast flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
             {initials || "C"}
           </div>
           <div className="min-w-0">
@@ -138,7 +138,7 @@ function CustomerCardPreview({ name, customerType, customerCategory, mobile, ema
               <span className="font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
                 {typeCode}
               </span>
-              <span className="font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
+              <span className="font-medium text-primary bg-primary-soft px-2 py-0.5 rounded-md">
                 {categoryLabel}
               </span>
               {mobile && (
@@ -781,10 +781,10 @@ export function CustomerDialog({
         {isView && activeCustomer && (
           <div className="space-y-6">
             {/* Top Customer Hero Card */}
-            <div className="rounded-2xl border border-border/80 bg-linear-to-br from-emerald-500/10 via-surface to-surface-alt/40 p-6 shadow-xs">
+            <div className="rounded-2xl border border-border/80 bg-linear-to-br from-primary via-surface to-surface-alt/40 p-6 shadow-xs">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="size-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
+                  <div className="size-16 rounded-2xl bg-primary text-primary-contrast flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
                     {customerInitials || "C"}
                   </div>
                   <div className="min-w-0">
@@ -805,7 +805,7 @@ export function CustomerDialog({
                     </div>
 
                     <div className="flex items-center gap-3 mt-2 text-xs text-text-muted flex-wrap">
-                      <span className="font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">
+                      <span className="font-semibold text-primary bg-primary-soft px-2.5 py-0.5 rounded-full">
                         {normalizeCustomerType(activeCustomer)} • {formatCustomerCategory(normalizeCustomerCategory(activeCustomer))}
                       </span>
                       {activeCustomer.mobile && (
@@ -892,8 +892,8 @@ export function CustomerDialog({
             {activeProfileTab === "overview" && (
               <div className="space-y-6">
                 {isWalkInCustomer && (
-                  <div className="flex items-start gap-3 p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200">
-                    <Store className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl border border-primary/30 bg-primary-soft text-primary">
+                    <Store className="size-5 shrink-0 text-primary mt-0.5" />
                     <div className="text-xs leading-relaxed">
                       <span className="font-bold">System Default Walk-in Customer:</span> Used for quick counter sales and anonymous POS transactions. Credit limit, advance balances, and store credit notes are permanently disabled for this profile.
                     </div>
@@ -901,16 +901,16 @@ export function CustomerDialog({
                 )}
                 {/* 4 Financial & Credit Metrics */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
-                  <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-3.5 shadow-2xs">
+                  <div className="rounded-xl border border-error/20 bg-error-soft p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                       <span>Credit Outstanding</span>
-                      <CreditCard className="size-4 text-red-500" />
+                      <CreditCard className="size-4 text-error" />
                     </div>
-                    <div className="mt-1.5 text-base font-bold text-red-600 dark:text-red-400 font-mono">
+                    <div className="mt-1.5 text-base font-bold text-error font-mono">
                       ₹{Number(activeCustomer.creditOutstanding || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                     </div>
                     {activeCustomer.overdueCount > 0 ? (
-                      <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-warning">
                         <AlertTriangle className="size-3" /> {activeCustomer.overdueCount} Overdue Bills
                       </div>
                     ) : (
@@ -918,12 +918,12 @@ export function CustomerDialog({
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 shadow-2xs">
+                  <div className="rounded-xl border border-primary/20 bg-primary-soft p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                       <span>Advance Held</span>
-                      <Wallet className="size-4 text-emerald-600" />
+                      <Wallet className="size-4 text-primary" />
                     </div>
-                    <div className="mt-1.5 text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                    <div className="mt-1.5 text-base font-bold text-primary font-mono">
                       ₹{Number(activeCustomer.advanceBalance || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                     </div>
                     <div className="mt-1 text-[11px] text-text-muted">Prepaid deposit balance</div>
@@ -932,7 +932,7 @@ export function CustomerDialog({
                   <div className="rounded-xl border border-border bg-surface p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                       <span>Credit Limit</span>
-                      <ShieldCheck className="size-4 text-emerald-600" />
+                      <ShieldCheck className="size-4 text-success" />
                     </div>
                     <div className="mt-1.5 text-base font-bold text-text font-mono">
                       ₹{Number(activeCustomer.creditLimit || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
@@ -945,7 +945,7 @@ export function CustomerDialog({
                   <div className="rounded-xl border border-border bg-surface p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                       <span>Credit Period</span>
-                      <Clock className="size-4 text-amber-500" />
+                      <Clock className="size-4 text-warning" />
                     </div>
                     <div className="mt-1.5 text-base font-bold text-text font-mono">
                       {activeCustomer.creditDays || 0} <span className="text-xs font-normal text-text-muted">Days</span>
@@ -953,12 +953,12 @@ export function CustomerDialog({
                     <div className="mt-1 text-[11px] text-text-muted">Invoice maturity window</div>
                   </div>
 
-                  <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 shadow-2xs">
+                  <div className="rounded-xl border border-primary/20 bg-primary-soft p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                       <span>Credit Note Balance</span>
-                      <Receipt className="size-4 text-indigo-600" />
+                      <Receipt className="size-4 text-primary" />
                     </div>
-                    <div className="mt-1.5 text-base font-bold text-indigo-600 dark:text-indigo-400 font-mono">
+                    <div className="mt-1.5 text-base font-bold text-primary font-mono">
                       ₹{Number(activeCustomer.creditNoteBalance || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                     </div>
                     <div className="mt-1 flex items-center justify-between text-[11px]">
@@ -967,7 +967,7 @@ export function CustomerDialog({
                         <button
                           type="button"
                           onClick={() => onViewCreditNotes && onViewCreditNotes(activeCustomer)}
-                          className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                          className="font-bold text-primary hover:underline cursor-pointer"
                         >
                           View Notes →
                         </button>
@@ -987,7 +987,7 @@ export function CustomerDialog({
                         <UIButton
                           variant="outline"
                           size="sm"
-                          startIcon={<PlusCircle className="size-3.5 text-emerald-600" />}
+                          startIcon={<PlusCircle className="size-3.5 text-primary" />}
                           onClick={() => onReceiveAdvance && onReceiveAdvance(activeCustomer)}
                         >
                           Receive Advance
@@ -995,7 +995,7 @@ export function CustomerDialog({
                         <UIButton
                           variant="outline"
                           size="sm"
-                          startIcon={<CheckCircle2 className="size-3.5 text-blue-600" />}
+                          startIcon={<CheckCircle2 className="size-3.5 text-primary" />}
                           onClick={() => onSettleCredit && onSettleCredit(activeCustomer)}
                         >
                           Settle Credit
@@ -1003,12 +1003,12 @@ export function CustomerDialog({
                         <UIButton
                           variant="outline"
                           size="sm"
-                          startIcon={<Receipt className="size-3.5 text-indigo-600" />}
+                          startIcon={<Receipt className="size-3.5 text-primary" />}
                           onClick={() => onViewCreditNotes && onViewCreditNotes(activeCustomer)}
                         >
                           Credit Notes
                           {Number(activeCustomer.creditNoteBalance || 0) > 0 && (
-                            <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-mono font-bold">
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] bg-primary-soft text-primary font-mono font-bold">
                               ₹{Number(activeCustomer.creditNoteBalance || 0).toFixed(0)}
                             </span>
                           )}
@@ -1018,7 +1018,7 @@ export function CustomerDialog({
                     <UIButton
                       variant="outline"
                       size="sm"
-                      startIcon={<Receipt className="size-3.5 text-purple-600" />}
+                      startIcon={<Receipt className="size-3.5 text-primary" />}
                       onClick={() => {
                         const handler = onStatementLedger || onViewTransactions;
                         if (handler) handler(activeCustomer);
@@ -1029,7 +1029,7 @@ export function CustomerDialog({
                     <UIButton
                       variant="outline"
                       size="sm"
-                      startIcon={<History className="size-3.5 text-sky-600" />}
+                      startIcon={<History className="size-3.5 text-primary" />}
                       onClick={() => onViewHistory && onViewHistory(activeCustomer)}
                     >
                       History
@@ -1089,16 +1089,16 @@ export function CustomerDialog({
                 TAB 2: RELATIONS & SHARED CONTACT NETWORK
                ══════════════════════════════════════════════════════════════ */}
             {activeProfileTab === "relations" && (
-              <div className="rounded-2xl border border-purple-500/20 bg-linear-to-br from-purple-500/5 via-surface to-surface p-5 space-y-4 shadow-2xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-500/15 pb-4">
+              <div className="rounded-2xl border border-primary/20 bg-linear-to-br from-primary via-surface to-surface p-5 space-y-4 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-primary/15 pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Users className="size-4 text-purple-600 dark:text-purple-400" />
+                      <Users className="size-4 text-primary" />
                       <h4 className="text-sm font-bold text-text">
                         Family & Contact Network
                       </h4>
                       {membersList.length > 0 && (
-                        <span className="text-xs font-semibold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full font-mono">
+                        <span className="text-xs font-semibold text-primary bg-primary-soft px-2.5 py-0.5 rounded-full font-mono">
                           {membersList.length} {membersList.length === 1 ? "Member" : "Members"}
                         </span>
                       )}
@@ -1136,8 +1136,8 @@ export function CustomerDialog({
                   <div
                     className={`text-xs px-3 py-2 rounded-xl flex items-center justify-between gap-2 ${
                       relationFeedback.type === "success"
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"
-                        : "bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/20"
+                        ? "bg-primary-soft text-primary border border-primary/20"
+                        : "bg-error-soft text-error border border-error/20"
                     }`}
                   >
                     <span>{relationFeedback.text}</span>
@@ -1153,7 +1153,7 @@ export function CustomerDialog({
 
                 {membersList.length === 0 ? (
                   <div className="py-12 flex flex-col items-center justify-center text-center px-4">
-                    <div className="size-12 rounded-2xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-3">
+                    <div className="size-12 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mb-3">
                       <Users className="size-6" />
                     </div>
                     <h5 className="text-sm font-bold text-text">No Relations Linked Yet</h5>
@@ -1216,12 +1216,12 @@ export function CustomerDialog({
                           key={idx}
                           className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-all ${
                             isCurrent
-                              ? "bg-surface border-purple-500/40 shadow-xs"
+                              ? "bg-surface border-primary/40 shadow-xs"
                               : "bg-surface/80 border-border/70"
                           }`}
                         >
                           <div className="min-w-0 flex items-center gap-3">
-                            <div className="size-9 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs shrink-0">
+                            <div className="size-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold text-xs shrink-0">
                               {mem.sequence ? `#${mem.sequence}` : idx + 1}
                             </div>
                             <div className="min-w-0">
@@ -1288,15 +1288,15 @@ export function CustomerDialog({
                             ) : (
                               <div className="flex items-center gap-2">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                                  <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-primary-soft text-primary">
                                     {mem.relation}
                                   </span>
                                   {!isCurrent && (
                                     <span
                                       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border ${
                                         isConfirmed
-                                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                                          ? "bg-primary-soft text-primary border-primary/20"
+                                          : "bg-warning-soft text-warning border-warning/20"
                                       }`}
                                       title={
                                         isConfirmed
@@ -1326,7 +1326,7 @@ export function CustomerDialog({
                                         type="button"
                                         disabled={isUpdatingRelation}
                                         onClick={() => handleUpdateRelationship(mem, mem.relation)}
-                                        className="px-2 py-1 rounded-md text-[11px] font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 transition-colors flex items-center gap-1 cursor-pointer"
+                                        className="px-2 py-1 rounded-md text-[11px] font-medium bg-primary-soft hover:bg-primary-soft text-primary border border-primary/30 transition-colors flex items-center gap-1 cursor-pointer"
                                         title="Confirm this relationship"
                                       >
                                         <Check className="size-3" />
@@ -1352,7 +1352,7 @@ export function CustomerDialog({
                                         setDeletingMember(mem);
                                         setDeleteError(null);
                                       }}
-                                      className="p-1 rounded-md text-text-muted hover:text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer"
+                                      className="p-1 rounded-md text-text-muted hover:text-error hover:bg-error-soft transition-colors cursor-pointer"
                                       title="Unlink relationship"
                                     >
                                       <Trash2 className="size-3" />
@@ -1378,8 +1378,8 @@ export function CustomerDialog({
         {!isView && (
           <form id="customer-dialog-form" onSubmit={handleSubmit} className="space-y-6">
             {isWalkInCustomer && (
-              <div className="flex items-start gap-3 p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200">
-                <Store className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+              <div className="flex items-start gap-3 p-3.5 rounded-xl border border-primary/30 bg-primary-soft text-primary">
+                <Store className="size-5 shrink-0 text-primary mt-0.5" />
                 <div className="text-xs leading-relaxed">
                   <span className="font-bold">System Default Walk-in Customer:</span> Used for quick counter sales and anonymous POS transactions. Customer type and credit/opening balances are permanently disabled.
                 </div>
@@ -1400,7 +1400,7 @@ export function CustomerDialog({
             {/* SECTION 1: Identity & Primary Contact */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <User className="size-4" />
                 </div>
                 <div>
@@ -1501,7 +1501,7 @@ export function CustomerDialog({
             {/* SECTION 2: Billing & Delivery Address */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <MapPin className="size-4" />
                 </div>
                 <div>
@@ -1558,7 +1558,7 @@ export function CustomerDialog({
             {/* SECTION 3: GST, PAN & Statutory Compliances */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                   <ShieldCheck className="size-4" />
                 </div>
                 <div>
@@ -1607,7 +1607,7 @@ export function CustomerDialog({
             {/* SECTION 4: Credit Facility & Initial Ledger Balance */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Wallet className="size-4" />
                 </div>
                 <div>
@@ -1769,7 +1769,7 @@ export function CustomerDialog({
           </div>
 
           {addError && (
-            <div className="text-xs p-2.5 rounded-lg bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/20">
+            <div className="text-xs p-2.5 rounded-lg bg-error-soft text-error border border-error/20">
               {addError}
             </div>
           )}
@@ -1779,7 +1779,7 @@ export function CustomerDialog({
               <div className="space-y-2">
                 <label className="font-semibold text-text block">Select Customer to Link *</label>
                 {selectedCustomerObj ? (
-                  <div className="flex items-center justify-between p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-primary/30 bg-primary-soft">
                     <div className="min-w-0">
                       <div className="font-bold text-text truncate">{selectedCustomerObj.name}</div>
                       <div className="text-[11px] text-text-muted font-mono mt-0.5">
@@ -1958,8 +1958,8 @@ export function CustomerDialog({
         className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
       >
         <div className="relative w-full max-w-md bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden p-6 space-y-4">
-          <div className="flex items-center gap-3 text-red-600">
-            <div className="size-10 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3 text-error">
+            <div className="size-10 rounded-xl bg-error-soft flex items-center justify-center shrink-0">
               <Trash2 className="size-5" />
             </div>
             <div>
@@ -1976,13 +1976,13 @@ export function CustomerDialog({
             ?
             <br />
             <br />
-            <span className="text-amber-600 dark:text-amber-400 font-medium">
+            <span className="text-warning font-medium">
               Note: This only unlinks the relationship and shared contact group. The customer profile, invoices, ledgers, and account balances will not be deleted or modified.
             </span>
           </p>
 
           {deleteError && (
-            <div className="text-xs p-2.5 rounded-lg bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/20">
+            <div className="text-xs p-2.5 rounded-lg bg-error-soft text-error border border-error/20">
               {deleteError}
             </div>
           )}

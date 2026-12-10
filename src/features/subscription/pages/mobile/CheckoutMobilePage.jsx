@@ -83,7 +83,7 @@ const CheckoutMobilePage = ({
         {/* Step 1: Plan & Billing Details */}
         <div className="bg-surface border border-divider rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-surface text-[10px] font-bold">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-contrast text-[10px] font-bold">
               1
             </span>
             <h2 className="text-xs font-bold text-text">Plan & Billing Details</h2>
@@ -120,7 +120,7 @@ const CheckoutMobilePage = ({
             >
               <span className={[
                 "flex h-3 w-3 items-center justify-center rounded-full border text-[7px]",
-                billingCycle === "monthly" ? "border-primary bg-primary text-surface" : "border-divider"
+                billingCycle === "monthly" ? "border-primary bg-primary text-primary-contrast" : "border-divider"
               ].join(" ")}>
                 {billingCycle === "monthly" && <FiCheck />}
               </span>
@@ -140,7 +140,7 @@ const CheckoutMobilePage = ({
             >
               <span className={[
                 "flex h-3 w-3 items-center justify-center rounded-full border text-[7px]",
-                billingCycle === "yearly" ? "border-primary bg-primary text-surface" : "border-divider"
+                billingCycle === "yearly" ? "border-primary bg-primary text-primary-contrast" : "border-divider"
               ].join(" ")}>
                 {billingCycle === "yearly" && <FiCheck />}
               </span>
@@ -155,7 +155,7 @@ const CheckoutMobilePage = ({
         {/* Step 2: Workspace & User Details */}
         <div className="bg-surface border border-divider rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-surface text-[10px] font-bold">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-contrast text-[10px] font-bold">
               2
             </span>
             <h2 className="text-xs font-bold text-text">Workspace & User Details</h2>
@@ -205,7 +205,7 @@ const CheckoutMobilePage = ({
         {/* Step 3: Payment Information */}
         <div className="bg-surface border border-divider rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-surface text-[10px] font-bold">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-contrast text-[10px] font-bold">
               3
             </span>
             <h2 className="text-xs font-bold text-text">Payment Information</h2>

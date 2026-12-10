@@ -150,9 +150,9 @@ export const CompaniesDesktopPage = ({
         value: stats.find((s) => s.id === "total")?.value ?? total,
         subtitle: "Registered legal entities",
         icon: Building2,
-        color: "text-indigo-600 dark:text-indigo-400",
-        bg: "bg-indigo-500/10",
-        border: "border-indigo-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "active",
@@ -160,9 +160,9 @@ export const CompaniesDesktopPage = ({
         value: stats.find((s) => s.id === "active")?.value ?? active,
         subtitle: "Operational business units",
         icon: CheckCircle2,
-        color: "text-emerald-600 dark:text-emerald-400",
-        bg: "bg-emerald-500/10",
-        border: "border-emerald-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "inactive",
@@ -170,9 +170,9 @@ export const CompaniesDesktopPage = ({
         value: stats.find((s) => s.id === "inactive")?.value ?? inactive,
         subtitle: "Dormant or paused",
         icon: Clock,
-        color: "text-amber-600 dark:text-amber-400",
-        bg: "bg-amber-500/10",
-        border: "border-amber-500/20",
+        color: "text-warning",
+        bg: "bg-warning-soft",
+        border: "border-warning/20",
       },
       {
         id: "suspended",
@@ -180,9 +180,9 @@ export const CompaniesDesktopPage = ({
         value: stats.find((s) => s.id === "suspended")?.value ?? suspended,
         subtitle: "Compliance locks",
         icon: AlertTriangle,
-        color: "text-rose-600 dark:text-rose-400",
-        bg: "bg-rose-500/10",
-        border: "border-rose-500/20",
+        color: "text-error",
+        bg: "bg-error-soft",
+        border: "border-error/20",
       },
     ];
   }, [allCompanies, companies, stats]);
@@ -420,8 +420,8 @@ export const CompaniesDesktopPage = ({
                             </div>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               {isCurrent ? (
-                                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-                                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary font-mono">
+                                  <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                                   Active Context
                                 </span>
                               ) : (

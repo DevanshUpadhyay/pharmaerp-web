@@ -56,7 +56,6 @@ const STORE_ROUTES = [
   "/inventory/transfer-orders",
   "/operations/shifts",
   "/operations/business-days",
-  "/operations/day-closings",
   "/finance/treasury/branch-cash",
   "/finance/treasury/payment-qrs",
   "/finance/treasury/upi-transactions",

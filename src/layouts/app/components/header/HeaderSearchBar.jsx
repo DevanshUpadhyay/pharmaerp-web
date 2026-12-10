@@ -324,7 +324,7 @@ const HeaderSearchBar = ({ className = "" }) => {
                         <div
                           className={`flex size-6 shrink-0 items-center justify-center rounded-[5px] transition ${
                             isSelected
-                              ? "bg-primary text-white shadow-2xs"
+                              ? "bg-primary text-primary-contrast shadow-2xs"
                               : "bg-primary/10 text-primary"
                           }`}
                         >

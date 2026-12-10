@@ -645,8 +645,8 @@ export const WorkspaceProductBatchSelectorModal = ({
                   className={cn(
                     "inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-bold border shrink-0",
                     billingMode === "B2B"
-                      ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30"
-                      : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                      ? "bg-primary-soft text-primary border-primary/30"
+                      : "bg-primary-soft text-primary border-primary/30"
                   )}
                 >
                   {billingMode === "B2B" ? "B2B (Rate B)" : "B2C (Retail)"}
@@ -679,7 +679,7 @@ export const WorkspaceProductBatchSelectorModal = ({
                   <button 
                     type="button"
                     onClick={() => setShowOtherBranches(!showOtherBranches)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-900/50 text-xs font-bold shrink-0 shadow-xs cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-warning-soft hover:bg-warning-soft text-warning border border-warning/25 text-xs font-bold shrink-0 shadow-xs cursor-pointer transition-colors"
                   >
                     <MapPin className="w-3.5 h-3.5" />
                     {otherBranchStock} Units in other branches
@@ -801,7 +801,7 @@ export const WorkspaceProductBatchSelectorModal = ({
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className="shrink-0 text-primary">
                         {isChecked ? (
-                          <CheckSquare className="size-5 fill-primary text-white" />
+                          <CheckSquare className="size-5 fill-primary text-primary-contrast" />
                         ) : (
                           <Square className="size-5 text-text-muted group-hover:text-primary transition-colors" />
                         )}
@@ -814,13 +814,13 @@ export const WorkspaceProductBatchSelectorModal = ({
                           </span>
 
                           {isNearestExp && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30 uppercase tracking-wider">
-                              <Clock className="size-3 text-amber-500" /> Near Exp
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-warning bg-warning-soft px-2 py-0.5 rounded-full border border-warning/30 uppercase tracking-wider">
+                              <Clock className="size-3 text-warning" /> Near Exp
                             </span>
                           )}
 
                           <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-text-muted bg-surface px-2 py-0.5 rounded border border-border">
-                            <Calendar className="size-3 text-amber-500" /> Exp: {formatExpDisplay(bExp)}
+                            <Calendar className="size-3 text-warning" /> Exp: {formatExpDisplay(bExp)}
                           </span>
                         </div>
 
@@ -833,17 +833,17 @@ export const WorkspaceProductBatchSelectorModal = ({
                             )
                           }
                           {billingMode === "B2B" && bSchemeDiscount > 0 ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">
+                            <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary bg-primary-soft px-2 py-0.5 rounded border border-primary/20">
                               Scheme: <strong className="font-bold">{safeNum(bSchemeDiscount).toFixed(2)}%</strong>
                             </span>
                           ) : null}
 
                           {billingMode === "B2B" && schemeResult.schemeApply && discountPercent > 0 ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 uppercase tracking-wider">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary-soft px-2 py-0.5 rounded-full border border-primary/30 uppercase tracking-wider">
                               Sch Disc: ₹{discountedRate.toFixed(2)} (-{discountPercent}%)
                             </span>
                           ) : billingMode === "B2B" && bSchemeDiscount > 0 ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-warning bg-warning-soft px-2 py-0.5 rounded-full border border-warning/20">
                               Min qty for scheme
                             </span>
                           ) : null}
@@ -864,7 +864,7 @@ export const WorkspaceProductBatchSelectorModal = ({
                         className={cn(
                           "px-3 py-1.5 rounded-xl font-mono font-extrabold text-xs border shadow-2xs",
                           allocated > 0
-                            ? "bg-primary text-white border-primary"
+                            ? "bg-primary text-primary-contrast border-primary"
                             : "bg-surface-alt text-text-muted border-border"
                         )}
                       >

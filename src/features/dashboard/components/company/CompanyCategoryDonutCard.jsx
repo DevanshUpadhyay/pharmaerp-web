@@ -83,7 +83,7 @@ export const CompanyCategoryDonutCard = ({ categoryData, className, isLoading = 
               cy={size / 2}
               r={radius}
               fill="transparent"
-              stroke="var(--app-color-surface-alt, #f1f5f9)"
+              stroke="var(--app-color-surface-alt)"
               strokeWidth={strokeWidth}
             />
 

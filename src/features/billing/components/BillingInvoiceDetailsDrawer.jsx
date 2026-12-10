@@ -38,15 +38,15 @@ import CancelInvoiceRefundModal from "./CancelInvoiceRefundModal";
 import { cn } from "@/lib/utils";
 
 const DENOM_CONFIG = {
-  500: { label: "₹500", color: "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20" },
-  200: { label: "₹200", color: "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20" },
-  100: { label: "₹100", color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20" },
-  50: { label: "₹50", color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
-  20: { label: "₹20", color: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20" },
-  10: { label: "₹10", color: "text-orange-600 dark:text-orange-400 bg-orange-500/10 border-orange-500/20" },
-  5: { label: "₹5", color: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20" },
-  2: { label: "₹2", color: "text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20" },
-  1: { label: "₹1", color: "text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20" },
+  500: { label: "₹500", color: "text-primary bg-primary-soft border-primary/20" },
+  200: { label: "₹200", color: "text-primary bg-primary-soft border-primary/20" },
+  100: { label: "₹100", color: "text-primary bg-primary-soft border-primary/20" },
+  50: { label: "₹50", color: "text-primary bg-primary-soft border-primary/20" },
+  20: { label: "₹20", color: "text-warning bg-warning-soft border-warning/20" },
+  10: { label: "₹10", color: "text-warning bg-warning-soft border-warning/20" },
+  5: { label: "₹5", color: "text-error bg-error-soft border-error/20" },
+  2: { label: "₹2", color: "text-text-muted bg-surface-alt border-border" },
+  1: { label: "₹1", color: "text-text-muted bg-surface-alt border-border" },
 };
 
 const formatCurrency = (val) => {
@@ -470,7 +470,7 @@ export const BillingInvoiceDetailsDrawer = ({
                     </span>
                   )}
                   {invoice.updatedAt && invoice.createdAt && (new Date(invoice.updatedAt).getTime() - new Date(invoice.createdAt).getTime() > 2000) && (
-                    <span className="text-amber-600 dark:text-amber-400 font-semibold text-[10.5px]">
+                    <span className="text-warning font-semibold text-[10.5px]">
                       • Edited: {new Date(invoice.updatedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
                     </span>
                   )}
@@ -495,7 +495,7 @@ export const BillingInvoiceDetailsDrawer = ({
 
             <div>
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                <Building2 className="size-3 text-purple-600 dark:text-purple-400" /> Branch
+                <Building2 className="size-3 text-primary" /> Branch
               </span>
               <p className="font-bold text-text mt-0.5 truncate">{invoice.branchName || "Main Branch"}</p>
               <span className="text-[10.5px] text-text-muted">Retail Facility</span>
@@ -503,7 +503,7 @@ export const BillingInvoiceDetailsDrawer = ({
 
             <div>
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                <ShieldCheck className="size-3 text-emerald-600 dark:text-emerald-400" /> Billed By
+                <ShieldCheck className="size-3 text-success" /> Billed By
               </span>
               <p className="font-bold text-text mt-0.5 truncate">
                 {invoice.createdByName
@@ -515,7 +515,7 @@ export const BillingInvoiceDetailsDrawer = ({
 
             <div>
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                <Clock className="size-3 text-amber-600 dark:text-amber-400" /> Shift Session
+                <Clock className="size-3 text-warning" /> Shift Session
               </span>
               <div className="mt-1 flex items-center gap-1.5">
                 {isShiftOpen ? (
@@ -537,11 +537,11 @@ export const BillingInvoiceDetailsDrawer = ({
               <div className="flex items-center gap-2">
                 <span className="p-1 rounded-lg bg-surface border border-border">
                   {isSplit ? (
-                    <ArrowLeftRight className="size-4 text-amber-600 dark:text-amber-400" />
+                    <ArrowLeftRight className="size-4 text-warning" />
                   ) : paymentMethodUpper === "UPI" ? (
-                    <QrCode className="size-4 text-sky-600 dark:text-sky-400" />
+                    <QrCode className="size-4 text-info" />
                   ) : (
-                    <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
+                    <Banknote className="size-4 text-primary" />
                   )}
                 </span>
                 <div>
@@ -568,9 +568,9 @@ export const BillingInvoiceDetailsDrawer = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Cash Portion Card */}
                   {cashTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-emerald-500/20 space-y-2">
+                    <div className="p-3 rounded-xl bg-surface border border-primary/20 space-y-2">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
                           <Banknote className="size-4" /> Cash Portion
                         </div>
                         <span className="font-mono font-bold text-sm text-text tabular-nums">
@@ -608,21 +608,21 @@ export const BillingInvoiceDetailsDrawer = ({
                       ) : cashTendered > 0 ? (
                         <div className="text-[11px] text-text-muted font-mono pt-1">
                           Tendered: {formatCurrency(cashTendered)}
-                          {changeDue > 0 && <span className="ml-2 text-amber-600 font-semibold">• Change: {formatCurrency(changeDue)}</span>}
+                          {changeDue > 0 && <span className="ml-2 text-warning font-semibold">• Change: {formatCurrency(changeDue)}</span>}
                         </div>
                       ) : null}
 
                       {/* Returned Denominations if any */}
                       {returnedDenoms.length > 0 && (
                         <div className="pt-1.5 border-t border-border/60">
-                          <span className="text-[9.5px] font-bold text-amber-600 uppercase tracking-wider block mb-1">
+                          <span className="text-[9.5px] font-bold text-warning uppercase tracking-wider block mb-1">
                             Change Returned Denominations
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {returnedDenoms.map((d, i) => (
                               <div
                                 key={i}
-                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10.5px] font-mono"
+                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-warning/20 bg-warning-soft text-warning text-[10.5px] font-mono"
                               >
                                 <span>₹{d.note} × {d.count} = ₹{d.total}</span>
                               </div>
@@ -635,9 +635,9 @@ export const BillingInvoiceDetailsDrawer = ({
 
                   {/* UPI Portion Card */}
                   {upiTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-sky-500/20 space-y-2.5">
+                    <div className="p-3 rounded-xl bg-surface border border-info/20 space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-info">
                           <QrCode className="size-4" /> UPI / QR Portion
                         </div>
                         <span className="font-mono font-bold text-sm text-text tabular-nums">
@@ -656,7 +656,7 @@ export const BillingInvoiceDetailsDrawer = ({
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-1.5 min-w-0">
-                                    <Landmark className="size-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                                    <Landmark className="size-3.5 text-info shrink-0" />
                                     <span className="font-semibold text-text truncate">
                                       {acc?.mainTitle || "UPI Merchant QR"}
                                     </span>
@@ -681,7 +681,7 @@ export const BillingInvoiceDetailsDrawer = ({
                                       Txn Ref: <span className="text-text font-bold">{u.ref}</span>
                                     </div>
                                   ) : (
-                                    <div>Settlement: <span className="text-emerald-600 font-medium">Reconciled</span></div>
+                                    <div>Settlement: <span className="text-primary font-medium">Reconciled</span></div>
                                   )}
                                 </div>
                               </div>
@@ -698,9 +698,9 @@ export const BillingInvoiceDetailsDrawer = ({
 
                   {/* Credit Note Portion Card */}
                   {creditNoteTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-indigo-500/20 space-y-2.5">
+                    <div className="p-3 rounded-xl bg-surface border border-primary/20 space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
                           <Receipt className="size-4" /> Credit Note Portion
                         </div>
                         <span className="font-mono font-bold text-sm text-text tabular-nums">
@@ -717,7 +717,7 @@ export const BillingInvoiceDetailsDrawer = ({
                             {creditNoteAllocations.map((cn, i) => (
                               <div
                                 key={i}
-                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[11px] font-mono font-medium shadow-2xs"
+                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border border-primary/20 bg-primary-soft text-primary text-[11px] font-mono font-medium shadow-2xs"
                               >
                                 <span className="font-bold">{cn.creditNoteNumber || cn.creditNoteNo || `CN #${i + 1}`}</span>
                                 <span className="text-text-muted font-sans">:</span>
@@ -736,9 +736,9 @@ export const BillingInvoiceDetailsDrawer = ({
 
                   {/* Customer Advance Portion Card */}
                   {advanceTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-amber-500/20 space-y-2.5">
+                    <div className="p-3 rounded-xl bg-surface border border-warning/20 space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-warning">
                           <Wallet className="size-4" /> Customer Advance Portion
                         </div>
                         <span className="font-mono font-bold text-sm text-text tabular-nums">
@@ -753,9 +753,9 @@ export const BillingInvoiceDetailsDrawer = ({
 
                   {/* Credit (Udhar) Portion Card */}
                   {creditTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-rose-500/20 space-y-2.5">
+                    <div className="p-3 rounded-xl bg-surface border border-error/20 space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-rose-600 dark:text-rose-400">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-error">
                           <CreditCard className="size-4" /> Credit (Udhar) Portion
                         </div>
                         <span className="font-mono font-bold text-sm text-text tabular-nums">
@@ -805,7 +805,7 @@ export const BillingInvoiceDetailsDrawer = ({
                     <div className="h-6 w-px bg-border" />
                     <div>
                       <span className="text-[10px] font-bold text-text-muted uppercase">Cash Tendered</span>
-                      <p className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+                      <p className="font-mono font-bold text-primary text-sm">
                         {formatCurrency(cashTendered)}
                       </p>
                     </div>
@@ -813,8 +813,8 @@ export const BillingInvoiceDetailsDrawer = ({
                       <>
                         <div className="h-6 w-px bg-border" />
                         <div>
-                          <span className="text-[10px] font-bold text-amber-600 uppercase">Change Returned</span>
-                          <p className="font-mono font-bold text-amber-600 text-sm">{formatCurrency(changeDue)}</p>
+                          <span className="text-[10px] font-bold text-warning uppercase">Change Returned</span>
+                          <p className="font-mono font-bold text-warning text-sm">{formatCurrency(changeDue)}</p>
                         </div>
                       </>
                     )}
@@ -857,14 +857,14 @@ export const BillingInvoiceDetailsDrawer = ({
                 {/* Returned Denominations if change was given */}
                 {returnedDenoms.length > 0 && (
                   <div className="pt-2 border-t border-border space-y-1">
-                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-warning uppercase tracking-wider block">
                       Change Returned Denominations
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {returnedDenoms.map((d, i) => (
                         <div
                           key={i}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-mono"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-warning/20 bg-warning-soft text-warning text-xs font-mono"
                         >
                           <span className="font-bold">₹{d.note}</span>
                           <span>×</span>
@@ -879,10 +879,10 @@ export const BillingInvoiceDetailsDrawer = ({
               </div>
             ) : paymentMethodUpper === "UPI" || (upiTotal > 0 && cashTotal === 0 && creditNoteTotal === 0 && advanceTotal === 0 && creditTotal === 0) ? (
               /* Pure UPI Settlement with exact Bank / QR Account */
-              <div className="p-3.5 rounded-xl bg-surface border border-sky-500/30 space-y-3">
+              <div className="p-3.5 rounded-xl bg-surface border border-info/30 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 text-sky-600 dark:text-sky-400 font-bold">
-                    <div className="size-8 rounded-lg bg-sky-500/10 flex items-center justify-center">
+                  <div className="flex items-center gap-2 text-primary font-bold">
+                    <div className="size-8 rounded-lg bg-primary-soft flex items-center justify-center">
                       <QrCode className="size-4.5 stroke-[2]" />
                     </div>
                     <div>
@@ -912,7 +912,7 @@ export const BillingInvoiceDetailsDrawer = ({
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <div className="size-7 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                              <div className="size-7 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
                                 <Landmark className="size-4" />
                               </div>
                               <div>
@@ -944,7 +944,7 @@ export const BillingInvoiceDetailsDrawer = ({
                             ) : (
                               <div className="flex items-center justify-between sm:justify-start gap-2 bg-surface p-1.5 rounded-lg border border-border/40">
                                 <span className="text-text-muted text-[10.5px]">Mode:</span>
-                                <span className="font-medium text-emerald-600">Dynamic QR Scan</span>
+                                <span className="font-medium text-primary">Dynamic QR Scan</span>
                               </div>
                             )}
                           </div>
@@ -954,7 +954,7 @@ export const BillingInvoiceDetailsDrawer = ({
                   ) : (
                     <div className="p-3 rounded-xl bg-surface-alt/70 border border-border/70 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
-                        <Landmark className="size-4 text-sky-500" />
+                        <Landmark className="size-4 text-info" />
                         <div>
                           <div className="font-semibold text-text">UPI Merchant Settlement</div>
                           <div className="text-[10.5px] text-text-muted">Digital reconciliation completed</div>
@@ -969,10 +969,10 @@ export const BillingInvoiceDetailsDrawer = ({
               </div>
             ) : paymentMethodUpper.replace(/[\s_-]/g, "") === "CREDITNOTE" || (creditNoteTotal > 0 && cashTotal === 0 && upiTotal === 0 && advanceTotal === 0 && creditTotal === 0) ? (
               /* Pure Credit Note Settlement Card */
-              <div className="p-3.5 rounded-xl bg-surface border border-indigo-500/30 space-y-3">
+              <div className="p-3.5 rounded-xl bg-surface border border-primary/30 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold">
-                    <div className="size-8 rounded-lg bg-indigo-500/10 flex items-center justify-center">
+                  <div className="flex items-center gap-2 text-primary font-bold">
+                    <div className="size-8 rounded-lg bg-primary-soft flex items-center justify-center">
                       <Receipt className="size-4.5 stroke-[2]" />
                     </div>
                     <div>
@@ -996,7 +996,7 @@ export const BillingInvoiceDetailsDrawer = ({
                       {creditNoteAllocations.map((cn, i) => (
                         <div
                           key={i}
-                          className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-mono"
+                          className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-primary/20 bg-primary-soft text-primary text-xs font-mono"
                         >
                           <span className="font-bold">{cn.creditNoteNumber || cn.creditNoteNo || `CN #${i + 1}`}</span>
                           <span>:</span>
@@ -1009,13 +1009,13 @@ export const BillingInvoiceDetailsDrawer = ({
               </div>
             ) : paymentMethodUpper === "ADVANCE" || (advanceTotal > 0 && cashTotal === 0 && upiTotal === 0 && creditNoteTotal === 0 && creditTotal === 0) ? (
               /* Pure Customer Advance Settlement Card */
-              <div className="p-3.5 rounded-xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-500/30 flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-xl bg-warning-soft/60 border border-warning/30 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                     <Wallet className="size-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-warning uppercase tracking-wider block">
                       Customer Advance
                     </span>
                     <p className="font-bold text-text text-sm">Prepaid Balance Utilized</p>
@@ -1028,13 +1028,13 @@ export const BillingInvoiceDetailsDrawer = ({
               </div>
             ) : String(invoice.paymentMode || "").toUpperCase() === "CREDIT" || invoice.creditDueDate || (creditTotal > 0 && cashTotal === 0 && upiTotal === 0) ? (
               /* Credit Sale Settlement Card */
-              <div className="p-3.5 rounded-xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-500/30 flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-xl bg-warning-soft/60 border border-warning/30 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                     <Calendar className="size-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-warning uppercase tracking-wider block">
                       Credit Sale • Due Date
                     </span>
                     <p className="font-mono font-bold text-text text-sm">
@@ -1066,7 +1066,7 @@ export const BillingInvoiceDetailsDrawer = ({
                 </div>
                 <div className="font-mono text-right">
                   <span className="text-[10px] text-text-muted">Status</span>
-                  <p className="font-bold text-emerald-600 dark:text-emerald-400">Verified & Reconciled</p>
+                  <p className="font-bold text-primary">Verified & Reconciled</p>
                 </div>
               </div>
             )}
@@ -1093,7 +1093,7 @@ export const BillingInvoiceDetailsDrawer = ({
                     <th className="py-2.5 px-2.5 font-mono text-right">MRP</th>
                     <th className="py-2.5 px-2.5 font-mono text-right">Unit Rate</th>
                     <th className="py-2.5 px-2 font-mono text-center">Disc %</th>
-                    <th className="py-2.5 px-2 font-mono text-center text-emerald-600 dark:text-emerald-400">Scheme %</th>
+                    <th className="py-2.5 px-2 font-mono text-center text-primary">Scheme %</th>
                     <th className="py-2.5 px-2 font-mono text-center">GST %</th>
                     <th className="py-2.5 px-3 font-mono text-right">Amount</th>
                   </tr>
@@ -1146,7 +1146,7 @@ export const BillingInvoiceDetailsDrawer = ({
                           <td className="py-2.5 px-2 font-mono text-center text-[10.5px]">
                             {schemePct > 0 ? (
                               <span
-                                className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20"
+                                className="font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20"
                                 title={`Scheme ${schemePct}% applied`}
                               >
                                 {schemePct}%
@@ -1155,7 +1155,7 @@ export const BillingInvoiceDetailsDrawer = ({
                               <span className="text-text-muted/50">—</span>
                             )}
                           </td>
-                          <td className="py-2.5 px-2 font-mono text-center font-bold text-purple-600 dark:text-purple-400">
+                          <td className="py-2.5 px-2 font-mono text-center font-bold text-primary">
                             {gstRate}%
                           </td>
                           <td className="py-2.5 px-3 font-mono font-black text-right text-primary tabular-nums text-[12.5px]">
@@ -1198,11 +1198,11 @@ export const BillingInvoiceDetailsDrawer = ({
                       const halfTax = data.taxAmount / 2;
                       return (
                         <tr key={rate} className="hover:bg-surface-hover/30">
-                          <td className="py-2 px-3 font-bold text-purple-600 dark:text-purple-400">{rate}% Slab</td>
+                          <td className="py-2 px-3 font-bold text-primary">{rate}% Slab</td>
                           <td className="py-2 px-3 text-right font-mono text-text">₹{data.taxableAmount.toFixed(2)}</td>
                           <td className="py-2 px-3 text-right font-mono text-text-muted">₹{halfTax.toFixed(2)} ({Number(rate) / 2}%)</td>
                           <td className="py-2 px-3 text-right font-mono text-text-muted">₹{halfTax.toFixed(2)} ({Number(rate) / 2}%)</td>
-                          <td className="py-2 px-3 text-right font-mono font-bold text-purple-600 dark:text-purple-400">₹{data.taxAmount.toFixed(2)}</td>
+                          <td className="py-2 px-3 text-right font-mono font-bold text-primary">₹{data.taxAmount.toFixed(2)}</td>
                         </tr>
                       );
                     })}
@@ -1219,13 +1219,13 @@ export const BillingInvoiceDetailsDrawer = ({
               <span className="font-bold">₹{Number(invoice.subtotal || invoice.amount || 0).toFixed(2)}</span>
             </div>
             {Number(invoice.itemDiscount || 0) > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+              <div className="flex justify-between text-primary">
                 <span className="font-sans font-medium">Item Discount:</span>
                 <span>-₹{Number(invoice.itemDiscount).toFixed(2)}</span>
               </div>
             )}
             {Number(invoice.schemeDiscount || 0) > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-2 py-1 rounded-lg border border-emerald-500/20">
+              <div className="flex justify-between text-primary font-bold bg-primary-soft px-2 py-1 rounded-lg border border-primary/20">
                 <span className="font-sans font-medium flex items-center gap-1.5">
                   <Tag className="size-3.5" />
                   Scheme Discount:
@@ -1234,13 +1234,13 @@ export const BillingInvoiceDetailsDrawer = ({
               </div>
             )}
             {Number(invoice.discount || 0) > 0 && !invoice.itemDiscount && !invoice.schemeDiscount && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+              <div className="flex justify-between text-primary">
                 <span className="font-sans font-medium">Total Discount Applied:</span>
                 <span>-₹{Number(invoice.discount || 0).toFixed(2)}</span>
               </div>
             )}
             {Number(invoice.extraDiscount || 0) > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+              <div className="flex justify-between text-primary">
                 <span className="font-sans font-medium">Extra Discount:</span>
                 <span>-₹{Number(invoice.extraDiscount).toFixed(2)}</span>
               </div>
@@ -1251,7 +1251,7 @@ export const BillingInvoiceDetailsDrawer = ({
                 <span className="text-text font-bold">₹{Number(invoice.taxableAmount || 0).toFixed(2)}</span>
               </div>
             )}
-            <div className="flex justify-between text-purple-600 dark:text-purple-400">
+            <div className="flex justify-between text-primary">
               <span className="font-sans font-medium">GST Tax Included:</span>
               <span>₹{Number(invoice.tax || 0).toFixed(2)}</span>
             </div>
@@ -1285,12 +1285,12 @@ export const BillingInvoiceDetailsDrawer = ({
 
               {/* Shift Audit Status Indicator */}
               {isShiftOpen ? (
-                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">
-                  <Unlock className="size-3.5 text-emerald-600" /> Shift Open (Editable)
+                <span className="text-[11px] font-medium text-primary flex items-center gap-1.5 bg-primary-soft px-2.5 py-1.5 rounded-lg border border-primary/20">
+                  <Unlock className="size-3.5 text-primary" /> Shift Open (Editable)
                 </span>
               ) : resolvedShiftStatus === "closing" ? (
-                <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5 bg-amber-500/10 px-2.5 py-1.5 rounded-lg border border-amber-500/20">
-                  <Lock className="size-3.5 text-amber-600" /> Shift Closing (Locked)
+                <span className="text-[11px] font-medium text-warning flex items-center gap-1.5 bg-warning-soft px-2.5 py-1.5 rounded-lg border border-warning/20">
+                  <Lock className="size-3.5 text-warning" /> Shift Closing (Locked)
                 </span>
               ) : invoice.status === "Cancelled" ? (
                 <span className="text-[11px] text-error font-medium flex items-center gap-1.5 bg-error-soft px-2.5 py-1.5 rounded-lg border border-error/30">

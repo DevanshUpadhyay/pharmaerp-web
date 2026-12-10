@@ -668,13 +668,13 @@ const LedgerGroupAccountsDesktopPage = () => {
                           "inline-flex items-center gap-1.5 text-xs font-semibold",
                           acc.status === "inactive"
                             ? "text-error"
-                            : "text-emerald-600 dark:text-emerald-400",
+                            : "text-success",
                         )}
                       >
                         <span
                           className={cn(
                             "size-1.5 rounded-full",
-                            acc.status === "inactive" ? "bg-error" : "bg-emerald-500",
+                            acc.status === "inactive" ? "bg-error" : "bg-success",
                           )}
                         />
                         {acc.status === "inactive" ? "Inactive" : "Active"}

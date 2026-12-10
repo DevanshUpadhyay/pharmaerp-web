@@ -345,7 +345,7 @@ const ProductFacilityTable = ({ data }) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-border focus:outline-hidden focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-border bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
 
@@ -357,7 +357,7 @@ const ProductFacilityTable = ({ data }) => {
                 setSelectedBranch(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-1.5 text-xs rounded-lg border border-border bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
+              className="px-3 py-1.5 text-xs rounded-lg border border-border bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
             >
               <option value="">All Branches</option>
               {branches.map((b) => (
@@ -373,11 +373,11 @@ const ProductFacilityTable = ({ data }) => {
             type="button"
             onClick={() => setLowStockFilter((prev) => !prev)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all flex items-center gap-1.5 ${lowStockFilter
-              ? "bg-rose-50 border-rose-300 text-rose-700 shadow-2xs"
+              ? "bg-error-soft border-error/40 text-error shadow-2xs"
               : "bg-surface border-border text-text-muted hover:bg-surface-alt"
               }`}
           >
-            <FiAlertTriangle className={lowStockFilter ? "text-rose-600" : "text-text-muted"} />
+            <FiAlertTriangle className={lowStockFilter ? "text-error" : "text-text-muted"} />
             Low Stock
           </button>
 
@@ -385,10 +385,10 @@ const ProductFacilityTable = ({ data }) => {
           <button
             type="button"
             onClick={() => navigate(ROUTES.EXPIRED_SCRAP_ITEMS)}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-error/40 bg-error-soft text-error hover:bg-error/15 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
             title="Open Expired & Scrap Items Register"
           >
-            <FiTrash2 className="text-rose-600" />
+            <FiTrash2 className="text-error" />
             Expired & Scrap
           </button>
 
@@ -417,7 +417,7 @@ const ProductFacilityTable = ({ data }) => {
                       if (el) el.indeterminate = isSomeSelected;
                     }}
                     onChange={handleSelectAll}
-                    className="rounded border-border text-primary-600 focus:ring-primary-500 cursor-pointer"
+                    className="rounded border-border text-primary accent-primary focus:ring-primary cursor-pointer"
                   />
                 </th>
                 <th className="p-3 min-w-[180px]">Product Name</th>
@@ -433,12 +433,12 @@ const ProductFacilityTable = ({ data }) => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx} className="animate-pulse">
                     <td colSpan={11} className="p-4 text-center text-text-muted">
-                      <div className="h-4 bg-gray-100 rounded w-full"></div>
+                      <div className="h-4 bg-surface-alt rounded w-full"></div>
                     </td>
                   </tr>
                 ))
@@ -451,7 +451,7 @@ const ProductFacilityTable = ({ data }) => {
                     <tr
                       key={rowId}
                       onClick={() => handleSelectRow(rowId)}
-                      className={`hover:bg-surface-alt transition-colors cursor-pointer ${isSelected ? "bg-primary-50/30" : ""
+                      className={`hover:bg-surface-alt transition-colors cursor-pointer ${isSelected ? "bg-primary-soft/40" : ""
                         }`}
                     >
                       <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -459,7 +459,7 @@ const ProductFacilityTable = ({ data }) => {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => handleSelectRow(rowId)}
-                          className="rounded border-border text-primary-600 focus:ring-primary-500 cursor-pointer"
+                          className="rounded border-border text-primary accent-primary focus:ring-primary cursor-pointer"
                         />
                       </td>
 
@@ -486,8 +486,8 @@ const ProductFacilityTable = ({ data }) => {
                       <td className="p-3 text-right font-bold text-text">
                         <span
                           className={`inline-block px-2 py-0.5 rounded-md ${(row.batchQty || 0) < 10
-                            ? "bg-rose-100 text-rose-800"
-                            : "bg-emerald-50 text-emerald-700"
+                            ? "bg-error-soft text-error"
+                            : "bg-success-soft text-success"
                             }`}
                         >
                           {row.batchQty}
@@ -498,15 +498,15 @@ const ProductFacilityTable = ({ data }) => {
                         ₹{Number(row.mrp || 0).toFixed(2)}
                       </td>
 
-                      <td className="p-3 text-right text-emerald-700 font-semibold">
+                      <td className="p-3 text-right text-primary font-semibold">
                         ₹{Number(row.rateA || 0).toFixed(2)}
                       </td>
 
-                      <td className="p-3 text-right text-blue-700 font-semibold">
+                      <td className="p-3 text-right text-info font-semibold">
                         ₹{Number(row.rateB || 0).toFixed(2)}
                       </td>
 
-                      <td className="p-3 text-right text-amber-700 font-semibold">
+                      <td className="p-3 text-right text-warning font-semibold">
                         ₹{Number(row.rateC || 0).toFixed(2)}
                       </td>
                     </tr>

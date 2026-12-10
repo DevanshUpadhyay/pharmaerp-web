@@ -44,11 +44,11 @@ const getInitials = (name) => {
 
 const getAvatarColorClass = (name = "") => {
   const colors = [
-    "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800",
-    "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800",
-    "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
-    "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800",
-    "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 border-teal-200 dark:border-teal-800",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -116,7 +116,7 @@ export const ShiftCard = ({ shift, onView, onCloseShift }) => {
       onClick={() => onView?.(shift)}
       className={`bg-surface rounded-xl border p-5 shadow-xs hover:border-border-strong hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between space-y-4 ${
         isShiftClosing
-          ? "border-amber-400/80 ring-2 ring-amber-400/20 bg-amber-500/[0.02]"
+          ? "border-warning/80 ring-2 ring-warning/20 bg-warning-soft/30"
           : "border-border"
       }`}
     >
@@ -153,8 +153,8 @@ export const ShiftCard = ({ shift, onView, onCloseShift }) => {
               Open
             </UIBadge>
           ) : isShiftClosing ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-              <span className="size-2 rounded-full bg-amber-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-soft text-warning border border-warning/30">
+              <span className="size-2 rounded-full bg-warning animate-pulse" />
               Closing...
             </span>
           ) : isCancelled ? (
@@ -171,14 +171,14 @@ export const ShiftCard = ({ shift, onView, onCloseShift }) => {
 
       {/* Closing alert banner if closing initiated */}
       {isShiftClosing && (
-        <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between">
+        <div className="bg-warning-soft border border-warning/20 rounded-lg px-3 py-2 text-xs text-warning flex items-center justify-between">
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="size-2 rounded-full bg-amber-500 animate-ping shrink-0" />
+            <span className="size-2 rounded-full bg-warning animate-ping shrink-0" />
             Closing initiated
             {shift.closingInitiatedBy?.fullName ? ` by ${shift.closingInitiatedBy.fullName}` : ""}
           </span>
           {shift.closingInitiatedAt && (
-            <span className="text-[10px] text-amber-700/80 dark:text-amber-400/80 font-mono">
+            <span className="text-[10px] text-warning/80 font-mono">
               {formatTime(shift.closingInitiatedAt)}
             </span>
           )}
@@ -206,20 +206,20 @@ export const ShiftCard = ({ shift, onView, onCloseShift }) => {
         Number(shift.advanceSalesTotal || shift.advanceInvoiceCount || 0) > 0) && (
         <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
           {Number((shift.advanceCashTotal || 0) + (shift.advanceUpiTotal || 0)) > 0 && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/20">
+              <span className="size-1.5 rounded-full bg-primary" />
               Adv In: {formatCurrency((shift.advanceCashTotal || 0) + (shift.advanceUpiTotal || 0))}
             </span>
           )}
           {Number(shift.advanceSalesTotal || shift.advanceInvoiceCount || 0) > 0 && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
-              <span className="size-1.5 rounded-full bg-indigo-500" />
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/20">
+              <span className="size-1.5 rounded-full bg-primary" />
               Bills Using Adv: {shift.advanceInvoiceCount || 0} ({formatCurrency(shift.advanceSalesTotal || 0)})
             </span>
           )}
           {Number((shift.creditCashTotal || 0) + (shift.creditUpiTotal || 0)) > 0 && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
-              <span className="size-1.5 rounded-full bg-sky-500" />
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/20">
+              <span className="size-1.5 rounded-full bg-primary" />
               Credit: {formatCurrency((shift.creditCashTotal || 0) + (shift.creditUpiTotal || 0))}
             </span>
           )}
@@ -279,10 +279,10 @@ export const ShiftCard = ({ shift, onView, onCloseShift }) => {
             variant={isShiftClosing ? "primary" : "secondary"}
             size="sm"
             onClick={() => onCloseShift?.(shift)}
-            startIcon={<LockKeyhole className={`size-3.5 ${isShiftClosing ? "text-amber-100" : "text-warning"}`} />}
+            startIcon={<LockKeyhole className={`size-3.5 ${isShiftClosing ? "text-warning" : "text-warning"}`} />}
             className={`h-8 text-xs ${
               isShiftClosing
-                ? "bg-amber-600 hover:bg-amber-700 text-white border-amber-600 shadow-xs"
+                ? "bg-warning hover:bg-warning-hover text-warning-contrast border-warning/25 shadow-xs"
                 : "text-warning hover:bg-warning-soft"
             }`}
           >

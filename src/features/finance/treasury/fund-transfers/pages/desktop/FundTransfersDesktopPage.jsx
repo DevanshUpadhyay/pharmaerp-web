@@ -263,21 +263,21 @@ export const FundTransfersDesktopPage = ({
     switch (type) {
       case "BANK_TO_BANK":
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-soft text-primary border border-primary/20">
             <Landmark className="size-3" />
             Bank to Bank
           </span>
         );
       case "CASH_TO_BANK":
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-soft text-primary border border-primary/20">
             <ArrowDownLeft className="size-3" />
             Cash to Bank
           </span>
         );
       case "BANK_TO_CASH":
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-soft text-primary border border-primary/20">
             <ArrowUpRight className="size-3" />
             Bank to Cash
           </span>
@@ -298,11 +298,11 @@ export const FundTransfersDesktopPage = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         {/* Card 1: Total Transfers */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <ArrowLeftRight className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-indigo-600 dark:text-indigo-400 truncate flex items-center gap-1">
+            <div className="text-[11.5px] font-medium text-primary truncate flex items-center gap-1">
               <Sparkles className="size-3" />
               Fund Transfers
             </div>
@@ -317,14 +317,14 @@ export const FundTransfersDesktopPage = ({
 
         {/* Card 2: Total Volume Transferred */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Banknote className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Volume Transferred
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.totalVolume)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -335,11 +335,11 @@ export const FundTransfersDesktopPage = ({
 
         {/* Card 3: Bank to Bank Transfers */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
             <Landmark className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-blue-600 dark:text-blue-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Bank to Bank
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -353,11 +353,11 @@ export const FundTransfersDesktopPage = ({
 
         {/* Card 4: Other / Counter Adjustments */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Wallet className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-purple-600 dark:text-purple-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Cash / Bank Adjustments
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -458,7 +458,7 @@ export const FundTransfersDesktopPage = ({
             size="md"
             startIcon={<Plus className="size-4" />}
             onClick={handleCreateNew}
-            className="h-10 px-4 font-bold shadow-xs shrink-0 cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white"
+            className="h-10 px-4 font-bold shadow-xs shrink-0 cursor-pointer bg-primary hover:bg-primary-hover text-primary-contrast"
           >
             New Fund Transfer
           </UIButton>
@@ -533,7 +533,7 @@ export const FundTransfersDesktopPage = ({
                           size="sm"
                           startIcon={<Plus className="size-4" />}
                           onClick={handleCreateNew}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                          className="bg-primary hover:bg-primary-hover text-primary-contrast"
                         >
                           Record First Fund Transfer
                         </UIButton>
@@ -576,7 +576,7 @@ export const FundTransfersDesktopPage = ({
                       {/* 1. Transfer # & Date */}
                       <UITableCell className="py-2.5">
                         <div className="flex flex-col min-w-0">
-                          <span className="font-mono font-bold text-xs sm:text-sm text-text group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                          <span className="font-mono font-bold text-xs sm:text-sm text-text group-hover:text-primary dark:group-hover:text-primary transition-colors">
                             {item.transferNumber || "—"}
                           </span>
                           <span className="text-[11px] text-text-muted mt-0.5">
@@ -619,7 +619,7 @@ export const FundTransfersDesktopPage = ({
                         align="right"
                         className="whitespace-nowrap font-mono tabular-nums text-xs py-2"
                       >
-                        <span className="font-bold text-text text-xs sm:text-sm text-indigo-600 dark:text-indigo-400">
+                        <span className="font-bold text-text text-xs sm:text-sm text-primary">
                           ₹{formatCurrency(item.amount)}
                         </span>
                       </UITableCell>
@@ -629,12 +629,12 @@ export const FundTransfersDesktopPage = ({
                         {item.referenceNumber ? (
                           <div
                             onClick={(e) => handleCopy(item.referenceNumber, item._id, e)}
-                            className="inline-flex items-center gap-1 font-mono text-xs text-text hover:text-indigo-600 cursor-pointer transition"
+                            className="inline-flex items-center gap-1 font-mono text-xs text-text hover:text-primary cursor-pointer transition"
                             title="Click to copy UTR"
                           >
                             <span>{item.referenceNumber}</span>
                             {copiedKey === item._id ? (
-                              <Check className="size-3 text-emerald-600" />
+                              <Check className="size-3 text-primary" />
                             ) : (
                               <Copy className="size-3 text-text-muted opacity-70" />
                             )}
@@ -650,20 +650,20 @@ export const FundTransfersDesktopPage = ({
                           className={cn(
                             "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border tracking-wider",
                             isPosted
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                              ? "bg-primary-soft text-primary border-primary/30"
                               : isCancelled
-                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30"
-                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                              ? "bg-error-soft text-error border-error/30"
+                              : "bg-warning-soft text-warning border-warning/30"
                           )}
                         >
                           <span
                             className={cn(
                               "size-1.5 rounded-full",
                               isPosted
-                                ? "bg-emerald-500"
+                                ? "bg-primary"
                                 : isCancelled
-                                ? "bg-rose-500"
-                                : "bg-amber-500"
+                                ? "bg-error"
+                                : "bg-warning"
                             )}
                           />
                           <span>{item.status || "POSTED"}</span>

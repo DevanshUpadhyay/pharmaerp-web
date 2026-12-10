@@ -103,7 +103,7 @@ export const UpiTransactionsFilterModal = ({
         {/* ── 2. Pure vs Split Allocation Filter ── */}
         <div className="p-3.5 rounded-xl border border-border bg-surface-alt/25 space-y-2">
           <div className="flex items-center gap-2">
-            <Split className="size-4 text-amber-500" />
+            <Split className="size-4 text-warning" />
             <h4 className="text-xs font-bold uppercase tracking-wider text-text">
               Split Bill Allocation
             </h4>

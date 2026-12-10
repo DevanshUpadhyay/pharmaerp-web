@@ -189,7 +189,7 @@ export default function CustomerSettlementsPage() {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.grandTotalOutstanding)}
             </div>
-            <div className="text-[10px] text-rose-600 dark:text-rose-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-error font-mono truncate mt-0.5">
               Unpaid customer credit invoices
             </div>
           </div>
@@ -207,7 +207,7 @@ export default function CustomerSettlementsPage() {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.overdueAmount)}
             </div>
-            <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-warning font-mono truncate mt-0.5">
               Past agreed credit maturity
             </div>
           </div>
@@ -433,7 +433,7 @@ export default function CustomerSettlementsPage() {
 
                       {/* Total Debt Due */}
                       <UITableCell align="right" className="py-2">
-                        <span className="font-bold text-rose-600 dark:text-rose-400 font-mono text-xs sm:text-sm tabular-nums">
+                        <span className="font-bold text-error font-mono text-xs sm:text-sm tabular-nums">
                           ₹{formatCurrency(c.totalOutstanding)}
                         </span>
                       </UITableCell>
@@ -445,7 +445,7 @@ export default function CustomerSettlementsPage() {
                             <span
                               className={cn(
                                 isOverdue
-                                  ? "text-amber-600 dark:text-amber-400 font-bold"
+                                  ? "text-warning font-bold"
                                   : "text-text-muted"
                               )}
                             >
@@ -455,7 +455,7 @@ export default function CustomerSettlementsPage() {
                                 year: "numeric",
                               })}
                             </span>
-                            {isOverdue && <AlertTriangle className="size-3 text-amber-500 shrink-0" />}
+                            {isOverdue && <AlertTriangle className="size-3 text-warning shrink-0" />}
                           </div>
                         ) : (
                           <span className="text-text-muted">—</span>

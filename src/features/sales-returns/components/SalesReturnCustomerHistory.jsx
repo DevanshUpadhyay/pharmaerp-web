@@ -159,7 +159,7 @@ export const SalesReturnCustomerHistory = ({
                                 <span>Sold: {soldQty}</span>
                                 {returnedQty > 0 && <span>• Returned: {returnedQty}</span>}
                                 <span>•</span>
-                                <span className={isFullyReturned ? "text-rose-500 font-bold" : "text-emerald-600 font-bold"}>
+                                <span className={isFullyReturned ? "text-error font-bold" : "text-primary font-bold"}>
                                   Avail: {availableQty}
                                 </span>
                                 <span>•</span>
@@ -175,7 +175,7 @@ export const SalesReturnCustomerHistory = ({
                                 "p-1.5 px-2 rounded-lg text-[10.5px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer",
                                 isFullyReturned
                                   ? "opacity-30 cursor-not-allowed bg-surface-alt text-text-muted"
-                                  : "bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white"
+                                  : "bg-error-soft text-error hover:bg-error-hover hover:text-error-contrast"
                               )}
                               title={isFullyReturned ? "Already returned" : "Return this item"}
                             >

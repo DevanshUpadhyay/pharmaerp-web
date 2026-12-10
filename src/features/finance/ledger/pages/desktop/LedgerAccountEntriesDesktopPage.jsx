@@ -527,7 +527,7 @@ const LedgerAccountEntriesDesktopPage = () => {
 
                   <UITableCell align="right" mono className="py-2.5 px-3.5 text-xs">
                     {debit > 0 ? (
-                      <span className="font-semibold text-sky-600 dark:text-sky-400">
+                      <span className="font-semibold text-primary">
                         {formatCurrency(debit)}
                       </span>
                     ) : (
@@ -537,7 +537,7 @@ const LedgerAccountEntriesDesktopPage = () => {
 
                   <UITableCell align="right" mono className="py-2.5 px-3.5 text-xs">
                     {credit > 0 ? (
-                      <span className="font-semibold text-amber-600 dark:text-amber-400">
+                      <span className="font-semibold text-warning">
                         {formatCurrency(credit)}
                       </span>
                     ) : (
@@ -549,7 +549,7 @@ const LedgerAccountEntriesDesktopPage = () => {
                     <span
                       className={cn(
                         "font-bold",
-                        runningBal < 0 ? "text-rose-600 dark:text-rose-400" : "text-text",
+                        runningBal < 0 ? "text-error" : "text-text",
                       )}
                     >
                       {formatCurrency(runningBal)}

@@ -1,4 +1,3 @@
-import React from "react";
 import {
   FormControl,
   FormControlLabel,
@@ -42,49 +41,49 @@ const AppSwitch = ({
       hover: t.primaryHover,
       soft: t.primarySoft,
       contrast: t.primaryContrast,
-      trackOff: isDark ? t.neutral[700] : t.neutral[300],
+      trackOff: t.neutral[300],
     },
     success: {
       main: t.success,
       hover: t.successHover,
       soft: t.successSoft,
       contrast: t.successContrast,
-      trackOff: isDark ? t.neutral[700] : t.neutral[300],
+      trackOff: t.neutral[300],
     },
     error: {
       main: t.error,
       hover: t.errorHover,
       soft: t.errorSoft,
       contrast: t.errorContrast,
-      trackOff: isDark ? t.neutral[700] : t.neutral[300],
+      trackOff: t.neutral[300],
     },
     warning: {
       main: t.warning,
       hover: t.warningHover,
       soft: t.warningSoft,
       contrast: t.warningContrast,
-      trackOff: isDark ? t.neutral[700] : t.neutral[300],
+      trackOff: t.neutral[300],
     },
     info: {
       main: t.info,
       hover: t.infoHover,
       soft: t.infoSoft,
       contrast: t.infoContrast,
-      trackOff: isDark ? t.neutral[700] : t.neutral[300],
+      trackOff: t.neutral[300],
     },
     dark: {
       main: isDark ? t.neutral[100] : t.neutral[900],
       hover: isDark ? t.neutral[200] : t.neutral[800],
       soft: isDark ? t.surfaceHover : t.neutral[100],
       contrast: isDark ? t.text : t.textInverse,
-      trackOff: isDark ? t.neutral[700] : t.neutral[300],
+      trackOff: t.neutral[300],
     },
     neutral: {
       main: isDark ? t.neutral[500] : t.neutral[700],
       hover: isDark ? t.neutral[400] : t.neutral[800],
       soft: isDark ? t.surfaceHover : t.neutral[100],
-      contrast: "#ffffff",
-      trackOff: isDark ? t.neutral[700] : t.neutral[300],
+      contrast: isDark ? t.textInverse : t.textInverse,
+      trackOff: t.neutral[300],
     },
   };
 
@@ -177,11 +176,15 @@ const AppSwitch = ({
                 top: "50%",
                 transform: "translate(0, -50%)",
                 transitionDuration: "180ms",
-                color: "#ffffff",
+                color: isDark ? t.neutral[900] : t.textInverse,
 
                 "&.Mui-checked": {
                   transform: `translate(${activeSize.translateX}px, -50%)`,
-                  color: "#ffffff",
+                  color: active.contrast,
+
+                  "& .MuiSwitch-thumb": {
+                    backgroundColor: active.contrast,
+                  },
 
                   "& + .MuiSwitch-track": {
                     backgroundColor: disabled ? t.disabledBg : active.main,
@@ -209,7 +212,7 @@ const AppSwitch = ({
                 width: activeSize.thumb,
                 height: activeSize.thumb,
                 boxSizing: "border-box",
-                backgroundColor: "#ffffff",
+                backgroundColor: isDark ? t.neutral[900] : t.textInverse,
                 boxShadow: "0 1px 4px rgba(0,0,0,0.18)",
                 transition:
                   "background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease",

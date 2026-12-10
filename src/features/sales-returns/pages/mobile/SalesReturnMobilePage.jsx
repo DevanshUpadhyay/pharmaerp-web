@@ -106,7 +106,7 @@ export const SalesReturnMobilePage = () => {
       {/* Header */}
       <div className="sticky top-0 z-10 px-4 py-3 bg-surface border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+          <div className="w-8 h-8 rounded-lg bg-error-soft text-error flex items-center justify-center font-bold">
             <RotateCcw className="w-4 h-4" />
           </div>
           <div>
@@ -169,7 +169,7 @@ export const SalesReturnMobilePage = () => {
               onClick={() => setRefundType(pill.value)}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg shrink-0 transition-colors ${
                 refundType === pill.value
-                  ? "bg-rose-500 text-white shadow-xs"
+                  ? "bg-error text-error-contrast shadow-xs"
                   : "bg-surface-alt/60 text-text-muted hover:text-text-primary"
               }`}
             >
@@ -220,12 +220,12 @@ export const SalesReturnMobilePage = () => {
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-mono font-bold text-xs text-rose-600 dark:text-rose-400">
+                    <span className="font-mono font-bold text-xs text-error">
                       {returnNo}
                     </span>
                     {item.isInterCompany && (
                       <span
-                        className="inline-flex items-center justify-center p-0.5 px-1 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+                        className="inline-flex items-center justify-center p-0.5 px-1 rounded bg-primary-soft text-primary border border-primary/20"
                         title="Inter-Company Consignment"
                       >
                         <Truck className="size-3" />
@@ -233,7 +233,7 @@ export const SalesReturnMobilePage = () => {
                     )}
                     {item.isInterCompany && item.isApproved && (
                       <span
-                        className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold"
+                        className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-primary-soft text-primary text-[9px] font-bold"
                         title={item.approvalNote ? `Approved: ${item.approvalNote}` : "Approved"}
                       >
                         <CheckCircle2 className="size-2.5" />
@@ -242,7 +242,7 @@ export const SalesReturnMobilePage = () => {
                     )}
                     <span className="text-[10px] text-text-muted">· {formatDate(item.date)}</span>
                   </div>
-                  <div className="font-mono font-extrabold text-sm text-rose-600 dark:text-rose-400">
+                  <div className="font-mono font-extrabold text-sm text-error">
                     {formatCurrency(gTotal)}
                   </div>
                 </div>
@@ -253,11 +253,11 @@ export const SalesReturnMobilePage = () => {
                   </div>
                   <div>
                     {isAdv ? (
-                      <span className="text-[10px] text-blue-600 font-semibold">Advance</span>
+                      <span className="text-[10px] text-primary font-semibold">Advance</span>
                     ) : isCred ? (
-                      <span className="text-[10px] text-purple-600 font-semibold">Credit Note</span>
+                      <span className="text-[10px] text-primary font-semibold">Credit Note</span>
                     ) : (
-                      <span className="text-[10px] text-emerald-600 font-semibold">Cash</span>
+                      <span className="text-[10px] text-primary font-semibold">Cash</span>
                     )}
                   </div>
                 </div>

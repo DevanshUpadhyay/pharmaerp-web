@@ -1793,7 +1793,7 @@ export const SalesDesktopPage = () => {
               setIsCloseShiftModalOpen(false);
               setIsShiftModalOpen(true);
             }}
-            onCreateDayClosing={() => {
+            onGoToBusinessDay={() => {
               setIsCloseShiftModalOpen(false);
               navigate("/operations/business-days");
             }}
@@ -1858,12 +1858,12 @@ export const SalesDesktopPage = () => {
                 <h2 className="text-sm font-extrabold text-text tracking-tight leading-tight">
                   {isEditMode ? "Edit Sales Invoice" : "POS Billing Terminal"}
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-soft text-primary border border-primary/20">
+                  <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                   Live Register
                 </span>
                 {isEditMode && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-warning-soft text-warning border border-warning/30">
                     {editInvoiceData?.invoiceNo || initialInvoice?.invoiceNo || routeInvoiceId}
                   </span>
                 )}
@@ -1892,7 +1892,7 @@ export const SalesDesktopPage = () => {
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer",
                   billingMode === "B2C"
-                    ? "bg-primary text-white shadow-xs"
+                    ? "bg-primary text-primary-contrast shadow-xs"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
                 )}
               >
@@ -1905,7 +1905,7 @@ export const SalesDesktopPage = () => {
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer",
                   billingMode === "B2B"
-                    ? "bg-purple-600 text-white shadow-xs"
+                    ? "bg-primary text-primary-contrast shadow-xs"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
                 )}
               >
@@ -1924,7 +1924,7 @@ export const SalesDesktopPage = () => {
               className="gap-1.5 font-semibold text-xs text-text hover:text-primary"
               title="Hold Current Bill (F6)"
             >
-              <PauseCircle className="size-3.5 text-amber-500" />
+              <PauseCircle className="size-3.5 text-warning" />
               <span>Hold Bill</span>
               <kbd className="hidden sm:inline-block text-[9px] font-mono px-1 py-0.2 rounded bg-surface-alt border border-border/80 text-text-muted">
                 F6
@@ -1939,14 +1939,14 @@ export const SalesDesktopPage = () => {
               onClick={() => setIsHeldBillsModalOpen(true)}
               className={cn(
                 "gap-1.5 font-semibold text-xs relative",
-                heldBillsCount > 0 && "border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10"
+                heldBillsCount > 0 && "border-warning/40 text-warning bg-warning-soft"
               )}
               title="Recall Held Bills (F7)"
             >
               <History className="size-3.5" />
               <span>Recall Bill</span>
               {heldBillsCount > 0 && (
-                <span className="size-4.5 rounded-full bg-amber-500 text-white font-mono text-[10px] font-bold flex items-center justify-center">
+                <span className="size-4.5 rounded-full bg-warning text-warning-contrast font-mono text-[10px] font-bold flex items-center justify-center">
                   {heldBillsCount}
                 </span>
               )}
@@ -2027,7 +2027,7 @@ export const SalesDesktopPage = () => {
               <div className="px-4 pt-3.5 pb-2.5 space-y-2">
                 <div className="flex items-end gap-3 flex-wrap">
                   <div className="flex-1 min-w-[220px] space-y-0.5">
-                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
                       Party / Business Name *
                     </span>
                     <B2bCustomerSearchBar
@@ -2068,7 +2068,7 @@ export const SalesDesktopPage = () => {
                           className={cn(
                             "flex items-center gap-1 px-2.5 h-full rounded-lg text-[11px] font-bold transition-all cursor-pointer",
                             b2bPartyType === opt.value
-                              ? "bg-purple-600 text-white shadow-xs"
+                              ? "bg-primary text-primary-contrast shadow-xs"
                               : "bg-surface-alt text-text-muted hover:text-text border border-border"
                           )}
                         >
@@ -2164,7 +2164,7 @@ export const SalesDesktopPage = () => {
                     className={cn(
                       "size-4 transition-colors",
                       heldBillsCount > 0
-                        ? "text-warning group-hover:text-white"
+                        ? "text-warning group-hover:text-warning-contrast"
                         : cart.length > 0
                         ? "text-warning"
                         : "text-text-muted"
@@ -2248,7 +2248,7 @@ export const SalesDesktopPage = () => {
                         <td className="py-1.5 px-1.5 font-mono text-[10.5px] text-text-muted">{item.hsn}</td>
 
                         {/* GST % */}
-                        <td className="py-1.5 px-1.5 font-mono text-[10.5px] font-bold text-purple-600 dark:text-purple-400">
+                        <td className="py-1.5 px-1.5 font-mono text-[10.5px] font-bold text-primary">
                           {item.gst !== undefined && item.gst !== null ? `${item.gst}%` : `${getGstRate(item)}%`}
                         </td>
 
@@ -2266,7 +2266,7 @@ export const SalesDesktopPage = () => {
                               if (schemeCheck.schemeApply) {
                                 return (
                                   <span
-                                    className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20"
+                                    className="font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20"
                                     title={`Scheme discount of ${schemeCheck.finalDiscountPercent}% applied`}
                                   >
                                     {schemeCheck.finalDiscountPercent}%
@@ -2275,7 +2275,7 @@ export const SalesDesktopPage = () => {
                               }
                               return (
                                 <span
-                                  className="text-amber-600 dark:text-amber-400 text-[10px] font-semibold"
+                                  className="text-warning text-[10px] font-semibold"
                                   title={`Min qty threshold not met for ${rawScheme}% scheme`}
                                 >
                                   {rawScheme}%
@@ -2412,7 +2412,7 @@ export const SalesDesktopPage = () => {
                       className={cn(
                         "text-[10px] font-bold border",
                         billingMode === "B2B"
-                          ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                          ? "bg-primary-soft text-primary border-primary/20"
                           : "bg-primary/10 text-primary border-primary/20"
                       )}
                     >
@@ -2468,7 +2468,7 @@ export const SalesDesktopPage = () => {
                     )}
 
                     {totalSchemeDiscount > 0 && (
-                      <div className="flex items-center justify-between py-0.5 text-emerald-600 dark:text-emerald-400">
+                      <div className="flex items-center justify-between py-0.5 text-primary">
                         <span className="text-xs">Scheme Disc.</span>
                         <span className="text-xs font-bold font-mono tabular-nums">-₹{totalSchemeDiscount.toFixed(2)}</span>
                       </div>
@@ -2489,7 +2489,7 @@ export const SalesDesktopPage = () => {
                 {billingMode === "B2B" && estTax > 0 && (
                   <div className="flex items-center justify-between py-1">
                     <span className="text-xs text-text-muted">Est. GST</span>
-                    <span className="text-xs font-semibold text-purple-600 dark:text-purple-400 font-mono tabular-nums">+₹{estTax.toFixed(2)}</span>
+                    <span className="text-xs font-semibold text-primary font-mono tabular-nums">+₹{estTax.toFixed(2)}</span>
                   </div>
                 )}
 

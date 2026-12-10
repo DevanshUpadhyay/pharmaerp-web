@@ -305,10 +305,9 @@ export const ROUTES = {
   // Setup
   SETUP_CENTER: "/setup",
 
-  // Operations - Shifts, Business Days & Day Closings
+  // Operations - Shifts & Business Days
   SHIFTS: "/operations/shifts",
   BUSINESS_DAYS: "/operations/business-days",
-  DAY_CLOSINGS: "/operations/day-closings",
 
   // Unified Dashboards (Option B: Business & Store, Zero Work Modes)
   DASHBOARD: "/dashboard",

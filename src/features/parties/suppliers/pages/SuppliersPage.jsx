@@ -198,11 +198,11 @@ const SuppliersPage = () => {
     });
 
     return [
-      { name: "Manufacturer", count: counts.manufacturer, color: "#a855f7", percent: Math.round((counts.manufacturer / total) * 100) },
-      { name: "Distributor", count: counts.distributor, color: "#16a34a", percent: Math.round((counts.distributor / total) * 100) },
-      { name: "Wholesaler", count: counts.wholesaler, color: "#2563eb", percent: Math.round((counts.wholesaler / total) * 100) },
-      { name: "Local Vendor", count: counts.local_vendor, color: "#eab308", percent: Math.round((counts.local_vendor / total) * 100) },
-      { name: "Other", count: counts.other, color: "#6b7280", percent: Math.round((counts.other / total) * 100) },
+      { name: "Manufacturer", count: counts.manufacturer, color: "var(--app-color-primary)", percent: Math.round((counts.manufacturer / total) * 100) },
+      { name: "Distributor", count: counts.distributor, color: "var(--app-color-success)", percent: Math.round((counts.distributor / total) * 100) },
+      { name: "Wholesaler", count: counts.wholesaler, color: "var(--app-color-info)", percent: Math.round((counts.wholesaler / total) * 100) },
+      { name: "Local Vendor", count: counts.local_vendor, color: "var(--app-color-warning)", percent: Math.round((counts.local_vendor / total) * 100) },
+      { name: "Other", count: counts.other, color: "var(--app-color-text-muted)", percent: Math.round((counts.other / total) * 100) },
     ];
   }, [mappedSuppliers]);
 

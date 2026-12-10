@@ -6,7 +6,7 @@ import PublicDesktopFooter from "./PublicDesktopFooter";
 
 const PublicDesktopLayout = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-bg text-text">
       <PublicDesktopNavbar />
 
       <main className="flex-1">

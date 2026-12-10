@@ -193,10 +193,6 @@ const COMMAND_META_BY_ID = {
     description: "Open & end daily pharmacy business days",
     keywords: ["business day", "day open", "eod"],
   },
-  "store-day-closings": {
-    description: "Daily closing reconciliation & summaries",
-    keywords: ["day closing", "eod", "reconciliation", "closing"],
-  },
   "store-cash-counter": {
     description: "Live cash drawer, running/frozen balance & denominations",
     keywords: ["till", "cash counter", "drawer", "branch cash", "cash"],

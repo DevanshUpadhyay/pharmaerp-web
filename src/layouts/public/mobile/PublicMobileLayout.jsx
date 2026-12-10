@@ -6,7 +6,7 @@ import PublicMobileBottomBar from "./PublicMobileBottomBar";
 
 const PublicMobileLayout = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-white pb-16">
+    <div className="min-h-screen flex flex-col bg-bg text-text pb-16">
       <PublicMobileTopBar />
 
       <main className="flex-1">

@@ -451,7 +451,7 @@ export const PurchaseReturnsDesktopPage = () => {
                         <span>{ret.debitNoteNo || ret.returnNo}</span>
                       </div>
                       {ret.creditNoteNo && (
-                        <span className="block font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="block font-mono text-[11px] font-semibold text-primary">
                           CN: {ret.creditNoteNo}
                         </span>
                       )}

@@ -69,7 +69,7 @@ const BankDepositSlipsMobilePage = ({
           {canCreateSlip && (
             <button
               onClick={handleCreateNew}
-              className="w-8 h-8 flex items-center justify-center bg-primary text-white rounded-full shadow-md"
+              className="w-8 h-8 flex items-center justify-center bg-primary text-primary-contrast rounded-full shadow-md"
             >
               <FiPlus size={20} />
             </button>
@@ -174,9 +174,9 @@ const BankDepositSlipsMobilePage = ({
                   <AppText variant="body2" className="text-[12px] text-text-muted mt-0.5">
                     {dayjs(slip.slipDate).format("DD MMM YYYY")}
                   </AppText>
-                  {slip.dayClosingId?.dayClosingNo && (
+                  {slip.businessDayId?.businessDayNo && (
                     <span className="text-[10px] text-text-muted font-mono block mt-0.5">
-                      DC: {slip.dayClosingId.dayClosingNo}
+                      BD: {slip.businessDayId.businessDayNo}
                     </span>
                   )}
                 </div>

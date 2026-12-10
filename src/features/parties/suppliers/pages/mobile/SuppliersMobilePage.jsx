@@ -463,7 +463,7 @@ const SuppliersMobilePage = ({
         {/* Bottom Read-Only Info Banner */}
         <AppBox sx={infoBannerSx}>
           <AppStack direction="row" align="center" gap={1.2}>
-            <FiInfo className="text-[18px] text-blue-600 flex-shrink-0" />
+            <FiInfo className="text-[18px] text-primary flex-shrink-0" />
             <AppText variant="body2" sx={infoBannerTextSx}>
               You can view supplier details by clicking on the eye icon.
               All actions are read-only in this version.
@@ -632,8 +632,8 @@ const inlineAddSupplierBtnSx = {
   height: 35,
   fontSize: "11px",
   fontWeight: 750,
-  bgcolor: "var(--app-color-success, #10b981)",
-  color: "var(--app-color-text-inverse, #ffffff)",
+  bgcolor: "var(--app-color-success)",
+  color: "var(--app-color-text-inverse)",
   px: 1,
   boxShadow: "none",
   textTransform: "none",
@@ -769,13 +769,13 @@ const infoBannerSx = {
   mx: 0.5,
   p: 1.2,
   borderRadius: "8px",
-  bgcolor: "#eff6ff",
-  border: "1px solid #dbeafe",
+  bgcolor: "var(--app-color-primary-soft)",
+  border: "1px solid var(--app-color-border)",
 };
 
 const infoBannerTextSx = {
   fontSize: "11px",
-  color: "#1e40af",
+  color: "var(--app-color-primary)",
   lineHeight: 1.4,
   fontWeight: 500,
 };

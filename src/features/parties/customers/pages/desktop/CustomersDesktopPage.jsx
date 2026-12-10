@@ -873,7 +873,7 @@ export const CustomersDesktopPage = ({
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.totalDr)}
             </div>
-            <div className="text-[10px] text-rose-600 dark:text-rose-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-error font-mono truncate mt-0.5">
               {stats.drCount || 0} accounts with dues
             </div>
           </div>
@@ -891,7 +891,7 @@ export const CustomersDesktopPage = ({
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.totalAdvance || stats.totalCr)}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               {stats.crCount || 0} accounts with advance
             </div>
           </div>
@@ -987,7 +987,7 @@ export const CustomersDesktopPage = ({
         >
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="size-4.5 rounded-full bg-primary text-white text-[10.5px] font-bold flex items-center justify-center">
+            <span className="size-4.5 rounded-full bg-primary text-primary-contrast text-[10.5px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -1032,7 +1032,7 @@ export const CustomersDesktopPage = ({
             variant="outline"
             size="md"
             startIcon={
-              <Receipt className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Receipt className="size-3.5 text-primary" />
             }
             onClick={() => navigate(ROUTES.CUSTOMER_SETTLEMENTS)}
             className="h-10 px-3 text-xs font-semibold hidden md:inline-flex"
@@ -1049,11 +1049,11 @@ export const CustomersDesktopPage = ({
                   variant="outline"
                   size="md"
                   startIcon={
-                    <Users className="size-3.5 text-purple-600 dark:text-purple-400" />
+                    <Users className="size-3.5 text-primary" />
                   }
                   onClick={() => setIsB2cImportModalOpen(true)}
                   disabled={isUploading}
-                  className="h-10 px-3 text-xs font-semibold hidden sm:inline-flex border-purple-500/30 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10"
+                  className="h-10 px-3 text-xs font-semibold hidden sm:inline-flex border-primary/30 text-primary hover:bg-primary-soft"
                   title="Import B2C Customer Records from Excel"
                 >
                   Import B2C Customers
@@ -1063,11 +1063,11 @@ export const CustomersDesktopPage = ({
                   variant="outline"
                   size="md"
                   startIcon={
-                    <BookOpen className="size-3.5 text-blue-600 dark:text-blue-400" />
+                    <BookOpen className="size-3.5 text-primary" />
                   }
                   onClick={() => setIsLegacyHistoryImportModalOpen(true)}
                   disabled={isUploading}
-                  className="h-10 px-3 text-xs font-semibold hidden sm:inline-flex border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10"
+                  className="h-10 px-3 text-xs font-semibold hidden sm:inline-flex border-primary/30 text-primary hover:bg-primary-soft"
                   title="Import Customer Purchase History from Legacy Excel"
                 >
                   Legacy History Import
@@ -1095,10 +1095,10 @@ export const CustomersDesktopPage = ({
                 type="button"
                 variant="outline"
                 size="md"
-                startIcon={<Store className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
+                startIcon={<Store className="size-3.5 text-primary" />}
                 onClick={handleCreateWalkInCustomer}
                 isLoading={isCreatingWalkIn}
-                className="h-10 px-3.5 text-xs font-semibold border-emerald-500/40 hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xs"
+                className="h-10 px-3.5 text-xs font-semibold border-primary/40 hover:bg-primary-soft text-primary shadow-xs"
               >
                 Create Walk-in Customer
               </UIButton>
@@ -1207,7 +1207,7 @@ export const CustomersDesktopPage = ({
                       onClick={() => handleViewCustomer(c.rawCustomer || c)}
                       className={cn(
                         "group cursor-pointer transition-colors hover:bg-surface-hover/70 h-13",
-                        c.isWalkIn && "bg-emerald-500/[0.04] hover:bg-emerald-500/[0.09]"
+                        c.isWalkIn && "bg-primary-soft/40 hover:bg-primary-soft/70"
                       )}
                     >
                       {/* 1. Customer: Line 1 = Name, Line 2 = Mobile (No Customer ID) */}
@@ -1250,8 +1250,8 @@ export const CustomersDesktopPage = ({
                         className="whitespace-nowrap py-2"
                       >
                         {c.isWalkIn ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
-                            <Store className="size-3 text-emerald-600 dark:text-emerald-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-soft border border-primary/30 text-primary">
+                            <Store className="size-3 text-primary" />
                             B2C • Walk-in
                           </span>
                         ) : (
@@ -1260,8 +1260,8 @@ export const CustomersDesktopPage = ({
                               className={cn(
                                 "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wide border",
                                 c.customerType === "B2B"
-                                  ? "bg-purple-500/15 border-purple-500/30 text-purple-700 dark:text-purple-300"
-                                  : "bg-sky-500/15 border-sky-500/30 text-sky-700 dark:text-sky-300",
+                                  ? "bg-primary-soft border-primary/30 text-primary"
+                                  : "bg-primary-soft border-primary/30 text-primary",
                               )}
                             >
                               {c.customerType}
@@ -1303,10 +1303,10 @@ export const CustomersDesktopPage = ({
                       >
                         {c.advanceBalance > 0 ? (
                           <div className="inline-flex items-baseline gap-1">
-                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span className="font-semibold text-primary">
                               ₹{formatCurrency(c.advanceBalance)}
                             </span>
-                            <span className="text-[9.5px] font-bold text-emerald-700/80 dark:text-emerald-300/80">
+                            <span className="text-[9.5px] font-bold text-primary/80">
                               CR
                             </span>
                           </div>
@@ -1325,15 +1325,15 @@ export const CustomersDesktopPage = ({
                         {c.creditOutstanding > 0 ? (
                           <div className="flex flex-col items-end leading-tight">
                             <div className="inline-flex items-baseline gap-1">
-                              <span className="font-semibold text-rose-600 dark:text-rose-400">
+                              <span className="font-semibold text-error">
                                 ₹{formatCurrency(c.creditOutstanding)}
                               </span>
-                              <span className="text-[9.5px] font-bold text-rose-700/80 dark:text-rose-300/80">
+                              <span className="text-[9.5px] font-bold text-error/80">
                                 DR
                               </span>
                             </div>
                             {isOverLimit && (
-                              <span className="text-[9.5px] font-semibold text-rose-500 mt-0.5">
+                              <span className="text-[9.5px] font-semibold text-error mt-0.5">
                                 Over limit
                               </span>
                             )}
@@ -1357,13 +1357,13 @@ export const CustomersDesktopPage = ({
                               e.stopPropagation();
                               handleViewCreditNotes?.(c.rawCustomer || c);
                             }}
-                            className="inline-flex items-baseline gap-1 px-2 py-0.5 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 transition-colors cursor-pointer group"
+                            className="inline-flex items-baseline gap-1 px-2 py-0.5 rounded-full bg-primary-soft hover:bg-primary-soft text-primary border border-primary/20 transition-colors cursor-pointer group"
                             title="View customer credit notes"
                           >
                             <span className="font-semibold font-mono">
                               ₹{formatCurrency(c.creditNoteBalance)}
                             </span>
-                            <span className="text-[9.5px] font-bold text-indigo-700/80 dark:text-indigo-300/80">
+                            <span className="text-[9.5px] font-bold text-primary/80">
                               CN
                             </span>
                           </button>
@@ -1402,7 +1402,7 @@ export const CustomersDesktopPage = ({
                                 <>
                                   <UIDropdownItem
                                     icon={
-                                      <Wallet className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                      <Wallet className="size-4 text-primary shrink-0" />
                                     }
                                     onClick={(e) => {
                                       e?.stopPropagation?.();
@@ -1413,7 +1413,7 @@ export const CustomersDesktopPage = ({
                                   </UIDropdownItem>
                                   <UIDropdownItem
                                     icon={
-                                      <Receipt className="size-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                                      <Receipt className="size-4 text-error shrink-0" />
                                     }
                                     onClick={(e) => {
                                       e?.stopPropagation?.();
@@ -1424,7 +1424,7 @@ export const CustomersDesktopPage = ({
                                   </UIDropdownItem>
                                   <UIDropdownItem
                                     icon={
-                                      <Receipt className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                      <Receipt className="size-4 text-primary shrink-0" />
                                     }
                                     onClick={(e) => {
                                       e?.stopPropagation?.();
@@ -1448,7 +1448,7 @@ export const CustomersDesktopPage = ({
                               </UIDropdownItem>
                               <UIDropdownItem
                                 icon={
-                                  <History className="size-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                                  <History className="size-4 text-primary shrink-0" />
                                 }
                                 onClick={(e) => {
                                   e?.stopPropagation?.();
@@ -1744,11 +1744,11 @@ export const CustomersDesktopPage = ({
                   Successful / Failed
                 </span>
                 <span className="font-bold font-mono text-sm">
-                  <span className="text-emerald-600 dark:text-emerald-400">
+                  <span className="text-primary">
                     {chunkState.stats.successful}
                   </span>{" "}
                   /{" "}
-                  <span className="text-rose-600 dark:text-rose-400">
+                  <span className="text-error">
                     {chunkState.stats.failed}
                   </span>
                 </span>

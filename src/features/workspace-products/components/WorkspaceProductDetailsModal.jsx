@@ -86,11 +86,11 @@ export const WorkspaceProductDetailsModal = ({
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border shrink-0",
                     isActive
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                      : "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20"
+                      ? "bg-primary-soft text-primary border-primary/20"
+                      : "bg-surface-alt text-text-muted border-border"
                   )}
                 >
-                  <span className={cn("size-1.5 rounded-full", isActive ? "bg-emerald-500" : "bg-slate-400")} />
+                  <span className={cn("size-1.5 rounded-full", isActive ? "bg-success" : "bg-text-muted/40")} />
                   {status}
                 </span>
               </div>
@@ -131,7 +131,7 @@ export const WorkspaceProductDetailsModal = ({
 
                 <div className="rounded-xl border border-border bg-surface-alt/40 p-3 flex flex-col justify-between">
                   <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                    <Tag className="size-3 text-purple-500" /> Category
+                    <Tag className="size-3 text-primary" /> Category
                   </span>
                   <span className="text-sm font-semibold text-text mt-1 truncate">
                     {category}
@@ -140,7 +140,7 @@ export const WorkspaceProductDetailsModal = ({
 
                 <div className="rounded-xl border border-border bg-surface-alt/40 p-3 flex flex-col justify-between">
                   <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                    <Pill className="size-3 text-blue-500" /> Form & Strength
+                    <Pill className="size-3 text-primary" /> Form & Strength
                   </span>
                   <span className="text-sm font-semibold text-text mt-1 truncate">
                     {[dosageForm, strength].filter((x) => x !== "-").join(" ") || "-"}
@@ -149,7 +149,7 @@ export const WorkspaceProductDetailsModal = ({
 
                 <div className="rounded-xl border border-border bg-surface-alt/40 p-3 flex flex-col justify-between">
                   <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                    <Building2 className="size-3 text-amber-500" /> Manufacturer
+                    <Building2 className="size-3 text-warning" /> Manufacturer
                   </span>
                   <span className="text-sm font-semibold text-text mt-1 truncate">
                     {manufacturer}
@@ -186,7 +186,7 @@ export const WorkspaceProductDetailsModal = ({
 
                   <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-alt/40 border border-border/60">
                     <span className="text-text-muted flex items-center gap-1.5">
-                      <FlaskConical className="size-3.5 text-teal-500" /> Composition / Salt
+                      <FlaskConical className="size-3.5 text-primary" /> Composition / Salt
                     </span>
                     <span className="font-semibold text-text truncate max-w-[160px]">{saltComposition}</span>
                   </div>
@@ -200,12 +200,12 @@ export const WorkspaceProductDetailsModal = ({
                     Pricing Overview
                   </h4>
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 flex flex-col">
-                      <span className="text-emerald-700 dark:text-emerald-400 font-medium">MRP / Retail Price</span>
+                    <div className="p-3 rounded-lg bg-primary-soft border border-primary/20 flex flex-col">
+                      <span className="text-primary font-medium">MRP / Retail Price</span>
                       <span className="text-base font-bold text-text mt-0.5">{mrp !== "-" ? `₹${mrp}` : "-"}</span>
                     </div>
-                    <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/20 flex flex-col">
-                      <span className="text-blue-700 dark:text-blue-400 font-medium">Purchase / Cost Price</span>
+                    <div className="p-3 rounded-lg bg-primary-soft border border-primary/20 flex flex-col">
+                      <span className="text-primary font-medium">Purchase / Cost Price</span>
                       <span className="text-base font-bold text-text mt-0.5">{purchasePrice !== "-" ? `₹${purchasePrice}` : "-"}</span>
                     </div>
                   </div>
@@ -247,7 +247,7 @@ export const WorkspaceProductDetailsModal = ({
             <button
               type="button"
               onClick={() => onSelect(product)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-primary-contrast bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               <span>Select Product</span>
               <ArrowRight className="size-3.5" />

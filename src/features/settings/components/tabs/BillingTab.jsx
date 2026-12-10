@@ -291,13 +291,13 @@ const BillingTab = () => {
                 <div className="flex items-center gap-3">
                   {/* Card Icon/Badge */}
                   {card.brand === "visa" ? (
-                    <div className="flex h-6.5 w-10 items-center justify-center rounded-[5px] bg-slate-900 text-[9px] font-black tracking-wider text-white shadow-2xs">
+                    <div className="flex h-6.5 w-10 items-center justify-center rounded-[5px] bg-text text-[9px] font-black tracking-wider text-bg shadow-2xs">
                       VISA
                     </div>
                   ) : (
                     <div className="relative flex h-6.5 w-10 items-center justify-center overflow-hidden rounded-[5px] border border-border bg-surface">
-                      <div className="size-3.5 -mr-1.5 rounded-full bg-red-500 opacity-90" />
-                      <div className="size-3.5 -ml-1.5 rounded-full bg-amber-400 opacity-90" />
+                      <div className="size-3.5 -mr-1.5 rounded-full bg-error opacity-90" />
+                      <div className="size-3.5 -ml-1.5 rounded-full bg-warning-soft opacity-90" />
                     </div>
                   )}
 

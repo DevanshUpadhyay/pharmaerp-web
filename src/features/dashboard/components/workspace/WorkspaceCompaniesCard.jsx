@@ -32,7 +32,7 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false }) =>
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3 bg-surface">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-9 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-200/50 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-xl bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <Building2 className="size-4.5" />
           </div>
           <div className="min-w-0">
@@ -76,7 +76,7 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false }) =>
           <UIEmptyState
             title="No Companies Registered"
             description="Add your first legal company entity to begin setting up your pharmacy branches."
-            icon={<Building2 className="size-6 text-purple-600 dark:text-purple-400" />}
+            icon={<Building2 className="size-6 text-primary" />}
             actionText="Add Company"
             onAction={() => navigate(ROUTES.CREATE_COMPANY)}
             className="py-8"
@@ -101,7 +101,7 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false }) =>
                       <span className="text-sm font-bold text-text truncate">
                         {comp.name}
                       </span>
-                      <UIBadge variant="soft" color="purple" size="xs" label={comp.code} className="shrink-0" />
+                      <UIBadge variant="soft" color="primary" size="xs" label={comp.code} className="shrink-0" />
                       <UIBadge
                         variant="soft"
                         color={comp.status === "ACTIVE" ? "success" : "neutral"}
@@ -156,7 +156,7 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false }) =>
                     {/* Drug Licenses info */}
                     {activeLicenses.length > 0 && (
                       <div className="flex items-center gap-1.5 text-[11px] text-text-muted/90 pt-0.5">
-                        <FileText className="size-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                        <FileText className="size-3 text-primary shrink-0" />
                         <span className="font-medium text-text-secondary">Licenses:</span>
                         <span className="truncate">{activeLicenses.join(" • ")}</span>
                       </div>

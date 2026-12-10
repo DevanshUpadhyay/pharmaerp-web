@@ -56,7 +56,7 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
         <div className="flex items-center justify-between w-full">
           <div>
             <UIModalTitle className="flex items-center gap-2">
-              <FileSpreadsheet className="size-5 text-emerald-600" />
+              <FileSpreadsheet className="size-5 text-primary" />
               <span>Purchase Bill Preview</span>
             </UIModalTitle>
             <UIModalDescription>
@@ -77,7 +77,7 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 bg-surface-alt/70 p-3.5 rounded-2xl border border-border text-xs">
           <div>
             <span className="text-[10px] uppercase font-bold text-text-muted block">Supplier</span>
-            <span className="font-extrabold text-emerald-700 block truncate">
+            <span className="font-extrabold text-primary block truncate">
               {bill.supplierId?.businessName || bill.supplierId?.name || "-"}
             </span>
           </div>
@@ -99,12 +99,12 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
             <span className="font-bold text-primary block">{bill.rateBasis || "PTS"}</span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-emerald-700 block">Amount Paid</span>
-            <span className="font-mono font-bold text-emerald-600 block">₹{(bill.amountPaid || 0).toFixed(2)}</span>
+            <span className="text-[10px] uppercase font-bold text-success block">Amount Paid</span>
+            <span className="font-mono font-bold text-success block">₹{(bill.amountPaid || 0).toFixed(2)}</span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-rose-700 block">Amount Due</span>
-            <span className="font-mono font-bold text-rose-600 block">₹{(bill.amountDue || 0).toFixed(2)}</span>
+            <span className="text-[10px] uppercase font-bold text-error block">Amount Due</span>
+            <span className="font-mono font-bold text-error block">₹{(bill.amountDue || 0).toFixed(2)}</span>
           </div>
         </div>
 
@@ -142,10 +142,10 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
                     <td className="py-2 px-2 font-mono text-center text-text">{item.disc || 0}%</td>
                     <td className="py-2 px-2 font-mono text-right text-text">₹{Number(item.mrp || 0).toFixed(2)}</td>
                     <td className="py-2 px-2 font-mono text-[11px] text-text-muted">{item.hsn || "-"}</td>
-                    <td className="py-2 px-2 font-mono text-center font-bold text-purple-600">{(item.gst ?? 0)}%</td>
+                    <td className="py-2 px-2 font-mono text-center font-bold text-primary">{(item.gst ?? 0)}%</td>
                     <td className="py-2 px-2 font-mono text-right font-bold text-text">₹{Number((bill.rateBasis === "PTR" ? (item.rateB || item.finalRateB || item.rate) : (item.rateA || item.finalRateA || item.rate)) || 0).toFixed(2)}</td>
                     <td className="py-2 px-2 font-mono text-center text-text">{item.cRatePct || 0}%</td>
-                    <td className="py-2 px-2.5 font-mono text-right font-extrabold text-emerald-600">
+                    <td className="py-2 px-2.5 font-mono text-right font-extrabold text-primary">
                       ₹{Number(item.amount || 0).toFixed(2)}
                     </td>
                   </tr>
@@ -190,14 +190,14 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
                   <span className="font-extrabold font-mono">₹{(bill.taxableAfterExtraDisc || bill.taxableSubtotal || 0).toFixed(2)}</span>
                 </div>
 
-                <div className="flex justify-between items-center text-purple-600">
+                <div className="flex justify-between items-center text-primary">
                   <span>Total GST Tax:</span>
                   <span className="font-bold font-mono">+₹{(bill.totalGst || 0).toFixed(2)}</span>
                 </div>
 
                 <div className="pt-2 border-t border-border flex justify-between items-center">
                   <span className="text-xs font-black text-text">Grand Total:</span>
-                  <span className="text-lg font-black font-mono text-emerald-600">
+                  <span className="text-lg font-black font-mono text-primary">
                     ₹{(bill.grandTotal || 0).toFixed(2)}
                   </span>
                 </div>
@@ -228,7 +228,7 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
                   <tbody className="divide-y divide-border/60 font-mono text-[11px]">
                     {(bill.gstSlabs || []).map((slab) => (
                       <tr key={slab.gstPct} className="hover:bg-surface-hover/50">
-                        <td className="py-1.5 px-2.5 font-bold text-purple-600 font-sans">
+                        <td className="py-1.5 px-2.5 font-bold text-primary font-sans">
                           {slab.gstPct}%
                         </td>
                         <td className="py-1.5 px-2 text-right font-medium text-text">
@@ -249,7 +249,7 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
                             ₹{Number(slab.totalTax || 0).toFixed(2)}
                           </td>
                         )}
-                        <td className="py-1.5 px-2.5 text-right font-bold text-emerald-600">
+                        <td className="py-1.5 px-2.5 text-right font-bold text-primary">
                           ₹{Number(slab.totalTax || 0).toFixed(2)}
                         </td>
                       </tr>
@@ -294,7 +294,7 @@ export const PurchaseBillPreviewModal = ({ bill, isOpen, onClose, onRefresh }) =
             variant="primary"
             size="sm"
             onClick={handleIngest}
-            className="font-bold text-xs bg-emerald-600 hover:bg-emerald-700 border-emerald-600 hover:border-emerald-700 text-white"
+            className="font-bold text-xs bg-primary hover:bg-primary-hover border-primary/25 hover:border-primary/25 text-primary-contrast"
             leftIcon={isIngesting ? <Loader2 className="size-4 animate-spin" /> : <PackagePlus className="size-4" />}
             disabled={isIngesting}
           >

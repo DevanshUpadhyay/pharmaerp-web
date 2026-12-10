@@ -87,9 +87,9 @@ export const BusinessDayTableView = ({
                   onClick={() => onView?.(bd)}
                   className={`cursor-pointer transition-colors ${
                     isOpen
-                      ? "bg-emerald-500/[0.06] hover:bg-emerald-500/[0.1] border-l-4 border-l-emerald-500 font-medium"
+                      ? "bg-primary-soft/50 hover:bg-primary-soft border-l-4 border-l-primary font-medium"
                       : isClosing
-                      ? "bg-amber-500/[0.08] hover:bg-amber-500/[0.12] border-l-4 border-l-amber-500 font-medium"
+                      ? "bg-warning-soft/50 hover:bg-warning-soft border-l-4 border-l-warning font-medium"
                       : "hover:bg-surface-hover/60"
                   }`}
                 >
@@ -99,9 +99,9 @@ export const BusinessDayTableView = ({
                       <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-bold text-xs uppercase border ${
                           isOpen
-                            ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 ring-2 ring-emerald-500/20"
+                            ? "bg-success-soft text-success border-success/40 ring-2 ring-success/20"
                             : isClosing
-                            ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/40 ring-2 ring-amber-500/20"
+                            ? "bg-warning-soft text-warning border-warning/40 ring-2 ring-warning/20"
                             : "bg-primary/10 text-primary border-primary/20"
                         }`}
                       >
@@ -113,14 +113,14 @@ export const BusinessDayTableView = ({
                             {dayNo}
                           </p>
                           {isOpen && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="flex items-center gap-1 text-[10px] font-bold text-success">
+                              <span className="size-1.5 rounded-full bg-success animate-pulse" />
                               LIVE
                             </span>
                           )}
                           {isClosing && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                              <span className="size-1.5 rounded-full bg-amber-500 animate-ping" />
+                            <span className="flex items-center gap-1 text-[10px] font-bold text-warning">
+                              <span className="size-1.5 rounded-full bg-warning animate-ping" />
                               CLOSING
                             </span>
                           )}
@@ -176,13 +176,13 @@ export const BusinessDayTableView = ({
                         {formatCurrency(bd.actualClosingCashAmount)}
                       </p>
                     ) : isClosing ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                        <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-warning">
+                        <span className="size-1.5 rounded-full bg-warning animate-pulse" />
                         Closing In Progress
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                        <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
+                        <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                         Active Day
                       </span>
                     )}
@@ -191,8 +191,8 @@ export const BusinessDayTableView = ({
                   {/* Status */}
                   <UITableCell>
                     {isClosing ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                        <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-warning-soft text-warning border border-warning/30">
+                        <span className="size-1.5 rounded-full bg-warning animate-pulse" />
                         Closing
                       </span>
                     ) : (
@@ -200,7 +200,7 @@ export const BusinessDayTableView = ({
                         variant="soft"
                         color={isOpen ? "success" : isClosed ? "neutral" : "error"}
                         className={`text-xs capitalize font-bold ${
-                          isOpen ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30" : ""
+                          isOpen ? "bg-success-soft text-success border border-success/30" : ""
                         }`}
                       >
                         {bd.status || "open"}
@@ -231,8 +231,8 @@ export const BusinessDayTableView = ({
                           onClick={() => onCloseDay?.(bd)}
                           className={`h-8 w-8 rounded-lg shrink-0 transition-colors ${
                             isClosing
-                              ? "text-amber-700 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40"
-                              : "text-amber-600 hover:text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 border border-amber-500/30"
+                              ? "text-warning bg-warning-soft hover:bg-warning-soft border border-warning/40"
+                              : "text-warning hover:text-warning hover:bg-warning-soft border border-warning/30"
                           }`}
                         >
                           <LockKeyhole className="h-4 w-4" />

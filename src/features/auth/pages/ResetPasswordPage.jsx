@@ -109,7 +109,7 @@ const ResetPasswordPage = () => {
           <div className="my-auto mx-auto w-full max-w-[390px] py-4 lg:mx-0">
             {!token ? (
               <div className="space-y-4">
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-warning-soft text-warning border border-warning/20">
                   <AlertCircle className="size-6" />
                 </div>
                 <div>
@@ -135,7 +135,7 @@ const ResetPasswordPage = () => {
               </div>
             ) : isSuccess ? (
               <div className="space-y-4">
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-success-soft text-success border border-success/20">
                   <CheckCircle2 className="size-6" />
                 </div>
                 <div>
@@ -260,7 +260,7 @@ const ResetPasswordPage = () => {
             className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[14px] p-5 lg:p-6"
             style={{
               background:
-                "linear-gradient(135deg, var(--app-color-primary, #00994a) 0%, var(--app-color-info-hover, #1d4ed8) 100%)",
+                "linear-gradient(135deg, var(--app-color-primary) 0%, var(--app-color-primary-hover) 100%)",
             }}
           >
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.18),transparent_40%),radial-gradient(circle_at_80%_80%,rgba(255,255,255,0.14),transparent_45%)]" />

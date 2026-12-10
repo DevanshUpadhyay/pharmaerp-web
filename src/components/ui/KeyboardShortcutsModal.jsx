@@ -156,7 +156,7 @@ export const KeyboardShortcutsModal = ({
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                     isSelected
-                      ? "bg-primary text-white shadow-2xs font-semibold"
+                      ? "bg-primary text-primary-contrast shadow-2xs font-semibold"
                       : "bg-surface-alt/70 text-text-muted hover:bg-surface-hover hover:text-text"
                   }`}
                 >

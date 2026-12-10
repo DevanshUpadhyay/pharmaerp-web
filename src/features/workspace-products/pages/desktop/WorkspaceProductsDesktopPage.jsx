@@ -147,7 +147,7 @@ export const WorkspaceProductsDesktopPage = ({
           const iconContainerClass = isSuccess
             ? "bg-success-soft text-success"
             : isWarning
-            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+            ? "bg-warning-soft text-warning"
             : isInfo
             ? "bg-primary/10 text-primary"
             : "bg-info-soft text-info";
@@ -316,7 +316,7 @@ export const WorkspaceProductsDesktopPage = ({
               className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-alt px-2.5 py-0.5 text-[11px] font-medium text-text-muted hover:text-text hover:bg-surface-hover transition-colors"
             >
               <span>{chip.label}</span>
-              <XCircle className="size-3 text-text-muted/70 hover:text-rose-500" />
+              <XCircle className="size-3 text-text-muted/70 hover:text-error" />
             </button>
           ))}
           <button
@@ -454,11 +454,11 @@ export const WorkspaceProductsDesktopPage = ({
                       {/* Status */}
                       <UITableCell align="center" className="py-2.5">
                         {isActive ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft border border-primary/20 px-2 py-0.5 text-[11px] font-semibold text-primary">
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-zinc-500/10 border border-border px-2 py-0.5 text-[11px] font-semibold text-text-muted">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-surface-alt border border-border px-2 py-0.5 text-[11px] font-semibold text-text-muted">
                             Inactive
                           </span>
                         )}

@@ -31,20 +31,20 @@ const ContextSwitchLoader = ({
 
   const colorStyles = isModeView || isBranch
     ? {
-        spinner: "border-emerald-500/20 border-t-emerald-600 dark:border-t-emerald-400",
-        iconBox: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25",
-        progressBar: "via-emerald-500/70",
-        toText: "text-emerald-600 dark:text-emerald-400",
-        badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+        spinner: "border-primary/20 border-t-primary",
+        iconBox: "bg-primary/10 text-primary border border-primary/25",
+        progressBar: "via-primary/70",
+        toText: "text-primary",
+        badge: "bg-primary/10 text-primary border-primary/20",
         badgeText: "Branch",
       }
     : isModeOp || isWorkspace
       ? {
-          spinner: "border-amber-500/25 border-t-amber-600 dark:border-t-amber-400",
-          iconBox: "bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/30",
-          progressBar: "via-amber-500/75",
-          toText: "text-amber-600 dark:text-amber-400",
-          badge: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+          spinner: "border-primary/20 border-t-primary",
+          iconBox: "bg-primary/10 text-primary border border-primary/25",
+          progressBar: "via-primary/70",
+          toText: "text-primary",
+          badge: "bg-primary/10 text-primary border-primary/20",
           badgeText: "Workspace",
         }
       : {

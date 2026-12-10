@@ -7,7 +7,7 @@ const indicatorColors = {
   warning: "bg-warning shadow-xs shadow-warning/40",
   error: "bg-error shadow-xs shadow-error/40",
   info: "bg-info shadow-xs shadow-info/40",
-  purple: "bg-purple-500 shadow-xs shadow-purple-500/40",
+  purple: "bg-primary shadow-xs shadow-primary/40",
   neutral: "bg-text-muted/60",
 };
 

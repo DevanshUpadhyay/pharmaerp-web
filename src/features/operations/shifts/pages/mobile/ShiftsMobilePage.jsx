@@ -372,7 +372,7 @@ export const ShiftsMobilePage = ({
         onClose={() => setCloseShift(null)}
         shift={closeShift}
         onOpenNewShift={() => setIsCreateOpen(true)}
-        onCreateDayClosing={() => navigate("/operations/business-days")}
+        onGoToBusinessDay={() => navigate("/operations/business-days")}
       />
       <CloseBusinessDayDialog
         isOpen={isCloseBusinessDayOpen}

@@ -226,12 +226,12 @@ export const PurchaseBillSchemeCheckModal = ({
               <div className="text-2xl font-black text-text mt-1">{summary.totalQty} pcs</div>
             </div>
           </div>
-          <div className="flex items-center justify-between p-4 rounded-xl border border-emerald-500/30 bg-emerald-50/50 shadow-sm">
+          <div className="flex items-center justify-between p-4 rounded-xl border border-success/30 bg-success-soft shadow-sm">
             <div>
-              <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Avg Scheme Profit</div>
-              <div className="text-2xl font-black text-emerald-600 mt-1">{summary.avgProfit}%</div>
+              <div className="text-[10px] font-bold text-success uppercase tracking-wider">Avg Scheme Profit</div>
+              <div className="text-2xl font-black text-success mt-1">{summary.avgProfit}%</div>
             </div>
-            <TrendingUp className="w-8 h-8 text-emerald-500 opacity-80" />
+            <TrendingUp className="w-8 h-8 text-primary opacity-80" />
           </div>
         </div>
 
@@ -248,7 +248,7 @@ export const PurchaseBillSchemeCheckModal = ({
                 <th className="py-2.5 px-3 font-bold text-text-muted uppercase tracking-wider text-right">Prev Bill Scheme</th>
                 <th className="py-2.5 px-3 font-bold text-text-muted uppercase tracking-wider text-right">Sale Scheme</th>
                 <th className="py-2.5 px-3 font-bold text-text-muted uppercase tracking-wider text-right">Difference</th>
-                <th className="py-2.5 px-3 font-bold text-emerald-600 uppercase tracking-wider text-right">Profit</th>
+                <th className="py-2.5 px-3 font-bold text-success uppercase tracking-wider text-right">Profit</th>
               </tr>
             </thead>
             <tbody>
@@ -297,7 +297,7 @@ export const PurchaseBillSchemeCheckModal = ({
                     </td>
                     <td className="py-2 px-3 text-right font-bold">
                       <span className={cn(
-                        row.difference > 0 ? "text-emerald-600" : row.difference < 0 ? "text-rose-600" : "text-text-muted"
+                        row.difference > 0 ? "text-primary" : row.difference < 0 ? "text-error" : "text-text-muted"
                       )}>
                         {row.difference}%
                       </span>
@@ -305,8 +305,8 @@ export const PurchaseBillSchemeCheckModal = ({
                     <td className="py-2 px-3 text-right">
                       <span className={cn(
                         "px-2 py-0.5 rounded text-xs font-black",
-                        row.profit > 0 ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20" :
-                          row.profit < 0 ? "bg-rose-500/10 text-rose-600 border border-rose-500/20" :
+                        row.profit > 0 ? "bg-primary-soft text-primary border border-primary/20" :
+                          row.profit < 0 ? "bg-error-soft text-error border border-error/20" :
                             "bg-surface-alt text-text-muted border border-border"
                       )}>
                         {row.profit}%

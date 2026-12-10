@@ -573,7 +573,7 @@ export const CreatePurchaseReturnMobilePage = () => {
           <button
             type="button"
             onClick={() => handleRemoveItem(originalIdx)}
-            className="p-1 text-text-muted hover:text-rose-600 shrink-0"
+            className="p-1 text-text-muted hover:text-error shrink-0"
           >
             <Trash2 className="size-4" />
           </button>
@@ -635,10 +635,10 @@ export const CreatePurchaseReturnMobilePage = () => {
             {isCreditNoteMode ? "Originating Store / Branch" : "Supplier *"}
           </label>
           {isCreditNoteMode ? (
-            <div className="flex items-center gap-3 p-2.5 border border-amber-500/30 rounded-lg bg-amber-500/10">
+            <div className="flex items-center gap-3 p-2.5 border border-warning/30 rounded-lg bg-warning-soft">
               <span className="text-2xl" role="img" aria-label="Incoming Box">📦</span>
               <div className="min-w-0">
-                <div className="font-bold text-sm text-amber-900 dark:text-amber-300 truncate">
+                <div className="font-bold text-sm text-warning truncate">
                   Origin: {sourceBranchName || "Inter-Branch Source Facility"}
                 </div>
                 <div className="text-[11px] text-text-muted font-mono truncate">
@@ -755,7 +755,7 @@ export const CreatePurchaseReturnMobilePage = () => {
                     setItems([]);
                     setSelectedItemIds([]);
                   }}
-                  className="text-rose-600 text-xs font-normal"
+                  className="text-error text-xs font-normal"
                 >
                   Clear
                 </button>

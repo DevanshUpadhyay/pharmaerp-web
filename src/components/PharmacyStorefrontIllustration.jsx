@@ -5,7 +5,7 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
   return (
     <div className={`relative flex w-full flex-col items-center justify-center overflow-hidden pointer-events-none select-none ${className}`}>
       {/* Ambient background glow behind the cross and roof */}
-      <div className="absolute -top-10 size-48 rounded-full bg-emerald-500/20 blur-3xl" />
+      <div className="absolute -top-10 size-48 rounded-full bg-primary/20 blur-3xl" />
       <div className="absolute top-8 size-72 rounded-full bg-primary/10 blur-3xl" />
 
       {/* Storefront SVG */}
@@ -17,24 +17,24 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
       >
         <defs>
           <linearGradient id="roofGlow" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#10B981" stopOpacity="0.05" />
-            <stop offset="50%" stopColor="#10B981" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="var(--app-color-primary)" stopOpacity="0.05" />
+            <stop offset="50%" stopColor="var(--app-color-primary)" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="var(--app-color-primary)" stopOpacity="0.05" />
           </linearGradient>
 
           <linearGradient id="wallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="var(--app-color-surface-alt, #1e293b)" />
-            <stop offset="100%" stopColor="var(--app-color-surface, #0f172a)" />
+            <stop offset="0%" stopColor="var(--app-color-surface-alt)" />
+            <stop offset="100%" stopColor="var(--app-color-surface)" />
           </linearGradient>
 
           <linearGradient id="glassLight" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#10B981" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="var(--app-color-primary)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--app-color-primary)" stopOpacity="0.02" />
           </linearGradient>
 
           <linearGradient id="neonCrossGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4ADE80" />
-            <stop offset="100%" stopColor="#16A34A" />
+            <stop offset="0%" stopColor="var(--app-color-primary)" />
+            <stop offset="100%" stopColor="var(--app-color-primary-hover)" />
           </linearGradient>
 
           <filter id="neonBlur" x="-20%" y="-20%" width="140%" height="140%">
@@ -60,7 +60,7 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           height="100"
           rx="6"
           fill="url(#wallGrad)"
-          stroke="var(--app-color-border, #334155)"
+          stroke="var(--app-color-border)"
           strokeWidth="1.5"
         />
 
@@ -71,13 +71,13 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           width="320"
           height="5"
           rx="2.5"
-          fill="var(--app-color-border-strong, #475569)"
+          fill="var(--app-color-border-strong)"
         />
 
         {/* Left Side Wing (Adjacent shops/building outline) */}
         <path
           d="M 120 165 L 120 100 L 200 100"
-          stroke="var(--app-color-border, #334155)"
+          stroke="var(--app-color-border)"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           opacity="0.4"
@@ -85,7 +85,7 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
         {/* Right Side Wing */}
         <path
           d="M 480 100 L 560 100 L 560 165"
-          stroke="var(--app-color-border, #334155)"
+          stroke="var(--app-color-border)"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           opacity="0.4"
@@ -98,8 +98,8 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           width="290"
           height="12"
           rx="3"
-          fill="var(--app-color-surface-hover, #334155)"
-          stroke="var(--app-color-border-strong, #475569)"
+          fill="var(--app-color-surface-hover)"
+          stroke="var(--app-color-border-strong)"
           strokeWidth="1"
         />
 
@@ -111,7 +111,7 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           width="24"
           height="24"
           rx="4"
-          fill="#10B981"
+          fill="var(--app-color-primary)"
           opacity="0.4"
           filter="url(#neonBlur)"
         />
@@ -122,8 +122,8 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           width="44"
           height="46"
           rx="8"
-          fill="var(--app-color-surface, #0f172a)"
-          stroke="var(--app-color-border, #334155)"
+          fill="var(--app-color-surface)"
+          stroke="var(--app-color-border)"
           strokeWidth="1.5"
         />
         {/* Vertical Cross Bar */}
@@ -149,7 +149,7 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
         {/* Center crisp cross core */}
         <path
           d="M336 21 H344 V29 H352 V37 H344 V45 H336 V37 H328 V29 H336 Z"
-          fill="#DCFCE7"
+          fill="var(--app-color-primary-contrast)"
         />
 
         {/* ── Glass Windows & Automatic Entry Doors ──────── */}
@@ -161,17 +161,17 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           height="75"
           rx="4"
           fill="url(#glassLight)"
-          stroke="var(--app-color-border, #334155)"
+          stroke="var(--app-color-border)"
           strokeWidth="1"
         />
         {/* Left Window Shelves / Medicine Grid */}
-        <line x1="218" y1="102" x2="272" y2="102" stroke="var(--app-color-border, #334155)" strokeWidth="0.8" opacity="0.6" />
-        <line x1="218" y1="125" x2="272" y2="125" stroke="var(--app-color-border, #334155)" strokeWidth="0.8" opacity="0.6" />
+        <line x1="218" y1="102" x2="272" y2="102" stroke="var(--app-color-border)" strokeWidth="0.8" opacity="0.6" />
+        <line x1="218" y1="125" x2="272" y2="125" stroke="var(--app-color-border)" strokeWidth="0.8" opacity="0.6" />
         {/* Shelf Bottles */}
-        <rect x="222" y="93" width="5" height="8" rx="1" fill="#10B981" opacity="0.7" />
-        <rect x="231" y="94" width="7" height="7" rx="1" fill="#3B82F6" opacity="0.6" />
-        <rect x="242" y="92" width="6" height="9" rx="1" fill="#A855F7" opacity="0.6" />
-        <rect x="254" y="94" width="5" height="7" rx="1" fill="#F59E0B" opacity="0.6" />
+        <rect x="222" y="93" width="5" height="8" rx="1" fill="var(--app-color-primary)" opacity="0.7" />
+        <rect x="231" y="94" width="7" height="7" rx="1" fill="var(--app-color-primary)" opacity="0.5" />
+        <rect x="242" y="92" width="6" height="9" rx="1" fill="var(--app-color-primary)" opacity="0.6" />
+        <rect x="254" y="94" width="5" height="7" rx="1" fill="var(--app-color-primary)" opacity="0.4" />
 
         {/* Right Window */}
         <rect
@@ -181,17 +181,17 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           height="75"
           rx="4"
           fill="url(#glassLight)"
-          stroke="var(--app-color-border, #334155)"
+          stroke="var(--app-color-border)"
           strokeWidth="1"
         />
         {/* Right Window Shelves */}
-        <line x1="408" y1="102" x2="462" y2="102" stroke="var(--app-color-border, #334155)" strokeWidth="0.8" opacity="0.6" />
-        <line x1="408" y1="125" x2="462" y2="125" stroke="var(--app-color-border, #334155)" strokeWidth="0.8" opacity="0.6" />
+        <line x1="408" y1="102" x2="462" y2="102" stroke="var(--app-color-border)" strokeWidth="0.8" opacity="0.6" />
+        <line x1="408" y1="125" x2="462" y2="125" stroke="var(--app-color-border)" strokeWidth="0.8" opacity="0.6" />
         {/* Shelf Bottles */}
-        <rect x="412" y="94" width="6" height="7" rx="1" fill="#F59E0B" opacity="0.6" />
-        <rect x="422" y="92" width="7" height="9" rx="1" fill="#10B981" opacity="0.7" />
-        <rect x="434" y="93" width="5" height="8" rx="1" fill="#3B82F6" opacity="0.6" />
-        <rect x="444" y="94" width="6" height="7" rx="1" fill="#A855F7" opacity="0.6" />
+        <rect x="412" y="94" width="6" height="7" rx="1" fill="var(--app-color-primary)" opacity="0.4" />
+        <rect x="422" y="92" width="7" height="9" rx="1" fill="var(--app-color-primary)" opacity="0.7" />
+        <rect x="434" y="93" width="5" height="8" rx="1" fill="var(--app-color-primary)" opacity="0.5" />
+        <rect x="444" y="94" width="6" height="7" rx="1" fill="var(--app-color-primary)" opacity="0.6" />
 
         {/* Central Entrance Double Glass Doors */}
         <rect
@@ -201,18 +201,18 @@ export const PharmacyStorefrontIllustration = ({ className = "" }) => {
           height="88"
           rx="3"
           fill="url(#glassLight)"
-          stroke="var(--app-color-border-strong, #475569)"
+          stroke="var(--app-color-border-strong)"
           strokeWidth="1.2"
         />
         {/* Door Divider */}
-        <line x1="340" y1="76" x2="340" y2="164" stroke="var(--app-color-border-strong, #475569)" strokeWidth="1.5" />
+        <line x1="340" y1="76" x2="340" y2="164" stroke="var(--app-color-border-strong)" strokeWidth="1.5" />
         {/* Door Handles */}
-        <line x1="335" y1="112" x2="335" y2="132" stroke="#10B981" strokeWidth="2" strokeLinecap="round" />
-        <line x1="345" y1="112" x2="345" y2="132" stroke="#10B981" strokeWidth="2" strokeLinecap="round" />
+        <line x1="335" y1="112" x2="335" y2="132" stroke="var(--app-color-primary)" strokeWidth="2" strokeLinecap="round" />
+        <line x1="345" y1="112" x2="345" y2="132" stroke="var(--app-color-primary)" strokeWidth="2" strokeLinecap="round" />
 
         {/* Subtle Foliage / Planter Pots next to entrance */}
-        <path d="M190 164 Q193 150 197 142 Q202 154 205 164 Z" fill="#10B981" opacity="0.4" />
-        <path d="M475 164 Q478 150 482 142 Q487 154 490 164 Z" fill="#10B981" opacity="0.4" />
+        <path d="M190 164 Q193 150 197 142 Q202 154 205 164 Z" fill="var(--app-color-primary)" opacity="0.4" />
+        <path d="M475 164 Q478 150 482 142 Q487 154 490 164 Z" fill="var(--app-color-primary)" opacity="0.4" />
       </svg>
     </div>
   );

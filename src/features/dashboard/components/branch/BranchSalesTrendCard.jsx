@@ -107,11 +107,11 @@ export const BranchSalesTrendCard = ({ salesTrend, className, isLoading = false 
       {/* Legend */}
       <div className="flex items-center gap-4 pt-2 text-[11px] text-text-muted font-medium">
         <div className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-emerald-500" />
+          <span className="size-2 rounded-full bg-primary" />
           <span>Sales Amount (₹)</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-blue-500" />
+          <span className="size-2 rounded-full bg-text-muted" />
           <span>Invoices</span>
         </div>
       </div>
@@ -140,7 +140,7 @@ export const BranchSalesTrendCard = ({ salesTrend, className, isLoading = false 
                   y1={y}
                   x2={width - paddingRight}
                   y2={y}
-                  stroke="var(--border)"
+                  stroke="var(--app-color-border)"
                   strokeDasharray={idx === 4 ? "0" : "2,3"}
                   strokeOpacity={0.5}
                 />
@@ -168,8 +168,8 @@ export const BranchSalesTrendCard = ({ salesTrend, className, isLoading = false 
                 className={cn(
                   "cursor-pointer transition-all duration-150",
                   isActive
-                    ? "fill-emerald-500"
-                    : "fill-emerald-400/80 hover:fill-emerald-500"
+                    ? "fill-primary"
+                    : "fill-primary/80 hover:fill-primary"
                 )}
                 onMouseEnter={() => setActivePoint(idx)}
                 onMouseLeave={() => setActivePoint(null)}
@@ -180,7 +180,7 @@ export const BranchSalesTrendCard = ({ salesTrend, className, isLoading = false 
           {/* Line & Curve for Invoices */}
           <polyline
             fill="none"
-            stroke="#3b82f6"
+            stroke="var(--app-color-text-muted)"
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -202,7 +202,7 @@ export const BranchSalesTrendCard = ({ salesTrend, className, isLoading = false 
                 r={isActive ? 4 : 2.5}
                 className={cn(
                   "cursor-pointer transition-all",
-                  isActive ? "fill-blue-600 stroke-white stroke-2" : "fill-blue-500"
+                  isActive ? "fill-text stroke-surface stroke-2" : "fill-text-muted"
                 )}
                 onMouseEnter={() => setActivePoint(idx)}
                 onMouseLeave={() => setActivePoint(null)}
@@ -238,12 +238,12 @@ export const BranchSalesTrendCard = ({ salesTrend, className, isLoading = false 
             }}
           >
             <div className="font-bold text-text mb-0.5">{activeItem.time}</div>
-            <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
+            <div className="flex items-center gap-1.5 text-primary font-medium">
+              <span className="size-1.5 rounded-full bg-primary" />
               <span>Sales: ₹ {Number(activeItem.sales || 0).toLocaleString("en-IN")}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-medium">
-              <span className="size-1.5 rounded-full bg-blue-500" />
+            <div className="flex items-center gap-1.5 text-text-muted font-medium">
+              <span className="size-1.5 rounded-full bg-text-muted" />
               <span>Invoices: {activeItem.invoices || 0}</span>
             </div>
           </div>

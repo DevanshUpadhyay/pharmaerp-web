@@ -58,7 +58,7 @@ export const UIAlert = forwardRef(
         icon: <Info className="size-4.5 shrink-0" />,
         soft: "bg-info/12 border-info/30 text-text",
         accent: "bg-surface border border-border border-l-4 border-l-info text-text",
-        solid: "bg-info text-white shadow-2xs",
+        solid: "bg-info text-info-contrast shadow-2xs",
         outlined: "border-info/50 text-text bg-transparent",
         iconColor: "text-info",
         titleColor: "text-info",
@@ -67,7 +67,7 @@ export const UIAlert = forwardRef(
         icon: <CheckCircle2 className="size-4.5 shrink-0" />,
         soft: "bg-success/12 border-success/30 text-text",
         accent: "bg-surface border border-border border-l-4 border-l-success text-text",
-        solid: "bg-success text-white shadow-2xs",
+        solid: "bg-success text-success-contrast shadow-2xs",
         outlined: "border-success/50 text-text bg-transparent",
         iconColor: "text-success",
         titleColor: "text-success",
@@ -76,7 +76,7 @@ export const UIAlert = forwardRef(
         icon: <AlertTriangle className="size-4.5 shrink-0" />,
         soft: "bg-warning/12 border-warning/30 text-text",
         accent: "bg-surface border border-border border-l-4 border-l-warning text-text",
-        solid: "bg-warning text-white shadow-2xs",
+        solid: "bg-warning text-warning-contrast shadow-2xs",
         outlined: "border-warning/50 text-text bg-transparent",
         iconColor: "text-warning",
         titleColor: "text-warning",
@@ -85,19 +85,19 @@ export const UIAlert = forwardRef(
         icon: <AlertCircle className="size-4.5 shrink-0" />,
         soft: "bg-error/12 border-error/30 text-text",
         accent: "bg-surface border border-border border-l-4 border-l-error text-text",
-        solid: "bg-error text-white shadow-2xs",
+        solid: "bg-error text-error-contrast shadow-2xs",
         outlined: "border-error/50 text-text bg-transparent",
         iconColor: "text-error",
         titleColor: "text-error",
       },
       purple: {
         icon: <Sparkles className="size-4.5 shrink-0" />,
-        soft: "bg-purple-500/12 border-purple-500/30 text-text",
-        accent: "bg-surface border border-border border-l-4 border-l-purple-500 text-text",
-        solid: "bg-purple-600 text-white shadow-2xs",
-        outlined: "border-purple-500/50 text-text bg-transparent",
-        iconColor: "text-purple-500",
-        titleColor: "text-purple-600 dark:text-purple-400",
+        soft: "bg-primary-soft border-primary/30 text-text",
+        accent: "bg-surface border border-border border-l-4 border-l-primary text-text",
+        solid: "bg-primary text-primary-contrast shadow-2xs",
+        outlined: "border-primary/50 text-text bg-transparent",
+        iconColor: "text-primary",
+        titleColor: "text-primary",
       },
       neutral: {
         icon: <Info className="size-4.5 shrink-0" />,
@@ -143,7 +143,7 @@ export const UIAlert = forwardRef(
               <div
                 className={cn(
                   "shrink-0 mt-0.5",
-                  variant === "solid" ? "text-white" : cur.iconColor
+                  variant === "solid" ? "text-current" : cur.iconColor
                 )}
               >
                 {icon || cur.icon}
@@ -156,7 +156,7 @@ export const UIAlert = forwardRef(
                 <div
                   className={cn(
                     "text-sm font-bold leading-snug",
-                    variant === "solid" ? "text-white" : "text-text"
+                    variant === "solid" ? "text-current" : "text-text"
                   )}
                 >
                   {title}
@@ -168,7 +168,7 @@ export const UIAlert = forwardRef(
                   className={cn(
                     "text-xs sm:text-[13px] leading-relaxed mt-0.5 font-normal",
                     variant === "solid"
-                      ? "text-white/90"
+                      ? "opacity-90"
                       : "text-text-muted",
                     title ? "mt-1" : ""
                   )}
@@ -185,7 +185,7 @@ export const UIAlert = forwardRef(
                     onClick={() => setIsDetailsOpen(!isDetailsOpen)}
                     className={cn(
                       "inline-flex items-center gap-1 text-xs font-semibold hover:underline cursor-pointer",
-                      variant === "solid" ? "text-white/90" : "text-primary"
+                      variant === "solid" ? "opacity-90" : "text-primary"
                     )}
                   >
                     <span>{isDetailsOpen ? "Hide technical details" : "View technical details"}</span>
@@ -223,7 +223,7 @@ export const UIAlert = forwardRef(
                 aria-label="Dismiss alert"
                 className={cn(
                   "absolute top-3.5 right-3.5 size-7 rounded-lg hover:bg-black/10 flex items-center justify-center transition-colors cursor-pointer shrink-0",
-                  variant === "solid" ? "text-white hover:text-white" : "text-text-muted hover:text-text"
+                  variant === "solid" ? "text-current opacity-85 hover:opacity-100" : "text-text-muted hover:text-text"
                 )}
               >
                 <X className="size-4" />

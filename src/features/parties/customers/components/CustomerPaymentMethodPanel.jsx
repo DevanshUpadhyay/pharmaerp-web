@@ -115,7 +115,7 @@ export default function CustomerPaymentMethodPanel({
     return activeQrs.map((qr) => ({
       value: String(qr._id),
       label: qr.label ? `${qr.label} (${qr.upiId})${qr.isPrimary ? " ★" : ""}` : qr.upiId,
-      icon: <QrCode className="size-3.5 text-purple-600" />,
+      icon: <QrCode className="size-3.5 text-primary" />,
     }));
   }, [activeQrs]);
 
@@ -196,25 +196,25 @@ export default function CustomerPaymentMethodPanel({
               id: "Cash",
               label: "Cash",
               icon: Banknote,
-              color: "text-emerald-600",
+              color: "text-primary",
               activeCls:
-                "bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30",
+                "bg-primary-soft border-primary/50 text-primary ring-1 ring-primary/30",
             },
             {
               id: "UPI",
               label: "UPI / QR",
               icon: QrCode,
-              color: "text-purple-600",
+              color: "text-primary",
               activeCls:
-                "bg-purple-500/15 border-purple-500/50 text-purple-700 dark:text-purple-300 ring-1 ring-purple-500/30",
+                "bg-primary-soft border-primary/50 text-primary ring-1 ring-primary/30",
             },
             {
               id: "Advance",
               label: "Advance Deposit",
               icon: Wallet,
-              color: "text-amber-600",
+              color: "text-warning",
               activeCls:
-                "bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30",
+                "bg-warning-soft border-warning/50 text-warning ring-1 ring-warning/30",
             },
           ]
             .filter((m) => allowedMethods.includes(m.id))
@@ -269,7 +269,7 @@ export default function CustomerPaymentMethodPanel({
                 startIcon={<Calculator className="size-3" />}
                 className={cn(
                   "h-8 text-[11px] font-bold flex-1",
-                  !cashDetails ? "border-amber-400/60 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20" : ""
+                  !cashDetails ? "border-warning/60 text-warning bg-warning-soft hover:bg-warning-soft" : ""
                 )}
               >
                 {cashDetails ? "Edit Notes" : "Cash Drawer & Notes *"}
@@ -315,8 +315,8 @@ export default function CustomerPaymentMethodPanel({
               );
             })()
           ) : (
-            <div className="p-2 rounded-lg border border-amber-500/30 bg-amber-500/10 flex items-center gap-1.5 text-[10.5px] text-amber-700 dark:text-amber-300 font-medium animate-in fade-in">
-              <AlertCircle className="size-3.5 text-amber-600 shrink-0" />
+            <div className="p-2 rounded-lg border border-warning/30 bg-warning-soft flex items-center gap-1.5 text-[10.5px] text-warning font-medium animate-in fade-in">
+              <AlertCircle className="size-3.5 text-warning shrink-0" />
               <span>Exact currency denominations required for this cash payment.</span>
             </div>
           )}
@@ -355,13 +355,13 @@ export default function CustomerPaymentMethodPanel({
           </div>
 
           {/* Shift Hold Guarantee Notice */}
-          <div className="p-2.5 rounded-lg border border-purple-500/20 bg-purple-500/5 flex items-center gap-2 text-[10.5px] text-text-muted">
-            <QrCode className="size-4 text-purple-600 shrink-0" />
+          <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft flex items-center gap-2 text-[10.5px] text-text-muted">
+            <QrCode className="size-4 text-primary shrink-0" />
             <div>
               <span className="font-semibold text-text">Shift Hold Guarantee: </span>
               <span>
                 Amount held at shift position ({activeShift ? `Shift #${activeShift.shiftNo || "Active"}` : "Shift Active"}) and automatically credited to{" "}
-                <strong className="text-purple-700 dark:text-purple-300">
+                <strong className="text-primary">
                   {selectedQr?.bankAccountId?.accountName || selectedQr?.label || "Bank Account"}
                 </strong>{" "}
                 upon closing the shift.
@@ -373,8 +373,8 @@ export default function CustomerPaymentMethodPanel({
 
       {/* ── 3.5 Advance Payment Section ── */}
       {paymentMethod === "Advance" && (
-        <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-200 animate-in fade-in">
-          <Wallet className="size-4 text-amber-600 shrink-0" />
+        <div className="p-3 rounded-xl border border-warning/30 bg-warning-soft flex items-center gap-2.5 text-xs text-warning animate-in fade-in">
+          <Wallet className="size-4 text-warning shrink-0" />
           <span>
             Settlement amount of <strong className="font-mono font-bold">₹{target.toLocaleString("en-IN")}</strong> will be deducted directly from customer's prepaid advance balance.
           </span>

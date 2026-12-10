@@ -80,7 +80,7 @@ const BankDepositSlipDetailsDesktopPage = ({
               </button>
               <button
                 onClick={() => setIsConfirmModalOpen(true)}
-                className="px-4 py-2 bg-success hover:bg-success/90 text-white rounded-lg text-[13px] font-medium transition flex items-center gap-2"
+                className="px-4 py-2 bg-success hover:bg-success-hover text-success-contrast rounded-lg text-[13px] font-medium transition flex items-center gap-2"
               >
                 <FiCheck size={16} />
                 Confirm Deposit
@@ -135,12 +135,12 @@ const BankDepositSlipDetailsDesktopPage = ({
                         : ""}
                   </p>
                 </div>
-                {slip.dayClosingId && (
+                {slip.businessDayId && (
                   <div>
-                    <p className="text-[12px] text-text-muted mb-1">Linked Day Closing</p>
+                    <p className="text-[12px] text-text-muted mb-1">Linked Business Day</p>
                     <p className="text-[13px] font-medium text-text font-mono">
-                      {slip.dayClosingId?.dayClosingNo ||
-                        (typeof slip.dayClosingId === "string" ? slip.dayClosingId : "-")}
+                      {slip.businessDayId?.businessDayNo ||
+                        (typeof slip.businessDayId === "string" ? slip.businessDayId : "-")}
                     </p>
                   </div>
                 )}

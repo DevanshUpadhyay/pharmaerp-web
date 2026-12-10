@@ -134,7 +134,7 @@ export const HeldBillsModal = ({
         <UIModalHeader className="border-b border-border pb-3 shrink-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400">
+              <div className="size-9 rounded-xl bg-warning-soft border border-warning/25 flex items-center justify-center text-warning">
                 <PauseCircle className="size-5" />
               </div>
               <div>
@@ -142,7 +142,7 @@ export const HeldBillsModal = ({
                   <UIModalTitle className="text-base font-bold text-text">
                     Held Bills Queue
                   </UIModalTitle>
-                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-warning-soft text-warning border border-warning/30">
                     {heldBills.length} Active
                   </span>
                 </div>
@@ -216,7 +216,7 @@ export const HeldBillsModal = ({
                             "font-mono text-xs font-bold px-2 py-0.5 rounded-md border",
                             isAutoHold
                               ? "bg-primary/15 text-primary border-primary/30"
-                              : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                              : "bg-warning-soft text-warning border-warning/30"
                           )}
                         >
                           {bill.holdNumber}
@@ -270,8 +270,8 @@ export const HeldBillsModal = ({
 
                       {/* Remark / Note pill if any */}
                       {bill.note && (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-alt border border-border/80 text-[11.5px] text-amber-800 dark:text-amber-200">
-                          <FileText className="size-3 text-amber-600 shrink-0" />
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-alt border border-border/80 text-[11.5px] text-warning">
+                          <FileText className="size-3 text-warning shrink-0" />
                           <span className="font-medium truncate max-w-md">{bill.note}</span>
                         </div>
                       )}
@@ -313,7 +313,7 @@ export const HeldBillsModal = ({
                           className={cn(
                             "cursor-pointer text-xs font-semibold transition-all",
                             isDeleting
-                              ? "bg-error text-white font-bold"
+                              ? "bg-error text-error-contrast font-bold"
                               : "text-text-muted hover:text-error hover:bg-error-soft/30"
                           )}
                           title={isDeleting ? "Click again to confirm discard" : "Discard this held bill"}
@@ -384,7 +384,7 @@ export const HeldBillsModal = ({
                 className={cn(
                   "text-xs transition-all",
                   confirmClearAll
-                    ? "bg-error text-white font-bold"
+                    ? "bg-error text-error-contrast font-bold"
                     : "text-error hover:bg-error-soft/30"
                 )}
               >

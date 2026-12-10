@@ -23,13 +23,13 @@ export const WorkspaceRolesCard = ({ roles = [], isLoading = false }) => {
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3 bg-surface">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200/50 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-xl bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <ShieldCheck className="size-4.5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-text tracking-tight flex items-center gap-2 truncate">
               Roles & Permissions
-              <UIBadge variant="soft" color="warning" size="xs">
+              <UIBadge variant="soft" color="primary" size="xs">
                 {roles.length}
               </UIBadge>
             </h3>
@@ -67,7 +67,7 @@ export const WorkspaceRolesCard = ({ roles = [], isLoading = false }) => {
           <UIEmptyState
             title="No Roles Configured"
             description="Define roles with fine-grained permissions for your workspace members."
-            icon={<ShieldCheck className="size-6 text-amber-600 dark:text-amber-400" />}
+            icon={<ShieldCheck className="size-6 text-primary" />}
             actionText="Create Role"
             onAction={() => navigate(ROUTES.ROLES)}
             className="py-8"

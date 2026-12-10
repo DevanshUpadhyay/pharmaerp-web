@@ -79,7 +79,7 @@ export const HoldBillModal = ({
       <form onSubmit={handleSubmit} className="flex flex-col">
         <UIModalHeader>
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400">
+            <div className="size-9 rounded-xl bg-warning-soft border border-warning/25 flex items-center justify-center text-warning">
               <PauseCircle className="size-5" />
             </div>
             <div>
@@ -140,7 +140,7 @@ export const HoldBillModal = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g. Fetching from godown, ATM cash..."
-              className="w-full h-10 rounded-xl border border-border px-3.5 text-sm bg-surface text-text focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 outline-none transition-all placeholder:text-text-muted/60"
+              className="w-full h-10 rounded-xl border border-border px-3.5 text-sm bg-surface text-text focus:border-warning/25 focus:ring-1 focus:ring-warning outline-none transition-all placeholder:text-text-muted/60"
             />
             <p className="text-[11px] text-text-muted">
               Press <kbd className="px-1 py-0.5 rounded bg-surface-alt border border-border text-[10px] font-mono">Enter</kbd> to hold immediately.
@@ -158,7 +158,7 @@ export const HoldBillModal = ({
                   key={tag}
                   type="button"
                   onClick={() => handleSelectTag(tag)}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-surface hover:bg-surface-alt border border-border text-text hover:border-amber-500/40 transition-all cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-surface hover:bg-surface-alt border border-border text-text hover:border-warning/40 transition-all cursor-pointer"
                 >
                   {tag}
                 </button>
@@ -168,9 +168,9 @@ export const HoldBillModal = ({
 
           {/* Link to existing held bills queue if any */}
           {heldBillsCount > 0 && typeof onOpenQueue === "function" && (
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-warning-soft border border-warning/20 text-xs">
               <span className="text-text-muted flex items-center gap-1.5">
-                <Clock className="size-3.5 text-amber-500" />
+                <Clock className="size-3.5 text-warning" />
                 <span>
                   <strong>{heldBillsCount}</strong> {heldBillsCount === 1 ? "bill" : "bills"} currently on hold
                 </span>
@@ -181,7 +181,7 @@ export const HoldBillModal = ({
                   onClose();
                   onOpenQueue();
                 }}
-                className="font-bold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                className="font-bold text-warning hover:underline cursor-pointer"
               >
                 View Queue →
               </button>
@@ -198,7 +198,7 @@ export const HoldBillModal = ({
             variant="warning"
             size="sm"
             startIcon={<PauseCircle className="size-4" />}
-            className="font-bold bg-amber-500 hover:bg-amber-600 text-white border-none shadow-xs"
+            className="font-bold bg-warning hover:bg-warning-hover text-warning-contrast border-none shadow-xs"
           >
             Hold Bill Now
           </UIButton>

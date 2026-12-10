@@ -261,7 +261,7 @@ export const BankAccountsDesktopPage = ({
             <div className="text-[11.5px] font-medium text-success truncate">
               Total Bank Balance
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.totalBalance)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -290,11 +290,11 @@ export const BankAccountsDesktopPage = ({
 
         {/* Card 4: Primary Account */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <Star className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+            <div className="text-[11.5px] font-medium text-warning truncate">
               Primary Account
             </div>
             <div className="text-sm sm:text-base font-bold text-text leading-tight truncate">
@@ -499,7 +499,7 @@ export const BankAccountsDesktopPage = ({
                                 {account.displayName}
                               </span>
                               {isPrimary && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9.5px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9.5px] font-bold bg-warning-soft text-warning border border-warning/20">
                                   <Star className="size-2.5 fill-current" />
                                   Primary
                                 </span>
@@ -528,7 +528,7 @@ export const BankAccountsDesktopPage = ({
                                 title="Copy account number"
                               >
                                 {copiedId === account._id ? (
-                                  <Check className="size-3 text-emerald-600" />
+                                  <Check className="size-3 text-primary" />
                                 ) : (
                                   <Copy className="size-3" />
                                 )}
@@ -573,15 +573,15 @@ export const BankAccountsDesktopPage = ({
                           <span
                             className={cn(
                               "size-2 rounded-full",
-                              isActive ? "bg-emerald-500" : "bg-rose-500"
+                              isActive ? "bg-primary" : "bg-error"
                             )}
                           />
                           <span
                             className={cn(
                               "text-xs font-semibold capitalize",
                               isActive
-                                ? "text-emerald-700 dark:text-emerald-400"
-                                : "text-rose-700 dark:text-rose-400"
+                                ? "text-primary"
+                                : "text-error"
                             )}
                           >
                             {account.displayStatus}
@@ -621,7 +621,7 @@ export const BankAccountsDesktopPage = ({
 
                             {!isPrimary && can("bank-account:update") && (
                               <UIDropdownItem
-                                icon={<Star className="size-4 text-amber-500 shrink-0" />}
+                                icon={<Star className="size-4 text-warning shrink-0" />}
                                 onClick={() => handleSetPrimary(account)}
                               >
                                 Set as Primary

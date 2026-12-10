@@ -143,7 +143,7 @@ const BatchInputWithDropdown = ({ item, updateItemField, currentBranchId }) => {
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="font-mono font-bold text-xs text-text truncate">{bNo}</span>
                         {!isCurrentBranch && bBranchName && (
-                          <span className="text-[9px] px-1 py-0.5 rounded bg-amber-500/10 text-amber-600 font-medium whitespace-nowrap">
+                          <span className="text-[9px] px-1 py-0.5 rounded bg-warning-soft text-warning font-medium whitespace-nowrap">
                             {bBranchName}
                           </span>
                         )}
@@ -154,7 +154,7 @@ const BatchInputWithDropdown = ({ item, updateItemField, currentBranchId }) => {
                     </div>
                     <div className="flex gap-2 mt-0.5 text-[10px] text-text-muted">
                       <span>Exp: {bExp || "N/A"}</span>
-                      {bScheme > 0 && <span className="text-emerald-600 font-semibold">Sch: {bScheme}%</span>}
+                      {bScheme > 0 && <span className="text-primary font-semibold">Sch: {bScheme}%</span>}
                     </div>
                   </div>
                 );
@@ -1216,9 +1216,9 @@ export const CreatePurchaseBillDesktopPage = () => {
             type="button"
             variant="outline"
             size="sm"
-            startIcon={<Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
+            startIcon={<Sparkles className="size-3.5 text-primary" />}
             onClick={() => setIsImportModalOpen(true)}
-            className="h-9 px-3.5 text-xs font-semibold border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 shadow-2xs"
+            className="h-9 px-3.5 text-xs font-semibold border-primary/40 text-primary hover:bg-primary-soft shadow-2xs"
           >
             Import Bill (OCR)
           </UIButton>
@@ -1229,7 +1229,7 @@ export const CreatePurchaseBillDesktopPage = () => {
       <div className="bg-surface p-4 rounded-2xl border border-border shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 max-w-xl">
-            <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">
+            <span className="text-[10px] font-bold text-primary uppercase tracking-wider block mb-1">
               Select Supplier
             </span>
             <SupplierSearchBar
@@ -1271,7 +1271,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                   Supplier Invoice No
                 </span>
                 {originSaleInvoiceId && (
-                  <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-500/10 px-1 rounded flex items-center gap-0.5">
+                  <span className="text-[9px] font-semibold text-primary bg-primary-soft px-1 rounded flex items-center gap-0.5">
                     <Sparkles className="size-2.5" /> Inter-Co
                   </span>
                 )}
@@ -1282,7 +1282,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                   className={cn(
                     "h-8.5 text-xs px-2.5 rounded-lg border bg-surface w-40 font-mono text-text focus:outline-none transition-colors",
                     originSaleInvoiceId
-                      ? "border-emerald-500/50 bg-emerald-500/5 focus:border-emerald-500"
+                      ? "border-primary/50 bg-primary-soft focus:border-primary/25"
                       : "border-border focus:border-primary"
                   )}
                   placeholder="Enter Invoice No"
@@ -1343,7 +1343,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                           <span className="font-mono font-bold text-xs text-text group-hover:text-primary">
                             {bill.invoiceNo}
                           </span>
-                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded">
                             ₹{Number(bill.grandTotal || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                           </span>
                         </div>
@@ -1394,7 +1394,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                 type="number"
                 min="0"
                 step="0.01"
-                className="h-8.5 text-xs px-2.5 rounded-lg border border-border bg-surface-alt w-28 text-emerald-700 font-bold"
+                className="h-8.5 text-xs px-2.5 rounded-lg border border-border bg-surface-alt w-28 text-primary font-bold"
                 placeholder="0.00"
                 value={amountPaid === 0 ? "" : amountPaid}
                 onChange={(e) => setAmountPaid(Number(e.target.value))}
@@ -1410,22 +1410,22 @@ export const CreatePurchaseBillDesktopPage = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3.5 border-b border-border/70">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary/20">
                   <ShoppingCart className="size-5.5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-extrabold text-text">Purchase Bill Cart</h2>
-                    <span className="rounded-full bg-emerald-500/10 text-emerald-700 px-2.5 py-0.5 text-xs font-extrabold font-mono">
+                    <span className="rounded-full bg-primary-soft text-primary px-2.5 py-0.5 text-xs font-extrabold font-mono">
                       {cartItemCount} Items
                     </span>
                   </div>
                   <p className="text-xs text-text-muted mt-0.5">
                     <span className="font-semibold text-text">Supplier: </span>
                     {selectedSupplier ? (
-                      <span className="font-extrabold text-emerald-600">{selectedSupplier.name}</span>
+                      <span className="font-extrabold text-primary">{selectedSupplier.name}</span>
                     ) : (
-                      <span className="font-bold text-amber-600">No Supplier Selected</span>
+                      <span className="font-bold text-warning">No Supplier Selected</span>
                     )}
                   </p>
                 </div>
@@ -1522,7 +1522,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                               </span>
                               {!item.productId && (
                                 <span
-                                  className="text-[9px] font-semibold text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300 px-1.5 py-0.2 rounded border border-amber-300 dark:border-amber-700 shrink-0 cursor-pointer hover:bg-amber-100"
+                                  className="text-[9px] font-semibold text-warning bg-warning-soft px-1.5 py-0.2 rounded border border-warning/25 shrink-0 cursor-pointer hover:bg-warning-soft"
                                   title="New Product: Will auto-register in catalog on save, or click to customize"
                                   onClick={() => {
                                     setQuickCreateProductName(item.name);
@@ -1653,7 +1653,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                               max="100"
                               value={item.gst ?? ""}
                               onChange={(e) => updateItemField(item.id, "gst", e.target.value === "" ? "" : Number(e.target.value))}
-                              className="w-12 text-center rounded border border-border bg-surface px-1 py-0.5 font-mono text-xs font-bold text-purple-600 focus:border-primary focus:outline-none"
+                              className="w-12 text-center rounded border border-border bg-surface px-1 py-0.5 font-mono text-xs font-bold text-primary focus:border-primary focus:outline-none"
                             />
                           </td>
 
@@ -1684,7 +1684,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                           </td>
 
                           {/* 13. Amount */}
-                          <td className="py-2 px-3 font-mono text-right font-extrabold text-emerald-600 text-xs tabular-nums">
+                          <td className="py-2 px-3 font-mono text-right font-extrabold text-primary text-xs tabular-nums">
                             ₹{lineAmt.toFixed(2)}
                           </td>
 
@@ -1721,21 +1721,21 @@ export const CreatePurchaseBillDesktopPage = () => {
             <div className="flex justify-end gap-6 text-sm">
               <div className="text-right space-y-1 text-text-muted">
                 <p>Gross Amount (Qty × Rate):</p>
-                {cartSchemeDiscount > 0 && <p className="text-amber-600">Scheme Discount:</p>}
-                {cartTradeDiscount > 0 && <p className="text-amber-600">Trade Discount (Disc %):</p>}
+                {cartSchemeDiscount > 0 && <p className="text-warning">Scheme Discount:</p>}
+                {cartTradeDiscount > 0 && <p className="text-warning">Trade Discount (Disc %):</p>}
                 <p className="font-semibold text-text">Taxable Subtotal:</p>
-                {extraDiscountAmt !== 0 && <p className={extraDiscountAmt > 0 ? "text-orange-600" : "text-emerald-600"}>{extraDiscountAmt > 0 ? "Extra Discount" : "Extra Charge"} ({extraDiscountPct}%):</p>}
-                <p className="text-purple-600">Est. GST Tax:</p>
+                {extraDiscountAmt !== 0 && <p className={extraDiscountAmt > 0 ? "text-warning" : "text-primary"}>{extraDiscountAmt > 0 ? "Extra Discount" : "Extra Charge"} ({extraDiscountPct}%):</p>}
+                <p className="text-primary">Est. GST Tax:</p>
                 <p className="text-lg font-bold text-text mt-2">Grand Total:</p>
               </div>
               <div className="text-right space-y-1 font-mono font-medium">
                 <p>₹{cartGrossTotal.toFixed(2)}</p>
-                {cartSchemeDiscount > 0 && <p className="text-amber-600">-₹{cartSchemeDiscount.toFixed(2)}</p>}
-                {cartTradeDiscount > 0 && <p className="text-amber-600">-₹{cartTradeDiscount.toFixed(2)}</p>}
+                {cartSchemeDiscount > 0 && <p className="text-warning">-₹{cartSchemeDiscount.toFixed(2)}</p>}
+                {cartTradeDiscount > 0 && <p className="text-warning">-₹{cartTradeDiscount.toFixed(2)}</p>}
                 <p className="font-semibold text-text">₹{cartTaxableSubtotal.toFixed(2)}</p>
-                {extraDiscountAmt > 0 && <p className="text-orange-600">-₹{extraDiscountAmt.toFixed(2)}</p>}
-                <p className="text-purple-600">+₹{estTax.toFixed(2)}</p>
-                <p className="text-lg font-bold text-emerald-600 mt-2">₹{cartGrandTotal.toFixed(2)}</p>
+                {extraDiscountAmt > 0 && <p className="text-warning">-₹{extraDiscountAmt.toFixed(2)}</p>}
+                <p className="text-primary">+₹{estTax.toFixed(2)}</p>
+                <p className="text-lg font-bold text-primary mt-2">₹{cartGrandTotal.toFixed(2)}</p>
               </div>
             </div>
 
@@ -1764,7 +1764,7 @@ export const CreatePurchaseBillDesktopPage = () => {
           <div className="flex items-center justify-between w-full">
             <div>
               <UIModalTitle className="flex items-center gap-2">
-                <FileSpreadsheet className="size-5 text-emerald-600" />
+                <FileSpreadsheet className="size-5 text-primary" />
                 <span>{billId ? "Edit Purchase Bill Preview" : "Purchase Bill Preview"}</span>
               </UIModalTitle>
               <UIModalDescription>
@@ -1785,7 +1785,7 @@ export const CreatePurchaseBillDesktopPage = () => {
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 bg-surface-alt/70 p-3.5 rounded-2xl border border-border text-xs">
             <div>
               <span className="text-[10px] uppercase font-bold text-text-muted block">Supplier</span>
-              <span className="font-extrabold text-emerald-700 block truncate">
+              <span className="font-extrabold text-primary block truncate">
                 {selectedSupplier?.name || "No Supplier Selected"}
               </span>
             </div>
@@ -1805,12 +1805,12 @@ export const CreatePurchaseBillDesktopPage = () => {
               <span className="font-bold text-primary block">{rateBasis}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-emerald-700 block">Amount Paid</span>
-              <span className="font-mono font-bold text-emerald-600 block">₹{(amountPaid || 0).toFixed(2)}</span>
+              <span className="text-[10px] uppercase font-bold text-success block">Amount Paid</span>
+              <span className="font-mono font-bold text-success block">₹{(amountPaid || 0).toFixed(2)}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-rose-700 block">Amount Due</span>
-              <span className="font-mono font-bold text-rose-600 block">₹{(amountDue || 0).toFixed(2)}</span>
+              <span className="text-[10px] uppercase font-bold text-error block">Amount Due</span>
+              <span className="font-mono font-bold text-error block">₹{(amountDue || 0).toFixed(2)}</span>
             </div>
           </div>
 
@@ -1848,10 +1848,10 @@ export const CreatePurchaseBillDesktopPage = () => {
                       <td className="py-2 px-2 font-mono text-center text-text">{item.disc || 0}%</td>
                       <td className="py-2 px-2 font-mono text-right text-text">₹{Number(item.mrp || 0).toFixed(2)}</td>
                       <td className="py-2 px-2 font-mono text-[11px] text-text-muted">{item.hsn || "-"}</td>
-                      <td className="py-2 px-2 font-mono text-center font-bold text-purple-600">{item.gst ?? 0}%</td>
+                      <td className="py-2 px-2 font-mono text-center font-bold text-primary">{item.gst ?? 0}%</td>
                       <td className="py-2 px-2 font-mono text-right font-bold text-text">₹{Number((rateBasis === "PTR" ? (item.rateB || item.rate) : (item.rateA || item.rate)) || 0).toFixed(2)}</td>
                       <td className="py-2 px-2 font-mono text-center text-text">{item.cRatePct || 0}%</td>
-                      <td className="py-2 px-2.5 font-mono text-right font-extrabold text-emerald-600">
+                      <td className="py-2 px-2.5 font-mono text-right font-extrabold text-primary">
                         ₹{getItemBaseAmount(item).toFixed(2)}
                       </td>
                     </tr>
@@ -1906,14 +1906,14 @@ export const CreatePurchaseBillDesktopPage = () => {
                     <span className="font-extrabold font-mono">₹{cartTaxableAfterExtra.toFixed(2)}</span>
                   </div>
 
-                  <div className="flex justify-between items-center text-purple-600">
+                  <div className="flex justify-between items-center text-primary">
                     <span>Est. GST Tax:</span>
                     <span className="font-bold font-mono">+₹{estTax.toFixed(2)}</span>
                   </div>
 
                   <div className="pt-2 border-t border-border flex justify-between items-center">
                     <span className="text-xs font-black text-text">Grand Total:</span>
-                    <span className="text-lg font-black font-mono text-emerald-600">
+                    <span className="text-lg font-black font-mono text-primary">
                       ₹{cartGrandTotal.toFixed(2)}
                     </span>
                   </div>
@@ -1939,7 +1939,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                     <tbody className="divide-y divide-border/60 font-mono text-[11px]">
                       {getTaxSlabBreakdown().map((slab) => (
                         <tr key={slab.gstPct} className="hover:bg-surface-hover/50">
-                          <td className="py-1.5 px-2.5 font-bold text-purple-600 font-sans">
+                          <td className="py-1.5 px-2.5 font-bold text-primary font-sans">
                             {slab.gstPct}%
                           </td>
                           <td className="py-1.5 px-2 text-right font-medium text-text">
@@ -1951,7 +1951,7 @@ export const CreatePurchaseBillDesktopPage = () => {
                           <td className="py-1.5 px-2 text-right text-text-muted">
                             ₹{slab.sgstAmt.toFixed(2)}
                           </td>
-                          <td className="py-1.5 px-2.5 text-right font-bold text-emerald-600">
+                          <td className="py-1.5 px-2.5 text-right font-bold text-primary">
                             ₹{slab.totalTax.toFixed(2)}
                           </td>
                         </tr>

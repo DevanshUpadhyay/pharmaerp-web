@@ -103,7 +103,7 @@ export const BusinessDashboardPage = () => {
           desc: "Inward bills & distributors",
           icon: ShoppingBag,
           path: ROUTES.PURCHASES,
-          accent: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+          accent: "bg-primary-soft text-primary border-primary/20",
           visible: canAny([PERMISSIONS.PURCHASE_VIEW, PERMISSIONS.SUPPLIER_VIEW]),
         },
         {
@@ -112,7 +112,7 @@ export const BusinessDashboardPage = () => {
           desc: "Accounts, ledgers & balances",
           icon: Landmark,
           path: ROUTES.LEDGER,
-          accent: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+          accent: "bg-primary-soft text-primary border-primary/20",
           visible: canAny([
             PERMISSIONS.LEDGER_VIEW,
             PERMISSIONS.ACCOUNT_VIEW,
@@ -125,7 +125,7 @@ export const BusinessDashboardPage = () => {
           desc: "Team access & roles",
           icon: Users,
           path: ROUTES.MEMBERS,
-          accent: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+          accent: "bg-primary-soft text-primary border-primary/20",
           visible: canAny([PERMISSIONS.WORKSPACE_MEMBER_VIEW, PERMISSIONS.ROLE_VIEW]),
         },
         {
@@ -134,7 +134,7 @@ export const BusinessDashboardPage = () => {
           desc: "Daily sales, Sch-H & expiry",
           icon: BarChart3,
           path: ROUTES.REPORTS,
-          accent: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+          accent: "bg-primary-soft text-primary border-primary/20",
           visible: can(PERMISSIONS.REPORT_VIEW),
         },
       ].filter((a) => a.visible),
@@ -217,7 +217,7 @@ export const BusinessDashboardPage = () => {
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Store className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <Store className="size-4 text-primary" />
                 <span className="text-xs font-bold text-text">
                   Store Counters
                 </span>

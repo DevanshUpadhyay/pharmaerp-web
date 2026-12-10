@@ -246,9 +246,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
         amount: cashNet,
         pureAmount: pureCashAmount,
         splitPortion: splitCashAmount,
-        color: "bg-emerald-500",
-        textColor: "text-emerald-600 dark:text-emerald-400",
-        iconBg: "bg-emerald-50 dark:bg-emerald-950/40",
+        color: "bg-primary",
+        textColor: "text-primary",
+        iconBg: "bg-primary-soft",
       },
       {
         id: "upi",
@@ -258,9 +258,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
         amount: qrNet,
         pureAmount: pureUpiAmount,
         splitPortion: splitUpiAmount,
-        color: "bg-blue-500",
-        textColor: "text-blue-600 dark:text-blue-400",
-        iconBg: "bg-blue-50 dark:bg-blue-950/40",
+        color: "bg-primary",
+        textColor: "text-primary",
+        iconBg: "bg-primary-soft",
       },
       {
         id: "credit",
@@ -270,9 +270,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
         amount: creditSalesTotal,
         pureAmount: pureCreditAmount,
         splitPortion: splitCreditAmount,
-        color: "bg-rose-500",
-        textColor: "text-rose-600 dark:text-rose-400",
-        iconBg: "bg-rose-50 dark:bg-rose-950/40",
+        color: "bg-error",
+        textColor: "text-error",
+        iconBg: "bg-error-soft",
       },
       {
         id: "advance",
@@ -282,9 +282,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
         amount: advanceSalesTotal,
         pureAmount: pureAdvanceAmount,
         splitPortion: splitAdvanceAmount,
-        color: "bg-amber-500",
-        textColor: "text-amber-600 dark:text-amber-400",
-        iconBg: "bg-amber-50 dark:bg-amber-950/40",
+        color: "bg-warning",
+        textColor: "text-warning",
+        iconBg: "bg-warning-soft",
       },
       {
         id: "creditNote",
@@ -294,9 +294,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
         amount: creditNoteSalesTotal,
         pureAmount: pureCreditNoteAmount,
         splitPortion: splitCreditNoteAmount,
-        color: "bg-indigo-500",
-        textColor: "text-indigo-600 dark:text-indigo-400",
-        iconBg: "bg-indigo-50 dark:bg-indigo-950/40",
+        color: "bg-primary",
+        textColor: "text-primary",
+        iconBg: "bg-primary-soft",
       },
       {
         id: "split",
@@ -309,9 +309,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
         splitCredit: splitCreditAmount,
         splitAdvance: splitAdvanceAmount,
         splitCreditNote: splitCreditNoteAmount,
-        color: "bg-purple-500",
-        textColor: "text-purple-600 dark:text-purple-400",
-        iconBg: "bg-purple-50 dark:bg-purple-950/40",
+        color: "bg-primary",
+        textColor: "text-primary",
+        iconBg: "bg-primary-soft",
       },
     ];
 
@@ -408,7 +408,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
       {/* ── 1. Dialog Header (Fixed, shrink-0) ── */}
       <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-border/60 shrink-0">
         <div className="flex items-center gap-3.5">
-          <div className="size-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-10 rounded-xl bg-primary text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
             <Eye className="size-5.5 stroke-[2]" />
           </div>
           <div>
@@ -435,7 +435,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
         <div className="bg-surface rounded-xl border border-border/80 p-3 grid grid-cols-2 sm:grid-cols-5 gap-3 items-center shadow-xs">
           {/* Shift No */}
           <div className="flex items-center gap-2.5">
-            <div className="size-8 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Calendar className="size-4 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
@@ -530,7 +530,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {/* Opening Float */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Banknote className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -545,7 +545,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Cash Sales */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <ShoppingCart className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -560,7 +560,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Deposits */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Inbox className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -575,7 +575,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Withdrawals */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                       <Upload className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -592,9 +592,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 {/* Advance & Sales Return Summary Highlights */}
                 <div className={`grid grid-cols-1 ${returnBills > 0 ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-3`}>
                   {/* Total Advance Received in Shift */}
-                  <div className="bg-surface rounded-xl border border-amber-500/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
+                  <div className="bg-surface rounded-xl border border-warning/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-9 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                         <Wallet className="size-4.5 stroke-[1.8]" />
                       </div>
                       <div className="min-w-0">
@@ -607,11 +607,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                         <div className="text-[10px] text-text-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
                           <span>{totalAdvanceReceivedCount} {totalAdvanceReceivedCount === 1 ? "receipt" : "receipts"}</span>
                           <span>•</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                          <span className="text-primary font-medium">
                             Cash Drawer: +{formatCurrency(advanceCashTotal)}
                           </span>
                           <span>•</span>
-                          <span className="text-purple-600 dark:text-purple-400 font-medium">
+                          <span className="text-primary font-medium">
                             UPI Held: {formatCurrency(advanceUpiTotal)}
                           </span>
                         </div>
@@ -623,9 +623,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                   </div>
 
                   {/* Bills Using Advance */}
-                  <div className="bg-surface rounded-xl border border-indigo-500/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
+                  <div className="bg-surface rounded-xl border border-primary/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                      <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Receipt className="size-4.5 stroke-[1.8]" />
                       </div>
                       <div className="min-w-0">
@@ -636,7 +636,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                           {advanceBills} {advanceBills === 1 ? "Bill" : "Bills"}
                         </div>
                         <div className="text-[10px] text-text-muted mt-0.5">
-                          Total Deducted: <strong className="font-mono text-indigo-600 dark:text-indigo-400">{formatCurrency(advanceSalesTotal)}</strong> prepaid advance
+                          Total Deducted: <strong className="font-mono text-primary">{formatCurrency(advanceSalesTotal)}</strong> prepaid advance
                         </div>
                       </div>
                     </div>
@@ -647,16 +647,16 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Sales Returns & Refunds Highlight */}
                   {returnBills > 0 && (
-                    <div className="bg-surface rounded-xl border border-rose-500/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
+                    <div className="bg-surface rounded-xl border border-error/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="size-9 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
                           <ArrowLeftRight className="size-4.5 stroke-[1.8]" />
                         </div>
                         <div className="min-w-0">
                           <div className="text-[11px] font-medium text-text-muted">
                             Sales Returns &amp; Refunds
                           </div>
-                          <div className="text-base font-bold text-rose-600 dark:text-rose-400 font-mono mt-0.5 truncate">
+                          <div className="text-base font-bold text-error font-mono mt-0.5 truncate">
                             - {formatCurrency(returnAmount)}
                           </div>
                           <div className="text-[10px] text-text-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
@@ -664,7 +664,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                             {returnCash > 0 && (
                               <>
                                 <span>•</span>
-                                <span className="text-rose-600 dark:text-rose-400 font-medium">
+                                <span className="text-error font-medium">
                                   Cash: -{formatCurrency(returnCash)}
                                 </span>
                               </>
@@ -672,7 +672,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                             {returnAdvance > 0 && (
                               <>
                                 <span>•</span>
-                                <span className="text-amber-600 dark:text-amber-400 font-medium">
+                                <span className="text-warning font-medium">
                                   Advance: +{formatCurrency(returnAdvance)}
                                 </span>
                               </>
@@ -680,7 +680,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                             {returnCredit > 0 && (
                               <>
                                 <span>•</span>
-                                <span className="text-sky-600 dark:text-sky-400 font-medium">
+                                <span className="text-primary font-medium">
                                   Credit: -{formatCurrency(returnCredit)}
                                 </span>
                               </>
@@ -720,7 +720,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {returnCash > 0 && (
                         <div className="flex justify-between items-center py-0.5">
                           <span className="text-text-muted font-medium">Cash Refunds ({returnBreakdown?.cash?.count ?? (returnCash > 0 ? 1 : 0)} bills)</span>
-                          <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
+                          <span className="font-mono font-bold text-error">
                             - {formatCurrency(returnCash)}
                           </span>
                         </div>
@@ -729,7 +729,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {advanceCashTotal > 0 && (
                         <div className="flex justify-between items-center py-0.5">
                           <span className="text-text-muted font-medium">Customer Advance Cash ({advanceCashCount} rec)</span>
-                          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="font-mono font-bold text-primary">
                             + {formatCurrency(advanceCashTotal)}
                           </span>
                         </div>
@@ -738,7 +738,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {advanceUpiTotal > 0 && (
                         <div className="flex justify-between items-center py-0.5">
                           <span className="text-text-muted font-medium">Customer Advance UPI (Held in Shift · {advanceUpiCount} rec)</span>
-                          <span className="font-mono font-bold text-purple-600 dark:text-purple-400">
+                          <span className="font-mono font-bold text-primary">
                             {formatCurrency(advanceUpiTotal)}
                           </span>
                         </div>
@@ -747,7 +747,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {advanceSalesTotal > 0 && (
                         <div className="flex justify-between items-center py-0.5">
                           <span className="text-text-muted font-medium">Bills Using Advance ({advanceBills} bills)</span>
-                          <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                          <span className="font-mono font-bold text-primary">
                             {formatCurrency(advanceSalesTotal)} (Prepaid)
                           </span>
                         </div>
@@ -756,7 +756,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {creditCashTotal > 0 && (
                         <div className="flex justify-between items-center py-0.5">
                           <span className="text-text-muted font-medium">Customer Credit Settled ({creditCashCount} bills)</span>
-                          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="font-mono font-bold text-primary">
                             + {formatCurrency(creditCashTotal)}
                           </span>
                         </div>
@@ -780,10 +780,10 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold font-mono ${
                               difference === 0
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                ? "bg-primary-soft text-primary"
                                 : difference > 0
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                                ? "bg-primary-soft text-primary"
+                                : "bg-error-soft text-error"
                             }`}
                           >
                             {difference > 0 ? "+" : ""}
@@ -804,7 +804,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       <div className="flex justify-between items-center pt-1 border-t border-border/60">
                         <span className="text-text-muted font-medium">Closed By</span>
                         <div className="flex items-center gap-1.5">
-                          <div className="size-5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-[9px] flex items-center justify-center">
+                          <div className="size-5 rounded-full bg-primary-soft text-primary font-bold text-[9px] flex items-center justify-center">
                             {closedByInitials}
                           </div>
                           <div className="text-right">
@@ -833,7 +833,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {/* Total Bills */}
                       <div className="flex items-center justify-between py-1">
                         <div className="flex items-center gap-2.5">
-                          <div className="size-6 rounded-md bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                          <div className="size-6 rounded-md bg-primary-soft text-primary flex items-center justify-center">
                             <FileText className="size-3.5" />
                           </div>
                           <span className="text-text-muted font-medium">Active Bills</span>
@@ -843,32 +843,32 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                       {/* Cancelled Bills if any */}
                       {cancelledBills > 0 && (
-                        <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                        <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-error-soft border border-error/20">
                           <div className="flex items-center gap-2">
-                            <div className="size-5 rounded-md bg-rose-500 text-white flex items-center justify-center">
+                            <div className="size-5 rounded-md bg-error text-error-contrast flex items-center justify-center">
                               <XCircle className="size-3" />
                             </div>
-                            <span className="text-rose-600 dark:text-rose-400 font-semibold text-[11px]">Cancelled Bills</span>
+                            <span className="text-error font-semibold text-[11px]">Cancelled Bills</span>
                           </div>
                           <div className="text-right font-mono">
-                            <span className="font-bold text-rose-600 dark:text-rose-400 text-xs block">{cancelledBills} bills</span>
-                            <span className="text-[10px] text-rose-500 block">{formatCurrency(cancelledAmount)}</span>
+                            <span className="font-bold text-error text-xs block">{cancelledBills} bills</span>
+                            <span className="text-[10px] text-error block">{formatCurrency(cancelledAmount)}</span>
                           </div>
                         </div>
                       )}
 
                       {/* Returned Bills if any */}
                       {returnBills > 0 && (
-                        <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                        <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-warning-soft border border-warning/20">
                           <div className="flex items-center gap-2">
-                            <div className="size-5 rounded-md bg-amber-500 text-white flex items-center justify-center">
+                            <div className="size-5 rounded-md bg-warning text-warning-contrast flex items-center justify-center">
                               <ArrowLeftRight className="size-3" />
                             </div>
-                            <span className="text-amber-700 dark:text-amber-300 font-semibold text-[11px]">Returned Bills</span>
+                            <span className="text-warning font-semibold text-[11px]">Returned Bills</span>
                           </div>
                           <div className="text-right font-mono">
-                            <span className="font-bold text-amber-700 dark:text-amber-300 text-xs block">{returnBills} bills</span>
-                            <span className="text-[10px] text-amber-600 dark:text-amber-400 block">- {formatCurrency(returnAmount)}</span>
+                            <span className="font-bold text-warning text-xs block">{returnBills} bills</span>
+                            <span className="text-[10px] text-warning block">- {formatCurrency(returnAmount)}</span>
                           </div>
                         </div>
                       )}
@@ -876,7 +876,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {/* Total Items Sold */}
                       <div className="flex items-center justify-between py-1">
                         <div className="flex items-center gap-2.5">
-                          <div className="size-6 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                          <div className="size-6 rounded-md bg-primary-soft text-primary flex items-center justify-center">
                             <Tag className="size-3.5" />
                           </div>
                           <span className="text-text-muted font-medium">Total Items Sold</span>
@@ -885,15 +885,15 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       </div>
 
                       {/* Advance Received in Shift */}
-                      <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                      <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-warning-soft border border-warning/20">
                         <div className="flex items-center gap-2">
-                          <div className="size-5 rounded-md bg-amber-500 text-white flex items-center justify-center">
+                          <div className="size-5 rounded-md bg-warning text-warning-contrast flex items-center justify-center">
                             <Wallet className="size-3" />
                           </div>
-                          <span className="text-amber-700 dark:text-amber-300 font-semibold text-[11px]">Advance Received</span>
+                          <span className="text-warning font-semibold text-[11px]">Advance Received</span>
                         </div>
                         <div className="text-right font-mono">
-                          <span className="font-bold text-amber-700 dark:text-amber-300 text-xs block">
+                          <span className="font-bold text-warning text-xs block">
                             {formatCurrency(totalAdvanceReceived)}
                           </span>
                           <span className="text-[10px] text-text-muted block">
@@ -903,18 +903,18 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       </div>
 
                       {/* Bills Using Advance */}
-                      <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+                      <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-primary-soft border border-primary/20">
                         <div className="flex items-center gap-2">
-                          <div className="size-5 rounded-md bg-indigo-500 text-white flex items-center justify-center">
+                          <div className="size-5 rounded-md bg-primary text-primary-contrast flex items-center justify-center">
                             <Receipt className="size-3.5" />
                           </div>
-                          <span className="text-indigo-700 dark:text-indigo-300 font-semibold text-[11px]">Bills Using Advance</span>
+                          <span className="text-primary font-semibold text-[11px]">Bills Using Advance</span>
                         </div>
                         <div className="text-right font-mono">
-                          <span className="font-bold text-indigo-700 dark:text-indigo-300 text-xs block">
+                          <span className="font-bold text-primary text-xs block">
                             {advanceBills} {advanceBills === 1 ? "bill" : "bills"}
                           </span>
-                          <span className="text-[10px] text-indigo-600 dark:text-indigo-400 block">
+                          <span className="text-[10px] text-primary block">
                             {formatCurrency(advanceSalesTotal)} deducted
                           </span>
                         </div>
@@ -923,7 +923,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       {/* Discounts & Tax */}
                       <div className="flex items-center justify-between pt-1 border-t border-border/60">
                         <div className="flex items-center gap-2.5">
-                          <div className="size-6 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                          <div className="size-6 rounded-md bg-warning-soft text-warning flex items-center justify-center">
                             <Percent className="size-3.5" />
                           </div>
                           <div className="space-y-0.5">
@@ -947,15 +947,15 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
               <div className="space-y-4">
                 {/* Cancelled Bills Summary Notice if any */}
                 {cancelledBills > 0 && (
-                  <div className="bg-rose-500/10 border border-rose-500/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+                  <div className="bg-error-soft border border-error/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="size-8 rounded-lg bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="size-8 rounded-lg bg-error text-error-contrast flex items-center justify-center shrink-0 shadow-xs">
                         <Ban className="size-4 stroke-[2]" />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <div className="text-xs font-bold text-error flex items-center gap-1.5">
                           <span>{cancelledBills} Bill(s) Cancelled in this Shift</span>
-                          <span className="font-mono text-[11px] font-bold bg-rose-500/20 px-2 py-0.5 rounded-full">
+                          <span className="font-mono text-[11px] font-bold bg-error-soft px-2 py-0.5 rounded-full">
                             {formatCurrency(cancelledAmount)}
                           </span>
                         </div>
@@ -966,17 +966,17 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     </div>
                     <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
                       {cancelledCash > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-surface border border-rose-500/20 text-rose-600 dark:text-rose-400">
+                        <span className="px-2 py-0.5 rounded-md bg-surface border border-error/20 text-error">
                           Cash: {formatCurrency(cancelledCash)}
                         </span>
                       )}
                       {cancelledUpi > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-surface border border-rose-500/20 text-rose-600 dark:text-rose-400">
+                        <span className="px-2 py-0.5 rounded-md bg-surface border border-error/20 text-error">
                           UPI: {formatCurrency(cancelledUpi)}
                         </span>
                       )}
                       {cancelledSplit > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-surface border border-rose-500/20 text-rose-600 dark:text-rose-400">
+                        <span className="px-2 py-0.5 rounded-md bg-surface border border-error/20 text-error">
                           Split: {formatCurrency(cancelledSplit)}
                         </span>
                       )}
@@ -986,15 +986,15 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                 {/* Advance Used in Bills Notice */}
                 {advanceBills > 0 && (
-                  <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+                  <div className="bg-warning-soft border border-warning/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="size-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="size-8 rounded-lg bg-warning text-warning-contrast flex items-center justify-center shrink-0 shadow-xs">
                         <Wallet className="size-4 stroke-[2]" />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                        <div className="text-xs font-bold text-warning flex items-center gap-1.5">
                           <span>{advanceBills} Bill(s) Using Customer Advance</span>
-                          <span className="font-mono text-[11px] font-bold bg-amber-500/20 px-2 py-0.5 rounded-full">
+                          <span className="font-mono text-[11px] font-bold bg-warning-soft px-2 py-0.5 rounded-full">
                             {formatCurrency(advanceSalesTotal)}
                           </span>
                         </div>
@@ -1013,15 +1013,15 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                 {/* Returned Bills & Refunds Summary Notice if any */}
                 {returnBills > 0 && (
-                  <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+                  <div className="bg-warning-soft border border-warning/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="size-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="size-8 rounded-lg bg-warning text-warning-contrast flex items-center justify-center shrink-0 shadow-xs">
                         <ArrowLeftRight className="size-4 stroke-[2]" />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                        <div className="text-xs font-bold text-warning flex items-center gap-1.5">
                           <span>{returnBills} Return Memo(s) in this Shift</span>
-                          <span className="font-mono text-[11px] font-bold bg-amber-500/20 px-2 py-0.5 rounded-full text-rose-600 dark:text-rose-400">
+                          <span className="font-mono text-[11px] font-bold bg-warning-soft px-2 py-0.5 rounded-full text-error">
                             - {formatCurrency(returnAmount)}
                           </span>
                         </div>
@@ -1032,22 +1032,22 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     </div>
                     <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
                       {returnCash > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-surface border border-rose-500/20 text-rose-600 dark:text-rose-400">
+                        <span className="px-2 py-0.5 rounded-md bg-surface border border-error/20 text-error">
                           Cash Refunded: -{formatCurrency(returnCash)}
                         </span>
                       )}
                       {returnAdvance > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-surface border border-amber-500/20 text-amber-700 dark:text-amber-300">
+                        <span className="px-2 py-0.5 rounded-md bg-surface border border-warning/20 text-warning">
                           Advance Credit: +{formatCurrency(returnAdvance)}
                         </span>
                       )}
                       {returnCredit > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-surface border border-sky-500/20 text-sky-600 dark:text-sky-400">
+                        <span className="px-2 py-0.5 rounded-md bg-surface border border-primary/20 text-primary">
                           Credit Note: -{formatCurrency(returnCredit)}
                         </span>
                       )}
                       {returnUpi > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-surface border border-purple-500/20 text-purple-600 dark:text-purple-400">
+                        <span className="px-2 py-0.5 rounded-md bg-surface border border-primary/20 text-primary">
                           UPI Refund: -{formatCurrency(returnUpi)}
                         </span>
                       )}
@@ -1059,7 +1059,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                   {/* Total Bills */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <FileText className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -1074,7 +1074,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Total Bill Amount */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Banknote className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -1089,7 +1089,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Bills Using Advance */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Receipt className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -1104,7 +1104,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Total Discount */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Tag className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -1119,7 +1119,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Total GST */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                       <Percent className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -1165,22 +1165,22 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                   <div>
                                     <span className="font-semibold text-text">{method.label}</span>
                                     {method.id === "split" && method.bills > 0 && (
-                                      <div className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
+                                      <div className="text-[10px] text-primary font-medium">
                                         Multi-tender across Cash, UPI, Credit, Advance & Credit Note
                                       </div>
                                     )}
                                     {method.id === "creditNote" && method.bills > 0 && (
-                                      <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">
+                                      <div className="text-[10px] text-primary font-medium">
                                         Redeemed against return credit notes
                                       </div>
                                     )}
                                     {method.id === "credit" && method.bills > 0 && (
-                                      <div className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
+                                      <div className="text-[10px] text-error font-medium">
                                         Billed on credit · Receivable
                                       </div>
                                     )}
                                     {method.id === "advance" && method.bills > 0 && (
-                                      <div className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                                      <div className="text-[10px] text-warning font-medium">
                                         Prepaid customer advance deduction
                                       </div>
                                     )}
@@ -1195,32 +1195,32 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                               <td className="py-2.5 px-3 text-right">
                                 {method.id === "split" ? (
                                   <div>
-                                    <div className="font-mono font-bold text-purple-600 dark:text-purple-400">
+                                    <div className="font-mono font-bold text-primary">
                                       {formatCurrency(method.amount)}
                                     </div>
                                     <div className="flex items-center justify-end gap-1.5 mt-0.5 text-[10px] flex-wrap">
                                       {method.splitCash > 0 && (
-                                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
+                                        <span className="px-1.5 py-0.5 rounded bg-primary-soft text-primary font-semibold font-mono">
                                           Cash: {formatCurrency(method.splitCash)}
                                         </span>
                                       )}
                                       {method.splitUpi > 0 && (
-                                        <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold font-mono">
+                                        <span className="px-1.5 py-0.5 rounded bg-info-soft text-info font-semibold font-mono">
                                           UPI: {formatCurrency(method.splitUpi)}
                                         </span>
                                       )}
                                       {method.splitCreditNote > 0 && (
-                                        <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold font-mono">
+                                        <span className="px-1.5 py-0.5 rounded bg-primary-soft text-primary font-semibold font-mono">
                                           CN: {formatCurrency(method.splitCreditNote)}
                                         </span>
                                       )}
                                       {method.splitCredit > 0 && (
-                                        <span className="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold font-mono">
+                                        <span className="px-1.5 py-0.5 rounded bg-error-soft text-error font-semibold font-mono">
                                           Credit: {formatCurrency(method.splitCredit)}
                                         </span>
                                       )}
                                       {method.splitAdvance > 0 && (
-                                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold font-mono">
+                                        <span className="px-1.5 py-0.5 rounded bg-warning-soft text-warning font-semibold font-mono">
                                           Adv: {formatCurrency(method.splitAdvance)}
                                         </span>
                                       )}
@@ -1263,10 +1263,10 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                 {/* Split Combinations Breakdown Card */}
                 {(splitBills > 0 || (Array.isArray(splitCombinations) && splitCombinations.length > 0)) && (
-                  <div className="bg-surface rounded-xl border border-purple-500/30 p-4 space-y-3 shadow-xs animate-in fade-in">
+                  <div className="bg-surface rounded-xl border border-primary/30 p-4 space-y-3 shadow-xs animate-in fade-in">
                     <div className="flex items-center justify-between pb-1 border-b border-border/60">
                       <div className="flex items-center gap-2">
-                        <Calculator className="size-4 text-purple-600 dark:text-purple-400" />
+                        <Calculator className="size-4 text-primary" />
                         <div>
                           <h3 className="text-xs font-bold text-text">
                             Split Payment Combinations
@@ -1298,7 +1298,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="font-mono font-bold text-xs text-purple-600 dark:text-purple-400 block">
+                            <span className="font-mono font-bold text-xs text-primary block">
                               {formatCurrency(comb.totalAmount)}
                             </span>
                           </div>
@@ -1313,7 +1313,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                   <div className="bg-surface rounded-xl border border-border/80 p-4 space-y-3 shadow-xs">
                     <div className="flex items-center justify-between pb-1 border-b border-border/60">
                       <div className="flex items-center gap-2">
-                        <QrCode className="size-4 text-blue-600 dark:text-blue-400" />
+                        <QrCode className="size-4 text-primary" />
                         <div>
                           <h3 className="text-xs font-bold text-text">
                             UPI & QR Terminal Collections (Bank Breakdown)
@@ -1407,7 +1407,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                                 <td className="py-2.5 px-3">
                                   <div className="flex items-center gap-2">
-                                    <div className="size-7 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                    <div className="size-7 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
                                       <QrCode className="size-3.5" />
                                     </div>
                                     <div>
@@ -1454,8 +1454,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                   <span
                                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                       isClosed
-                                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                        ? "bg-primary-soft text-primary"
+                                        : "bg-warning-soft text-warning"
                                     }`}
                                   >
                                     {isClosed ? "Transferred" : "Held"}
@@ -1474,7 +1474,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 <div className="bg-surface rounded-xl border border-border/80 p-4 space-y-3 shadow-xs">
                   <div className="flex items-center justify-between pb-1 border-b border-border/60">
                     <div className="flex items-center gap-2">
-                      <Wallet className="size-4 text-emerald-600 dark:text-emerald-400" />
+                      <Wallet className="size-4 text-primary" />
                       <div>
                         <h3 className="text-xs font-bold text-text">
                           Customer Counter Receipts (Advance &amp; Credit Settlements)
@@ -1491,8 +1491,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* 4 Mini Stat Cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div className="p-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5">
-                      <div className="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-300">
+                    <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft">
+                      <div className="text-[10px] uppercase font-bold text-primary">
                         Advance Cash
                       </div>
                       <div className="text-sm font-bold font-mono text-text mt-0.5">
@@ -1503,8 +1503,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg border border-purple-500/20 bg-purple-500/5">
-                      <div className="text-[10px] uppercase font-bold text-purple-700 dark:text-purple-300">
+                    <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft">
+                      <div className="text-[10px] uppercase font-bold text-primary">
                         Advance UPI
                       </div>
                       <div className="text-sm font-bold font-mono text-text mt-0.5">
@@ -1515,8 +1515,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg border border-sky-500/20 bg-sky-500/5">
-                      <div className="text-[10px] uppercase font-bold text-sky-700 dark:text-sky-300">
+                    <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft">
+                      <div className="text-[10px] uppercase font-bold text-primary">
                         Credit Settled Cash
                       </div>
                       <div className="text-sm font-bold font-mono text-text mt-0.5">
@@ -1527,8 +1527,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg border border-indigo-500/20 bg-indigo-500/5">
-                      <div className="text-[10px] uppercase font-bold text-indigo-700 dark:text-indigo-300">
+                    <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft">
+                      <div className="text-[10px] uppercase font-bold text-primary">
                         Credit Settled UPI
                       </div>
                       <div className="text-sm font-bold font-mono text-text mt-0.5">
@@ -1580,8 +1580,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                   <span
                                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                       isClosed
-                                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                        ? "bg-primary-soft text-primary"
+                                        : "bg-warning-soft text-warning"
                                     }`}
                                   >
                                     {isClosed ? "Transferred" : "Held in Shift"}
@@ -1600,7 +1600,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 <div className="bg-surface rounded-xl border border-border/80 p-4 space-y-3 shadow-xs">
                   <div className="flex items-center justify-between pb-1 border-b border-border/60">
                     <div className="flex items-center gap-2">
-                      <ArrowLeftRight className="size-4 text-amber-600 dark:text-amber-400" />
+                      <ArrowLeftRight className="size-4 text-warning" />
                       <div>
                         <h3 className="text-xs font-bold text-text">
                           Returned Bills &amp; Refunds Breakdown
@@ -1624,11 +1624,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                   {/* 4 Mini Stat Cards */}
                   {returnBills > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      <div className="p-2.5 rounded-lg border border-rose-500/20 bg-rose-500/5">
-                        <div className="text-[10px] uppercase font-bold text-rose-700 dark:text-rose-300">
+                      <div className="p-2.5 rounded-lg border border-error/20 bg-error-soft">
+                        <div className="text-[10px] uppercase font-bold text-error">
                           Cash Refunded
                         </div>
-                        <div className="text-sm font-bold font-mono text-rose-600 dark:text-rose-400 mt-0.5">
+                        <div className="text-sm font-bold font-mono text-error mt-0.5">
                           -{formatCurrency(returnCash)}
                         </div>
                         <div className="text-[10px] text-text-muted mt-0.5">
@@ -1636,11 +1636,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5">
-                        <div className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-300">
+                      <div className="p-2.5 rounded-lg border border-warning/20 bg-warning-soft">
+                        <div className="text-[10px] uppercase font-bold text-warning">
                           Advance Credit
                         </div>
-                        <div className="text-sm font-bold font-mono text-amber-600 dark:text-amber-400 mt-0.5">
+                        <div className="text-sm font-bold font-mono text-warning mt-0.5">
                           +{formatCurrency(returnAdvance)}
                         </div>
                         <div className="text-[10px] text-text-muted mt-0.5">
@@ -1648,11 +1648,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-lg border border-sky-500/20 bg-sky-500/5">
-                        <div className="text-[10px] uppercase font-bold text-sky-700 dark:text-sky-300">
+                      <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft">
+                        <div className="text-[10px] uppercase font-bold text-primary">
                           Credit Note Issued
                         </div>
-                        <div className="text-sm font-bold font-mono text-sky-600 dark:text-sky-400 mt-0.5">
+                        <div className="text-sm font-bold font-mono text-primary mt-0.5">
                           -{formatCurrency(returnCredit)}
                         </div>
                         <div className="text-[10px] text-text-muted mt-0.5">
@@ -1660,11 +1660,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-lg border border-purple-500/20 bg-purple-500/5">
-                        <div className="text-[10px] uppercase font-bold text-purple-700 dark:text-purple-300">
+                      <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft">
+                        <div className="text-[10px] uppercase font-bold text-primary">
                           UPI / Split Refund
                         </div>
-                        <div className="text-sm font-bold font-mono text-purple-600 dark:text-purple-400 mt-0.5">
+                        <div className="text-sm font-bold font-mono text-primary mt-0.5">
                           -{formatCurrency(returnUpi + returnSplit)}
                         </div>
                         <div className="text-[10px] text-text-muted mt-0.5">
@@ -1705,15 +1705,15 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                   onClick={() =>
                                     setExpandedReturnId(isExpanded ? null : (inv.invoiceId || inv.invoiceNo || idx))
                                   }
-                                  className="hover:bg-amber-500/5 transition-colors cursor-pointer group"
+                                  className="hover:bg-warning-soft transition-colors cursor-pointer group"
                                 >
                                   <td className="py-2.5 px-3">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                                      <span className="font-mono font-bold text-warning">
                                         {inv.invoiceNo}
                                       </span>
                                       {inv.items?.length > 0 && (
-                                        <span className="text-[10px] text-text-muted group-hover:text-amber-600 transition-colors">
+                                        <span className="text-[10px] text-text-muted group-hover:text-warning transition-colors">
                                           {isExpanded ? "▲" : "▼"}
                                         </span>
                                       )}
@@ -1733,19 +1733,19 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                   </td>
                                   <td className="py-2.5 px-3">
                                     {isAdvance ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-soft text-warning">
                                         Advance Credit
                                       </span>
                                     ) : isCredit ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-soft text-primary">
                                         Credit Note
                                       </span>
                                     ) : isSplit ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-soft text-primary">
                                         Split Refund
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-error-soft text-error">
                                         Cash Refund
                                       </span>
                                     )}
@@ -1755,11 +1755,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                       {inv.itemsCount || inv.items?.length || 0}
                                     </span>
                                   </td>
-                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400">
+                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-error">
                                     -{formatCurrency(inv.grandTotal)}
                                   </td>
                                   <td className="py-2.5 px-3 text-center">
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-soft text-warning">
                                       Returned
                                     </span>
                                   </td>
@@ -1783,7 +1783,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                                   Batch: {item.batchNumber || "—"} · Qty: {item.quantity}
                                                 </div>
                                               </div>
-                                              <div className="text-right font-mono font-semibold text-rose-600 dark:text-rose-400">
+                                              <div className="text-right font-mono font-semibold text-error">
                                                 -{formatCurrency(item.total || item.price * item.quantity)}
                                               </div>
                                             </div>
@@ -1801,7 +1801,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     </div>
                   ) : (
                     <div className="py-6 text-center text-text-muted text-xs">
-                      <CheckCircle2 className="size-6 text-emerald-500 mx-auto mb-1 opacity-70" />
+                      <CheckCircle2 className="size-6 text-primary mx-auto mb-1 opacity-70" />
                       No bills were returned during this shift session.
                     </div>
                   )}
@@ -1811,7 +1811,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 <div className="bg-surface rounded-xl border border-border/80 p-4 space-y-3 shadow-xs">
                   <div className="flex items-center justify-between pb-1 border-b border-border/60">
                     <div className="flex items-center gap-2">
-                      <Ban className="size-4 text-rose-600 dark:text-rose-400" />
+                      <Ban className="size-4 text-error" />
                       <div>
                         <h3 className="text-xs font-bold text-text">
                           Cancelled Bills Breakdown
@@ -1847,9 +1847,9 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                           {cancelledInvoices.map((inv, idx) => {
                             const isSplit = inv.paymentMethod === "Split";
                             return (
-                              <tr key={inv.invoiceId || inv.invoiceNo || idx} className="hover:bg-rose-500/5 transition-colors">
+                              <tr key={inv.invoiceId || inv.invoiceNo || idx} className="hover:bg-error-soft transition-colors">
                                 <td className="py-2.5 px-3">
-                                  <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
+                                  <span className="font-mono font-bold text-error">
                                     {inv.invoiceNo}
                                   </span>
                                 </td>
@@ -1871,14 +1871,14 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                     )}
                                   </div>
                                 </td>
-                                <td className="py-2.5 px-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400">
+                                <td className="py-2.5 px-3 text-right font-mono font-bold text-error">
                                   <span className="line-through text-text-muted mr-1.5 text-[10px]">
                                     {formatCurrency(inv.grandTotal)}
                                   </span>
                                   {formatCurrency(inv.grandTotal)}
                                 </td>
                                 <td className="py-2.5 px-3 text-center">
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-error-soft text-error">
                                     Cancelled
                                   </span>
                                 </td>
@@ -1890,7 +1890,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     </div>
                   ) : (
                     <div className="py-6 text-center text-text-muted text-xs">
-                      <CheckCircle2 className="size-6 text-emerald-500 mx-auto mb-1 opacity-70" />
+                      <CheckCircle2 className="size-6 text-primary mx-auto mb-1 opacity-70" />
                       No bills were cancelled during this shift session.
                     </div>
                   )}
@@ -1904,7 +1904,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 {/* Left Table: Opening Denominations */}
                 <div className="bg-surface rounded-xl border border-border/80 p-4 space-y-3 shadow-xs">
                   <div className="flex items-center gap-2 pb-1 border-b border-border/60">
-                    <div className="size-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[10px]">
+                    <div className="size-5 rounded-full bg-primary text-primary-contrast flex items-center justify-center shrink-0 text-[10px]">
                       <Banknote className="size-3" />
                     </div>
                     <h3 className="text-xs font-bold text-text">
@@ -1948,11 +1948,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                   </div>
 
                   {/* Total Opening Float Card */}
-                  <div className="bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-2.5 px-3.5 flex items-center justify-between">
+                  <div className="bg-primary-soft border border-primary/20 rounded-xl p-2.5 px-3.5 flex items-center justify-between">
                     <span className="text-xs font-bold text-text">
                       Total Opening Float
                     </span>
-                    <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+                    <span className="text-sm font-bold text-primary font-mono tabular-nums">
                       {formatCurrency(openingFloat)}
                     </span>
                   </div>
@@ -1961,7 +1961,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 {/* Right Table: Closing Denominations */}
                 <div className="bg-surface rounded-xl border border-border/80 p-4 space-y-3 shadow-xs">
                   <div className="flex items-center gap-2 pb-1 border-b border-border/60">
-                    <div className="size-5 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0 text-[10px]">
+                    <div className="size-5 rounded-full bg-primary text-primary-contrast flex items-center justify-center shrink-0 text-[10px]">
                       <Banknote className="size-3" />
                     </div>
                     <h3 className="text-xs font-bold text-text">
@@ -2005,11 +2005,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                   </div>
 
                   {/* Total Closing Cash Card */}
-                  <div className="bg-sky-500/10 dark:bg-sky-950/20 border border-sky-500/20 rounded-xl p-2.5 px-3.5 flex items-center justify-between">
+                  <div className="bg-info-soft border border-info/20 rounded-xl p-2.5 px-3.5 flex items-center justify-between">
                     <span className="text-xs font-bold text-text">
                       Total Closing Cash
                     </span>
-                    <span className="text-sm font-bold text-sky-600 dark:text-sky-400 font-mono tabular-nums">
+                    <span className="text-sm font-bold text-primary font-mono tabular-nums">
                       {isClosed ? formatCurrency(actualClosingCash) : "Pending Close"}
                     </span>
                   </div>
@@ -2024,7 +2024,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {/* Total Deposits */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Inbox className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -2039,7 +2039,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Total Withdrawals */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                       <Upload className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -2054,7 +2054,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                   {/* Net Movement */}
                   <div className="bg-surface rounded-xl border border-border/80 p-3 shadow-xs flex items-center gap-3">
-                    <div className="size-8 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <ArrowLeftRight className="size-4 stroke-[1.8]" />
                     </div>
                     <div>
@@ -2087,11 +2087,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     onClick={() => setFundFilter("deposits")}
                     className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                       fundFilter === "deposits"
-                        ? "bg-emerald-600 text-white shadow-xs"
+                        ? "bg-primary text-primary-contrast shadow-xs"
                         : "bg-surface-alt text-text-muted hover:text-text border border-border"
                     }`}
                   >
-                    <span className="size-1.5 rounded-full bg-emerald-500" />
+                    <span className="size-1.5 rounded-full bg-primary" />
                     Deposits ({depositCount})
                   </button>
 
@@ -2100,11 +2100,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     onClick={() => setFundFilter("withdrawals")}
                     className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                       fundFilter === "withdrawals"
-                        ? "bg-amber-600 text-white shadow-xs"
+                        ? "bg-warning text-warning-contrast shadow-xs"
                         : "bg-surface-alt text-text-muted hover:text-text border border-border"
                     }`}
                   >
-                    <span className="size-1.5 rounded-full bg-amber-500" />
+                    <span className="size-1.5 rounded-full bg-warning" />
                     Withdrawals ({withdrawalCount})
                   </button>
                 </div>
@@ -2152,8 +2152,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                                 <span
                                   className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
                                     isDep
-                                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                      : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                                      ? "bg-primary-soft text-primary"
+                                      : "bg-error-soft text-error"
                                   }`}
                                 >
                                   {item.type}
@@ -2170,7 +2170,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
                               <td className="py-2.5 px-3">
                                 <div className="flex items-center gap-1.5">
-                                  <div className="size-5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-bold text-[9px] flex items-center justify-center shrink-0">
+                                  <div className="size-5 rounded-full bg-primary-soft text-primary font-bold text-[9px] flex items-center justify-center shrink-0">
                                     {creatorInitials}
                                   </div>
                                   <span className="font-medium text-text truncate max-w-[120px]">
@@ -2219,7 +2219,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
       >
         <div className="flex flex-col items-center text-center space-y-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <QrCode className="size-4.5" />
             </div>
             <div className="text-left min-w-0">
@@ -2266,8 +2266,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
             >
               {copiedUpi ? (
                 <>
-                  <Check className="size-3.5 text-emerald-600" />
-                  <span className="text-emerald-600">Copied</span>
+                  <Check className="size-3.5 text-primary" />
+                  <span className="text-primary">Copied</span>
                 </>
               ) : (
                 <>

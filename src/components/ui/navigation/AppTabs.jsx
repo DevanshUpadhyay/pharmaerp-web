@@ -77,7 +77,7 @@ const AppTabs = ({
     neutral: {
       main: isDark ? t.neutral[500] : t.neutral[600],
       hover: isDark ? t.neutral[400] : t.neutral[700],
-      contrast: isDark ? t.neutral[900] : "#ffffff",
+      contrast: isDark ? t.neutral[900] : t.textInverse,
       soft: isDark ? t.surfaceHover : t.neutral[100],
       border: isDark ? t.neutral[400] : t.neutral[300],
     },

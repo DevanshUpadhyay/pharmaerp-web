@@ -108,9 +108,9 @@ export const HelpCenterDesktopPage = () => {
           <button
             type="button"
             onClick={() => setIsTicketOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4.5 py-2.5 text-xs font-bold text-white shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer self-start md:self-auto"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4.5 py-2.5 text-xs font-bold text-primary-contrast shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer self-start md:self-auto"
           >
-            <MessageSquare className="size-4 text-white" />
+            <MessageSquare className="size-4 text-primary-contrast" />
             <span>Open Support Ticket</span>
           </button>
         </div>
@@ -193,7 +193,7 @@ export const HelpCenterDesktopPage = () => {
                       </div>
 
                       {isSelected && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary text-white text-[10px] font-bold px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary text-primary-contrast text-[10px] font-bold px-2 py-0.5">
                           Active Filter
                         </span>
                       )}
@@ -320,10 +320,10 @@ export const HelpCenterDesktopPage = () => {
               <button
                 type="button"
                 onClick={() => setIsTicketOpen(true)}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-white shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-contrast shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span>Raise Support Ticket</span>
-                <ChevronRight className="size-3.5 text-white" />
+                <ChevronRight className="size-3.5 text-primary-contrast" />
               </button>
             </div>
 

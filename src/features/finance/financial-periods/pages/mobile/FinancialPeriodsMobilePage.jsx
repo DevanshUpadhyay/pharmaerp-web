@@ -349,7 +349,7 @@ const FinancialPeriodsMobilePage = ({
                                 p: 0.5,
                                 minWidth: 0,
                                 "&:hover": {
-                                  backgroundColor: "var(--app-color-surface-hover, #f1f5f9)",
+                                  backgroundColor: "var(--app-color-surface-hover)",
                                 },
                               },
                             }}
@@ -457,10 +457,10 @@ const addButtonBtnSx = {
   px: 1.6,
   fontSize: "11.5px",
   fontWeight: 750,
-  bgcolor: "var(--app-color-primary, #0f172a)",
-  color: "var(--app-color-text-inverse, #ffffff)",
+  bgcolor: "var(--app-color-primary)",
+  color: "var(--app-color-text-inverse)",
   "&:hover": {
-    bgcolor: "var(--app-color-primary-hover, #00833f)",
+    bgcolor: "var(--app-color-primary-hover)",
   },
   boxShadow: "none",
   flexShrink: 0,

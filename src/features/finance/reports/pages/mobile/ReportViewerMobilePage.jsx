@@ -247,7 +247,7 @@ const ReportViewerMobilePage = ({
                     onClick={() => handleFilterPreset && handleFilterPreset("all-time")}
                     className={`flex-1 py-1 text-[11px] font-semibold rounded text-center transition ${
                       !filters.startDate && !filters.endDate
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-primary-contrast"
                         : "bg-surface border border-border/80 hover:bg-surface-hover text-text"
                     }`}
                   >
@@ -448,18 +448,18 @@ const MobileTrialBalance = ({
             <tr key={r.accountId || idx} className="border-b border-border/30 hover:bg-surface-hover/5 transition">
               <td className="py-2 px-2.5 font-mono font-bold text-text-muted">{r.accountCode}</td>
               <td className="py-2 px-2.5 text-text font-bold">{r.accountName}</td>
-              <td className="py-2 px-2.5 text-right font-mono font-semibold text-[#2b8a3e]">
+              <td className="py-2 px-2.5 text-right font-mono font-semibold text-success">
                 {r.debitTotal > 0 ? formatCurrency(r.debitTotal) : <span className="text-text-muted/40 font-normal">₹0.00</span>}
               </td>
-              <td className="py-2 px-2.5 text-right font-mono font-semibold text-[#c92a2a]">
+              <td className="py-2 px-2.5 text-right font-mono font-semibold text-error">
                 {r.creditTotal > 0 ? formatCurrency(r.creditTotal) : <span className="text-text-muted/40 font-normal">₹0.00</span>}
               </td>
             </tr>
           ))}
           <tr className="border-t border-b-4 border-double border-text bg-surface-hover/10 font-bold text-text">
             <td colSpan={2} className="py-2.5 px-2.5 text-right font-bold">Totals</td>
-            <td className="py-2.5 px-2.5 text-right font-mono font-black text-[#2b8a3e]">{formatCurrency(data.totalDebit)}</td>
-            <td className="py-2.5 px-2.5 text-right font-mono font-black text-[#c92a2a]">{formatCurrency(data.totalCredit)}</td>
+            <td className="py-2.5 px-2.5 text-right font-mono font-black text-success">{formatCurrency(data.totalDebit)}</td>
+            <td className="py-2.5 px-2.5 text-right font-mono font-black text-error">{formatCurrency(data.totalCredit)}</td>
           </tr>
         </tbody>
       </table>
@@ -520,10 +520,10 @@ const MobileLedger = ({
             <tr key={e._id || idx} className="border-b border-border/30 hover:bg-surface-hover/5 transition">
               <td className="py-2 px-2.5 text-text-muted">{formatDate(e.voucherDate)}</td>
               <td className="py-2 px-2.5 text-text font-bold font-mono">{e.voucherNumber || e.voucherId?.voucherNumber || "OP"}</td>
-              <td className="py-2 px-2.5 text-right font-mono font-semibold text-[#2b8a3e]">
+              <td className="py-2 px-2.5 text-right font-mono font-semibold text-success">
                 {e.debit > 0 ? formatCurrency(e.debit) : <span className="text-text-muted/40 font-normal">₹0.00</span>}
               </td>
-              <td className="py-2 px-2.5 text-right font-mono font-semibold text-[#c92a2a]">
+              <td className="py-2 px-2.5 text-right font-mono font-semibold text-error">
                 {e.credit > 0 ? formatCurrency(e.credit) : <span className="text-text-muted/40 font-normal">₹0.00</span>}
               </td>
               <td className="py-2 px-2.5 text-right font-mono font-black text-text">{formatCurrency(Math.abs(e.runningBalance))}</td>
@@ -550,19 +550,38 @@ const MobileLedger = ({
 };
 
 const MobileProfitLoss = ({ data, formatCurrency }) => {
+  const netSales = data.netSales ?? data.totalIncome ?? 0;
+  const totalCogs = data.totalCogs ?? 0;
+  const grossProfit = data.grossProfit ?? (netSales - totalCogs);
+  const operatingExp = data.totalOperatingExpenses ?? data.totalExpenses ?? 0;
+
   return (
     <div className="text-[11.5px] border border-border/40 rounded-md p-3 bg-surface">
       <div className="flex justify-between font-semibold py-1.5 border-b border-border/40">
-        <span className="text-text-muted uppercase text-[10px] font-bold">Total Revenue:</span>
-        <span className="text-[#2b8a3e] font-mono font-bold">{formatCurrency(data.totalIncome)}</span>
+        <span className="text-text-muted uppercase text-[10px] font-bold">Net Sales (Ex-GST):</span>
+        <span className="text-success font-mono font-bold">{formatCurrency(netSales)}</span>
       </div>
       <div className="flex justify-between font-semibold py-1.5 border-b border-border/40 mt-1">
-        <span className="text-text-muted uppercase text-[10px] font-bold">Total Expenses:</span>
-        <span className="text-[#c92a2a] font-mono font-bold">{formatCurrency(data.totalExpenses)}</span>
+        <span className="text-text-muted uppercase text-[10px] font-bold">Cost of Goods Sold (COGS):</span>
+        <span className="text-error font-mono font-bold">{formatCurrency(totalCogs)}</span>
+      </div>
+      <div className="flex justify-between font-black py-1.5 mt-1.5 bg-success-soft/50 border border-success/20 rounded px-2">
+        <span className="uppercase text-[10px] font-black">Gross Profit:</span>
+        <span className={`font-mono font-black ${grossProfit >= 0 ? "text-success" : "text-error"}`}>
+          {formatCurrency(grossProfit)}
+        </span>
+      </div>
+      <div className="flex justify-between font-semibold py-1.5 border-b border-border/40 mt-1.5">
+        <span className="text-text-muted uppercase text-[10px] font-bold">Operating Expenses:</span>
+        <span className="text-error font-mono font-bold">{formatCurrency(operatingExp)}</span>
+      </div>
+      <div className="flex justify-between font-semibold py-1.5 border-b border-border/40 mt-1">
+        <span className="text-text-muted uppercase text-[10px] font-bold">Total Revenue:</span>
+        <span className="text-success font-mono font-bold">{formatCurrency(data.totalIncome)}</span>
       </div>
       <div className="flex justify-between font-black py-2 mt-3 bg-primary-soft border border-primary/20 rounded px-2">
         <span className="uppercase text-[10px] font-black">{data.isProfit ? "Net Profit" : "Net Loss"}:</span>
-        <span className={`font-mono font-black ${data.isProfit ? "text-[#2b8a3e]" : "text-[#c92a2a]"}`}>{formatCurrency(data.netProfit)}</span>
+        <span className={`font-mono font-black ${data.isProfit ? "text-success" : "text-error"}`}>{formatCurrency(data.netProfit)}</span>
       </div>
     </div>
   );
@@ -581,7 +600,7 @@ const MobileBalanceSheet = ({ data, formatCurrency }) => {
       </div>
       <div className="flex justify-between font-black py-2 mt-3 bg-surface-hover/20 rounded px-2">
         <span className="uppercase text-[10px] font-black">Balanced Check:</span>
-        <span className={`font-mono font-black ${data.isBalanced ? "text-[#2b8a3e]" : "text-[#c92a2a]"}`}>
+        <span className={`font-mono font-black ${data.isBalanced ? "text-success" : "text-error"}`}>
           {data.isBalanced ? "BALANCED" : "OUT OF BALANCE"}
         </span>
       </div>
@@ -594,15 +613,15 @@ const MobileGst = ({ data, gstType, formatCurrency }) => {
     <div className="text-[11.5px] border border-border/40 rounded-md p-3 bg-surface">
       <div className="flex justify-between font-semibold py-1.5 border-b border-border/40">
         <span className="text-text-muted uppercase text-[10px] font-bold">Output GST (Sales):</span>
-        <span className="text-[#c92a2a] font-mono font-bold">{formatCurrency(data.totalOutputGst)}</span>
+        <span className="text-error font-mono font-bold">{formatCurrency(data.totalOutputGst)}</span>
       </div>
       <div className="flex justify-between font-semibold py-1.5 border-b border-border/40 mt-1">
         <span className="text-text-muted uppercase text-[10px] font-bold">Input GST (ITC):</span>
-        <span className="text-[#2b8a3e] font-mono font-bold">{formatCurrency(data.totalInputGst)}</span>
+        <span className="text-success font-mono font-bold">{formatCurrency(data.totalInputGst)}</span>
       </div>
       <div className="flex justify-between font-black py-2 mt-3 border-t border-border mt-1">
         <span className="uppercase text-[10px] font-black">Net GST Payable:</span>
-        <span className={`font-mono font-black ${data.netGstPayable >= 0 ? "text-[#c92a2a]" : "text-[#2b8a3e]"}`}>
+        <span className={`font-mono font-black ${data.netGstPayable >= 0 ? "text-error" : "text-success"}`}>
           {formatCurrency(Math.abs(data.netGstPayable))}
         </span>
       </div>
@@ -662,12 +681,12 @@ const outputCardSx = {
 };
 
 const runReportBtnSx = {
-  bgcolor: "var(--app-color-primary, #00994a)",
-  color: "var(--app-color-primary-contrast, #ffffff)",
+  bgcolor: "var(--app-color-primary)",
+  color: "var(--app-color-primary-contrast)",
   fontWeight: 750,
   boxShadow: "none",
   "&:hover": {
-    bgcolor: "var(--app-color-primary-hover, #00833f)",
+    bgcolor: "var(--app-color-primary-hover)",
   },
 };
 

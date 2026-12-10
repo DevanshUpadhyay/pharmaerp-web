@@ -92,8 +92,8 @@ export const OrderInvoiceModal = ({
           <div className="flex items-center gap-2.5">
             <div className={`size-7 rounded-lg flex items-center justify-center ${
               saleData.isReturn
-                ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                : "bg-teal-500/15 text-teal-600 dark:text-teal-400"
+                ? "bg-error-soft text-error"
+                : "bg-primary-soft text-primary"
             }`}>
               <CheckCircle2 className="size-4" />
             </div>
@@ -105,15 +105,15 @@ export const OrderInvoiceModal = ({
                 {invoiceNo}
               </span>
               {saleData.isReturn ? (
-                <span className="text-[9.5px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/25">
+                <span className="text-[9.5px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-error-soft text-error border border-error/25">
                   Refunded
                 </span>
               ) : isCredit ? (
-                <span className="text-[9.5px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25">
+                <span className="text-[9.5px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-warning-soft text-warning border border-warning/25">
                   Credit
                 </span>
               ) : (
-                <span className="text-[9.5px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+                <span className="text-[9.5px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-success-soft text-success border border-success/25">
                   Paid
                 </span>
               )}
@@ -136,7 +136,7 @@ export const OrderInvoiceModal = ({
               variant="primary"
               size="sm"
               onClick={handlePrint}
-              className="h-8 text-xs bg-teal-600 hover:bg-teal-500 text-white font-bold px-3.5 shadow-sm"
+              className="h-8 text-xs bg-primary hover:bg-primary-hover text-primary-contrast font-bold px-3.5 shadow-sm"
               startIcon={<Printer className="size-3.5" />}
             >
               Print Bill
@@ -156,14 +156,14 @@ export const OrderInvoiceModal = ({
         {/* ── SCROLLABLE A4 PAPER PREVIEW AREA (BULLETPROOF SCROLLBAR) ── */}
         <div
           id="order-invoice-scroll-area"
-          className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden p-4 sm:p-6 pb-20 flex justify-center bg-slate-200/90 dark:bg-slate-950"
+          className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden p-4 sm:p-6 pb-20 flex justify-center bg-slate-200/90"
           style={{
             WebkitOverflowScrolling: "touch",
           }}
         >
           <div
             id="order-invoice-paper-wrapper"
-            className="w-full max-w-[210mm] bg-white rounded-xs shadow-xl border border-slate-300 shrink-0 mb-6 print:mb-0 print:border-none print:shadow-none print:rounded-none print:max-w-none print:w-full"
+            className="w-full max-w-[210mm] bg-white rounded-xs shadow-xl border border-border shrink-0 mb-6 print:mb-0 print:border-none print:shadow-none print:rounded-none print:max-w-none print:w-full"
           >
             <OrderInvoiceDocument
               saleData={saleData}

@@ -324,7 +324,7 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
                 </p>
               </div>
               {file && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-medium">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   {(file.size / (1024 * 1024)).toFixed(2)} MB ready
                 </div>
@@ -403,7 +403,7 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-text flex items-center gap-1">
-                      Mobile Number <span className="text-rose-500">*</span>
+                      Mobile Number <span className="text-error">*</span>
                     </label>
                     <UISelect
                       value={columnMapping.mobileNumberField}
@@ -418,7 +418,7 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
 
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-text flex items-center gap-1">
-                      Medicine / Item <span className="text-rose-500">*</span>
+                      Medicine / Item <span className="text-error">*</span>
                     </label>
                     <UISelect
                       value={columnMapping.medicineField}
@@ -469,10 +469,10 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
                   </span>
                 )}
                 {progressData.status === "paused" && (
-                  <span className="h-3 w-3 rounded-full bg-amber-500"></span>
+                  <span className="h-3 w-3 rounded-full bg-warning"></span>
                 )}
                 {progressData.status === "completed" && (
-                  <span className="h-3 w-3 rounded-full bg-emerald-500"></span>
+                  <span className="h-3 w-3 rounded-full bg-success"></span>
                 )}
                 <span className="text-xs font-bold text-text uppercase tracking-wider">
                   Status: {progressData.status}
@@ -525,19 +525,19 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
                   {progressData.processedRows?.toLocaleString()}
                 </div>
               </div>
-              <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-center">
-                <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+              <div className="p-3 rounded-xl border border-primary/20 bg-primary-soft text-center">
+                <div className="text-[11px] text-primary font-medium">
                   Valid Records
                 </div>
-                <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="text-lg font-bold font-mono text-primary">
                   {progressData.validRows?.toLocaleString()}
                 </div>
               </div>
-              <div className="p-3 rounded-xl border border-rose-500/20 bg-rose-500/5 text-center">
-                <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+              <div className="p-3 rounded-xl border border-error/20 bg-error-soft text-center">
+                <div className="text-[11px] text-error font-medium">
                   Skipped Rows
                 </div>
-                <div className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">
+                <div className="text-lg font-bold font-mono text-error">
                   {progressData.skippedRows?.toLocaleString()}
                 </div>
               </div>
@@ -561,10 +561,10 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
                 <div className="flex items-center gap-1.5 text-xs text-text-muted font-medium mb-1">
                   <Package className="h-3.5 w-3.5" /> Products Matched
                 </div>
-                <div className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="text-base font-bold font-mono text-primary">
                   {progressData.matchedProducts?.toLocaleString()}
                 </div>
-                <div className="text-[10px] text-rose-500 mt-1">
+                <div className="text-[10px] text-error mt-1">
                   {progressData.unmatchedProducts?.toLocaleString()} unmatched
                 </div>
               </div>
@@ -585,13 +585,13 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
         {/* STEP 4: FINAL SUMMARY & REPORT */}
         {step === "summary" && reportData && (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 flex items-center gap-3">
-              <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+            <div className="p-4 rounded-xl border border-primary/20 bg-primary-soft flex items-center gap-3">
+              <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0" />
               <div>
-                <p className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                <p className="text-sm font-bold text-primary">
                   B2C Legacy Import Completed Successfully
                 </p>
-                <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                <p className="text-xs text-primary">
                   Customer purchase histories have been securely preserved in historical bills.
                 </p>
               </div>
@@ -640,19 +640,19 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
                     {reportData.summary?.processedRows?.toLocaleString()}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-center">
-                  <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                <div className="p-3 rounded-xl border border-primary/20 bg-primary-soft text-center">
+                  <div className="text-[11px] text-primary font-medium">
                     Valid Records
                   </div>
-                  <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                  <div className="text-lg font-bold font-mono text-primary">
                     {reportData.summary?.validRows?.toLocaleString()}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl border border-rose-500/20 bg-rose-500/5 text-center">
-                  <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                <div className="p-3 rounded-xl border border-error/20 bg-error-soft text-center">
+                  <div className="text-[11px] text-error font-medium">
                     Skipped Records
                   </div>
-                  <div className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">
+                  <div className="text-lg font-bold font-mono text-error">
                     {reportData.summary?.skippedRows?.toLocaleString()}
                   </div>
                 </div>
@@ -670,10 +670,10 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
 
                 <div className="p-3 rounded-xl border border-border bg-surface text-center">
                   <div className="text-[11px] text-text-muted font-medium">Medicines Matched</div>
-                  <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                  <div className="text-lg font-bold font-mono text-primary">
                     {reportData.summary?.matchedProducts?.toLocaleString()}
                   </div>
-                  <div className="text-[10px] text-rose-500 mt-0.5">
+                  <div className="text-[10px] text-error mt-0.5">
                     {reportData.summary?.unmatchedProducts?.toLocaleString()} unmatched
                   </div>
                 </div>
@@ -715,7 +715,7 @@ export const B2cLegacyHistoryImportModal = ({ isOpen, onClose, onSuccess }) => {
                         reportData.skippedRecords.map((r, i) => (
                           <tr key={i} className="hover:bg-muted/30">
                             <td className="p-2 font-mono text-text-muted">{r.rowNumber}</td>
-                            <td className="p-2 text-rose-500 font-medium">{r.reason}</td>
+                            <td className="p-2 text-error font-medium">{r.reason}</td>
                             <td className="p-2 font-mono">{r.value || "—"}</td>
                           </tr>
                         ))

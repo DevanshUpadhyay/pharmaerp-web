@@ -244,7 +244,7 @@ export const PurchaseReturnsMobilePage = () => {
                       {ret.debitNoteNo || ret.returnNo}
                     </div>
                     {ret.creditNoteNo && (
-                      <div className="font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                      <div className="font-mono text-[11px] font-semibold text-primary">
                         CN: {ret.creditNoteNo}
                       </div>
                     )}

@@ -1,4 +1,4 @@
-import React, { forwardRef, useId } from "react";
+import { forwardRef, useId } from "react";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -108,7 +108,9 @@ export const UISwitch = forwardRef(
             className={cn(
               "relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors duration-200 ease-out",
               "peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-surface",
-              isChecked ? currentColor : "bg-neutral-300 dark:bg-neutral-700 hover:bg-neutral-400 dark:hover:bg-neutral-600",
+              isChecked
+                ? currentColor
+                : "bg-neutral-300 dark:bg-neutral-300 hover:bg-neutral-400 dark:hover:bg-neutral-400",
               currentSize.track,
               trackClassName
             )}
@@ -125,13 +127,24 @@ export const UISwitch = forwardRef(
                 damping: 38,
               }}
               className={cn(
-                "flex items-center justify-center rounded-full bg-white dark:bg-neutral-100 shadow-sm pointer-events-none origin-left",
+                "flex items-center justify-center rounded-full shadow-sm pointer-events-none origin-left",
+                isChecked && color === "primary"
+                  ? "bg-primary-contrast"
+                  : "bg-white dark:bg-neutral-100",
                 currentSize.thumb,
                 thumbClassName
               )}
             >
               {isLoading ? (
-                <Loader2 className={cn("animate-spin text-neutral-600", currentSize.iconSize)} />
+                <Loader2
+                  className={cn(
+                    "animate-spin",
+                    isChecked && color === "primary"
+                      ? "text-primary"
+                      : "text-neutral-600",
+                    currentSize.iconSize
+                  )}
+                />
               ) : isChecked && checkedIcon ? (
                 <span className={cn("text-primary inline-flex items-center justify-center", currentSize.iconSize)}>
                   {checkedIcon}

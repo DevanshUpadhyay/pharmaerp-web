@@ -85,7 +85,7 @@ export const PurchaseBillRateCheckModal = ({
       <UIModalHeader className="shrink-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-4">
           <UIModalTitle className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600">
+            <div className="p-2 rounded-xl bg-primary-soft text-primary">
               <Calculator className="w-5 h-5" />
             </div>
             <div className="flex flex-col">
@@ -131,24 +131,24 @@ export const PurchaseBillRateCheckModal = ({
         {/* Table Area */}
         <div className="flex-1 overflow-auto rounded-xl border border-border bg-surface shadow-sm">
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
-            <thead className="sticky top-0 z-10 bg-purple-600 text-white shadow-sm">
+            <thead className="sticky top-0 z-10 bg-primary text-primary-contrast shadow-sm">
               <tr>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-center">#</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider">Product</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">MRP</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">GST %</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Qty</th>
-                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right bg-purple-700/50">Bill Rate</th>
+                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right bg-primary-contrast/15">Bill Rate</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right" title="Purchase Transfer Price">Exp. PTS</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right" title="Bill Rate * (1 - Stockist Margin)">Bill PTS</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Diff ₹</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Diff %</th>
-                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right bg-purple-700/50">Total Diff</th>
+                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right bg-primary-contrast/15">Total Diff</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Exp. PTR</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Bill PTR</th>
-                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right text-emerald-100">Final B</th>
-                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right text-blue-100">Final A</th>
-                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right text-orange-100">Final C (₹)</th>
+                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Final B</th>
+                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Final A</th>
+                <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-right">Final C (₹)</th>
                 <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-center">Status</th>
               </tr>
             </thead>
@@ -163,15 +163,15 @@ export const PurchaseBillRateCheckModal = ({
                 rows.map((row, idx) => {
                   const pid = String(row.id || row.productId || row._id || idx);
                   const isSelected = selectedIndex === idx;
-                  const diffColor = row.diffPerUnit > 0 ? "text-rose-600 font-bold" : row.diffPerUnit < 0 ? "text-emerald-600 font-bold" : "text-text-muted";
+                  const diffColor = row.diffPerUnit > 0 ? "text-error font-bold" : row.diffPerUnit < 0 ? "text-primary font-bold" : "text-text-muted";
                   return (
                     <tr
                       key={pid}
                       onClick={() => setSelectedIndex(idx)}
                       className={cn(
                         "border-b border-border/50 cursor-pointer transition-colors",
-                        isSelected ? "bg-purple-500/10 hover:bg-purple-500/15" : "hover:bg-surface-hover/80",
-                        row.status === "HIGH" && !isSelected && "bg-rose-500/5"
+                        isSelected ? "bg-primary-soft hover:bg-primary-soft" : "hover:bg-surface-hover/80",
+                        row.status === "HIGH" && !isSelected && "bg-error-soft"
                       )}
                     >
                       <td className="py-2 px-3 text-center font-semibold text-text-muted">{idx + 1}</td>
@@ -220,9 +220,9 @@ export const PurchaseBillRateCheckModal = ({
                       <td className="py-2 px-3 text-center">
                         <span className={cn(
                           "px-2 py-0.5 rounded text-[10px] font-black uppercase",
-                          row.status === "OK" ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20" :
-                            row.status === "WARNING" ? "bg-orange-500/10 text-orange-600 border border-orange-500/20" :
-                              "bg-rose-500/10 text-rose-600 border border-rose-500/20"
+                          row.status === "OK" ? "bg-success-soft text-success border border-success/20" :
+                            row.status === "WARNING" ? "bg-warning-soft text-warning border border-warning/20" :
+                              "bg-error-soft text-error border border-error/20"
                         )}>
                           {row.status}
                         </span>
@@ -244,22 +244,22 @@ export const PurchaseBillRateCheckModal = ({
             <div className="flex items-center gap-4">
               <div className="flex-1 flex flex-col gap-1">
                 <div className="flex justify-between items-center text-sm font-semibold">
-                  <span className="text-emerald-600 flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5" /> OK</span>
+                  <span className="text-success flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5" /> OK</span>
                   <span>{summary.ok}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm font-semibold">
-                  <span className="text-orange-600 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> Warn</span>
+                  <span className="text-warning flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> Warn</span>
                   <span>{summary.warning}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm font-semibold">
-                  <span className="text-rose-600 flex items-center gap-1"><ShieldAlert className="w-3.5 h-3.5" /> High</span>
+                  <span className="text-error flex items-center gap-1"><ShieldAlert className="w-3.5 h-3.5" /> High</span>
                   <span>{summary.high}</span>
                 </div>
               </div>
               <div className="w-px h-16 bg-border"></div>
               <div className="flex-1 flex flex-col items-end">
                 <span className="text-[10px] font-bold text-text-muted uppercase">Total Difference</span>
-                <span className={cn("text-2xl font-black mt-1", summary.totalDifference > 0 ? "text-rose-600" : "text-emerald-600")}>
+                <span className={cn("text-2xl font-black mt-1", summary.totalDifference > 0 ? "text-error" : "text-primary")}>
                   {money(summary.totalDifference, true)}
                 </span>
               </div>
@@ -276,7 +276,7 @@ export const PurchaseBillRateCheckModal = ({
                   <span className="text-lg font-black text-text">
                     {selectedRow.retail}%
                     {selectedRow.extraPct ? (
-                      <span className="text-emerald-600 text-sm ml-1">+ {selectedRow.extraPct.toFixed(2)}%</span>
+                      <span className="text-primary text-sm ml-1">+ {selectedRow.extraPct.toFixed(2)}%</span>
                     ) : (
                       <span className="text-text-muted text-sm ml-1">+ 0%</span>
                     )}
@@ -287,7 +287,7 @@ export const PurchaseBillRateCheckModal = ({
                   <span className="text-lg font-black text-text">
                     {selectedRow.stock}%
                     {selectedRow.rateAExtraPct ? (
-                      <span className="text-emerald-600 text-sm ml-1">+ {selectedRow.rateAExtraPct.toFixed(2)}%</span>
+                      <span className="text-primary text-sm ml-1">+ {selectedRow.rateAExtraPct.toFixed(2)}%</span>
                     ) : (
                       <span className="text-text-muted text-sm ml-1">+ 0%</span>
                     )}
@@ -308,12 +308,12 @@ export const PurchaseBillRateCheckModal = ({
             <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">Unit Impact (Selected)</h3>
             {selectedRow ? (
               <div className="flex items-center gap-4 h-full">
-                <div className={cn("flex items-center justify-center w-12 h-12 rounded-full", selectedRow.diffPerUnit < 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-rose-500/10 text-rose-600")}>
+                <div className={cn("flex items-center justify-center w-12 h-12 rounded-full", selectedRow.diffPerUnit < 0 ? "bg-primary-soft text-primary" : "bg-error-soft text-error")}>
                   {selectedRow.diffPerUnit < 0 ? <TrendingUp className="w-6 h-6" /> : <TrendingDown className="w-6 h-6" />}
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-semibold text-text-muted">Loss / Profit Per Unit</span>
-                  <span className={cn("text-xl font-black", selectedRow.diffPerUnit < 0 ? "text-emerald-600" : "text-rose-600")}>
+                  <span className={cn("text-xl font-black", selectedRow.diffPerUnit < 0 ? "text-success" : "text-error")}>
                     {money(-selectedRow.diffPerUnit, true)}
                   </span>
                   <span className="text-xs font-semibold text-text-muted mt-1">{pct(-selectedRow.diffPct, true)} impact on margin</span>

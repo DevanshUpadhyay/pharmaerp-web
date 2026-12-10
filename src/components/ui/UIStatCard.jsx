@@ -14,19 +14,19 @@ import { UISkeleton } from "./UISkeleton";
 
 const iconBgMap = {
   primary: "bg-primary-soft text-primary border-primary/20",
-  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/50 dark:border-emerald-800/50",
-  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200/50 dark:border-amber-800/50",
-  error: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200/50 dark:border-rose-800/50",
-  info: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border-sky-200/50 dark:border-sky-800/50",
-  purple: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-purple-200/50 dark:border-purple-800/50",
-  teal: "bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border-teal-200/50 dark:border-teal-800/50",
-  blue: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200/50 dark:border-blue-800/50",
+  success: "bg-success-soft text-success border-success/25",
+  warning: "bg-warning-soft text-warning border-warning/25",
+  error: "bg-error-soft text-error border-error/25",
+  info: "bg-info-soft text-info border-info/25",
+  purple: "bg-primary-soft text-primary border-primary/20",
+  teal: "bg-primary-soft text-primary border-primary/20",
+  blue: "bg-info-soft text-info border-info/25",
   neutral: "bg-surface-alt text-text-muted border-border",
 };
 
 const trendColorMap = {
-  up: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-  down: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20",
+  up: "text-success bg-success-soft border-success/25",
+  down: "text-error bg-error-soft border-error/25",
   neutral: "text-text-muted bg-surface-alt border-border",
 };
 
@@ -144,8 +144,8 @@ export const UIStatCard = forwardRef(
 
       const strokeColor =
         activeTrend?.direction === "down"
-          ? "var(--color-error, #ef4444)"
-          : "var(--color-primary, #0ea5e9)";
+          ? "var(--color-error)"
+          : "var(--color-primary)";
 
       return (
         <svg

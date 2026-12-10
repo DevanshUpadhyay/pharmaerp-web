@@ -527,11 +527,11 @@ export const UpiTransactionsDesktopPage = () => {
   const renderProviderBadge = (provider) => {
     const raw = String(provider || "").toUpperCase();
     let bg = "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 border-neutral-500/20";
-    if (raw === "GPAY") bg = "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30";
-    else if (raw === "PHONEPE") bg = "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30";
-    else if (raw === "PAYTM") bg = "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30";
-    else if (raw === "BHIM") bg = "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30";
-    else if (raw === "RAZORPAY") bg = "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30";
+    if (raw === "GPAY") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "PHONEPE") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "PAYTM") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "BHIM") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "RAZORPAY") bg = "bg-primary-soft text-primary border-primary/30";
     return (
       <span className={cn("px-1.5 py-0.2 rounded text-[9px] font-black uppercase border tracking-wider", bg)}>
         {raw || "UPI"}
@@ -558,11 +558,11 @@ export const UpiTransactionsDesktopPage = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         {/* Card 1: UPI Transaction Count */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <QrCode className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-indigo-600 dark:text-indigo-400 truncate flex items-center gap-1">
+            <div className="text-[11.5px] font-medium text-primary truncate flex items-center gap-1">
               <Sparkles className="size-3" />
               UPI Register Tally
             </div>
@@ -613,11 +613,11 @@ export const UpiTransactionsDesktopPage = () => {
 
         {/* Card 4: Settlements & Advances */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <Layers className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+            <div className="text-[11.5px] font-medium text-warning truncate">
               Credit & Advance
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -734,7 +734,7 @@ export const UpiTransactionsDesktopPage = () => {
         >
           <span>Filters</span>
           {activeFiltersCount > 0 && (
-            <span className="size-5 rounded-full bg-white/25 text-white font-mono text-[10.5px] font-bold flex items-center justify-center shrink-0 ml-1">
+            <span className="size-5 rounded-full bg-primary-contrast/20 text-primary-contrast font-mono text-[10.5px] font-bold flex items-center justify-center shrink-0 ml-1">
               {activeFiltersCount}
             </span>
           )}
@@ -886,7 +886,7 @@ export const UpiTransactionsDesktopPage = () => {
                         <div className="flex flex-col gap-0.5 items-start">
                           {renderSourceBadge(txn.sourceType)}
                           {txn.isSplit && (
-                            <span className="text-[9.5px] font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                            <span className="text-[9.5px] font-bold text-warning whitespace-nowrap">
                               Split Bill Allocation
                             </span>
                           )}
@@ -917,7 +917,7 @@ export const UpiTransactionsDesktopPage = () => {
                                 title="Copy UPI Address"
                               >
                                 {isCopied ? (
-                                  <Check className="size-3 text-emerald-500" />
+                                  <Check className="size-3 text-primary" />
                                 ) : (
                                   <Copy className="size-3" />
                                 )}
@@ -947,7 +947,7 @@ export const UpiTransactionsDesktopPage = () => {
                       {/* UPI Amount */}
                       <UITableCell align="right">
                         <div className="flex flex-col items-end">
-                          <span className="font-mono font-bold text-text tabular-nums text-sm text-indigo-600 dark:text-indigo-400">
+                          <span className="font-mono font-bold text-text tabular-nums text-sm text-primary">
                             ₹{formatCurrency(txn.upiAmount)}
                           </span>
                           {txn.isSplit && (

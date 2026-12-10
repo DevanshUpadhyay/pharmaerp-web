@@ -212,7 +212,7 @@ const CreateFinancialPeriodMobilePage = ({
             type="button"
             disabled={isLoading}
             onClick={handleSubmit}
-            className="flex-1 py-2 text-[12px] font-bold bg-primary text-surface rounded-md hover:bg-primary-hover transition"
+            className="flex-1 py-2 text-[12px] font-bold bg-primary text-primary-contrast rounded-md hover:bg-primary-hover transition"
           >
             {isLoading ? "Saving..." : "Define Period"}
           </button>

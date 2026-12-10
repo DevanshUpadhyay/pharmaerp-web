@@ -188,10 +188,10 @@ export const HelpCenterMobilePage = () => {
         <button
           type="button"
           onClick={() => setIsTicketOpen(true)}
-          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-white shadow-md active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-contrast shadow-md active:scale-[0.98] transition-all cursor-pointer"
         >
           <span>Submit Support Ticket</span>
-          <ChevronRight className="size-3.5 text-white" />
+          <ChevronRight className="size-3.5 text-primary-contrast" />
         </button>
       </div>
 

@@ -41,20 +41,22 @@ const AppDatePicker = ({
   const t = getThemeTokens(activeMode, colorTheme);
 
   const colorMap = {
-    primary: { main: t.primary, hover: t.primaryHover, soft: t.primarySoft },
-    success: { main: t.success, hover: t.successHover, soft: t.successSoft },
-    error: { main: t.error, hover: t.errorHover, soft: t.errorSoft },
-    warning: { main: t.warning, hover: t.warningHover, soft: t.warningSoft },
-    info: { main: t.info, hover: t.infoHover, soft: t.infoSoft },
+    primary: { main: t.primary, hover: t.primaryHover, soft: t.primarySoft, contrast: t.primaryContrast },
+    success: { main: t.success, hover: t.successHover, soft: t.successSoft, contrast: t.successContrast },
+    error: { main: t.error, hover: t.errorHover, soft: t.errorSoft, contrast: t.errorContrast },
+    warning: { main: t.warning, hover: t.warningHover, soft: t.warningSoft, contrast: t.warningContrast },
+    info: { main: t.info, hover: t.infoHover, soft: t.infoSoft, contrast: t.infoContrast },
     dark: {
       main: isDark ? t.neutral[100] : t.neutral[900],
       hover: isDark ? t.neutral[200] : t.neutral[800],
       soft: isDark ? t.surfaceHover : t.neutral[100],
+      contrast: isDark ? t.text : t.textInverse,
     },
     neutral: {
       main: isDark ? t.neutral[400] : t.neutral[700],
       hover: isDark ? t.neutral[300] : t.neutral[800],
       soft: isDark ? t.surfaceHover : t.neutral[100],
+      contrast: isDark ? t.text : t.textInverse,
     },
   };
 
@@ -171,7 +173,7 @@ const AppDatePicker = ({
                 },
                 "& .MuiPickersDay-root.Mui-selected": {
                   backgroundColor: active.main,
-                  color: "#ffffff",
+                  color: active.contrast,
                 },
                 "& .MuiPickersDay-root.Mui-selected:hover": {
                   backgroundColor: active.hover,

@@ -241,7 +241,7 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
               />
               {unpaidBills.length > 0 && (
                 <div className="text-[10px] text-text-muted">
-                  Total outstanding for this supplier: <span className="font-bold text-rose-600">₹{totalDue.toFixed(2)}</span>
+                  Total outstanding for this supplier: <span className="font-bold text-error">₹{totalDue.toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -307,8 +307,8 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
                         <div className="text-right">
                           {isAllocated ? (
                             <>
-                              <div className="font-bold text-emerald-600 tabular-nums">-₹{alloc.amountAllocated.toFixed(2)}</div>
-                              {isFullyPaid && <span className="text-[9px] bg-emerald-100 text-emerald-700 px-1 py-0.5 rounded font-bold uppercase">Fully Paid</span>}
+                              <div className="font-bold text-success tabular-nums">-₹{alloc.amountAllocated.toFixed(2)}</div>
+                              {isFullyPaid && <span className="text-[9px] bg-success-soft text-success px-1 py-0.5 rounded font-bold uppercase">Fully Paid</span>}
                             </>
                           ) : (
                             <span className="text-text-muted text-[10px]">Unpaid</span>
@@ -330,7 +330,7 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
             )}
 
             {allocations.unallocated > 0 && (
-              <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded-lg flex gap-2 items-start text-amber-800 text-xs">
+              <div className="mt-3 p-2 bg-warning-soft border border-warning/25 rounded-lg flex gap-2 items-start text-warning text-xs">
                 <AlertCircle className="size-4 shrink-0 mt-0.5" />
                 <p>
                   <strong>₹{allocations.unallocated.toFixed(2)} will remain unallocated.</strong> You are paying more than the total outstanding balance.
@@ -352,7 +352,7 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
           form="bulk-payment-form"
           variant="primary"
           size="sm"
-          className="font-bold text-xs bg-emerald-600 hover:bg-emerald-700 border-emerald-600 hover:border-emerald-700 text-white"
+          className="font-bold text-xs bg-primary hover:bg-primary-hover border-primary/25 hover:border-primary/25 text-primary-contrast"
           leftIcon={isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
           disabled={isSubmitting || !selectedSupplierId || Number(paymentAmount) <= 0 || unpaidBills.length === 0}
         >

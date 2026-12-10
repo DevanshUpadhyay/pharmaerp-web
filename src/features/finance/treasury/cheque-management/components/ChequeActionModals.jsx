@@ -58,10 +58,10 @@ const ModalFooter = ({ onClose, onConfirm, isLoading, confirmLabel, confirmClass
     <button
       onClick={onConfirm}
       disabled={isLoading}
-      className={`px-5 py-2 text-[12px] font-bold rounded-lg text-white transition disabled:opacity-60 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed ${confirmClass}`}
+      className={`px-5 py-2 text-[12px] font-bold rounded-lg transition disabled:opacity-60 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed ${confirmClass}`}
     >
       {isLoading ? (
-        <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+        <span className="w-3.5 h-3.5 border-2 border-current/30 border-t-current rounded-full animate-spin" />
       ) : null}
       {isLoading ? "Processing..." : confirmLabel}
     </button>
@@ -152,7 +152,7 @@ export const ClearChequeModal = ({ open, onClose, onConfirm, isLoading, chequeTy
         }
         isLoading={isLoading}
         confirmLabel="Mark Cleared"
-        confirmClass="bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+        confirmClass="bg-primary hover:bg-primary-hover text-primary-contrast cursor-pointer"
       />
     </ModalBackdrop>
   );
@@ -201,13 +201,13 @@ export const BounceChequeModal = ({ open, onClose, onConfirm, isLoading, chequeT
             ? "Customer's cheque was dishonoured by the bank"
             : "Our issued cheque was returned / rejected"
         }
-        iconClass="bg-danger-soft text-danger"
+        iconClass="bg-error-soft text-error"
         onClose={onClose}
       />
 
       <div className="p-5 space-y-4">
         {/* Info banner */}
-        <div className="p-3 bg-danger-soft/20 border border-danger/20 rounded-lg text-[11.5px] text-danger font-semibold leading-relaxed">
+        <div className="p-3 bg-error-soft/20 border border-error/20 rounded-lg text-[11.5px] text-error font-semibold leading-relaxed">
           {isReceived
             ? "This will reverse the transit entry and restore the party's outstanding balance. Any bounce charges will be debited from your bank."
             : "This will reverse the transit entry and restore your payable to the vendor."}
@@ -216,7 +216,7 @@ export const BounceChequeModal = ({ open, onClose, onConfirm, isLoading, chequeT
         {/* Bounce Reason */}
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
-            Bounce Reason <span className="text-danger">*</span>
+            Bounce Reason <span className="text-error">*</span>
           </label>
           <textarea
             rows={3}
@@ -225,12 +225,12 @@ export const BounceChequeModal = ({ open, onClose, onConfirm, isLoading, chequeT
             placeholder="e.g. Insufficient funds, Account closed, Signature mismatch..."
             className={`w-full px-3 py-2.5 text-[12.5px] font-semibold text-text bg-surface border rounded-lg focus:outline-none focus:ring-2 transition resize-none ${
               reasonError
-                ? "border-danger focus:border-danger focus:ring-danger/10"
-                : "border-border focus:border-danger/60 focus:ring-danger/10"
+                ? "border-error focus:border-error focus:ring-error/10"
+                : "border-border focus:border-error/60 focus:ring-error/10"
             }`}
           />
           {reasonError && (
-            <p className="text-[10.5px] text-danger mt-1 font-semibold">{reasonError}</p>
+            <p className="text-[10.5px] text-error mt-1 font-semibold">{reasonError}</p>
           )}
         </div>
 
@@ -250,7 +250,7 @@ export const BounceChequeModal = ({ open, onClose, onConfirm, isLoading, chequeT
                 value={bounceCharges}
                 onChange={(e) => setBounceCharges(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-7 pr-3 py-2.5 text-[12.5px] font-semibold text-text bg-surface border border-border rounded-lg focus:outline-none focus:border-danger/60 focus:ring-2 focus:ring-danger/10 transition"
+                className="w-full pl-7 pr-3 py-2.5 text-[12.5px] font-semibold text-text bg-surface border border-border rounded-lg focus:outline-none focus:border-error/60 focus:ring-2 focus:ring-error/10 transition"
               />
             </div>
             <p className="text-[10.5px] text-text-muted mt-1">
@@ -265,7 +265,7 @@ export const BounceChequeModal = ({ open, onClose, onConfirm, isLoading, chequeT
         onConfirm={handleConfirm}
         isLoading={isLoading}
         confirmLabel="Confirm Bounce"
-        confirmClass="bg-danger hover:bg-red-700 cursor-pointer"
+        confirmClass="bg-error hover:bg-error-hover text-error-contrast cursor-pointer"
       />
     </ModalBackdrop>
   );
@@ -290,13 +290,13 @@ export const CancelChequeModal = ({ open, onClose, onConfirm, isLoading }) => {
         icon={<FiSlash />}
         title="Cancel Cheque"
         subtitle="Void this cheque before it is deposited"
-        iconClass="bg-rose-500/10 text-rose-600 dark:text-rose-400"
+        iconClass="bg-error-soft text-error"
         onClose={onClose}
       />
 
       <div className="p-5 space-y-4">
         {/* Warning banner */}
-        <div className="p-3 bg-rose-500/10 border border-rose-200 dark:border-rose-900/40 rounded-lg text-[11.5px] text-rose-700 dark:text-rose-300 font-semibold leading-relaxed">
+        <div className="p-3 bg-error-soft border border-error/25 rounded-lg text-[11.5px] text-error font-semibold leading-relaxed">
           This will reverse the original journal entry and mark the cheque as void. This action cannot be undone.
         </div>
 
@@ -311,7 +311,7 @@ export const CancelChequeModal = ({ open, onClose, onConfirm, isLoading }) => {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g. Wrong amount entered, cheque lost, duplicate entry..."
-            className="w-full px-3 py-2.5 text-[12.5px] font-semibold text-text bg-surface border border-border rounded-lg focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 transition resize-none"
+            className="w-full px-3 py-2.5 text-[12.5px] font-semibold text-text bg-surface border border-border rounded-lg focus:outline-none focus:border-error/25 focus:ring-2 focus:ring-error transition resize-none"
           />
         </div>
       </div>
@@ -321,7 +321,7 @@ export const CancelChequeModal = ({ open, onClose, onConfirm, isLoading }) => {
         onConfirm={() => onConfirm({ reason: reason.trim() || undefined })}
         isLoading={isLoading}
         confirmLabel="Cancel Cheque"
-        confirmClass="bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white cursor-pointer shadow-xs"
+        confirmClass="bg-error hover:bg-error-hover active:bg-error-soft text-error-contrast cursor-pointer shadow-xs"
       />
 
 

@@ -606,9 +606,9 @@ export const CreatePurchaseBillMobilePage = () => {
             type="button"
             variant="outline"
             size="sm"
-            startIcon={<Sparkles className="size-3 text-emerald-600" />}
+            startIcon={<Sparkles className="size-3 text-primary" />}
             onClick={() => setIsImportModalOpen(true)}
-            className="h-8 px-2.5 text-xs font-semibold border-emerald-600/40 text-emerald-600"
+            className="h-8 px-2.5 text-xs font-semibold border-primary/40 text-primary"
           >
             Import
           </UIButton>
@@ -641,7 +641,7 @@ export const CreatePurchaseBillMobilePage = () => {
         <div className="space-y-4">
           <UICard variant="default" className="p-4 rounded-2xl bg-surface border-border shadow-xs space-y-4">
              <div>
-                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">
+                <span className="text-[10px] font-bold text-primary uppercase tracking-wider block mb-1">
                   Supplier
                 </span>
                 <SupplierSearchBar
@@ -670,7 +670,7 @@ export const CreatePurchaseBillMobilePage = () => {
                       Supplier Inv No
                     </span>
                     {originSaleInvoiceId && (
-                      <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-500/10 px-1 rounded flex items-center gap-0.5">
+                      <span className="text-[9px] font-semibold text-primary bg-primary-soft px-1 rounded flex items-center gap-0.5">
                         <Sparkles className="size-2.5" /> Inter-Co
                       </span>
                     )}
@@ -681,7 +681,7 @@ export const CreatePurchaseBillMobilePage = () => {
                       className={cn(
                         "h-10 text-sm w-full px-3 rounded-xl border bg-surface-alt font-mono",
                         originSaleInvoiceId
-                          ? "border-emerald-500/50 bg-emerald-500/5 focus:border-emerald-500"
+                          ? "border-primary/50 bg-primary-soft focus:border-primary/25"
                           : "border-border focus:border-primary"
                       )}
                       placeholder="INV-001"
@@ -728,7 +728,7 @@ export const CreatePurchaseBillMobilePage = () => {
                           >
                             <div className="flex items-center justify-between">
                               <span className="font-mono font-bold text-xs text-text">{bill.invoiceNo}</span>
-                              <span className="text-[10px] font-bold text-emerald-600">
+                              <span className="text-[10px] font-bold text-primary">
                                 ₹{Number(bill.grandTotal || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                               </span>
                             </div>
@@ -788,13 +788,13 @@ export const CreatePurchaseBillMobilePage = () => {
                     <div className="flex items-center gap-1.5">
                       <h3 className="font-bold text-sm text-text">{item.name}</h3>
                       {!item.productId && (
-                        <span className="text-[9px] font-semibold text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300 px-1 py-0.2 rounded border border-amber-300">
+                        <span className="text-[9px] font-semibold text-warning bg-warning-soft px-1 py-0.2 rounded border border-warning/25">
                           New
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] text-text-muted font-mono mt-0.5">Batch: {item.batch} | Exp: {item.expiry}</p>
-                    <p className="text-xs font-bold text-emerald-600 mt-1">Rate: ₹{item.rate} x {item.qty}</p>
+                    <p className="text-xs font-bold text-primary mt-1">Rate: ₹{item.rate} x {item.qty}</p>
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <button onClick={() => handleRemoveItem(item.id)} className="text-error/80 hover:text-error p-1">
@@ -815,11 +815,11 @@ export const CreatePurchaseBillMobilePage = () => {
               
               <div className="bg-surface p-4 rounded-xl border border-border space-y-2 mt-4">
                 <div className="flex justify-between text-xs text-text-muted"><p>Gross Amount (Qty × Rate)</p><p>₹{cartGrossTotal.toFixed(2)}</p></div>
-                {cartSchemeDiscount > 0 && <div className="flex justify-between text-xs text-amber-600"><p>Scheme Discount</p><p>-₹{cartSchemeDiscount.toFixed(2)}</p></div>}
-                {cartTradeDiscount > 0 && <div className="flex justify-between text-xs text-amber-600"><p>Trade Discount</p><p>-₹{cartTradeDiscount.toFixed(2)}</p></div>}
+                {cartSchemeDiscount > 0 && <div className="flex justify-between text-xs text-warning"><p>Scheme Discount</p><p>-₹{cartSchemeDiscount.toFixed(2)}</p></div>}
+                {cartTradeDiscount > 0 && <div className="flex justify-between text-xs text-warning"><p>Trade Discount</p><p>-₹{cartTradeDiscount.toFixed(2)}</p></div>}
                 <div className="flex justify-between text-xs text-text"><p className="font-semibold">Taxable Subtotal</p><p className="font-semibold">₹{cartTaxableSubtotal.toFixed(2)}</p></div>
-                <div className="flex justify-between text-xs text-purple-600"><p>GST Tax</p><p>+₹{estTax.toFixed(2)}</p></div>
-                <div className="flex justify-between text-sm font-bold text-text pt-2 border-t border-border/70"><p>Grand Total</p><p className="text-emerald-600">₹{cartGrandTotal.toFixed(2)}</p></div>
+                <div className="flex justify-between text-xs text-primary"><p>GST Tax</p><p>+₹{estTax.toFixed(2)}</p></div>
+                <div className="flex justify-between text-sm font-bold text-text pt-2 border-t border-border/70"><p>Grand Total</p><p className="text-primary">₹{cartGrandTotal.toFixed(2)}</p></div>
               </div>
               
               <UIButton variant="primary" className="w-full justify-center" onClick={handleSubmit} disabled={cart.length === 0} rightIcon={<Receipt className="size-4" />}>

@@ -13,6 +13,10 @@ const purchaseReturnService = {
     return apiClient.get(ENDPOINTS.PURCHASE_RETURN.BY_ID(returnId));
   },
 
+  updatePurchaseReturn(returnId, payload) {
+    return apiClient.put(ENDPOINTS.PURCHASE_RETURN.BY_ID(returnId), payload);
+  },
+
   getEligibleBatches(params = {}) {
     return apiClient.get(ENDPOINTS.PURCHASE_RETURN.ELIGIBLE_BATCHES, { params });
   },

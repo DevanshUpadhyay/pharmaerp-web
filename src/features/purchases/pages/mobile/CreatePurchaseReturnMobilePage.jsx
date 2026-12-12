@@ -1,7 +1,7 @@
 // src/features/purchases/pages/mobile/CreatePurchaseReturnMobilePage.jsx
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Search,
@@ -31,6 +31,8 @@ import purchaseReturnService from "../../services/purchaseReturnService";
 import {
   resolveConditionDiscountPct,
   calculatePurchaseReturnLine,
+  isPurchaseReturnEditLocked,
+  buildEditablePurchaseReturnItems,
 } from "../../utils/purchaseReturnCalc";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
@@ -68,17 +70,41 @@ export const CreatePurchaseReturnMobilePage = () => {
     return true;
   };
 
+  const { returnId: routeReturnId } = useParams();
   const navState = location.state || {};
+  const navEditReturn = navState.editReturn || null;
+  const editReturnId = routeReturnId || navEditReturn?._id || navEditReturn?.id || null;
+  const isEditMode = Boolean(editReturnId);
+  const [editReturnDoc, setEditReturnDoc] = useState(navEditReturn);
+  const [isLoadingEditReturn, setIsLoadingEditReturn] = useState(
+    Boolean(editReturnId && !navEditReturn)
+  );
+  const hydratedEditIdRef = useRef(null);
+
   const prefilledItems = navState.prefilledItems || [];
   const initialMotive = navState.returnMotive || "SELLABLE";
-  const isCreditNoteMode =
-    navState.returnMode === "CREDIT_NOTE" ||
-    navState.settlementType === "CREDIT_NOTE";
+  const isCreditNoteMode = editReturnDoc
+    ? editReturnDoc.settlementType === "CREDIT_NOTE"
+    : (navState.returnMode === "CREDIT_NOTE" || navState.settlementType === "CREDIT_NOTE");
 
-  const sourceBranchId = navState.sourceBranchId || prefilledItems[0]?.sourceBranchId || null;
-  const sourceBranchName = navState.sourceBranchName || prefilledItems[0]?.sourceBranchName || "";
-  const sourceTransferOrderId = navState.sourceTransferOrderId || prefilledItems[0]?.sourceTransferOrderId || null;
-  const sourceTransferOrderNo = navState.sourceTransferOrderNo || prefilledItems[0]?.sourceTransferOrderNo || "";
+  const sourceBranchId =
+    editReturnDoc?.sourceBranchId?._id ||
+    editReturnDoc?.sourceBranchId ||
+    navState.sourceBranchId ||
+    prefilledItems[0]?.sourceBranchId ||
+    null;
+  const sourceBranchName =
+    editReturnDoc?.sourceBranchId?.name ||
+    navState.sourceBranchName ||
+    prefilledItems[0]?.sourceBranchName ||
+    "";
+  const sourceTransferOrderId =
+    editReturnDoc?.sourceTransferOrderId ||
+    navState.sourceTransferOrderId ||
+    prefilledItems[0]?.sourceTransferOrderId ||
+    null;
+  const sourceTransferOrderNo =
+    navState.sourceTransferOrderNo || prefilledItems[0]?.sourceTransferOrderNo || "";
 
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [returnMotive, setReturnMotive] = useState(initialMotive);
@@ -102,7 +128,60 @@ export const CreatePurchaseReturnMobilePage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showBoxLabelModal, setShowBoxLabelModal] = useState(false);
 
+  // Load & hydrate Edit Mode Purchase Return on mobile
   useEffect(() => {
+    if (!editReturnId) return;
+    let cancelled = false;
+    setIsLoadingEditReturn(true);
+
+    purchaseReturnService
+      .getPurchaseReturnById(editReturnId)
+      .then(async (res) => {
+        if (cancelled) return;
+        const ret = res?.data?.data || res?.data;
+        if (!ret?._id) {
+          uiToast.error("Purchase return record not found.");
+          navigate(ROUTES.PURCHASE_RETURNS);
+          return;
+        }
+        if (isPurchaseReturnEditLocked(ret)) {
+          uiToast.error("This purchase return has already been approved or locked and cannot be edited.");
+          navigate(ROUTES.PURCHASE_RETURNS);
+          return;
+        }
+
+        setEditReturnDoc(ret);
+        if (hydratedEditIdRef.current === ret._id) return;
+
+        if (ret.supplierId && typeof ret.supplierId === "object") {
+          setSelectedSupplier(ret.supplierId);
+        }
+        if (ret.returnMotive) setReturnMotive(ret.returnMotive);
+        if (ret.settlementType) setSettlementType(ret.settlementType);
+        if (ret.returnDate) setReturnDate(new Date(ret.returnDate).toISOString().slice(0, 10));
+        setRemarks(ret.remarks || "");
+
+        const hydrated = buildEditablePurchaseReturnItems(ret);
+        hydratedEditIdRef.current = ret._id;
+        setItems(hydrated);
+        setSelectedItemIds(hydrated.map((i) => i.id));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        uiToast.error(err?.response?.data?.message || "Failed to load purchase return.");
+        navigate(ROUTES.PURCHASE_RETURNS);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingEditReturn(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [editReturnId, activeBranchId, navigate]);
+
+  useEffect(() => {
+    if (isEditMode) return;
     if (prefilledItems.length > 0) {
       const staged = prefilledItems.map((p, idx) => {
         const resolvedSourceBin =
@@ -183,11 +262,11 @@ export const CreatePurchaseReturnMobilePage = () => {
         }
       }
     }
-  }, [prefilledItems, isCreditNoteMode, returnMotive, sourceBranchId, sourceBranchName, sourceTransferOrderId, sourceTransferOrderNo]);
+  }, [isEditMode, prefilledItems, isCreditNoteMode, returnMotive, sourceBranchId, sourceBranchName, sourceTransferOrderId, sourceTransferOrderNo]);
 
   // Auto-resolve supplier for selected items if not yet set
   useEffect(() => {
-    if (isCreditNoteMode) return;
+    if (isEditMode || isCreditNoteMode) return;
     if (items.length > 0 && !selectedSupplier) {
       const itemWithSupplier = items.find((i) => i.supplier || i.supplierId);
       if (itemWithSupplier?.supplier) {
@@ -246,7 +325,7 @@ export const CreatePurchaseReturnMobilePage = () => {
 
       const res = await purchaseReturnService.getEligibleBatches({
         supplierId: selectedSupplier?._id || undefined,
-        branchId: activeBranchId,
+        branchId: editReturnDoc?.branchId?._id || editReturnDoc?.branchId || activeBranchId,
         search: query.trim(),
         sourceBin: sourceBinFilter,
         limit: 20,
@@ -279,6 +358,12 @@ export const CreatePurchaseReturnMobilePage = () => {
           }
         : null);
 
+    if (isEditMode && batchSupplier && selectedSupplier?._id && String(selectedSupplier._id) !== String(batchSupplier._id)) {
+      uiToast.error(
+        `Cannot mix suppliers while editing return (${selectedSupplier.businessName || "selected supplier"} only).`
+      );
+      return;
+    }
     if (batchSupplier && !selectedSupplier) {
       setSelectedSupplier(batchSupplier);
       uiToast.success(
@@ -367,9 +452,14 @@ export const CreatePurchaseReturnMobilePage = () => {
       const copy = [...prev];
       const item = { ...copy[index] };
       if (field === "returnQty") {
-        const parsed = parseInt(value, 10);
-        const maxQty = Number(item.maxReturnable || item.availableQty || 999999);
-        item.returnQty = isNaN(parsed) ? 1 : Math.min(maxQty, Math.max(1, parsed));
+        if (value === "") {
+          item.returnQty = "";
+        } else {
+          const parsed = parseInt(value, 10);
+          if (isNaN(parsed)) return prev;
+          const maxQty = Number(item.maxReturnable || item.availableQty || 999999);
+          item.returnQty = Math.min(maxQty, Math.max(1, parsed));
+        }
       } else if (field === "rate") {
         item.rate = Math.max(0, parseFloat(value) || 0);
       } else if (field === "schemeDiscountPct") {
@@ -450,6 +540,7 @@ export const CreatePurchaseReturnMobilePage = () => {
   const isMultiSupplier = supplierList.length > 1;
 
   const handleSubmitReturn = async () => {
+    if (isLoadingEditReturn) return;
     if (activeItems.length === 0) {
       uiToast.error("Add at least one item to return.");
       return;
@@ -457,6 +548,51 @@ export const CreatePurchaseReturnMobilePage = () => {
 
     setIsSubmitting(true);
     try {
+      if (isEditMode) {
+        const updatePayload = {
+          returnDate,
+          returnMotive,
+          items: activeItems.map((i) => ({
+            productId: i.productId,
+            productName: i.productName,
+            pack: i.pack,
+            batchId: i.batchId,
+            batchNo: cleanBatchNo(i.batchNo),
+            expiry: i.expiry,
+            purchaseBillId: i.purchaseBillId || undefined,
+            purchaseBillNo: i.purchaseBillNo || undefined,
+            purchaseBillDate: i.purchaseBillDate || undefined,
+            sourceBin: i.sourceBin,
+            returnQty: i.returnQty,
+            rate: i.rate,
+            schemeDiscountPct: Number(i.schemeDiscountPct || 0),
+            discountPct: i.discountPct,
+            conditionDiscountPct: Number(i.conditionDiscountPct || 0),
+            gstPct: i.gstPct,
+            isIncoming: Boolean(i.isIncoming),
+            sourceBranchId: i.sourceBranchId || undefined,
+            sourceTransferOrderNo: i.sourceTransferOrderNo || undefined,
+            sourceTransferOrderId: i.sourceTransferOrderId || undefined,
+            subSupplierId: isValidSubSupplier(i.subSupplierName, i.supplierName)
+              ? i.subSupplierId || i.subSupplier?._id || undefined
+              : undefined,
+            subSupplierName: isValidSubSupplier(i.subSupplierName, i.supplierName)
+              ? i.subSupplierName || i.subSupplier?.businessName || i.subSupplier?.name || undefined
+              : undefined,
+            subSupplierGst: isValidSubSupplier(i.subSupplierName, i.supplierName)
+              ? i.subSupplierGst || i.subSupplier?.gstNumber || undefined
+              : undefined,
+          })),
+          reason: editReturnDoc?.reason || "",
+          remarks,
+        };
+        const res = await purchaseReturnService.updatePurchaseReturn(editReturnId, updatePayload);
+        const updated = res?.data?.data || res?.data;
+        uiToast.success(`Updated #${updated?.debitNoteNo || updated?.creditNoteNo || updated?.returnNo || ""}`);
+        navigate(ROUTES.PURCHASE_RETURNS);
+        return;
+      }
+
       if (isCreditNoteMode) {
         // Inter-Branch Credit Note Workflow
         const payload = {
@@ -707,6 +843,11 @@ export const CreatePurchaseReturnMobilePage = () => {
                 max={Number(item.maxReturnable || item.availableQty || 999999)}
                 value={item.returnQty}
                 onChange={(e) => handleUpdateItem(originalIdx, "returnQty", e.target.value)}
+                onBlur={() => {
+                  if (!item.returnQty || Number(item.returnQty) < 1) {
+                    handleUpdateItem(originalIdx, "returnQty", 1);
+                  }
+                }}
                 aria-label="Return Quantity"
                 className="w-9 text-center bg-transparent border-0 font-mono font-bold text-xs text-text outline-none"
               />
@@ -754,7 +895,11 @@ export const CreatePurchaseReturnMobilePage = () => {
           <div>
             <h1 className="text-base font-bold text-text flex items-center gap-1.5">
               <Undo2 className="size-4 text-primary" />
-              {isCreditNoteMode ? "Inter-Branch Credit Note" : "New Purchase Return"}
+              {isEditMode
+                ? `Edit ${editReturnDoc?.debitNoteNo || editReturnDoc?.creditNoteNo || editReturnDoc?.returnNo || "Return"}`
+                : isCreditNoteMode
+                ? "Inter-Branch Credit Note"
+                : "New Purchase Return"}
             </h1>
             <p className="text-[11px] text-text-muted">
               {isCreditNoteMode ? "Incoming 📦 Stock Return" : "Issue Supplier Debit Note"}
@@ -999,7 +1144,11 @@ export const CreatePurchaseReturnMobilePage = () => {
             className="flex-2 font-bold shadow-md"
           >
             {isSubmitting
-              ? "Issuing..."
+              ? "Saving..."
+              : isLoadingEditReturn
+              ? "Loading..."
+              : isEditMode
+              ? `Save Changes (${activeItems.length})`
               : isCreditNoteMode
               ? `Issue Credit Note (${activeItems.length})`
               : isMultiSupplier

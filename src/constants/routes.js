@@ -342,6 +342,7 @@ export const ROUTES = {
   // Purchase Returns & Supplier Debit Notes
   PURCHASE_RETURNS: "/purchase-returns",
   CREATE_PURCHASE_RETURN: "/purchase-returns/create",
+  EDIT_PURCHASE_RETURN: (returnId = ":returnId") => `/purchase-returns/${returnId}/edit`,
   PURCHASE_RETURN_DETAILS: (returnId = ":returnId") => `/purchase-returns/${returnId}`,
 
   // Help & Support

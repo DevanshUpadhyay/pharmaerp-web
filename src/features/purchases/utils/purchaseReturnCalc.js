@@ -49,3 +49,97 @@ export const calculatePurchaseReturnLine = (item = {}) => {
     lineTotal,
   };
 };
+
+/**
+ * Returns true if the purchase return is locked from editing (approved, cancelled, ingested, quarantined, or bill-adjusted).
+ */
+export const isPurchaseReturnEditLocked = (ret) => {
+  if (!ret) return true;
+  return Boolean(
+    ret.isApproved ||
+      ret.approvedAt ||
+      ret.status === "CANCELLED" ||
+      ret.ingestionDetails?.ingestedToStore ||
+      ret.scrapDetails?.quarantined ||
+      ret.adjustedPurchaseBillId ||
+      ret.settlementStatus === "ADJUSTED_IN_BILL"
+  );
+};
+
+/**
+ * Hydrate persisted PurchaseReturn items into editable terminal line items,
+ * computing maxReturnable = originalReturnQty + current available stock in the same bin.
+ */
+export const buildEditablePurchaseReturnItems = (ret, eligibleBatches = []) => {
+  if (!ret || !Array.isArray(ret.items)) return [];
+  const supplier = ret.supplierId && typeof ret.supplierId === "object" ? ret.supplierId : null;
+  const supId = supplier?._id || ret.supplierId || null;
+  const supName = supplier?.businessName || supplier?.name || "";
+  const supGst = supplier?.gstNumber || "";
+
+  const batchLookup = new Map(
+    (eligibleBatches || []).map((b) => [String(b.batchId || b._id || ""), b])
+  );
+
+  return ret.items.map((it, idx) => {
+    const prodId = it.productId?._id || it.productId;
+    const bId = it.batchId?._id || it.batchId;
+    const sourceBin = it.sourceBin || "SELLABLE";
+    const origQty = Number(it.returnQty || 1);
+    const matchedBatch = batchLookup.get(String(bId || ""));
+
+    let extraAvailable = 0;
+    if (it.currentAvailableStock !== undefined && it.currentAvailableStock !== null) {
+      extraAvailable = Number(it.currentAvailableStock || 0);
+    } else if (matchedBatch) {
+      if (sourceBin === "SCRAP_BROKEN") extraAvailable = Number(matchedBatch.brokenStock || matchedBatch.availableScrapStock || 0);
+      else if (sourceBin === "SCRAP_EXPIRED") extraAvailable = Number(matchedBatch.expiredStock || matchedBatch.availableScrapStock || 0);
+      else if (sourceBin === "SCRAP_FRESH") extraAvailable = Number(matchedBatch.availableScrapStock || 0);
+      else extraAvailable = Number(matchedBatch.availableShelfStock || 0);
+    }
+
+    const maxReturnable = origQty + Math.max(0, extraAvailable);
+
+    return {
+      id: `edit-${it._id || idx}-${bId || it.batchNo}`,
+      productId: prodId,
+      productName: it.productName || "Product",
+      pack: it.pack || "",
+      batchId: bId,
+      batchNo: String(it.batchNo || "")
+        .replace(/\s*\[(EXPIRED|BROKEN|SCRAP|FRESH_RETURN|IN|INCOMING)\]/gi, "")
+        .trim(),
+      expiry: it.expiry || "",
+      purchaseBillId: it.purchaseBillId || null,
+      purchaseBillNo: it.purchaseBillNo || "",
+      purchaseBillDate: it.purchaseBillDate || "",
+      sourceBin,
+      originalReturnQty: origQty,
+      availableQty: maxReturnable,
+      maxReturnable,
+      returnQty: origQty,
+      rate: Number(it.rate || 0),
+      schemeDiscountPct: Number(it.schemeDiscountPct || 0),
+      discountPct: Number(it.discountPct || 0),
+      conditionDiscountPct: Number(it.conditionDiscountPct || 0),
+      gstPct: Number(it.gstPct || 0),
+      supplier,
+      supplierId: supId,
+      supplierName: supName,
+      supplierGst: supGst,
+      subSupplierId: it.subSupplierId || null,
+      subSupplierName: it.subSupplierName || "",
+      subSupplierGst: it.subSupplierGst || "",
+      isIncoming: Boolean(it.isIncoming),
+      sourceBranchId: it.sourceBranchId || null,
+      sourceTransferOrderId: it.sourceTransferOrderId || null,
+      sourceTransferOrderNo: it.sourceTransferOrderNo || "",
+      category:
+        sourceBin === "SCRAP_BROKEN"
+          ? "broken"
+          : sourceBin === "SCRAP_EXPIRED"
+          ? "scrap_expired"
+          : "fresh_return",
+    };
+  });
+};

@@ -28,6 +28,10 @@ export const purchasesRoutes = [
     path: ROUTES.CREATE_PURCHASE_RETURN,
     element: <CreatePurchaseReturnPage />,
   },
+  {
+    path: ROUTES.EDIT_PURCHASE_RETURN(),
+    element: <CreatePurchaseReturnPage />,
+  },
 ];
 
 export default purchasesRoutes;

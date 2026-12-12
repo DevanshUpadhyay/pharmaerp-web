@@ -10,6 +10,7 @@ import {
   Loader2,
   Sparkles,
   ArrowUpRight,
+  Edit2,
 } from "lucide-react";
 import {
   UIModal,
@@ -33,6 +34,8 @@ import { ReturnBoxLabelModal } from "./ReturnBoxLabelModal";
 import { printPurchaseReturnDebitNote } from "../utils/printDebitNote";
 import purchaseReturnService from "../services/purchaseReturnService";
 import useBranch from "@/features/branch/hooks/useBranch";
+import { ROUTES } from "@/constants";
+import { isPurchaseReturnEditLocked } from "../utils/purchaseReturnCalc";
 
 const formatCurrency = (val) => {
   const num = Number(val) || 0;
@@ -114,6 +117,15 @@ export const PurchaseReturnDetailsModal = ({
   const isOtherBranch = !isCreationBranch;
 
   const isAlreadyIngested = Boolean(activeReturn.ingestionDetails?.ingestedToStore);
+  const isIncomingBranchView =
+    isOtherBranch &&
+    String(
+      activeReturn.shippingDetails?.destinationBranchId?._id ||
+        activeReturn.shippingDetails?.destinationBranchId ||
+        ""
+    ) === String(activeBranchId || currentBranch?._id || "");
+  const isEditLocked = isPurchaseReturnEditLocked(activeReturn);
+  const canEditReturn = !isIncomingBranchView && !isEditLocked;
 
   const freshItems = items.filter((item) => {
     const isBroken =
@@ -438,6 +450,23 @@ export const PurchaseReturnDetailsModal = ({
               >
                 Print Box Labels
               </UIButton>
+
+              {canEditReturn && (
+                <UIButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    onClose?.();
+                    navigate(ROUTES.EDIT_PURCHASE_RETURN(activeReturn._id), {
+                      state: { editReturn: activeReturn },
+                    });
+                  }}
+                  startIcon={<Edit2 className="size-3.5 text-primary" />}
+                  className="font-semibold"
+                >
+                  Edit Return
+                </UIButton>
+              )}
 
               {hasFreshItems && !isAlreadyIngested && isOtherBranch && (
                 <UIButton

@@ -1,7 +1,7 @@
 // src/features/purchases/pages/desktop/CreatePurchaseReturnDesktopPage.jsx
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Trash2,
@@ -37,6 +37,8 @@ import purchaseReturnService from "../../services/purchaseReturnService";
 import {
   resolveConditionDiscountPct,
   calculatePurchaseReturnLine,
+  isPurchaseReturnEditLocked,
+  buildEditablePurchaseReturnItems,
 } from "../../utils/purchaseReturnCalc";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
@@ -74,22 +76,46 @@ export const CreatePurchaseReturnDesktopPage = () => {
     return true;
   };
 
-  // Prefilled navigation state (e.g. from Expired & Scrap items page)
+  // Prefilled navigation state (e.g. from Expired & Scrap items page) or Edit mode
+  const { returnId: routeReturnId } = useParams();
   const navState = location.state || {};
+  const navEditReturn = navState.editReturn || null;
+  const editReturnId = routeReturnId || navEditReturn?._id || navEditReturn?.id || null;
+  const isEditMode = Boolean(editReturnId);
+  const [editReturnDoc, setEditReturnDoc] = useState(navEditReturn);
+  const [isLoadingEditReturn, setIsLoadingEditReturn] = useState(
+    Boolean(editReturnId && !navEditReturn)
+  );
+  const hydratedEditIdRef = useRef(null);
+
   const prefilledItems = navState.prefilledItems || [];
   const navReturnMotive = navState.returnMotive || null;
-  const isCreditNoteMode =
-    navState.returnMode === "CREDIT_NOTE" ||
-    navState.settlementType === "CREDIT_NOTE";
+  const isCreditNoteMode = editReturnDoc
+    ? editReturnDoc.settlementType === "CREDIT_NOTE"
+    : (navState.returnMode === "CREDIT_NOTE" || navState.settlementType === "CREDIT_NOTE");
 
-  const sourceBranchId = navState.sourceBranchId || prefilledItems[0]?.sourceBranchId || null;
-  const sourceBranchName = navState.sourceBranchName || prefilledItems[0]?.sourceBranchName || "";
-  const sourceTransferOrderId = navState.sourceTransferOrderId || prefilledItems[0]?.sourceTransferOrderId || null;
-  const sourceTransferOrderNo = navState.sourceTransferOrderNo || prefilledItems[0]?.sourceTransferOrderNo || "";
+  const sourceBranchId =
+    editReturnDoc?.sourceBranchId?._id ||
+    editReturnDoc?.sourceBranchId ||
+    navState.sourceBranchId ||
+    prefilledItems[0]?.sourceBranchId ||
+    null;
+  const sourceBranchName =
+    editReturnDoc?.sourceBranchId?.name ||
+    navState.sourceBranchName ||
+    prefilledItems[0]?.sourceBranchName ||
+    "";
+  const sourceTransferOrderId =
+    editReturnDoc?.sourceTransferOrderId ||
+    navState.sourceTransferOrderId ||
+    prefilledItems[0]?.sourceTransferOrderId ||
+    null;
+  const sourceTransferOrderNo =
+    navState.sourceTransferOrderNo || prefilledItems[0]?.sourceTransferOrderNo || "";
 
   // Form State
   const [selectedSupplier, setSelectedSupplier] = useState(null);
-  const settlementType = isCreditNoteMode ? "CREDIT_NOTE" : (navState.settlementType || "DEBIT_NOTE");
+  const settlementType = editReturnDoc?.settlementType || (isCreditNoteMode ? "CREDIT_NOTE" : (navState.settlementType || "DEBIT_NOTE"));
   const [returnDate, setReturnDate] = useState(
     new Date().toISOString().slice(0, 10)
   );
@@ -116,8 +142,61 @@ export const CreatePurchaseReturnDesktopPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showBoxLabelModal, setShowBoxLabelModal] = useState(false);
 
+  // Load & hydrate Edit Mode Purchase Return
+  useEffect(() => {
+    if (!editReturnId) return;
+    let cancelled = false;
+    setIsLoadingEditReturn(true);
+
+    purchaseReturnService
+      .getPurchaseReturnById(editReturnId)
+      .then(async (res) => {
+        if (cancelled) return;
+        const ret = res?.data?.data || res?.data;
+        if (!ret?._id) {
+          uiToast.error("Purchase return record not found.");
+          navigate(ROUTES.PURCHASE_RETURNS);
+          return;
+        }
+        if (isPurchaseReturnEditLocked(ret)) {
+          uiToast.error("This purchase return has already been approved or locked and cannot be edited.");
+          navigate(ROUTES.PURCHASE_RETURNS);
+          return;
+        }
+
+        setEditReturnDoc(ret);
+        if (hydratedEditIdRef.current === ret._id) return;
+
+        if (ret.supplierId && typeof ret.supplierId === "object") {
+          setSelectedSupplier(ret.supplierId);
+        }
+        if (ret.returnDate) {
+          setReturnDate(new Date(ret.returnDate).toISOString().slice(0, 10));
+        }
+        setRemarks(ret.remarks || "");
+
+        const hydrated = buildEditablePurchaseReturnItems(ret);
+        hydratedEditIdRef.current = ret._id;
+        setItems(hydrated);
+        setSelectedItemIds(hydrated.map((i) => i.id));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        uiToast.error(err?.response?.data?.message || "Failed to load purchase return for editing.");
+        navigate(ROUTES.PURCHASE_RETURNS);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingEditReturn(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [editReturnId, activeBranchId, navigate]);
+
   // Initialize from Prefilled State
   useEffect(() => {
+    if (isEditMode) return;
     if (prefilledItems.length > 0) {
       const initialMotive = navReturnMotive || "SELLABLE";
       const staged = prefilledItems.map((p, idx) => {
@@ -201,11 +280,11 @@ export const CreatePurchaseReturnDesktopPage = () => {
         }
       }
     }
-  }, [prefilledItems, isCreditNoteMode, navReturnMotive, sourceBranchId, sourceBranchName, sourceTransferOrderId, sourceTransferOrderNo]);
+  }, [isEditMode, prefilledItems, isCreditNoteMode, navReturnMotive, sourceBranchId, sourceBranchName, sourceTransferOrderId, sourceTransferOrderNo]);
 
   // Auto-resolve supplier for selected items if supplier is not yet set
   useEffect(() => {
-    if (isCreditNoteMode) return;
+    if (isEditMode || isCreditNoteMode) return;
     if (items.length > 0 && !selectedSupplier) {
       const itemWithSupplier = items.find((i) => i.supplier || i.supplierId);
       if (itemWithSupplier?.supplier) {
@@ -275,7 +354,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
       try {
         const res = await purchaseReturnService.getEligibleBatches({
           supplierId: selectedSupplier?._id || undefined,
-          branchId: activeBranchId,
+          branchId: editReturnDoc?.branchId?._id || editReturnDoc?.branchId || activeBranchId,
           search: query.trim(),
           sourceBin: "ALL",
           limit: 25,
@@ -290,7 +369,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
         setIsSearchingBatches(false);
       }
     },
-    [selectedSupplier, activeBranchId]
+    [selectedSupplier, activeBranchId, editReturnDoc]
   );
 
   // Debounced search trigger
@@ -320,6 +399,12 @@ export const CreatePurchaseReturnDesktopPage = () => {
         : null);
 
     if (batchSupplier) {
+      if (isEditMode && selectedSupplier?._id && String(selectedSupplier._id) !== String(batchSupplier._id)) {
+        uiToast.error(
+          `Cannot mix suppliers while editing return (${selectedSupplier.businessName || "selected supplier"} only).`
+        );
+        return;
+      }
       if (!selectedSupplier) {
         setSelectedSupplier(batchSupplier);
         uiToast.success(
@@ -441,9 +526,14 @@ export const CreatePurchaseReturnDesktopPage = () => {
       const item = { ...copy[index] };
 
       if (field === "returnQty") {
-        const parsed = parseInt(value, 10);
-        const maxQty = Number(item.maxReturnable || item.availableQty || 999999);
-        item.returnQty = isNaN(parsed) ? 1 : Math.min(maxQty, Math.max(1, parsed));
+        if (value === "") {
+          item.returnQty = "";
+        } else {
+          const parsed = parseInt(value, 10);
+          if (isNaN(parsed)) return prev;
+          const maxQty = Number(item.maxReturnable || item.availableQty || 999999);
+          item.returnQty = Math.min(maxQty, Math.max(1, parsed));
+        }
       } else if (field === "rate") {
         item.rate = Math.max(0, parseFloat(value) || 0);
       } else if (field === "schemeDiscountPct") {
@@ -623,8 +713,9 @@ export const CreatePurchaseReturnDesktopPage = () => {
     return Array.from(motives)[0] || navReturnMotive || "SELLABLE";
   }, [activeItems, items, navReturnMotive]);
 
-  // Submit Purchase Return (Single, Multi-Debit Notes, or Inter-Branch Credit Note)
+  // Submit Purchase Return (Create Single/Multi/CN or Update in Edit Mode)
   const handleSubmitReturn = async () => {
+    if (isLoadingEditReturn) return;
     if (activeItems.length === 0) {
       uiToast.error("Please select at least one item to return.");
       return;
@@ -632,6 +723,54 @@ export const CreatePurchaseReturnDesktopPage = () => {
 
     setIsSubmitting(true);
     try {
+      if (isEditMode) {
+        const updatePayload = {
+          returnDate,
+          returnMotive,
+          items: activeItems.map((i) => ({
+            productId: i.productId,
+            productName: i.productName,
+            pack: i.pack,
+            batchId: i.batchId,
+            batchNo: cleanBatchNo(i.batchNo),
+            expiry: i.expiry,
+            purchaseBillId: i.purchaseBillId || undefined,
+            purchaseBillNo: i.purchaseBillNo || undefined,
+            purchaseBillDate: i.purchaseBillDate || undefined,
+            sourceBin: i.sourceBin,
+            returnQty: Math.max(1, Number(i.returnQty) || 1),
+            rate: i.rate,
+            schemeDiscountPct: Number(i.schemeDiscountPct || 0),
+            discountPct: i.discountPct,
+            conditionDiscountPct: Number(i.conditionDiscountPct || 0),
+            gstPct: i.gstPct,
+            isIncoming: Boolean(i.isIncoming),
+            sourceBranchId: i.sourceBranchId || undefined,
+            sourceTransferOrderNo: i.sourceTransferOrderNo || undefined,
+            sourceTransferOrderId: i.sourceTransferOrderId || undefined,
+            subSupplierId: isValidSubSupplier(i.subSupplierName, i.supplierName)
+              ? i.subSupplierId || i.subSupplier?._id || undefined
+              : undefined,
+            subSupplierName: isValidSubSupplier(i.subSupplierName, i.supplierName)
+              ? i.subSupplierName || i.subSupplier?.businessName || i.subSupplier?.name || undefined
+              : undefined,
+            subSupplierGst: isValidSubSupplier(i.subSupplierName, i.supplierName)
+              ? i.subSupplierGst || i.subSupplier?.gstNumber || undefined
+              : undefined,
+          })),
+          reason: editReturnDoc?.reason || reason || "",
+          remarks,
+        };
+
+        const res = await purchaseReturnService.updatePurchaseReturn(editReturnId, updatePayload);
+        const updated = res?.data?.data || res?.data;
+        uiToast.success(
+          `Updated Purchase Return #${updated?.debitNoteNo || updated?.creditNoteNo || updated?.returnNo || ""}`
+        );
+        navigate(ROUTES.PURCHASE_RETURNS);
+        return;
+      }
+
       if (isCreditNoteMode) {
         // Inter-Branch Credit Note Workflow
         const payload = {
@@ -650,7 +789,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
             batchNo: cleanBatchNo(i.batchNo),
             expiry: i.expiry,
             sourceBin: i.sourceBin,
-            returnQty: i.returnQty,
+            returnQty: Math.max(1, Number(i.returnQty) || 1),
             rate: i.rate,
             schemeDiscountPct: Number(i.schemeDiscountPct || 0),
             discountPct: i.discountPct,
@@ -719,7 +858,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
             purchaseBillId: i.purchaseBillId || undefined,
             purchaseBillNo: i.purchaseBillNo || undefined,
             sourceBin: i.sourceBin,
-            returnQty: i.returnQty,
+            returnQty: Math.max(1, Number(i.returnQty) || 1),
             rate: i.rate,
             schemeDiscountPct: Number(i.schemeDiscountPct || 0),
             discountPct: i.discountPct,
@@ -802,7 +941,11 @@ export const CreatePurchaseReturnDesktopPage = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-sm font-extrabold text-text tracking-tight leading-tight">
-                {isCreditNoteMode ? "Inter-Branch Credit Note Terminal" : "Purchase Return Terminal"}
+                {isEditMode
+                  ? `Edit Return · ${editReturnDoc?.debitNoteNo || editReturnDoc?.creditNoteNo || editReturnDoc?.returnNo || "..."}`
+                  : isCreditNoteMode
+                  ? "Inter-Branch Credit Note Terminal"
+                  : "Purchase Return Terminal"}
               </h1>
               <UIBadge
                 variant="soft"
@@ -1234,6 +1377,11 @@ export const CreatePurchaseReturnDesktopPage = () => {
                                 value={item.returnQty}
                                 onFocus={(e) => e.target.select()}
                                 onChange={(e) => handleUpdateItem(originalIdx, "returnQty", e.target.value)}
+                                onBlur={() => {
+                                  if (!item.returnQty || Number(item.returnQty) < 1) {
+                                    handleUpdateItem(originalIdx, "returnQty", 1);
+                                  }
+                                }}
                                 aria-label="Return Quantity"
                                 className="w-9 text-center bg-transparent border-0 font-mono font-bold text-[11px] text-text outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                               />
@@ -1607,9 +1755,13 @@ export const CreatePurchaseReturnDesktopPage = () => {
               className="font-bold shadow-xs"
             >
               {isSubmitting
-                ? "Processing..."
+                ? "Saving..."
+                : isLoadingEditReturn
+                ? "Loading return..."
                 : activeItems.length === 0
                 ? "Add items to proceed"
+                : isEditMode
+                ? `Save Return Changes · ${formatCurrency(calculatedTotals.grandTotal)}`
                 : isCreditNoteMode
                 ? `Issue Credit Note · ${formatCurrency(calculatedTotals.grandTotal)}`
                 : isMultiSupplier

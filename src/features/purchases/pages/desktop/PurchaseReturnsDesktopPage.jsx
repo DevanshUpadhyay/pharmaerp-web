@@ -13,6 +13,7 @@ import {
   Receipt,
   RotateCcw,
   CheckCircle2,
+  Edit2,
 } from "lucide-react";
 import {
   UIStatCard,
@@ -39,6 +40,7 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import { cn } from "@/lib/utils";
 import purchaseReturnService from "../../services/purchaseReturnService";
 import { PurchaseReturnDetailsModal } from "../../components/PurchaseReturnDetailsModal";
+import { isPurchaseReturnEditLocked } from "../../utils/purchaseReturnCalc";
 import { ROUTES } from "@/constants";
 
 const PAGE_LIMIT = 20;
@@ -673,16 +675,34 @@ export const PurchaseReturnsDesktopPage = () => {
 
                       {/* Column 10: Action */}
                       <UITableCell align="right" onClick={(e) => e.stopPropagation()}>
-                        <UIButton
-                          variant="ghost"
-                          size="xs"
-                          onClick={() => handleOpenPreview(ret)}
-                          startIcon={<Eye className="size-3.5" />}
-                          className="text-text-muted hover:text-primary"
-                          title="View & Print Debit Note"
-                        >
-                          View
-                        </UIButton>
+                        <div className="inline-flex items-center justify-end gap-1">
+                          {!isPurchaseReturnEditLocked(ret) && (
+                              <UIButton
+                                variant="ghost"
+                                size="xs"
+                                onClick={() =>
+                                  navigate(ROUTES.EDIT_PURCHASE_RETURN(ret._id), {
+                                    state: { editReturn: ret },
+                                  })
+                                }
+                                startIcon={<Edit2 className="size-3.5" />}
+                                className="text-text-muted hover:text-primary"
+                                title="Edit Purchase Return (allowed before approval)"
+                              >
+                                Edit
+                              </UIButton>
+                            )}
+                          <UIButton
+                            variant="ghost"
+                            size="xs"
+                            onClick={() => handleOpenPreview(ret)}
+                            startIcon={<Eye className="size-3.5" />}
+                            className="text-text-muted hover:text-primary"
+                            title="View & Print Debit Note"
+                          >
+                            View
+                          </UIButton>
+                        </div>
                       </UITableCell>
                     </UITableRow>
                   );

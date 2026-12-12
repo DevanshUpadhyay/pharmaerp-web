@@ -59,6 +59,15 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import invoiceService from "@/features/sales/services/invoiceService";
 import customerService from "@/features/parties/customers/services/customerService";
 import { fetchBranchCash } from "@/features/finance/treasury/cash-management/branch-cash/store/branchCashThunk";
+import {
+  InterCompanyHandshakeModal,
+  InterCompanyInlineNotice,
+} from "@/features/inter-company/components/InterCompanyHandshakeModal";
+import {
+  useInterCompanyLookup,
+  useAutoInterCompanyPrompt,
+  checkInterCompanyHandshakeGate,
+} from "@/features/inter-company/hooks/useInterCompanyLookup";
 
 export const SalesMobilePage = () => {
   const navigate = useNavigate();
@@ -85,6 +94,26 @@ export const SalesMobilePage = () => {
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [completedSale, setCompletedSale] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+  const [saleHandshakePrompt, setSaleHandshakePrompt] = useState(null);
+
+  const selectedCustomerPhone = selectedCustomer?.mobile || selectedCustomer?.phone;
+  const selectedCustomerGstin = selectedCustomer?.gstNumber || selectedCustomer?.gstin;
+  const {
+    lookupResult: mobileCustomerLookup,
+    refreshLookup: refreshMobileCustomerLookup,
+  } = useInterCompanyLookup({
+    phone: selectedCustomerPhone,
+    gstin: selectedCustomerGstin,
+    enabled: Boolean(!isEditMode && selectedCustomer),
+  });
+
+  useAutoInterCompanyPrompt({
+    lookupResult: mobileCustomerLookup,
+    enabled: Boolean(!isEditMode && selectedCustomer),
+    phone: selectedCustomerPhone,
+    gstin: selectedCustomerGstin,
+    onMatch: (data) => setSaleHandshakePrompt({ data, submitAfter: false }),
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -762,6 +791,13 @@ export const SalesMobilePage = () => {
         </div>
       </div>
 
+      {!isEditMode && mobileCustomerLookup?.found && (
+        <InterCompanyInlineNotice
+          lookupResult={mobileCustomerLookup}
+          onUpdated={refreshMobileCustomerLookup}
+        />
+      )}
+
       {activeTab === "catalog" ? (
         <div className="space-y-3">
           {/* Workspace Product Search Bar */}
@@ -867,7 +903,7 @@ export const SalesMobilePage = () => {
                   size="md"
                   className="flex-1 justify-center text-xs font-bold"
                   disabled={cart.length === 0}
-                  onClick={() => {
+                  onClick={async () => {
                     if (!activeShift || activeShift.status !== "open") {
                       setToastMessage(`Billing Locked: Shift is currently ${activeShift?.status || "closed"}. Please open a shift.`);
                       setTimeout(() => setToastMessage(null), 4000);
@@ -878,6 +914,16 @@ export const SalesMobilePage = () => {
                       setToastMessage(`Billing Locked: Business Day is currently ${openBusinessDay?.status || "closed"}. Please open a business day.`);
                       setTimeout(() => setToastMessage(null), 4000);
                       return;
+                    }
+                    if (!isEditMode) {
+                      const gateResult = await checkInterCompanyHandshakeGate({
+                        phone: selectedCustomer?.mobile || selectedCustomer?.phone,
+                        gstin: selectedCustomer?.gstNumber || selectedCustomer?.gstin,
+                      });
+                      if (gateResult) {
+                        setSaleHandshakePrompt({ data: gateResult, submitAfter: true });
+                        return;
+                      }
                     }
                     setIsInvoicePreviewOpen(true);
                   }}
@@ -923,6 +969,21 @@ export const SalesMobilePage = () => {
         cartGrandTotal={cartGrandTotal}
         activeShift={activeShift}
         openBusinessDay={openBusinessDay}
+      />
+
+      <InterCompanyHandshakeModal
+        isOpen={Boolean(saleHandshakePrompt)}
+        onClose={() => setSaleHandshakePrompt(null)}
+        lookupResult={saleHandshakePrompt?.data || null}
+        contextLabel="this Sale Bill"
+        continueLabel={saleHandshakePrompt?.submitAfter ? "Bill Locally Without Sync" : "Continue Billing"}
+        pendingContinueLabel={saleHandshakePrompt?.submitAfter ? "Save Locally Anyway" : "Continue Billing"}
+        onConnectionChange={refreshMobileCustomerLookup}
+        onContinue={() => {
+          const shouldSubmit = Boolean(saleHandshakePrompt?.submitAfter);
+          setSaleHandshakePrompt(null);
+          if (shouldSubmit) setIsInvoicePreviewOpen(true);
+        }}
       />
 
       <SalesCheckoutModal

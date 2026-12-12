@@ -2,6 +2,15 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import supplierService from "../services/supplierService";
 import {
+  InterCompanyHandshakeModal,
+  InterCompanyInlineNotice,
+} from "@/features/inter-company/components/InterCompanyHandshakeModal";
+import {
+  useInterCompanyLookup,
+  useAutoInterCompanyPrompt,
+  checkInterCompanyHandshakeGate,
+} from "@/features/inter-company/hooks/useInterCompanyLookup";
+import {
   UIModal,
   UIModalHeader,
   UIModalTitle,
@@ -169,6 +178,25 @@ export function SupplierDialog({
   const [copiedKey, setCopiedKey] = useState(null);
   const [liveBalance, setLiveBalance] = useState(null);
   const [isLoadingBalance, setIsLoadingBalance] = useState(false);
+  const [handshakePrompt, setHandshakePrompt] = useState(null);
+
+  const { lookupResult, isChecking, refreshLookup } = useInterCompanyLookup({
+    phone: formData.mobile,
+    gstin: formData.gstNumber,
+    enabled: Boolean(isOpen && currentMode === "create"),
+  });
+
+  useAutoInterCompanyPrompt({
+    lookupResult,
+    enabled: Boolean(isOpen && currentMode === "create"),
+    phone: formData.mobile,
+    gstin: formData.gstNumber,
+    onMatch: (data) => setHandshakePrompt({ data, submitAfter: false }),
+  });
+
+  useEffect(() => {
+    if (!isOpen) setHandshakePrompt(null);
+  }, [isOpen]);
 
   useEffect(() => {
     let isMounted = true;
@@ -285,14 +313,7 @@ export function SupplierDialog({
     return errors;
   };
 
-  const handleSubmit = async (e) => {
-    if (e) e.preventDefault();
-    const errors = validate();
-    if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
-      return;
-    }
-
+  const executeSubmit = async () => {
     setIsSubmitting(true);
     setServerError(null);
 
@@ -348,6 +369,28 @@ export function SupplierDialog({
     }
   };
 
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault();
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    if (currentMode === "create") {
+      const gateResult = await checkInterCompanyHandshakeGate({
+        phone: formData.mobile,
+        gstin: formData.gstNumber,
+      });
+      if (gateResult) {
+        setHandshakePrompt({ data: gateResult, submitAfter: true });
+        return;
+      }
+    }
+
+    await executeSubmit();
+  };
+
   const isView = currentMode === "view";
   const isEdit = currentMode === "edit";
   const isCreate = currentMode === "create";
@@ -372,6 +415,7 @@ export function SupplierDialog({
     .join("");
 
   return (
+    <>
     <UIModal
       isOpen={isOpen}
       onClose={onClose}
@@ -698,6 +742,16 @@ export function SupplierDialog({
                   size="md"
                 />
 
+                {isCreate && (
+                  <div className="sm:col-span-2">
+                    <InterCompanyInlineNotice
+                      lookupResult={lookupResult}
+                      isChecking={isChecking}
+                      onUpdated={refreshLookup}
+                    />
+                  </div>
+                )}
+
                 <div className="sm:col-span-2">
                   <UIInput
                     label="Email Address (Purchase Orders)"
@@ -955,6 +1009,21 @@ export function SupplierDialog({
         )}
       </UIModalFooter>
     </UIModal>
+    <InterCompanyHandshakeModal
+      isOpen={Boolean(handshakePrompt)}
+      onClose={() => setHandshakePrompt(null)}
+      lookupResult={handshakePrompt?.data || null}
+      contextLabel="this supplier"
+      continueLabel={handshakePrompt?.submitAfter ? "Create Supplier Locally" : "Continue Filling Form"}
+      pendingContinueLabel={handshakePrompt?.submitAfter ? "Save Locally Anyway" : "Continue Filling Form"}
+      onConnectionChange={refreshLookup}
+      onContinue={() => {
+        const shouldSubmit = Boolean(handshakePrompt?.submitAfter);
+        setHandshakePrompt(null);
+        if (shouldSubmit) executeSubmit();
+      }}
+    />
+    </>
   );
 }
 

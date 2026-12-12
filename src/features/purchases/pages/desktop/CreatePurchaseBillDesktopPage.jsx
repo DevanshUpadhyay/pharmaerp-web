@@ -39,6 +39,15 @@ import { PurchaseBillSchemeCheckModal } from "@/features/purchases/components/sc
 import { PurchaseBillRateCheckModal } from "@/features/purchases/components/rate-check/PurchaseBillRateCheckModal";
 import { ImportPurchaseBillModal } from "@/features/purchases/components/ImportPurchaseBillModal";
 import { IncomingPaymentBadge, formatPaymentModeLabel } from "@/features/purchases/components/IncomingStatusBadge";
+import {
+  InterCompanyHandshakeModal,
+  InterCompanyInlineNotice,
+} from "@/features/inter-company/components/InterCompanyHandshakeModal";
+import {
+  useInterCompanyLookup,
+  useAutoInterCompanyPrompt,
+  checkInterCompanyHandshakeGate,
+} from "@/features/inter-company/hooks/useInterCompanyLookup";
 import { computeRateCheckRow } from "@/features/purchases/utils/rateCheckUtils";
 import useBranch from "@/features/branch/hooks/useBranch";
 
@@ -259,19 +268,41 @@ const QuickCreateSupplierModal = ({ open, onClose, defaultName, onSuccess }) => 
   const [mobile, setMobile] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [handshakePrompt, setHandshakePrompt] = useState(null);
+
+  const { lookupResult, isChecking, refreshLookup } = useInterCompanyLookup({
+    phone: mobile,
+    gstin: gstNumber,
+    enabled: open,
+  });
+
+  useAutoInterCompanyPrompt({
+    lookupResult,
+    enabled: open,
+    phone: mobile,
+    gstin: gstNumber,
+    onMatch: (data) => setHandshakePrompt({ data, submitAfter: false }),
+  });
 
   useEffect(() => {
     if (open) {
-      setBusinessName(defaultName || "");
+      const trimmed = (defaultName || "").trim();
+      const isProbablyPhone = /^[\d\s\+\-]{6,}$/.test(trimmed) || /^\d+$/.test(trimmed);
+      if (isProbablyPhone) {
+        setBusinessName("");
+        setMobile(trimmed);
+      } else {
+        setBusinessName(trimmed);
+        setMobile("");
+      }
       setSupplierType("distributor");
       setGstNumber("");
-      setMobile("");
       setError(null);
+      setHandshakePrompt(null);
     }
   }, [open, defaultName]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const executeCreateSupplier = async () => {
     if (!businessName.trim()) return;
     setIsSubmitting(true);
     setError(null);
@@ -294,7 +325,22 @@ const QuickCreateSupplierModal = ({ open, onClose, defaultName, onSuccess }) => 
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!businessName.trim()) return;
+    const gateResult = await checkInterCompanyHandshakeGate({
+      phone: mobile,
+      gstin: gstNumber,
+    });
+    if (gateResult) {
+      setHandshakePrompt({ data: gateResult, submitAfter: true });
+      return;
+    }
+    await executeCreateSupplier();
+  };
+
   return (
+    <>
     <UIModal isOpen={open} onClose={onClose} className="max-w-md">
       <form onSubmit={handleSubmit}>
         <UIModalHeader>
@@ -326,6 +372,11 @@ const QuickCreateSupplierModal = ({ open, onClose, defaultName, onSuccess }) => 
             <label className="text-xs font-bold text-text-muted">Mobile Number</label>
             <input type="text" value={mobile} onChange={e => setMobile(e.target.value)} placeholder="Optional" className="w-full mt-1 h-9 rounded-lg border border-border px-3 text-sm bg-surface-alt text-text" />
           </div>
+          <InterCompanyInlineNotice
+            lookupResult={lookupResult}
+            isChecking={isChecking}
+            onUpdated={refreshLookup}
+          />
         </UIModalBody>
         <UIModalFooter>
           <UIButton type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>Cancel</UIButton>
@@ -335,6 +386,21 @@ const QuickCreateSupplierModal = ({ open, onClose, defaultName, onSuccess }) => 
         </UIModalFooter>
       </form>
     </UIModal>
+    <InterCompanyHandshakeModal
+      isOpen={Boolean(handshakePrompt)}
+      onClose={() => setHandshakePrompt(null)}
+      lookupResult={handshakePrompt?.data || null}
+      contextLabel="this supplier"
+      continueLabel={handshakePrompt?.submitAfter ? "Create Supplier Locally" : "Continue Filling Form"}
+      pendingContinueLabel={handshakePrompt?.submitAfter ? "Save Locally Anyway" : "Continue Filling Form"}
+      onConnectionChange={refreshLookup}
+      onContinue={() => {
+        const shouldSubmit = Boolean(handshakePrompt?.submitAfter);
+        setHandshakePrompt(null);
+        if (shouldSubmit) executeCreateSupplier();
+      }}
+    />
+    </>
   );
 };
 
@@ -386,6 +452,32 @@ export const CreatePurchaseBillDesktopPage = () => {
 
   // Submit loading state
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [billHandshakePrompt, setBillHandshakePrompt] = useState(null);
+
+  const selectedSupplierPhone =
+    selectedSupplier?.mobile || selectedSupplier?.alternateMobile || selectedSupplier?.phone;
+  const selectedSupplierGstin =
+    selectedSupplier?.gstNumber || selectedSupplier?.gstin;
+  const isSupplierAutoLookupEnabled = Boolean(
+    !billId && !originSaleInvoiceId && !isQuickCreateSupplierModalOpen && selectedSupplier
+  );
+
+  const {
+    lookupResult: supplierInterCompanyLookup,
+    refreshLookup: refreshSupplierInterCompanyLookup,
+  } = useInterCompanyLookup({
+    phone: selectedSupplierPhone,
+    gstin: selectedSupplierGstin,
+    enabled: isSupplierAutoLookupEnabled,
+  });
+
+  useAutoInterCompanyPrompt({
+    lookupResult: supplierInterCompanyLookup,
+    enabled: isSupplierAutoLookupEnabled,
+    phone: selectedSupplierPhone,
+    gstin: selectedSupplierGstin,
+    onMatch: (data) => setBillHandshakePrompt({ data, submitAfter: false }),
+  });
 
   const searchBarRef = useRef(null);
   const supplierSearchBarRef = useRef(null);
@@ -1094,7 +1186,8 @@ export const CreatePurchaseBillDesktopPage = () => {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleFinalSubmit = async () => {
+  const handleFinalSubmit = async (options = {}) => {
+    const bypassHandshakeCheck = Boolean(options?.bypassHandshakeCheck);
     if (isSubmitting) return;
 
     if (!selectedSupplier?._id && !selectedSupplier?.id) {
@@ -1136,6 +1229,17 @@ export const CreatePurchaseBillDesktopPage = () => {
       if (!item.rate || Number(item.rate) <= 0) {
         setToastMessage(`⚠️ Purchase Rate is required and must be > 0 for item ${item.name}.`);
         setTimeout(() => setToastMessage(null), 3000);
+        return;
+      }
+    }
+
+    if (!bypassHandshakeCheck && !billId && !originSaleInvoiceId) {
+      const gateResult = await checkInterCompanyHandshakeGate({
+        phone: selectedSupplier?.mobile || selectedSupplier?.alternateMobile || selectedSupplier?.phone,
+        gstin: selectedSupplier?.gstNumber || selectedSupplier?.gstin,
+      });
+      if (gateResult) {
+        setBillHandshakePrompt({ data: gateResult, submitAfter: true });
         return;
       }
     }
@@ -1321,6 +1425,13 @@ export const CreatePurchaseBillDesktopPage = () => {
               placeholder="Search supplier by name, GST, or phone..."
               size="sm"
             />
+            {isSupplierAutoLookupEnabled && supplierInterCompanyLookup?.found && (
+              <InterCompanyInlineNotice
+                lookupResult={supplierInterCompanyLookup}
+                onUpdated={refreshSupplierInterCompanyLookup}
+                className="mt-2"
+              />
+            )}
           </div>
           <div className="flex gap-4">
             <div>
@@ -2189,6 +2300,21 @@ export const CreatePurchaseBillDesktopPage = () => {
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onApplyPrefill={applyImportedPrefillData}
+      />
+
+      <InterCompanyHandshakeModal
+        isOpen={Boolean(billHandshakePrompt)}
+        onClose={() => setBillHandshakePrompt(null)}
+        lookupResult={billHandshakePrompt?.data || null}
+        contextLabel="this Purchase Bill"
+        continueLabel={billHandshakePrompt?.submitAfter ? "Save Purchase Bill Locally" : "Continue Filling Bill"}
+        pendingContinueLabel={billHandshakePrompt?.submitAfter ? "Save Locally Anyway" : "Continue Filling Bill"}
+        onConnectionChange={refreshSupplierInterCompanyLookup}
+        onContinue={() => {
+          const shouldSubmit = Boolean(billHandshakePrompt?.submitAfter);
+          setBillHandshakePrompt(null);
+          if (shouldSubmit) handleFinalSubmit({ bypassHandshakeCheck: true });
+        }}
       />
     </section>
   );

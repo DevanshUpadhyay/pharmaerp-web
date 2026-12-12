@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
+  InterCompanyHandshakeModal,
+  InterCompanyInlineNotice,
+} from "@/features/inter-company/components/InterCompanyHandshakeModal";
+import {
+  useInterCompanyLookup,
+  useAutoInterCompanyPrompt,
+  checkInterCompanyHandshakeGate,
+} from "@/features/inter-company/hooks/useInterCompanyLookup";
+import {
   UIModal,
   UIModalHeader,
   UIModalTitle,
@@ -186,6 +195,25 @@ export function CustomerDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState(null);
   const [copiedKey, setCopiedKey] = useState(null);
+  const [handshakePrompt, setHandshakePrompt] = useState(null);
+
+  const { lookupResult, isChecking, refreshLookup } = useInterCompanyLookup({
+    phone: formData.mobile,
+    gstin: formData.gstNumber,
+    enabled: Boolean(isOpen && currentMode === "create"),
+  });
+
+  useAutoInterCompanyPrompt({
+    lookupResult,
+    enabled: Boolean(isOpen && currentMode === "create"),
+    phone: formData.mobile,
+    gstin: formData.gstNumber,
+    onMatch: (data) => setHandshakePrompt({ data, submitAfter: false }),
+  });
+
+  useEffect(() => {
+    if (!isOpen) setHandshakePrompt(null);
+  }, [isOpen]);
 
   // Profile tabs: "overview" | "relations"
   const [activeProfileTab, setActiveProfileTab] = useState("overview");
@@ -602,14 +630,7 @@ export function CustomerDialog({
     return errors;
   };
 
-  const handleSubmit = async (e) => {
-    if (e) e.preventDefault();
-    const errors = validate();
-    if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
-      return;
-    }
-
+  const executeSubmit = async () => {
     setIsSubmitting(true);
     setServerError(null);
 
@@ -692,6 +713,28 @@ export function CustomerDialog({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault();
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    if (currentMode === "create") {
+      const gateResult = await checkInterCompanyHandshakeGate({
+        phone: formData.mobile,
+        gstin: formData.gstNumber,
+      });
+      if (gateResult) {
+        setHandshakePrompt({ data: gateResult, submitAfter: true });
+        return;
+      }
+    }
+
+    await executeSubmit();
   };
 
   const isView = currentMode === "view";
@@ -1450,6 +1493,13 @@ export function CustomerDialog({
                   />
                 </div>
               </div>
+              {currentMode === "create" && (
+                <InterCompanyInlineNotice
+                  lookupResult={lookupResult}
+                  isChecking={isChecking}
+                  onUpdated={refreshLookup}
+                />
+              )}
             </div>
 
             {/* SECTION 2: Billing & Delivery Address */}
@@ -1968,6 +2018,21 @@ export function CustomerDialog({
         </div>
       </div>
     )}
+
+    <InterCompanyHandshakeModal
+      isOpen={Boolean(handshakePrompt)}
+      onClose={() => setHandshakePrompt(null)}
+      lookupResult={handshakePrompt?.data || null}
+      contextLabel="this customer"
+      continueLabel={handshakePrompt?.submitAfter ? "Create Customer Locally" : "Continue Filling Form"}
+      pendingContinueLabel={handshakePrompt?.submitAfter ? "Save Locally Anyway" : "Continue Filling Form"}
+      onConnectionChange={refreshLookup}
+      onContinue={() => {
+        const shouldSubmit = Boolean(handshakePrompt?.submitAfter);
+        setHandshakePrompt(null);
+        if (shouldSubmit) executeSubmit();
+      }}
+    />
   </>
   );
 }

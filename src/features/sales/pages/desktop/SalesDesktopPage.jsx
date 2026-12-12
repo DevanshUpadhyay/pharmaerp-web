@@ -95,6 +95,15 @@ import useCompany from "@/features/company/hooks/useCompany";
 import { useActiveShift } from "@/features/operations/shifts/hooks/useActiveShift";
 import { fetchBranchCash } from "@/features/finance/treasury/cash-management/branch-cash/store/branchCashThunk";
 import { safeNum, computeSchemeDiscount } from "../../utils/schemeCalculator";
+import {
+  InterCompanyHandshakeModal,
+  InterCompanyInlineNotice,
+} from "@/features/inter-company/components/InterCompanyHandshakeModal";
+import {
+  useInterCompanyLookup,
+  useAutoInterCompanyPrompt,
+  checkInterCompanyHandshakeGate,
+} from "@/features/inter-company/hooks/useInterCompanyLookup";
 
 const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, billingMode = "B2C", onSuccess }) => {
   const [name, setName] = useState(defaultName || "");
@@ -103,6 +112,21 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
   const [gstNumber, setGstNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [handshakePrompt, setHandshakePrompt] = useState(null);
+
+  const { lookupResult, isChecking, refreshLookup } = useInterCompanyLookup({
+    phone: mobile,
+    gstin: billingMode === "B2B" ? gstNumber : "",
+    enabled: open,
+  });
+
+  useAutoInterCompanyPrompt({
+    lookupResult,
+    enabled: open,
+    phone: mobile,
+    gstin: billingMode === "B2B" ? gstNumber : "",
+    onMatch: (data) => setHandshakePrompt({ data, submitAfter: false }),
+  });
 
   useEffect(() => {
     if (open) {
@@ -120,11 +144,11 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
       setAddress("");
       setGstNumber("");
       setError(null);
+      setHandshakePrompt(null);
     }
   }, [open, defaultName]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const executeCreateCustomer = async () => {
     if (!name.trim()) return;
     setIsSubmitting(true);
     setError(null);
@@ -153,7 +177,22 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    const gateResult = await checkInterCompanyHandshakeGate({
+      phone: mobile,
+      gstin: billingMode === "B2B" ? gstNumber : "",
+    });
+    if (gateResult) {
+      setHandshakePrompt({ data: gateResult, submitAfter: true });
+      return;
+    }
+    await executeCreateCustomer();
+  };
+
   return (
+    <>
     <UIModal isOpen={open} onClose={onClose} size="sm">
       <form onSubmit={handleSubmit}>
         <UIModalHeader>
@@ -218,6 +257,11 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
               className="w-full h-9 rounded-lg border border-border px-3 text-sm bg-surface text-text focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all"
             />
           </div>
+          <InterCompanyInlineNotice
+            lookupResult={lookupResult}
+            isChecking={isChecking}
+            onUpdated={refreshLookup}
+          />
         </UIModalBody>
         <UIModalFooter>
           <UIButton type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>Cancel</UIButton>
@@ -227,6 +271,25 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
         </UIModalFooter>
       </form>
     </UIModal>
+    <InterCompanyHandshakeModal
+      isOpen={Boolean(handshakePrompt)}
+      onClose={() => setHandshakePrompt(null)}
+      lookupResult={handshakePrompt?.data || null}
+      contextLabel={billingMode === "B2C" ? "this customer" : "this B2B party"}
+      continueLabel={
+        handshakePrompt?.submitAfter
+          ? (billingMode === "B2C" ? "Create Customer Locally" : "Create Party Locally")
+          : "Continue Filling Form"
+      }
+      pendingContinueLabel={handshakePrompt?.submitAfter ? "Save Locally Anyway" : "Continue Filling Form"}
+      onConnectionChange={refreshLookup}
+      onContinue={() => {
+        const shouldSubmit = Boolean(handshakePrompt?.submitAfter);
+        setHandshakePrompt(null);
+        if (shouldSubmit) executeCreateCustomer();
+      }}
+    />
+    </>
   );
 };
 
@@ -318,6 +381,7 @@ export const SalesDesktopPage = () => {
   const [isQuickCreateCustomerModalOpen, setIsQuickCreateCustomerModalOpen] = useState(false);
   const [quickCreateCustomerName, setQuickCreateCustomerName] = useState("");
   const [quickCreateCustomerType, setQuickCreateCustomerType] = useState("retail");
+  const [saleHandshakePrompt, setSaleHandshakePrompt] = useState(null);
 
   const [cart, setCart] = useState(() => {
     if (Array.isArray(initialResumeHeldBill?.cart) && initialResumeHeldBill.cart.length > 0) {
@@ -600,6 +664,38 @@ export const SalesDesktopPage = () => {
   const [showCustomerHistory, setShowCustomerHistory] = useState(false);
 
   const activeCustomer = billingMode === "B2C" ? selectedB2cCustomer : selectedB2bParty;
+
+  const typedPosPhone =
+    billingMode === "B2C" &&
+    !selectedB2cCustomer &&
+    /^\s*[\d\s+\-()]{10,16}\s*$/.test(customerName || "")
+      ? customerName
+      : "";
+  const activePosPhone =
+    billingMode === "B2C"
+      ? activeCustomer?.mobile || activeCustomer?.phone || customerPhone || typedPosPhone
+      : selectedB2bParty?.mobile || selectedB2bParty?.alternateMobile || selectedB2bParty?.phone;
+  const activePosGstin =
+    billingMode === "B2B"
+      ? selectedB2bParty?.gstNumber || selectedB2bParty?.gstin
+      : activeCustomer?.gstNumber || activeCustomer?.gstin;
+
+  const {
+    lookupResult: posInterCompanyLookup,
+    refreshLookup: refreshPosInterCompanyLookup,
+  } = useInterCompanyLookup({
+    phone: activePosPhone,
+    gstin: activePosGstin,
+    enabled: Boolean(!isEditMode && !isQuickCreateCustomerModalOpen),
+  });
+
+  useAutoInterCompanyPrompt({
+    lookupResult: posInterCompanyLookup,
+    enabled: Boolean(!isEditMode && !isQuickCreateCustomerModalOpen),
+    phone: activePosPhone,
+    gstin: activePosGstin,
+    onMatch: (data) => setSaleHandshakePrompt({ data, submitAfter: false }),
+  });
 
   const searchBarRef = useRef(null);
   const customerSearchBarRef = useRef(null);
@@ -901,7 +997,8 @@ export const SalesDesktopPage = () => {
     );
   } */
 
-  const handleProceedToPreview = () => {
+  const handleProceedToPreview = async (options = {}) => {
+    const bypassHandshakeCheck = Boolean(options?.bypassHandshakeCheck);
     // Stage 1 Barrier: Check Shift & Business Day status
     if (!activeShift || activeShift.status !== "open") {
       const msg = `Billing Locked: Shift is currently ${activeShift?.status || "closed"}. Please open a shift before billing.`;
@@ -936,6 +1033,26 @@ export const SalesDesktopPage = () => {
       setTimeout(() => setToastMessage(null), 3000);
       return;
     }
+
+    if (!bypassHandshakeCheck && !isEditMode) {
+      const targetPhone =
+        billingMode === "B2C"
+          ? activeCustomer?.mobile || activeCustomer?.phone || customerPhone
+          : selectedB2bParty?.mobile || selectedB2bParty?.phone;
+      const targetGst =
+        billingMode === "B2B"
+          ? selectedB2bParty?.gstNumber || selectedB2bParty?.gstin
+          : activeCustomer?.gstNumber || activeCustomer?.gstin;
+      const gateResult = await checkInterCompanyHandshakeGate({
+        phone: targetPhone,
+        gstin: targetGst,
+      });
+      if (gateResult) {
+        setSaleHandshakePrompt({ data: gateResult, submitAfter: true });
+        return;
+      }
+    }
+
     setIsInvoicePreviewOpen(true);
   };
 
@@ -2033,6 +2150,14 @@ export const SalesDesktopPage = () => {
                 )}
               </div>
             )}
+            {!isEditMode && posInterCompanyLookup?.found && (
+              <div className="px-4 pb-2.5">
+                <InterCompanyInlineNotice
+                  lookupResult={posInterCompanyLookup}
+                  onUpdated={refreshPosInterCompanyLookup}
+                />
+              </div>
+            )}
           </div>
 
           {/* Product Search Bar */}
@@ -2668,6 +2793,21 @@ export const SalesDesktopPage = () => {
         }
         onHoldCurrentAndResume={handleHoldCurrentAndResume}
         onDiscardCurrentAndResume={handleDiscardCurrentAndResume}
+      />
+
+      <InterCompanyHandshakeModal
+        isOpen={Boolean(saleHandshakePrompt)}
+        onClose={() => setSaleHandshakePrompt(null)}
+        lookupResult={saleHandshakePrompt?.data || null}
+        contextLabel="this Sale Bill"
+        continueLabel={saleHandshakePrompt?.submitAfter ? "Bill Locally Without Sync" : "Continue Billing"}
+        pendingContinueLabel={saleHandshakePrompt?.submitAfter ? "Save Locally Anyway" : "Continue Billing"}
+        onConnectionChange={refreshPosInterCompanyLookup}
+        onContinue={() => {
+          const shouldSubmit = Boolean(saleHandshakePrompt?.submitAfter);
+          setSaleHandshakePrompt(null);
+          if (shouldSubmit) handleProceedToPreview({ bypassHandshakeCheck: true });
+        }}
       />
     </section>
   );

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowDownLeft,
@@ -35,10 +35,11 @@ import { RejectIncomingPurchaseModal } from "./RejectIncomingPurchaseModal";
 const PAGE_LIMIT = 20;
 
 const INCOMING_STATUS_OPTIONS = [
-  { label: "All Incoming", value: "all" },
   { label: "Pending Acceptance", value: "PENDING" },
+  { label: "Pending & Accepted", value: "PENDING,ACCEPTED" },
   { label: "Accepted", value: "ACCEPTED" },
   { label: "Rejected", value: "REJECTED" },
+  { label: "All Incoming", value: "all" },
 ];
 
 const formatCurrency = (val) => {
@@ -71,7 +72,7 @@ export const IncomingPurchasesSection = ({
   const [rows, setRows] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("PENDING");
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -85,18 +86,36 @@ export const IncomingPurchasesSection = ({
 
   const desktopTableRef = useRef(null);
   const mobileListRef = useRef(null);
+  const latestRequestIdRef = useRef(0);
+  const onNotifyRef = useRef(onNotify);
+  const onPendingCountChangeRef = useRef(onPendingCountChange);
+
+  useEffect(() => {
+    onNotifyRef.current = onNotify;
+  }, [onNotify]);
+
+  useEffect(() => {
+    onPendingCountChangeRef.current = onPendingCountChange;
+  }, [onPendingCountChange]);
 
   useEffect(() => {
     onChildModalChange?.(Boolean(viewItem || rejectItem || previewBill));
   }, [viewItem, rejectItem, previewBill, onChildModalChange]);
 
   const fetchIncoming = useCallback(async () => {
+    const requestId = ++latestRequestIdRef.current;
     setIsLoading(true);
+    setRows([]);
     try {
-      const params = { page: 1, limit: PAGE_LIMIT };
-      if (statusFilter !== "all") params.status = statusFilter;
+      const params = {
+        page: 1,
+        limit: PAGE_LIMIT,
+        status: statusFilter || "PENDING",
+      };
 
       const res = await purchaseBillService.getIncomingConsignments(params);
+      if (requestId !== latestRequestIdRef.current) return;
+
       const payload = res.data?.data || {};
       const list = Array.isArray(payload) ? payload : (payload.data || []);
       const total = payload.total ?? list.length;
@@ -110,28 +129,37 @@ export const IncomingPurchasesSection = ({
       setCurrentPage(1);
       setHasMore(totalPages ? 1 < totalPages : list.length < total);
       setPendingCount(nextPending);
-      onPendingCountChange?.(nextPending);
+      onPendingCountChangeRef.current?.(nextPending);
 
       if (desktopTableRef.current) desktopTableRef.current.scrollTop = 0;
       if (mobileListRef.current) mobileListRef.current.scrollTop = 0;
     } catch (err) {
+      if (requestId !== latestRequestIdRef.current) return;
       console.error("Failed to fetch incoming inter-company purchases:", err);
-      onNotify?.("❌ Failed to load incoming inter-company purchases");
+      onNotifyRef.current?.("❌ Failed to load incoming inter-company purchases");
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequestIdRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [statusFilter, onNotify, onPendingCountChange]);
+  }, [statusFilter]);
 
   const handleLoadMore = useCallback(async () => {
     if (isLoading || isLoadingMore || !hasMore) return;
 
+    const requestId = latestRequestIdRef.current;
     setIsLoadingMore(true);
     try {
       const nextPage = currentPage + 1;
-      const params = { page: nextPage, limit: PAGE_LIMIT };
-      if (statusFilter !== "all") params.status = statusFilter;
+      const params = {
+        page: nextPage,
+        limit: PAGE_LIMIT,
+        status: statusFilter || "PENDING",
+      };
 
       const res = await purchaseBillService.getIncomingConsignments(params);
+      if (requestId !== latestRequestIdRef.current) return;
+
       const payload = res.data?.data || {};
       const nextList = Array.isArray(payload) ? payload : (payload.data || []);
       const total = payload.total ?? totalCount;
@@ -140,7 +168,7 @@ export const IncomingPurchasesSection = ({
 
       if (typeof nextPending === "number") {
         setPendingCount(nextPending);
-        onPendingCountChange?.(nextPending);
+        onPendingCountChangeRef.current?.(nextPending);
       }
       setTotalCount(total);
 
@@ -172,8 +200,32 @@ export const IncomingPurchasesSection = ({
     statusFilter,
     totalCount,
     rows.length,
-    onPendingCountChange,
   ]);
+
+  const visibleRows = useMemo(() => {
+    const allowedStatuses =
+      statusFilter && statusFilter !== "all"
+        ? new Set(
+            String(statusFilter)
+              .split(",")
+              .map((s) => s.trim().toUpperCase())
+              .filter(Boolean)
+          )
+        : null;
+
+    const filtered = allowedStatuses
+      ? rows.filter((item) => {
+          const st = String(item?.inwardStatus || "PENDING").toUpperCase();
+          return allowedStatuses.has(st);
+        })
+      : rows;
+
+    return [...filtered].sort((a, b) => {
+      const aTime = new Date(a?.createdAt || a?.date || 0).getTime() || 0;
+      const bTime = new Date(b?.createdAt || b?.date || 0).getTime() || 0;
+      return bTime - aTime;
+    });
+  }, [rows, statusFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -370,7 +422,7 @@ export const IncomingPurchasesSection = ({
           <UITableBody>
             {isLoading ? (
               <UITableLoading colSpan={5} rows={3} />
-            ) : rows.length === 0 ? (
+            ) : visibleRows.length === 0 ? (
               <UITableEmpty
                 colSpan={5}
                 title="No incoming inter-company purchases"
@@ -381,7 +433,7 @@ export const IncomingPurchasesSection = ({
                 }
               />
             ) : (
-              rows.map((item) => {
+              visibleRows.map((item) => {
                 const status = String(item.inwardStatus || "PENDING").toUpperCase();
                 const isPending = status === "PENDING";
                 const supplierName =
@@ -484,7 +536,7 @@ export const IncomingPurchasesSection = ({
           </UITableBody>
         </UITable>
 
-          {!isLoading && rows.length > 0 && (
+          {!isLoading && visibleRows.length > 0 && (
             <UIInfiniteScroll
               onLoadMore={handleLoadMore}
               hasMore={hasMore}
@@ -492,9 +544,9 @@ export const IncomingPurchasesSection = ({
               rootRef={desktopTableRef}
               rootMargin="160px"
               endMessage={
-                !hasMore && rows.length > 0 ? (
+                !hasMore && visibleRows.length > 0 ? (
                   <span className="font-mono text-[11px] text-text-muted select-none">
-                    ✓ All {totalCount || rows.length} incoming purchases loaded
+                    ✓ All {totalCount || visibleRows.length} incoming purchases loaded
                   </span>
                 ) : null
               }
@@ -515,12 +567,12 @@ export const IncomingPurchasesSection = ({
           <div className="py-6 text-center text-xs text-text-muted">
             Loading incoming purchases...
           </div>
-        ) : rows.length === 0 ? (
+        ) : visibleRows.length === 0 ? (
           <div className="py-6 text-center text-xs text-text-muted">
             No incoming inter-company purchases.
           </div>
         ) : (
-          rows.map((item) => {
+          visibleRows.map((item) => {
             const status = String(item.inwardStatus || "PENDING").toUpperCase();
             const isPending = status === "PENDING";
 

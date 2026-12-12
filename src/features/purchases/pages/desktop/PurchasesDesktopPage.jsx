@@ -68,8 +68,8 @@ const formatDate = (val) => {
 };
 
 const STATUS_SELECT_OPTIONS = [
-  { label: "All Statuses", value: "all" },
   { label: "Confirmed", value: "CONFIRMED" },
+  { label: "All Statuses", value: "all" },
   { label: "Received", value: "RECEIVED" },
   { label: "Paid", value: "PAID" },
   { label: "Partially Paid", value: "PARTIALLY_PAID" },
@@ -93,7 +93,7 @@ export const PurchasesDesktopPage = () => {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState("all");
+  const [selectedStatus, setSelectedStatus] = useState("CONFIRMED");
 
   // Modals & Feedback
   const [selectedBill, setSelectedBill] = useState(null);
@@ -205,7 +205,7 @@ export const PurchasesDesktopPage = () => {
   // Reset Filters
   const handleResetFilters = () => {
     setSearchQuery("");
-    setSelectedStatus("all");
+    setSelectedStatus("CONFIRMED");
   };
 
   // Excel Legacy Bills Import
@@ -409,7 +409,7 @@ export const PurchasesDesktopPage = () => {
         </div>
 
         {/* Reset Filter Button */}
-        {(searchQuery || selectedStatus !== "all") && (
+        {(searchQuery || selectedStatus !== "CONFIRMED") && (
           <UIButton
             type="button"
             variant="ghost"

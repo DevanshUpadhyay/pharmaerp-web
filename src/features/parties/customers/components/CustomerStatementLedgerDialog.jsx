@@ -54,6 +54,7 @@ export const CustomerStatementLedgerDialog = ({
   const [ledgerData, setLedgerData] = useState([]);
   const [activeTab, setActiveTab] = useState("credits"); // 'credits' | 'advances' | 'ledger'
   const [creditFilter, setCreditFilter] = useState("PENDING"); // 'ALL' | 'PENDING' | 'SETTLED'
+  const [ledgerSortOrder, setLedgerSortOrder] = useState("desc"); // 'desc' | 'asc'
   const [error, setError] = useState(null);
 
   // Sub-dialog states for Receive Advance & Settle Credit inside Statement
@@ -98,6 +99,7 @@ export const CustomerStatementLedgerDialog = ({
       setLedgerData([]);
       setActiveTab("credits");
       setCreditFilter("PENDING");
+      setLedgerSortOrder("desc");
       setError(null);
     }
   }, [isOpen, fetchData]);
@@ -131,6 +133,25 @@ export const CustomerStatementLedgerDialog = ({
     }
     return list;
   }, [data.credits, creditFilter]);
+
+  // Sorted General Ledger rows (latest-first by default, toggleable to oldest-first)
+  const sortedLedgerData = useMemo(() => {
+    const list = Array.isArray(ledgerData) ? ledgerData : [];
+    const direction = ledgerSortOrder === "asc" ? 1 : -1;
+    return [...list].sort((a, b) => {
+      const aVoucherDate = new Date(a?.voucherDate || a?.date || a?.createdAt || 0).getTime() || 0;
+      const bVoucherDate = new Date(b?.voucherDate || b?.date || b?.createdAt || 0).getTime() || 0;
+      if (aVoucherDate !== bVoucherDate) {
+        return (aVoucherDate - bVoucherDate) * direction;
+      }
+      const aCreated = new Date(a?.createdAt || a?.voucherDate || a?.date || 0).getTime() || 0;
+      const bCreated = new Date(b?.createdAt || b?.voucherDate || b?.date || 0).getTime() || 0;
+      if (aCreated !== bCreated) {
+        return (aCreated - bCreated) * direction;
+      }
+      return String(a?._id || "").localeCompare(String(b?._id || "")) * direction;
+    });
+  }, [ledgerData, ledgerSortOrder]);
 
   const handleOpenSettleInvoice = (invoiceId) => {
     setSelectedInvoiceIdForSettle(invoiceId);
@@ -619,6 +640,37 @@ export const CustomerStatementLedgerDialog = ({
           {/* ── 6. Tab 3: Customer General Ledger ─────────────────────────── */}
           {activeTab === "ledger" && (
             <div className="flex flex-col h-full overflow-hidden">
+              <div className="shrink-0 pb-2.5 flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setLedgerSortOrder("desc")}
+                    className={cn(
+                      "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                      ledgerSortOrder === "desc"
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-surface-alt text-text-muted hover:text-text"
+                    )}
+                  >
+                    Newest First
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLedgerSortOrder("asc")}
+                    className={cn(
+                      "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                      ledgerSortOrder === "asc"
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-surface-alt text-text-muted hover:text-text"
+                    )}
+                  >
+                    Oldest First
+                  </button>
+                </div>
+                <span className="text-[11px] font-mono text-text-muted">
+                  {sortedLedgerData.length} Entries
+                </span>
+              </div>
               <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-border bg-surface">
                 <table className="w-full text-left text-xs">
                   <thead className="sticky top-0 z-10 bg-surface-alt text-text-muted uppercase font-bold border-b border-border text-[11px]">
@@ -642,34 +694,39 @@ export const CustomerStatementLedgerDialog = ({
                           </div>
                         </td>
                       </tr>
-                    ) : ledgerData.length === 0 ? (
+                    ) : sortedLedgerData.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="p-14 text-center text-text-muted font-medium">
                           No ledger entries recorded yet.
                         </td>
                       </tr>
                     ) : (
-                      ledgerData.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-surface-hover/70 transition-colors">
-                          <td className="p-3 text-text-muted font-mono">
-                            {row.date ? new Date(row.date).toLocaleDateString("en-IN") : "-"}
-                          </td>
-                          <td className="p-3 font-semibold text-text">{row.voucherType || row.type || "SALE"}</td>
-                          <td className="p-3 font-mono text-primary font-bold">{row.voucherNumber || row.refNo || "-"}</td>
-                          <td className="p-3 text-right font-mono text-rose-600 dark:text-rose-400 font-bold tabular-nums">
-                            {row.debit ? `₹${formatCurrency(row.debit)}` : "-"}
-                          </td>
-                          <td className="p-3 text-right font-mono text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
-                            {row.credit ? `₹${formatCurrency(row.credit)}` : "-"}
-                          </td>
-                          <td className="p-3 text-right font-mono font-bold text-text tabular-nums">
-                            {row.runningBalance !== undefined
-                              ? `₹${formatCurrency(row.runningBalance)}`
-                              : "-"}
-                          </td>
-                          <td className="p-3 text-text-muted max-w-[220px] truncate">{row.narration || "-"}</td>
-                        </tr>
-                      ))
+                      sortedLedgerData.map((row, idx) => {
+                        const rowDate = row.voucherDate || row.date || row.createdAt;
+                        const rowVoucherType =
+                          row.voucherId?.voucherType || row.voucherType || row.type || "SALE";
+                        return (
+                          <tr key={row._id || idx} className="hover:bg-surface-hover/70 transition-colors">
+                            <td className="p-3 text-text-muted font-mono">
+                              {rowDate ? new Date(rowDate).toLocaleDateString("en-IN") : "-"}
+                            </td>
+                            <td className="p-3 font-semibold text-text">{rowVoucherType}</td>
+                            <td className="p-3 font-mono text-primary font-bold">{row.voucherNumber || row.refNo || "-"}</td>
+                            <td className="p-3 text-right font-mono text-rose-600 dark:text-rose-400 font-bold tabular-nums">
+                              {row.debit ? `₹${formatCurrency(row.debit)}` : "-"}
+                            </td>
+                            <td className="p-3 text-right font-mono text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
+                              {row.credit ? `₹${formatCurrency(row.credit)}` : "-"}
+                            </td>
+                            <td className="p-3 text-right font-mono font-bold text-text tabular-nums">
+                              {row.runningBalance !== undefined
+                                ? `₹${formatCurrency(row.runningBalance)}`
+                                : "-"}
+                            </td>
+                            <td className="p-3 text-text-muted max-w-[220px] truncate">{row.narration || "-"}</td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>

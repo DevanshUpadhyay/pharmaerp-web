@@ -20,6 +20,7 @@ import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/constants";
 import purchaseBillService from "../services/purchaseBillService";
 import useCompany from "@/features/company/hooks/useCompany";
+import { IncomingPaymentBadge, formatPaymentModeLabel } from "./IncomingStatusBadge";
 
 export const PurchaseBillPreviewModal = ({
   bill,
@@ -61,9 +62,20 @@ export const PurchaseBillPreviewModal = ({
       <UIModalHeader>
         <div className="flex items-center justify-between w-full">
           <div>
-            <UIModalTitle className="flex items-center gap-2">
+            <UIModalTitle className="flex items-center gap-2 flex-wrap">
               <FileSpreadsheet className="size-5 text-emerald-600" />
               <span>Purchase Bill Preview</span>
+              <IncomingPaymentBadge
+                paymentStatus={
+                  bill.paymentStatus ||
+                  (Number(bill.amountPaid) > 0
+                    ? Number(bill.amountDue) <= 0.01
+                      ? "PAID"
+                      : "PARTIAL"
+                    : "UNPAID")
+                }
+                paymentMode={bill.paymentMode}
+              />
             </UIModalTitle>
             <UIModalDescription>
               View inwards bill details, rates, and scheme discounts
@@ -105,7 +117,9 @@ export const PurchaseBillPreviewModal = ({
             <span className="font-bold text-primary block">{bill.rateBasis || "PTS"}</span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-emerald-700 block">Amount Paid</span>
+            <span className="text-[10px] uppercase font-bold text-emerald-700 block">
+              Amount Paid{bill.paymentMode ? ` (${formatPaymentModeLabel(bill.paymentMode)})` : ""}
+            </span>
             <span className="font-mono font-bold text-emerald-600 block">₹{(bill.amountPaid || 0).toFixed(2)}</span>
           </div>
           <div>

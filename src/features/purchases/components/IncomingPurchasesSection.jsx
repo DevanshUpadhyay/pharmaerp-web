@@ -28,7 +28,7 @@ import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 import purchaseBillService from "../services/purchaseBillService";
 import { IncomingPurchaseDetailsModal } from "./IncomingPurchaseDetailsModal";
-import { IncomingStatusBadge } from "./IncomingStatusBadge";
+import { IncomingPaymentBadge, IncomingStatusBadge } from "./IncomingStatusBadge";
 import { PurchaseBillPreviewModal } from "./PurchaseBillPreviewModal";
 import { RejectIncomingPurchaseModal } from "./RejectIncomingPurchaseModal";
 
@@ -422,10 +422,21 @@ export const IncomingPurchasesSection = ({
                       <div className="text-[11px] font-mono text-text-muted tabular-nums mt-0.5">
                         Tax: ₹{formatCurrency(item.tax)}
                       </div>
+                      {Number(item.paidAmount) > 0 && (
+                        <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+                          Paid: ₹{formatCurrency(item.paidAmount)}
+                        </div>
+                      )}
                     </UITableCell>
 
                     <UITableCell align="center" className="whitespace-nowrap">
-                      <IncomingStatusBadge status={status} />
+                      <div className="flex flex-col items-center gap-1">
+                        <IncomingStatusBadge status={status} />
+                        <IncomingPaymentBadge
+                          paymentStatus={item.paymentStatus}
+                          paymentMode={item.paymentMode}
+                        />
+                      </div>
                     </UITableCell>
 
                     <UITableCell
@@ -531,7 +542,13 @@ export const IncomingPurchasesSection = ({
                       Seller: {item.originCompany?.name || "-"} • {formatDate(item.date)}
                     </div>
                   </div>
-                  <IncomingStatusBadge status={status} />
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <IncomingStatusBadge status={status} />
+                    <IncomingPaymentBadge
+                      paymentStatus={item.paymentStatus}
+                      paymentMode={item.paymentMode}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between text-xs pt-2 border-t border-border/60">
@@ -540,6 +557,11 @@ export const IncomingPurchasesSection = ({
                     <span className="font-mono font-semibold">
                       ₹{formatCurrency(item.tax)}
                     </span>
+                    {Number(item.paidAmount) > 0 && (
+                      <span className="ml-2 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                        Paid: ₹{formatCurrency(item.paidAmount)}
+                      </span>
+                    )}
                   </div>
                   <div className="font-mono font-extrabold text-text">
                     ₹{formatCurrency(item.grandTotal)}

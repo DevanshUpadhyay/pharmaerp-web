@@ -38,6 +38,7 @@ import workspaceProductService from "@/features/workspace-products/services/work
 import { PurchaseBillSchemeCheckModal } from "@/features/purchases/components/scheme-check/PurchaseBillSchemeCheckModal";
 import { PurchaseBillRateCheckModal } from "@/features/purchases/components/rate-check/PurchaseBillRateCheckModal";
 import { ImportPurchaseBillModal } from "@/features/purchases/components/ImportPurchaseBillModal";
+import { IncomingPaymentBadge, formatPaymentModeLabel } from "@/features/purchases/components/IncomingStatusBadge";
 import { computeRateCheckRow } from "@/features/purchases/utils/rateCheckUtils";
 import useBranch from "@/features/branch/hooks/useBranch";
 
@@ -378,8 +379,10 @@ export const CreatePurchaseBillDesktopPage = () => {
   // Extra Discount (applied on taxable subtotal in preview)
   const [extraDiscountPct, setExtraDiscountPct] = useState(0);
 
-  // Amount Paid
+  // Amount Paid & Payment Mode
   const [amountPaid, setAmountPaid] = useState(0);
+  const [paymentMode, setPaymentMode] = useState("CREDIT");
+  const [paymentSplits, setPaymentSplits] = useState(null);
 
   // Submit loading state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -426,6 +429,8 @@ export const CreatePurchaseBillDesktopPage = () => {
           setRateBasis(bill.rateBasis || "PTS");
           setExtraDiscountPct(bill.extraDiscountPct || 0);
           setAmountPaid(bill.amountPaid || 0);
+          setPaymentMode(bill.paymentMode || (Number(bill.amountPaid) > 0 ? "CASH" : "CREDIT"));
+          setPaymentSplits(bill.paymentSplits || null);
           setOriginSaleInvoiceId(bill.originSaleInvoiceId || null);
           setOriginCompanyId(bill.originCompanyId || null);
 
@@ -579,17 +584,27 @@ export const CreatePurchaseBillDesktopPage = () => {
 
     setCart(itemsToLoad);
 
-    // 5. Link origin metadata
+    // 5. Link origin metadata & payment breakdown
     setOriginSaleInvoiceId(bill._id);
     setOriginCompanyId(bill.originCompany?._id || bill.originCompany?.id);
     setOriginCompanyName(bill.originCompany?.name || "Sister Company");
 
+    const incomingPaid = Number(bill.paidAmount || 0);
+    const incomingMode = bill.paymentMode || (incomingPaid > 0 ? "CASH" : "CREDIT");
+    setAmountPaid(incomingPaid);
+    setPaymentMode(incomingMode);
+    setPaymentSplits(bill.paymentSplits || null);
+
     // 6. Dismiss dropdown and notify
     setShowSaleBillDropdown(false);
+    const paymentNote =
+      incomingPaid > 0
+        ? ` · ${formatPaymentModeLabel(incomingMode)} paid ₹${incomingPaid.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
+        : "";
     setToastMessage(
       hasMatchedSupplier
-        ? `⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"} (${bill.invoiceNo})`
-        : `⚡ Auto-filled ${itemsToLoad.length} items (${bill.invoiceNo}). Please select supplier "${bill.supplier?.businessName || bill.originCompany?.name || ""}" before saving.`,
+        ? `⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"} (${bill.invoiceNo})${paymentNote}`
+        : `⚡ Auto-filled ${itemsToLoad.length} items (${bill.invoiceNo})${paymentNote}. Please select supplier "${bill.supplier?.businessName || bill.originCompany?.name || ""}" before saving.`,
     );
     setTimeout(() => setToastMessage(null), 4000);
   };
@@ -977,7 +992,14 @@ export const CreatePurchaseBillDesktopPage = () => {
 
   const cartGrandTotal = Math.round(cartTaxableAfterExtra + estTax);
   const cartItemCount = cart.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
-  const amountDue = Number((cartGrandTotal - amountPaid).toFixed(2));
+  const numericAmountPaid = Math.max(0, Number(amountPaid) || 0);
+  const amountDue = Math.max(0, Number((cartGrandTotal - numericAmountPaid).toFixed(2)));
+  const computedPaymentStatus =
+    cartGrandTotal > 0 && amountDue <= 0.01 && numericAmountPaid > 0
+      ? "PAID"
+      : numericAmountPaid > 0
+        ? "PARTIAL"
+        : "UNPAID";
 
   const getTaxSlabBreakdown = () => {
     const slabs = {};
@@ -1189,8 +1211,11 @@ export const CreatePurchaseBillDesktopPage = () => {
         taxableAfterExtraDisc: cartTaxableAfterExtra,
         totalGst: estTax,
         grandTotal: cartGrandTotal,
-        amountPaid: Number(amountPaid) || 0,
+        amountPaid: numericAmountPaid,
         amountDue,
+        paymentMode: numericAmountPaid > 0 ? paymentMode : "CREDIT",
+        paymentStatus: computedPaymentStatus,
+        paymentSplits: paymentMode === "SPLIT" ? paymentSplits : null,
         gstSlabs: getTaxSlabBreakdown(),
       };
 
@@ -1338,6 +1363,8 @@ export const CreatePurchaseBillDesktopPage = () => {
                       setOriginSaleInvoiceId(null);
                       setOriginCompanyId(null);
                       setOriginCompanyName("");
+                      setPaymentMode("CREDIT");
+                      setPaymentSplits(null);
                     }
                   }}
                   onFocus={() => {
@@ -1392,14 +1419,20 @@ export const CreatePurchaseBillDesktopPage = () => {
                             ₹{Number(bill.grandTotal || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                           </span>
                         </div>
-                        <div className="text-[11px] text-text-muted flex items-center justify-between">
+                        <div className="text-[11px] text-text-muted flex items-center justify-between gap-2">
                           <span>
                             From: <strong className="text-text font-medium">{bill.originCompany?.name || "Sister Company"}</strong>
                           </span>
                           <span>{bill.itemCount || (bill.items || []).length} items</span>
                         </div>
-                        <div className="flex items-center gap-1 text-[10px] font-semibold text-primary pt-0.5">
-                          <span>👉 Click to auto-fill items, rates, qty & scheme</span>
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span className="text-[10px] font-semibold text-primary">
+                            👉 Click to auto-fill items & payment
+                          </span>
+                          <IncomingPaymentBadge
+                            paymentStatus={bill.paymentStatus}
+                            paymentMode={bill.paymentMode}
+                          />
                         </div>
                       </div>
                     ))}
@@ -1433,8 +1466,40 @@ export const CreatePurchaseBillDesktopPage = () => {
             </div>
             <div>
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
-                Amount Paid
+                Payment Mode
               </span>
+              <select
+                className="h-8.5 text-xs px-2.5 rounded-lg border border-border bg-surface-alt font-semibold"
+                value={paymentMode}
+                onChange={(e) => {
+                  const nextMode = e.target.value;
+                  setPaymentMode(nextMode);
+                  setPaymentSplits(null);
+                  if (nextMode === "CREDIT") {
+                    setAmountPaid(0);
+                  } else if (nextMode !== "SPLIT" && (!amountPaid || Number(amountPaid) <= 0) && cartGrandTotal > 0) {
+                    setAmountPaid(cartGrandTotal);
+                  }
+                }}
+              >
+                <option value="CREDIT">Credit (Due)</option>
+                <option value="CASH">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="BANK">Bank / Card</option>
+                {paymentMode === "SPLIT" && <option value="SPLIT">Split</option>}
+              </select>
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
+                  Amount Paid
+                </span>
+                {originSaleInvoiceId && numericAmountPaid > 0 && (
+                  <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-500/10 px-1 rounded">
+                    {formatPaymentModeLabel(paymentMode)}
+                  </span>
+                )}
+              </div>
               <input
                 type="number"
                 min="0"
@@ -1442,7 +1507,16 @@ export const CreatePurchaseBillDesktopPage = () => {
                 className="h-8.5 text-xs px-2.5 rounded-lg border border-border bg-surface-alt w-28 text-emerald-700 font-bold"
                 placeholder="0.00"
                 value={amountPaid === 0 ? "" : amountPaid}
-                onChange={(e) => setAmountPaid(Number(e.target.value))}
+                onChange={(e) => {
+                  const val = Math.max(0, Number(e.target.value) || 0);
+                  setAmountPaid(val);
+                  if (val > 0 && paymentMode === "CREDIT") {
+                    setPaymentMode("CASH");
+                  } else if (val === 0) {
+                    setPaymentMode("CREDIT");
+                    setPaymentSplits(null);
+                  }
+                }}
               />
             </div>
           </div>
@@ -1850,8 +1924,10 @@ export const CreatePurchaseBillDesktopPage = () => {
               <span className="font-bold text-primary block">{rateBasis}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-emerald-700 block">Amount Paid</span>
-              <span className="font-mono font-bold text-emerald-600 block">₹{(amountPaid || 0).toFixed(2)}</span>
+              <span className="text-[10px] uppercase font-bold text-emerald-700 block">
+                Amount Paid ({formatPaymentModeLabel(paymentMode)})
+              </span>
+              <span className="font-mono font-bold text-emerald-600 block">₹{(numericAmountPaid || 0).toFixed(2)}</span>
             </div>
             <div>
               <span className="text-[10px] uppercase font-bold text-rose-700 block">Amount Due</span>

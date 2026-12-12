@@ -23,7 +23,7 @@ import {
   UITableHeader,
   UITableRow,
 } from "@/components/ui";
-import { IncomingStatusBadge } from "./IncomingStatusBadge";
+import { IncomingPaymentBadge, IncomingStatusBadge } from "./IncomingStatusBadge";
 
 const formatCurrency = (val) => {
   if (val === undefined || val === null || Number.isNaN(Number(val))) return "0.00";
@@ -84,6 +84,10 @@ export const IncomingPurchaseDetailsModal = ({
               <UIModalTitle className="flex items-center gap-2 flex-wrap">
                 <span>Incoming Purchase Details</span>
                 <IncomingStatusBadge status={status} />
+                <IncomingPaymentBadge
+                  paymentStatus={incomingPurchase.paymentStatus}
+                  paymentMode={incomingPurchase.paymentMode}
+                />
               </UIModalTitle>
               <UIModalDescription className="truncate">
                 Inter-company sale bill from {sellerCompanyName} ({incomingPurchase.invoiceNo || "-"})
@@ -160,6 +164,11 @@ export const IncomingPurchaseDetailsModal = ({
             <span className="font-mono font-extrabold text-primary text-sm mt-0.5 block tabular-nums">
               ₹{formatCurrency(incomingPurchase.grandTotal)}
             </span>
+            {Number(incomingPurchase.paidAmount) > 0 && (
+              <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5">
+                Paid ₹{formatCurrency(incomingPurchase.paidAmount)} · Due ₹{formatCurrency(incomingPurchase.amountDue ?? 0)}
+              </span>
+            )}
           </div>
         </div>
 

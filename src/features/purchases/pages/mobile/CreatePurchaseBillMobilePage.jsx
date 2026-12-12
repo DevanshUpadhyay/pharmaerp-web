@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { SupplierSearchBar } from "@/components";
 import purchaseBillService from "@/features/purchases/services/purchaseBillService";
 import { ImportPurchaseBillModal } from "@/features/purchases/components/ImportPurchaseBillModal";
+import { IncomingPaymentBadge, formatPaymentModeLabel } from "@/features/purchases/components/IncomingStatusBadge";
 
 export const CreatePurchaseBillMobilePage = () => {
   const navigate = useNavigate();
@@ -43,6 +44,9 @@ export const CreatePurchaseBillMobilePage = () => {
   const [supplierInvoiceNo, setSupplierInvoiceNo] = useState("");
   const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [rateBasis, setRateBasis] = useState("PTS");
+  const [amountPaid, setAmountPaid] = useState(0);
+  const [paymentMode, setPaymentMode] = useState("CREDIT");
+  const [paymentSplits, setPaymentSplits] = useState(null);
 
   // Inter-Company Sale Bill Auto-fill
   const [matchingSaleBills, setMatchingSaleBills] = useState([]);
@@ -75,6 +79,9 @@ export const CreatePurchaseBillMobilePage = () => {
               : (bill.createdAt ? String(bill.createdAt).slice(0, 10) : "")
           );
           setRateBasis(bill.rateBasis || "PTS");
+          setAmountPaid(bill.amountPaid || 0);
+          setPaymentMode(bill.paymentMode || (Number(bill.amountPaid) > 0 ? "CASH" : "CREDIT"));
+          setPaymentSplits(bill.paymentSplits || null);
           setOriginSaleInvoiceId(bill.originSaleInvoiceId || null);
           setOriginCompanyId(bill.originCompanyId || null);
           if (Array.isArray(bill.items)) {
@@ -212,11 +219,21 @@ export const CreatePurchaseBillMobilePage = () => {
     setOriginCompanyId(bill.originCompany?._id || bill.originCompany?.id);
     setOriginCompanyName(bill.originCompany?.name || "Sister Company");
 
+    const incomingPaid = Number(bill.paidAmount || 0);
+    const incomingMode = bill.paymentMode || (incomingPaid > 0 ? "CASH" : "CREDIT");
+    setAmountPaid(incomingPaid);
+    setPaymentMode(incomingMode);
+    setPaymentSplits(bill.paymentSplits || null);
+
     setShowSaleBillDropdown(false);
+    const paymentNote =
+      incomingPaid > 0
+        ? ` · ${formatPaymentModeLabel(incomingMode)} paid ₹${incomingPaid.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
+        : "";
     setToastMessage(
       hasMatchedSupplier
-        ? `⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"}`
-        : `⚡ Auto-filled ${itemsToLoad.length} items. Please select supplier "${bill.supplier?.businessName || bill.originCompany?.name || ""}" before saving.`,
+        ? `⚡ Auto-filled ${itemsToLoad.length} items from ${bill.originCompany?.name || "Sale Bill"}${paymentNote}`
+        : `⚡ Auto-filled ${itemsToLoad.length} items${paymentNote}. Please select supplier "${bill.supplier?.businessName || bill.originCompany?.name || ""}" before saving.`,
     );
     setActiveTab("cart");
     setTimeout(() => setToastMessage(null), 3500);
@@ -541,6 +558,14 @@ export const CreatePurchaseBillMobilePage = () => {
   const estTax = cart.reduce((acc, item) => acc + (getItemTaxableAmount(item) * (item.gst !== undefined && item.gst !== null && item.gst !== "" ? Number(item.gst) : 0)) / 100, 0);
   const cartGrandTotal = Math.round(cartTaxableSubtotal + estTax);
   const cartItemCount = cart.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
+  const numericAmountPaid = Math.max(0, Number(amountPaid) || 0);
+  const amountDue = Math.max(0, Number((cartGrandTotal - numericAmountPaid).toFixed(2)));
+  const computedPaymentStatus =
+    cartGrandTotal > 0 && amountDue <= 0.01 && numericAmountPaid > 0
+      ? "PAID"
+      : numericAmountPaid > 0
+        ? "PARTIAL"
+        : "UNPAID";
 
   const handleSubmit = () => {
     if (!selectedSupplier?._id && !selectedSupplier?.id) {
@@ -641,6 +666,11 @@ export const CreatePurchaseBillMobilePage = () => {
         taxableAfterExtraDisc: cartSubtotal,
         totalGst: estTax,
         grandTotal: cartGrandTotal,
+        amountPaid: numericAmountPaid,
+        amountDue,
+        paymentMode: numericAmountPaid > 0 ? paymentMode : "CREDIT",
+        paymentStatus: computedPaymentStatus,
+        paymentSplits: paymentMode === "SPLIT" ? paymentSplits : null,
       };
 
       const savePromise = billId
@@ -777,6 +807,8 @@ export const CreatePurchaseBillMobilePage = () => {
                           setOriginSaleInvoiceId(null);
                           setOriginCompanyId(null);
                           setOriginCompanyName("");
+                          setPaymentMode("CREDIT");
+                          setPaymentSplits(null);
                         }
                       }}
                       onFocus={() => {
@@ -821,14 +853,70 @@ export const CreatePurchaseBillMobilePage = () => {
                               <span>From: {bill.originCompany?.name || "Sister Co"}</span>
                               <span>{bill.itemCount || (bill.items || []).length} items</span>
                             </div>
-                            <div className="text-[9px] font-semibold text-primary pt-0.5">
-                              👉 Tap to auto-fill items & rates
+                            <div className="flex items-center justify-between pt-0.5">
+                              <span className="text-[9px] font-semibold text-primary">
+                                👉 Tap to auto-fill items & payment
+                              </span>
+                              <IncomingPaymentBadge
+                                paymentStatus={bill.paymentStatus}
+                                paymentMode={bill.paymentMode}
+                              />
                             </div>
                           </div>
                         ))}
                       </div>
                     </div>
                   )}
+               </div>
+             </div>
+             <div className="grid grid-cols-2 gap-3">
+               <div>
+                 <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
+                   Payment Mode
+                 </span>
+                 <select
+                   className="h-10 text-sm w-full px-3 rounded-xl border border-border bg-surface-alt font-semibold"
+                   value={paymentMode}
+                   onChange={(e) => {
+                     const nextMode = e.target.value;
+                     setPaymentMode(nextMode);
+                     setPaymentSplits(null);
+                     if (nextMode === "CREDIT") {
+                       setAmountPaid(0);
+                     } else if (nextMode !== "SPLIT" && (!amountPaid || Number(amountPaid) <= 0) && cartGrandTotal > 0) {
+                       setAmountPaid(cartGrandTotal);
+                     }
+                   }}
+                 >
+                   <option value="CREDIT">Credit (Due)</option>
+                   <option value="CASH">Cash</option>
+                   <option value="UPI">UPI</option>
+                   <option value="BANK">Bank / Card</option>
+                   {paymentMode === "SPLIT" && <option value="SPLIT">Split</option>}
+                 </select>
+               </div>
+               <div>
+                 <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
+                   Amount Paid
+                 </span>
+                 <input
+                   type="number"
+                   min="0"
+                   step="0.01"
+                   className="h-10 text-sm w-full px-3 rounded-xl border border-border bg-surface-alt text-emerald-700 font-bold"
+                   placeholder="0.00"
+                   value={amountPaid === 0 ? "" : amountPaid}
+                   onChange={(e) => {
+                     const val = Math.max(0, Number(e.target.value) || 0);
+                     setAmountPaid(val);
+                     if (val > 0 && paymentMode === "CREDIT") {
+                       setPaymentMode("CASH");
+                     } else if (val === 0) {
+                       setPaymentMode("CREDIT");
+                       setPaymentSplits(null);
+                     }
+                   }}
+                 />
                </div>
              </div>
              <div>

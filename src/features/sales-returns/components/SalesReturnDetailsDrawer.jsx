@@ -19,6 +19,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { OrderInvoiceModal } from "@/features/sales/components";
+import { FreshStockIngestModal } from "@/features/purchases/components/FreshStockIngestModal";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import salesReturnService from "../services/salesReturnService";
@@ -234,6 +235,7 @@ export const SalesReturnDetailsDrawer = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isIngesting, setIsIngesting] = useState(false);
   const [showIngestConfirm, setShowIngestConfirm] = useState(false);
+  const [freshDestination, setFreshDestination] = useState("STOCK_MATRIX");
   const [isQuarantining, setIsQuarantining] = useState(false);
   const [showScrapConfirm, setShowScrapConfirm] = useState(false);
   const [selectedBoxFilter, setSelectedBoxFilter] = useState("ALL");
@@ -433,7 +435,9 @@ export const SalesReturnDetailsDrawer = ({
 
       return {
         sr: idx + 1,
-        id: item.id || `item-${idx}`,
+        _id: item._id || item.id || null,
+        id: item._id || item.id || `item-${idx}`,
+        productId: item.productId || null,
         name: item.name || item.productName || item.displayName || "Pharma Product",
         brand: item.brand || item.manufacturer || item.workspaceProduct?.brand || "",
         category: item.category || item.workspaceProduct?.category || "",
@@ -588,10 +592,17 @@ export const SalesReturnDetailsDrawer = ({
   }, [freshItems]);
 
   const isAlreadyIngested = Boolean(itemToDisplay?.ingestionDetails?.ingestedToStore);
+  const ingestedDest = itemToDisplay?.ingestionDetails?.ingestedDestination || "STOCK_MATRIX";
+  const ingestedToScrapBin = ingestedDest === "SCRAP_BIN";
+  const ingestedMixed = ingestedDest === "MIXED";
 
-  const handleIngestFreshStock = async () => {
+  const handleIngestFreshStock = async (selectedIds = []) => {
     const returnId = itemToDisplay?._id || itemToDisplay?.id;
     if (!returnId) return;
+
+    const selectedUnitsCount = freshItems
+      .filter((it) => !Array.isArray(selectedIds) || selectedIds.length === 0 || selectedIds.includes(String(it._id || it.id)))
+      .reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
 
     setIsIngesting(true);
     try {
@@ -599,12 +610,18 @@ export const SalesReturnDetailsDrawer = ({
         currentBranch?._id || currentBranch?.id || itemToDisplay?.branchId;
       const res = await salesReturnService.ingestFreshStockToStore(
         returnId,
-        targetBranchId
+        targetBranchId,
+        freshDestination,
+        selectedIds
       );
       const updated = res?.data?.data || res?.data;
       uiToast.success(
-        "Stock Ingested Successfully",
-        `Imported ${totalFreshQty} fresh unit(s) into Stock Matrix shelf inventory.`
+        freshDestination === "SCRAP_BIN"
+          ? "Fresh Stock Moved to Scrap Bin"
+          : "Stock Ingested Successfully",
+        freshDestination === "SCRAP_BIN"
+          ? `Moved ${selectedUnitsCount || totalFreshQty} fresh unit(s) into the Scrap Bin ([FRESH_RETURN]).`
+          : `Imported ${selectedUnitsCount || totalFreshQty} fresh unit(s) into Stock Matrix shelf inventory.`
       );
       setShowIngestConfirm(false);
 
@@ -883,11 +900,26 @@ export const SalesReturnDetailsDrawer = ({
 
           {/* Fresh Stock Ingestion notice (if already ingested) */}
           {isAlreadyIngested && (
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs">
+            <div
+              className={cn(
+                "flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs",
+                ingestedToScrapBin
+                  ? "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/20"
+                  : "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/20"
+              )}
+            >
               <span className="flex items-center gap-1.5 font-medium">
-                <Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                {ingestedToScrapBin ? (
+                  <Archive className="size-3.5 text-amber-600 dark:text-amber-400" />
+                ) : (
+                  <Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                )}
                 <span>
-                  Fresh Stock Ingested into{" "}
+                  {ingestedMixed
+                    ? "Fresh Stock Routed (Matrix & Scrap) in "
+                    : ingestedToScrapBin
+                    ? "Fresh Stock Moved to Scrap Bin in "
+                    : "Fresh Stock Ingested into "}
                   <strong>
                     {itemToDisplay?.ingestionDetails?.ingestedBranchId?.name ||
                       currentBranch?.name ||
@@ -905,8 +937,19 @@ export const SalesReturnDetailsDrawer = ({
                     : ""}
                 </span>
               </span>
-              <span className="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                Stock Matrix Active
+              <span
+                className={cn(
+                  "text-[10.5px] font-bold uppercase tracking-wider",
+                  ingestedToScrapBin
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-600 dark:text-emerald-400"
+                )}
+              >
+                {ingestedMixed
+                  ? "Matrix + Scrap"
+                  : ingestedToScrapBin
+                  ? "Fresh Scrap Bin"
+                  : "Stock Matrix Active"}
               </span>
             </div>
           )}
@@ -1219,12 +1262,15 @@ export const SalesReturnDetailsDrawer = ({
             </div>
 
             <div className="flex items-center gap-2 flex-wrap justify-end">
-              {/* Button 1: Fresh Stock to Stock Matrix (only after approval) */}
+              {/* Button 1: Fresh Stock to Stock Matrix / Scrap Bin (only after approval) */}
               {isInterCompany && isApproved && hasFreshItems && !isAlreadyIngested && (
                 <UIButton
                   variant="primary"
                   size="sm"
-                  onClick={() => setShowIngestConfirm(true)}
+                  onClick={() => {
+                    setFreshDestination("STOCK_MATRIX");
+                    setShowIngestConfirm(true);
+                  }}
                   disabled={isIngesting || isQuarantining}
                   startIcon={
                     isIngesting ? (
@@ -1240,8 +1286,20 @@ export const SalesReturnDetailsDrawer = ({
               )}
 
               {isInterCompany && isApproved && isAlreadyIngested && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
-                  <CheckCircle2 className="size-3.5" /> Ingested to Matrix
+                <span
+                  className={cn(
+                    "hidden sm:inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded border",
+                    ingestedToScrapBin
+                      ? "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/20"
+                      : "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                  )}
+                >
+                  <CheckCircle2 className="size-3.5" />{" "}
+                  {ingestedMixed
+                    ? "Matrix + Scrap"
+                    : ingestedToScrapBin
+                    ? "Fresh in Scrap Bin"
+                    : "Ingested to Matrix"}
                 </span>
               )}
 
@@ -1305,107 +1363,21 @@ export const SalesReturnDetailsDrawer = ({
         </div>
       </UIModal>
 
-      {/* Confirmation Modal for Importing Fresh General Stock */}
+      {/* Compact Confirmation Modal for Importing Fresh General Stock */}
       {showIngestConfirm && (
-        <UIModal
+        <FreshStockIngestModal
           isOpen={showIngestConfirm}
-          onClose={() => !isIngesting && setShowIngestConfirm(false)}
-          size="md"
-        >
-          <div className="p-5 font-sans space-y-4">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-              <div className="size-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <Sparkles className="size-4.5" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-text">
-                  Import Fresh Stock into Stock Matrix
-                </h3>
-                <p className="text-xs text-text-muted">
-                  Add resellable items directly into active store shelf inventory
-                </p>
-              </div>
-            </div>
-
-            <div className="p-3 bg-surface-alt/40 border border-border/70 rounded-lg text-xs space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-text-muted">Target Facility:</span>
-                <strong className="text-text font-semibold">
-                  {currentBranch?.name || branchName || "Active Facility"}
-                </strong>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-muted">Fresh General Items:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {freshItems.length} {freshItems.length === 1 ? "item" : "items"} ({totalFreshQty} units)
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-muted">Return Ref:</span>
-                <span className="font-mono text-text">#{returnNo}</span>
-              </div>
-            </div>
-
-            <div className="border border-border rounded-lg overflow-hidden max-h-48 overflow-y-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-surface-alt/70 text-[10.5px] font-bold text-text-muted uppercase select-none">
-                    <th className="py-2 px-3">Product</th>
-                    <th className="py-2 px-2 font-mono">Batch</th>
-                    <th className="py-2 px-2 font-mono text-center">Expiry</th>
-                    <th className="py-2 px-3 text-right">Qty</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {freshItems.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-surface-hover/40">
-                      <td className="py-2 px-3 font-medium text-text">
-                        <span>{item.name}</span>
-                        {item.pack && <span className="text-[10px] text-text-muted block">Pk: {item.pack}</span>}
-                      </td>
-                      <td className="py-2 px-2 font-mono text-[11px] text-text-muted">{item.batch || "—"}</td>
-                      <td className="py-2 px-2 font-mono text-[11px] text-center text-text-muted">{item.expiry || "—"}</td>
-                      <td className="py-2 px-3 font-mono font-bold text-right text-emerald-600 dark:text-emerald-400">
-                        +{item.qty}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <p className="text-[11px] text-text-muted leading-relaxed">
-              These fresh return units will be credited directly to the facility&apos;s Stock Matrix shelf inventory and immediately become available for sales billing.
-            </p>
-
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-              <UIButton
-                variant="outline"
-                size="sm"
-                onClick={() => setShowIngestConfirm(false)}
-                disabled={isIngesting}
-              >
-                Cancel
-              </UIButton>
-              <UIButton
-                variant="primary"
-                size="sm"
-                onClick={handleIngestFreshStock}
-                disabled={isIngesting}
-                startIcon={
-                  isIngesting ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="size-3.5" />
-                  )
-                }
-                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
-              >
-                {isIngesting ? "Importing..." : "Confirm & Import to Matrix"}
-              </UIButton>
-            </div>
-          </div>
-        </UIModal>
+          onClose={() => setShowIngestConfirm(false)}
+          destination={freshDestination}
+          onChangeDestination={setFreshDestination}
+          facilityName={currentBranch?.name || branchName || "Active Facility"}
+          referenceNo={returnNo}
+          items={freshItems}
+          ingestedItemKeys={itemToDisplay?.ingestionDetails?.ingestedItemKeys || []}
+          itemDestinations={itemToDisplay?.ingestionDetails?.itemDestinations || []}
+          isSubmitting={isIngesting}
+          onConfirm={handleIngestFreshStock}
+        />
       )}
 
       {/* Confirmation Modal for Moving Broken & Expired Stock to Scrap Bin */}

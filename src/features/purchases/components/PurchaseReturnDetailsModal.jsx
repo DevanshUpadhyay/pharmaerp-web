@@ -31,6 +31,7 @@ import {
   uiToast,
 } from "@/components/ui";
 import { ReturnBoxLabelModal } from "./ReturnBoxLabelModal";
+import { FreshStockIngestModal } from "./FreshStockIngestModal";
 import { printPurchaseReturnDebitNote } from "../utils/printDebitNote";
 import purchaseReturnService from "../services/purchaseReturnService";
 import useBranch from "@/features/branch/hooks/useBranch";
@@ -72,6 +73,7 @@ export const PurchaseReturnDetailsModal = ({
   const [showBoxLabelModal, setShowBoxLabelModal] = useState(false);
   const [isIngesting, setIsIngesting] = useState(false);
   const [showIngestConfirm, setShowIngestConfirm] = useState(false);
+  const [freshDestination, setFreshDestination] = useState("STOCK_MATRIX");
 
   // Enriched return record cached by ID when subSupplierName is missing
   const [detailedReturn, setDetailedReturn] = useState(null);
@@ -149,16 +151,23 @@ export const PurchaseReturnDetailsModal = ({
     0
   );
 
-  const handleIngestFreshStock = async () => {
+  const handleIngestFreshStock = async (selectedIds = []) => {
     setIsIngesting(true);
     try {
+      const selectedUnitsCount = freshItems
+        .filter((it) => !Array.isArray(selectedIds) || selectedIds.length === 0 || selectedIds.includes(String(it._id || it.id)))
+        .reduce((sum, it) => sum + (Number(it.returnQty) || 0), 0);
       const res = await purchaseReturnService.ingestFreshStockToStore(
         activeReturn._id,
-        activeBranchId || currentBranch?._id
+        activeBranchId || currentBranch?._id,
+        freshDestination,
+        selectedIds
       );
       const updated = res.data?.data || res.data;
       uiToast.success(
-        `Successfully ingested ${totalFreshQty} fresh unit(s) into store shelf inventory!`
+        freshDestination === "SCRAP_BIN"
+          ? `Successfully moved ${selectedUnitsCount || totalFreshQty} fresh unit(s) to Scrap Bin!`
+          : `Successfully ingested ${selectedUnitsCount || totalFreshQty} fresh unit(s) into store shelf inventory!`
       );
       setShowIngestConfirm(false);
       if (updated?._id) {
@@ -472,7 +481,10 @@ export const PurchaseReturnDetailsModal = ({
                 <UIButton
                   variant="outline"
                   size="sm"
-                  onClick={() => setShowIngestConfirm(true)}
+                  onClick={() => {
+                    setFreshDestination("STOCK_MATRIX");
+                    setShowIngestConfirm(true);
+                  }}
                   disabled={isIngesting}
                   startIcon={<Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
                   className="font-semibold border-emerald-500/40 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20"
@@ -511,115 +523,21 @@ export const PurchaseReturnDetailsModal = ({
         </UIModalFooter>
       </UIModal>
 
-      {/* Confirmation Modal for Ingesting Fresh General Stock */}
+      {/* Compact Confirmation Modal for Ingesting Fresh General Stock */}
       {showIngestConfirm && (
-        <UIModal isOpen={showIngestConfirm} onClose={() => setShowIngestConfirm(false)} size="md">
-          <UIModalHeader className="px-5 pt-4 pb-3 border-b border-border">
-            <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <Sparkles className="size-4" />
-              </div>
-              <div>
-                <UIModalTitle className="text-base font-bold text-text">
-                  Ingest Fresh Stock into Store
-                </UIModalTitle>
-                <UIModalDescription className="text-xs text-text-muted">
-                  Add fresh return items directly to shelf inventory
-                </UIModalDescription>
-              </div>
-            </div>
-          </UIModalHeader>
-
-          <UIModalBody className="px-5 py-3.5 space-y-3">
-            <div className="p-3 bg-surface-alt/50 border border-border rounded-xl text-xs space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-text-muted">Target Facility:</span>
-                <span className="font-bold text-text">
-                  {currentBranch?.name || branch?.name || "Active Facility"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-muted">Eligible Fresh Items:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {freshItems.length} {freshItems.length === 1 ? "item" : "items"} ({totalFreshQty} units)
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-muted">Debit Note:</span>
-                <span className="font-mono font-medium text-text">
-                  #{activeReturn.debitNoteNo || activeReturn.returnNo}
-                </span>
-              </div>
-            </div>
-
-            <div className="border border-border rounded-xl overflow-hidden max-h-48 overflow-y-auto">
-              <UITable containerClassName="rounded-none border-0 shadow-none">
-                <UITableHeader>
-                  <UITableRow className="bg-surface-alt/60">
-                    <UITableHead className="py-2 px-2.5 text-[11px]">Product</UITableHead>
-                    <UITableHead className="py-2 px-2.5 text-[11px] font-mono">Batch</UITableHead>
-                    <UITableHead className="py-2 px-2.5 text-[11px] text-center">Exp</UITableHead>
-                    <UITableHead className="py-2 px-2.5 text-[11px] text-right">Qty</UITableHead>
-                  </UITableRow>
-                </UITableHeader>
-                <UITableBody>
-                  {freshItems.map((item, idx) => (
-                    <UITableRow key={item._id || idx}>
-                      <UITableCell className="py-1.5 px-2.5 text-xs font-medium text-text">
-                        {item.productName}
-                        {item.pack && (
-                          <span className="text-[10px] text-text-muted block">({item.pack})</span>
-                        )}
-                      </UITableCell>
-                      <UITableCell className="py-1.5 px-2.5 text-xs font-mono">
-                        {cleanBatchNo(item.batchNo)}
-                      </UITableCell>
-                      <UITableCell className="py-1.5 px-2.5 text-xs text-center text-text-muted">
-                        {item.expiry || "—"}
-                      </UITableCell>
-                      <UITableCell className="py-1.5 px-2.5 text-xs font-bold text-right">
-                        {item.returnQty}
-                      </UITableCell>
-                    </UITableRow>
-                  ))}
-                </UITableBody>
-              </UITable>
-            </div>
-
-            <p className="text-[11px] text-text-muted leading-relaxed">
-              These units will be credited immediately to the active store&apos;s sellable shelf stock.
-            </p>
-          </UIModalBody>
-
-          <UIModalFooter className="px-5 py-3 border-t border-border">
-            <div className="flex items-center justify-end gap-2 w-full">
-              <UIButton
-                variant="outline"
-                size="sm"
-                onClick={() => setShowIngestConfirm(false)}
-                disabled={isIngesting}
-              >
-                Cancel
-              </UIButton>
-              <UIButton
-                variant="success"
-                size="sm"
-                onClick={handleIngestFreshStock}
-                disabled={isIngesting}
-                startIcon={
-                  isIngesting ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="size-3.5" />
-                  )
-                }
-                className="font-bold"
-              >
-                {isIngesting ? "Ingesting..." : "Confirm & Ingest"}
-              </UIButton>
-            </div>
-          </UIModalFooter>
-        </UIModal>
+        <FreshStockIngestModal
+          isOpen={showIngestConfirm}
+          onClose={() => setShowIngestConfirm(false)}
+          destination={freshDestination}
+          onChangeDestination={setFreshDestination}
+          facilityName={currentBranch?.name || branch?.name || "Active Facility"}
+          referenceNo={activeReturn.debitNoteNo || activeReturn.returnNo}
+          items={freshItems}
+          ingestedItemKeys={activeReturn?.ingestionDetails?.ingestedItemKeys || []}
+          itemDestinations={activeReturn?.ingestionDetails?.itemDestinations || []}
+          isSubmitting={isIngesting}
+          onConfirm={handleIngestFreshStock}
+        />
       )}
 
       {/* Transport Box Labels Generator Modal */}

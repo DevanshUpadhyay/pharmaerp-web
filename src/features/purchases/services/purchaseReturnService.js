@@ -33,8 +33,15 @@ const purchaseReturnService = {
     return apiClient.post(ENDPOINTS.PURCHASE_RETURN.RECEIVE_BOX(returnId));
   },
 
-  ingestFreshStockToStore(returnId, branchId) {
-    return apiClient.post(ENDPOINTS.PURCHASE_RETURN.INGEST_TO_STORE(returnId), { branchId });
+  ingestFreshStockToStore(
+    returnId,
+    branchId,
+    destination = "STOCK_MATRIX",
+    selectedItemIds = undefined
+  ) {
+    const body = { branchId, destination };
+    if (Array.isArray(selectedItemIds)) body.selectedItemIds = selectedItemIds;
+    return apiClient.post(ENDPOINTS.PURCHASE_RETURN.INGEST_TO_STORE(returnId), body);
   },
 };
 

@@ -18,12 +18,19 @@ const salesReturnService = {
     return apiClient.get("/sales/returns/next-number", { params });
   },
 
-  async ingestFreshStockToStore(returnId, branchId) {
+  async ingestFreshStockToStore(
+    returnId,
+    branchId,
+    destination = "STOCK_MATRIX",
+    selectedItemIds = undefined
+  ) {
+    const body = { branchId, destination };
+    if (Array.isArray(selectedItemIds)) body.selectedItemIds = selectedItemIds;
     try {
-      return await apiClient.post(`/sales/returns/${returnId}/ingest-to-store`, { branchId });
+      return await apiClient.post(`/sales/returns/${returnId}/ingest-to-store`, body);
     } catch (err) {
       if (err?.response?.status === 404) {
-        return await apiClient.post(`/catalog/purchase-returns/${returnId}/ingest-to-store`, { branchId });
+        return await apiClient.post(`/catalog/purchase-returns/${returnId}/ingest-to-store`, body);
       }
       throw err;
     }

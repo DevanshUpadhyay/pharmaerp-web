@@ -121,6 +121,18 @@ export const PurchaseBillPreviewModal = ({
               Amount Paid{bill.paymentMode ? ` (${formatPaymentModeLabel(bill.paymentMode)})` : ""}
             </span>
             <span className="font-mono font-bold text-emerald-600 block">₹{(bill.amountPaid || 0).toFixed(2)}</span>
+            {Array.isArray(bill.cashDenominations) && bill.cashDenominations.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                {bill.cashDenominations.map((d, idx) => (
+                  <span
+                    key={`${d.denomination}-${idx}`}
+                    className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-700"
+                  >
+                    ₹{d.denomination}×{d.quantity ?? d.count ?? 0}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-rose-700 block">Amount Due</span>

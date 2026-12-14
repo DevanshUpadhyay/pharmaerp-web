@@ -449,6 +449,8 @@ export const CreatePurchaseBillDesktopPage = () => {
   const [amountPaid, setAmountPaid] = useState(0);
   const [paymentMode, setPaymentMode] = useState("CREDIT");
   const [paymentSplits, setPaymentSplits] = useState(null);
+  const [cashDenominations, setCashDenominations] = useState([]);
+  const [changeDenominations, setChangeDenominations] = useState([]);
 
   // Submit loading state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -523,6 +525,8 @@ export const CreatePurchaseBillDesktopPage = () => {
           setAmountPaid(bill.amountPaid || 0);
           setPaymentMode(bill.paymentMode || (Number(bill.amountPaid) > 0 ? "CASH" : "CREDIT"));
           setPaymentSplits(bill.paymentSplits || null);
+          setCashDenominations(bill.cashDenominations || []);
+          setChangeDenominations(bill.changeDenominations || []);
           setOriginSaleInvoiceId(bill.originSaleInvoiceId || null);
           setOriginCompanyId(bill.originCompanyId || null);
 
@@ -686,6 +690,8 @@ export const CreatePurchaseBillDesktopPage = () => {
     setAmountPaid(incomingPaid);
     setPaymentMode(incomingMode);
     setPaymentSplits(bill.paymentSplits || null);
+    setCashDenominations(bill.cashDenominations || []);
+    setChangeDenominations(bill.changeDenominations || []);
 
     // 6. Dismiss dropdown and notify
     setShowSaleBillDropdown(false);
@@ -1320,6 +1326,14 @@ export const CreatePurchaseBillDesktopPage = () => {
         paymentMode: numericAmountPaid > 0 ? paymentMode : "CREDIT",
         paymentStatus: computedPaymentStatus,
         paymentSplits: paymentMode === "SPLIT" ? paymentSplits : null,
+        cashDenominations:
+          numericAmountPaid > 0 && (paymentMode === "CASH" || paymentMode === "SPLIT")
+            ? cashDenominations
+            : [],
+        changeDenominations:
+          numericAmountPaid > 0 && (paymentMode === "CASH" || paymentMode === "SPLIT")
+            ? changeDenominations
+            : [],
         gstSlabs: getTaxSlabBreakdown(),
       };
 

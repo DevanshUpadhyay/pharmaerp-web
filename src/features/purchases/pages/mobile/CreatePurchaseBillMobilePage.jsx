@@ -56,6 +56,8 @@ export const CreatePurchaseBillMobilePage = () => {
   const [amountPaid, setAmountPaid] = useState(0);
   const [paymentMode, setPaymentMode] = useState("CREDIT");
   const [paymentSplits, setPaymentSplits] = useState(null);
+  const [cashDenominations, setCashDenominations] = useState([]);
+  const [changeDenominations, setChangeDenominations] = useState([]);
 
   // Inter-Company Sale Bill Auto-fill
   const [matchingSaleBills, setMatchingSaleBills] = useState([]);
@@ -116,6 +118,8 @@ export const CreatePurchaseBillMobilePage = () => {
           setAmountPaid(bill.amountPaid || 0);
           setPaymentMode(bill.paymentMode || (Number(bill.amountPaid) > 0 ? "CASH" : "CREDIT"));
           setPaymentSplits(bill.paymentSplits || null);
+          setCashDenominations(bill.cashDenominations || []);
+          setChangeDenominations(bill.changeDenominations || []);
           setOriginSaleInvoiceId(bill.originSaleInvoiceId || null);
           setOriginCompanyId(bill.originCompanyId || null);
           if (Array.isArray(bill.items)) {
@@ -258,6 +262,8 @@ export const CreatePurchaseBillMobilePage = () => {
     setAmountPaid(incomingPaid);
     setPaymentMode(incomingMode);
     setPaymentSplits(bill.paymentSplits || null);
+    setCashDenominations(bill.cashDenominations || []);
+    setChangeDenominations(bill.changeDenominations || []);
 
     setShowSaleBillDropdown(false);
     const paymentNote =
@@ -717,6 +723,14 @@ export const CreatePurchaseBillMobilePage = () => {
         paymentMode: numericAmountPaid > 0 ? paymentMode : "CREDIT",
         paymentStatus: computedPaymentStatus,
         paymentSplits: paymentMode === "SPLIT" ? paymentSplits : null,
+        cashDenominations:
+          numericAmountPaid > 0 && (paymentMode === "CASH" || paymentMode === "SPLIT")
+            ? cashDenominations
+            : [],
+        changeDenominations:
+          numericAmountPaid > 0 && (paymentMode === "CASH" || paymentMode === "SPLIT")
+            ? changeDenominations
+            : [],
       };
 
       const savePromise = billId

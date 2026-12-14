@@ -80,7 +80,7 @@ export const InterCompanyInlineNotice = ({
             }`}
           />
           <div className="min-w-0">
-            <div className="font-bold text-text truncate">
+            <div className="font-bold text-text leading-snug">
               {partner.name} is on PharmaERP Inter-Company
             </div>
             <div className="text-[11px] text-text-muted flex items-center gap-2 flex-wrap mt-0.5">

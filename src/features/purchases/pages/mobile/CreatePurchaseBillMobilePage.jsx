@@ -20,6 +20,9 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import {
   UICard,
   UIButton,
+  UIIconButton,
+  UITabs,
+  UIBadge,
   WorkspaceProductSearchBar,
   WorkspaceProductBatchSelectorModal
 } from "@/components";
@@ -766,50 +769,57 @@ export const CreatePurchaseBillMobilePage = () => {
 
       {/* Header */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg bg-surface-alt border border-border">
-              <ArrowLeft className="size-4 text-text-muted" />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold text-text tracking-tight flex items-center gap-1.5">
-                 Purchase Bill
-              </h1>
+        <div className="flex items-center justify-between gap-2.5 bg-surface px-3 py-2.5 rounded-2xl border border-border shadow-2xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <UIIconButton
+              icon={<ArrowLeft className="size-4" />}
+              variant="outline"
+              size="sm"
+              aria-label="Back to Purchases"
+              onClick={() => navigate(-1)}
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h1 className="text-sm font-extrabold text-text tracking-tight truncate">
+                  {billId ? "Edit Purchase Bill" : "Purchase Terminal"}
+                </h1>
+                {originSaleInvoiceId && (
+                  <UIBadge variant="soft" color="success" size="xs">
+                    Inter-Co
+                  </UIBadge>
+                )}
+              </div>
+              <p className="text-[10.5px] text-text-muted truncate">
+                {selectedSupplier ? (selectedSupplier.businessName || selectedSupplier.name) : "Select supplier & add medicines"}
+              </p>
             </div>
           </div>
           <UIButton
             type="button"
             variant="outline"
-            size="sm"
+            size="xs"
             startIcon={<Sparkles className="size-3 text-emerald-600" />}
             onClick={() => setIsImportModalOpen(true)}
-            className="h-8 px-2.5 text-xs font-semibold border-emerald-600/40 text-emerald-600"
+            className="text-xs font-semibold border-emerald-600/40 text-emerald-600 shrink-0"
           >
             Import
           </UIButton>
         </div>
 
-        {/* Tabs */}
-        <div className="grid grid-cols-3 gap-1 bg-surface-alt p-1 rounded-xl border border-border">
-          <button
-            onClick={() => setActiveTab("details")}
-            className={cn("py-2 rounded-lg text-xs font-bold transition-all text-center", activeTab === "details" ? "bg-surface text-primary shadow-xs" : "text-text-muted hover:text-text")}
-          >
-            Details
-          </button>
-          <button
-            onClick={() => setActiveTab("catalog")}
-            className={cn("py-2 rounded-lg text-xs font-bold transition-all text-center", activeTab === "catalog" ? "bg-surface text-primary shadow-xs" : "text-text-muted hover:text-text")}
-          >
-            Catalog
-          </button>
-          <button
-            onClick={() => setActiveTab("cart")}
-            className={cn("py-2 rounded-lg text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5", activeTab === "cart" ? "bg-surface text-primary shadow-xs" : "text-text-muted hover:text-text")}
-          >
-            <ShoppingCart className="size-3.5" /> ({cartItemCount})
-          </button>
-        </div>
+        {/* Spring-Animated POS Tabs */}
+        <UITabs
+          tabs={[
+            { id: "details", label: "Details" },
+            { id: "catalog", label: "Search" },
+            { id: "cart", label: `Cart (${cartItemCount})`, icon: <ShoppingCart className="size-3.5" /> },
+          ]}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          variant="segmented"
+          size="sm"
+          fullWidth
+          className="border border-border"
+        />
       </div>
 
       {activeTab === "details" && (

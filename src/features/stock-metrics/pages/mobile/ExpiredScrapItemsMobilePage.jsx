@@ -321,7 +321,7 @@ export const ExpiredScrapItemsMobilePage = () => {
     const displayBatchNo =
       b.originalBatchNo ||
       (b.batchNo
-        ? b.batchNo.replace(/\s*\[(EXPIRED|BROKEN|SCRAP|FRESH_RETURN)\]/gi, "").trim()
+        ? b.batchNo.replace(/\s*\[(EXPIRED|BROKEN|SCRAP|IN|INCOMING|LOCAL|FRESH_RETURN)\]/gi, "").trim()
         : "N/A");
 
     const rowBranchName =
@@ -789,7 +789,7 @@ export const ExpiredScrapItemsMobilePage = () => {
       const cleanBatch =
         item.originalBatchNo ||
         (item.batchNo
-          ? item.batchNo.replace(/\s*\[(EXPIRED|BROKEN|SCRAP|FRESH_RETURN)\]/gi, "").trim()
+          ? item.batchNo.replace(/\s*\[(EXPIRED|BROKEN|SCRAP|IN|INCOMING|LOCAL|FRESH_RETURN)\]/gi, "").trim()
           : "N/A");
       return {
         productId: item.productId || item.product_id || item.product?._id || item.product || item._id,
@@ -864,7 +864,7 @@ export const ExpiredScrapItemsMobilePage = () => {
       const cleanBatch =
         item.originalBatchNo ||
         (item.batchNo
-          ? item.batchNo.replace(/\s*\[(EXPIRED|BROKEN|SCRAP|FRESH_RETURN)\]/gi, "").trim()
+          ? item.batchNo.replace(/\s*\[(EXPIRED|BROKEN|SCRAP|IN|INCOMING|LOCAL|FRESH_RETURN)\]/gi, "").trim()
           : "N/A");
       return {
         productId: item.productId || item.product_id || item.product?._id || item.product || item._id,

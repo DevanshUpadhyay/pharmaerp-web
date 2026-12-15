@@ -152,7 +152,11 @@ export const resolveItemBox = (item, idx, allItems = [], shippingDetails = null)
   const rawBoxNo = item.boxNo ?? item.packageNo ?? item.boxIndex ?? null;
   if (rawBoxNo !== null && rawBoxNo !== undefined) {
     const num = Number(String(rawBoxNo).replace(/[^0-9]/g, "")) || 1;
-    const label = item.boxLabel || (rawSubName ? `Box ${num}: ${rawSubName}` : `Box ${num}`);
+    const baseLabel = item.boxLabel || `Box ${num}`;
+    const label =
+      rawSubName && !baseLabel.toLowerCase().includes(rawSubName.toLowerCase())
+        ? `${baseLabel}: ${rawSubName}`
+        : baseLabel;
     return {
       boxKey: `box-${num}`,
       boxNo: num,
@@ -163,33 +167,48 @@ export const resolveItemBox = (item, idx, allItems = [], shippingDetails = null)
   }
   if (item.boxLabel) {
     const sanitizedKey = String(item.boxLabel).toLowerCase().replace(/\s+/g, "-");
+    const label =
+      rawSubName && !String(item.boxLabel).toLowerCase().includes(rawSubName.toLowerCase())
+        ? `${item.boxLabel}: ${rawSubName}`
+        : item.boxLabel;
     return {
       boxKey: `box-${sanitizedKey}`,
       boxNo: 1,
-      boxLabel: item.boxLabel,
+      boxLabel: label,
       boxShortLabel: item.boxLabel,
       subSupplierName: rawSubName,
     };
   }
 
-  // 2. Check if distinct sub-suppliers exist across items
-  const distinctSubSuppliers = Array.from(
-    new Set(
-      allItems
-        .map((it) => (it.subSupplierName || it.subSupplier?.businessName || it.subSupplier?.name || "").trim())
-        .filter(Boolean)
-    )
-  );
+  // 2. Check if distinct sub-suppliers exist across items (case-insensitive grouping)
+  const distinctSubSuppliers = [];
+  const seenSubKeys = new Set();
+  allItems.forEach((it) => {
+    const name = (
+      it?.subSupplierName ||
+      it?.subSupplier?.businessName ||
+      it?.subSupplier?.name ||
+      ""
+    ).trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    if (!seenSubKeys.has(key)) {
+      seenSubKeys.add(key);
+      distinctSubSuppliers.push(name);
+    }
+  });
 
   const hasMultipleSubs =
     distinctSubSuppliers.length > 1 ||
     (distinctSubSuppliers.length === 1 &&
       allItems.some(
-        (it) => !(it.subSupplierName || it.subSupplier?.businessName || it.subSupplier?.name)
+        (it) => !(it.subSupplierName || it.subSupplier?.businessName || it.subSupplier?.name || "").trim()
       ));
 
   if (hasMultipleSubs) {
-    const subIdx = rawSubName ? distinctSubSuppliers.indexOf(rawSubName) : distinctSubSuppliers.length;
+    const subIdx = rawSubName
+      ? distinctSubSuppliers.findIndex((s) => s.toLowerCase() === rawSubName.toLowerCase())
+      : distinctSubSuppliers.length;
     const boxNum = (subIdx >= 0 ? subIdx : distinctSubSuppliers.length) + 1;
     const boxLabel = rawSubName ? `Box ${boxNum}: ${rawSubName}` : `Box ${boxNum}: Direct Stock`;
     return {
@@ -209,7 +228,7 @@ export const resolveItemBox = (item, idx, allItems = [], shippingDetails = null)
     return {
       boxKey: `box-${boxNum}`,
       boxNo: boxNum,
-      boxLabel: `Box ${boxNum} of ${boxCount}`,
+      boxLabel: rawSubName ? `Box ${boxNum} of ${boxCount}: ${rawSubName}` : `Box ${boxNum} of ${boxCount}`,
       boxShortLabel: `Box ${boxNum}`,
       subSupplierName: rawSubName,
     };
@@ -433,6 +452,8 @@ export const SalesReturnDetailsDrawer = ({
       const originalInv = item.originalInvoiceNo && !item.originalInvoiceNo.startsWith("RET-") ? item.originalInvoiceNo : "";
       const maxQty = item.originalSoldQty || item.maxReturnQty || null;
 
+      const boxInfo = resolveItemBox(item, idx, rawItems, itemToDisplay?.shippingDetails);
+
       return {
         sr: idx + 1,
         _id: item._id || item.id || null,
@@ -462,11 +483,11 @@ export const SalesReturnDetailsDrawer = ({
         originalSoldQty: maxQty,
         motive: resolveItemCondition(item, itemToDisplay?.returnMotive),
         condition: resolveItemCondition(item, itemToDisplay?.returnMotive),
-        boxKey: resolveItemBox(item, idx, rawItems, itemToDisplay?.shippingDetails).boxKey,
-        boxNo: resolveItemBox(item, idx, rawItems, itemToDisplay?.shippingDetails).boxNo,
-        boxLabel: resolveItemBox(item, idx, rawItems, itemToDisplay?.shippingDetails).boxLabel,
-        boxShortLabel: resolveItemBox(item, idx, rawItems, itemToDisplay?.shippingDetails).boxShortLabel,
-        subSupplierName: resolveItemBox(item, idx, rawItems, itemToDisplay?.shippingDetails).subSupplierName,
+        boxKey: boxInfo.boxKey,
+        boxNo: boxInfo.boxNo,
+        boxLabel: boxInfo.boxLabel,
+        boxShortLabel: boxInfo.boxShortLabel,
+        subSupplierName: boxInfo.subSupplierName,
       };
     });
   }, [rawItems, itemToDisplay?.billingMode, itemToDisplay?.returnMotive, itemToDisplay?.shippingDetails]);
@@ -1099,7 +1120,7 @@ export const SalesReturnDetailsDrawer = ({
                               </span>
                               {item.subSupplierName && (
                                 <span
-                                  className="text-[9px] text-text-muted truncate max-w-28 block mt-0.5"
+                                  className="text-[9.5px] font-medium text-text-muted truncate max-w-40 block mt-0.5"
                                   title={item.subSupplierName}
                                 >
                                   {item.subSupplierName}

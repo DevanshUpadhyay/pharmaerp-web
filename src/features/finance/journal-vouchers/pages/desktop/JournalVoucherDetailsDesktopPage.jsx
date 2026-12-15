@@ -91,19 +91,19 @@ const JournalVoucherDetailsDesktopPage = ({
 
   const getStatusBadge = (status) => {
     const raw = String(status || "").toUpperCase();
-    let bg = "bg-[#f8f9fa] text-[#495057] border-[#dee2e6]";
+    let bg = "bg-surface-alt text-text-muted border-border";
 
-    if (raw === "DRAFT") bg = "bg-[#f1f3f5] text-[#868e96] border-[#e9ecef]";
+    if (raw === "DRAFT") bg = "bg-surface-alt text-text-muted border-border";
     else if (raw === "PENDING_APPROVAL" || raw === "PENDING")
-      bg = "bg-[#fff9db] text-[#f08c00] border-[#ffe066]";
+      bg = "bg-warning-soft text-warning border-warning/25";
     else if (raw === "APPROVED")
-      bg = "bg-[#e8f2ff] text-[#1864ab] border-[#c3e3ff]";
+      bg = "bg-info-soft text-info border-info/25";
     else if (raw === "POSTED")
-      bg = "bg-[#ebfbee] text-[#2b8a3e] border-[#c3fae8]";
+      bg = "bg-success-soft text-success border-success/25";
     else if (raw === "CANCELLED")
-      bg = "bg-[#fff5f5] text-[#fa5252] border-[#ffc9c9]";
+      bg = "bg-error-soft text-error border-error/25";
     else if (raw === "REVERSED")
-      bg = "bg-[#fff0f6] text-[#d6336c] border-[#fcc2d7]";
+      bg = "bg-error-soft text-error border-error/25";
 
     return (
       <span
@@ -384,7 +384,7 @@ const JournalVoucherDetailsDesktopPage = ({
                   <span className="text-[11px] text-text-muted uppercase tracking-wider block">
                     Total Entry Value
                   </span>
-                  <span className="text-[24px] font-black text-[#2b8a3e] mt-1 block">
+                  <span className="text-[24px] font-black text-success mt-1 block">
                     {formatCurrency(voucher.totalDebit)}
                   </span>
                 </div>
@@ -475,10 +475,10 @@ const JournalVoucherDetailsDesktopPage = ({
                           <td className="py-2.5 px-4 font-bold text-text">
                             {accountLabel}
                           </td>
-                          <td className="py-2.5 px-4 font-extrabold text-[#2b8a3e]">
+                          <td className="py-2.5 px-4 font-extrabold text-success">
                             {line.debit > 0 ? formatCurrency(line.debit) : "-"}
                           </td>
-                          <td className="py-2.5 px-4 font-extrabold text-[#e64980]">
+                          <td className="py-2.5 px-4 font-extrabold text-error">
                             {line.credit > 0
                               ? formatCurrency(line.credit)
                               : "-"}
@@ -499,7 +499,7 @@ const JournalVoucherDetailsDesktopPage = ({
                   <span className="text-text-muted font-normal text-[11px] block text-right">
                     Sum of Debits:
                   </span>
-                  <span className="text-[#2b8a3e] text-[15px]">
+                  <span className="text-success text-[15px]">
                     {formatCurrency(totals.debitSum)}
                   </span>
                 </div>
@@ -507,7 +507,7 @@ const JournalVoucherDetailsDesktopPage = ({
                   <span className="text-text-muted font-normal text-[11px] block text-right">
                     Sum of Credits:
                   </span>
-                  <span className="text-[#e64980] text-[15px]">
+                  <span className="text-error text-[15px]">
                     {formatCurrency(totals.creditSum)}
                   </span>
                 </div>

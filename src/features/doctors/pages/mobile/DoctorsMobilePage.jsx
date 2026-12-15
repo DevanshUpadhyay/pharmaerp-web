@@ -62,7 +62,7 @@ export const DoctorsMobilePage = ({
       <div className="p-4 border-b border-border bg-surface shrink-0 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center font-bold">
+            <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center font-bold">
               <Stethoscope className="size-4" />
             </div>
             <div>
@@ -118,7 +118,7 @@ export const DoctorsMobilePage = ({
               onClick={() => onStatusChange(item.value)}
               className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition-colors ${
                 (filters.status || "all") === item.value
-                  ? "bg-primary text-white"
+                  ? "bg-primary text-primary-contrast"
                   : "bg-surface-alt text-text-muted hover:bg-surface-hover"
               }`}
             >
@@ -136,7 +136,7 @@ export const DoctorsMobilePage = ({
           </div>
         ) : doctors.length === 0 ? (
           <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-border bg-surface-alt/40 space-y-3">
-            <div className="size-12 rounded-2xl bg-sky-500/10 text-sky-600 mx-auto flex items-center justify-center">
+            <div className="size-12 rounded-2xl bg-primary-soft text-primary mx-auto flex items-center justify-center">
               <Stethoscope className="size-6" />
             </div>
             <div>
@@ -158,11 +158,11 @@ export const DoctorsMobilePage = ({
               <div
                 key={id}
                 onClick={() => onOpenViewDialog(doctor)}
-                className="p-4 rounded-2xl border border-border bg-surface shadow-2xs hover:border-sky-500/30 transition-all active:scale-[0.99] cursor-pointer space-y-3"
+                className="p-4 rounded-2xl border border-border bg-surface shadow-2xs hover:border-primary/30 transition-all active:scale-[0.99] cursor-pointer space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 rounded-xl bg-sky-500/10 text-sky-600 font-bold text-xs flex items-center justify-center shrink-0 border border-sky-500/20">
+                    <div className="size-10 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/20">
                       {initials}
                     </div>
                     <div className="min-w-0">
@@ -231,7 +231,7 @@ export const DoctorsMobilePage = ({
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap text-xs text-text-muted pt-1 border-t border-border/50">
-                  <span className="inline-flex items-center gap-1 font-medium text-sky-700 dark:text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md text-[11px]">
+                  <span className="inline-flex items-center gap-1 font-medium text-primary bg-primary-soft px-2 py-0.5 rounded-md text-[11px]">
                     <Award className="size-3" />
                     {doctor.specialty || "General"}
                   </span>

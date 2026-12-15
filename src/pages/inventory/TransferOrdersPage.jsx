@@ -66,7 +66,7 @@ const STATUS_OPTIONS = [
 const TransferOrdersPage = () => {
   const navigate = useNavigate();
   const tableContainerRef = useRef(null);
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const { branches, getCompanyBranches, currentBranch } = useBranch();
 
   // Core Data & Infinite Scroll states
@@ -343,7 +343,7 @@ const TransferOrdersPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {stats.inTransit}
             </div>
-            <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-warning font-mono truncate mt-0.5">
               En route to destination
             </div>
           </div>
@@ -361,7 +361,7 @@ const TransferOrdersPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {stats.completed}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               Received & restocked
             </div>
           </div>
@@ -379,7 +379,7 @@ const TransferOrdersPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {stats.cancelled}
             </div>
-            <div className="text-[10px] text-rose-600 dark:text-rose-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-error font-mono truncate mt-0.5">
               Terminated orders
             </div>
           </div>
@@ -581,7 +581,7 @@ const TransferOrdersPage = () => {
                               disabled={receivingId === order._id}
                               onClick={() => handleReceive(order._id)}
                               startIcon={<Check className="size-3.5" />}
-                              className="text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 font-bold text-xs"
+                              className="text-primary hover:bg-primary-soft font-bold text-xs"
                             >
                               {receivingId === order._id ? "Receiving..." : "Receive"}
                             </UIButton>

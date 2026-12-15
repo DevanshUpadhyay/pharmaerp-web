@@ -46,10 +46,10 @@ export const REPORTS_OVERVIEW_STATS = [
     trend: "12.5%",
     trendDirection: "up",
     trendLabel: "vs previous period",
-    color: "emerald",
+    color: "primary",
     icon: TrendingUp,
-    iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400",
-    sparklineColor: "#10b981",
+    iconBg: "bg-primary-soft text-primary",
+    sparklineColor: "var(--app-color-primary)",
     sparklinePath: "M 0,22 C 15,22 25,28 38,20 C 50,12 62,25 75,10 C 85,5 92,15 100,6",
   },
   {
@@ -59,10 +59,10 @@ export const REPORTS_OVERVIEW_STATS = [
     trend: "8.2%",
     trendDirection: "up",
     trendLabel: "vs previous period",
-    color: "sky",
+    color: "primary",
     icon: ShoppingCart,
-    iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400",
-    sparklineColor: "#0ea5e9",
+    iconBg: "bg-primary-soft text-primary",
+    sparklineColor: "var(--app-color-primary)",
     sparklinePath: "M 0,26 C 20,26 30,30 45,22 C 60,14 70,20 85,15 C 92,12 96,16 100,11",
   },
   {
@@ -72,10 +72,10 @@ export const REPORTS_OVERVIEW_STATS = [
     trend: "5.1%",
     trendDirection: "up",
     trendLabel: "vs previous period",
-    color: "purple",
+    color: "primary",
     icon: Package,
-    iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400",
-    sparklineColor: "#a855f7",
+    iconBg: "bg-primary-soft text-primary",
+    sparklineColor: "var(--app-color-primary)",
     sparklinePath: "M 0,24 C 18,24 25,18 42,22 C 58,26 68,14 82,12 C 90,10 95,16 100,9",
   },
   {
@@ -85,10 +85,10 @@ export const REPORTS_OVERVIEW_STATS = [
     trend: "18.3%",
     trendDirection: "up",
     trendLabel: "vs previous period",
-    color: "amber",
+    color: "primary",
     icon: Users,
-    iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400",
-    sparklineColor: "#f59e0b",
+    iconBg: "bg-warning-soft text-warning",
+    sparklineColor: "var(--app-color-primary)",
     sparklinePath: "M 0,27 C 15,27 28,20 40,24 C 55,28 65,16 80,18 C 90,20 95,12 100,8",
   },
 ];
@@ -141,11 +141,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Sales Reports",
     subtitle: "Sales analysis, billing reports and customer insights",
     theme: {
-      headerBg: "bg-[#edfcf2] dark:bg-emerald-950/25",
-      headerBorder: "border-[#d3f4de] dark:border-emerald-900/30",
-      iconBg: "bg-[#d1fae5] dark:bg-emerald-900/40 text-[#059669] dark:text-emerald-400",
-      activeTabBg: "bg-[#edfcf2] dark:bg-emerald-950/40 text-[#047857] dark:text-emerald-300 border-[#a7f3d0] dark:border-emerald-800/50",
-      activeIconBg: "bg-[#d1fae5] dark:bg-emerald-900/50 text-[#059669] dark:text-emerald-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: ShoppingCart,
     items: [
@@ -162,12 +162,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Sales Summary",
         subtitle: "Daily, monthly, and yearly sales overview with gross billing, GST tax, and payment mode breakdown.",
         stats: [
-          { id: "s1", dataKey: "totalSales", title: "Total Net Sales", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "for period", icon: Tag, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "s2", dataKey: "totalInvoices", title: "Total Invoices", value: "0", trend: "—", trendDirection: "up", trendLabel: "bills cleared", icon: FileText, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "s3", dataKey: "cashSales", title: "Cash Collected", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "counter cash", icon: Wallet, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "s4", dataKey: "upiSales", title: "UPI & Digital Sales", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "digital payments", icon: QrCode, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "s1", dataKey: "totalSales", title: "Total Net Sales", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "for period", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "s2", dataKey: "totalInvoices", title: "Total Invoices", value: "0", trend: "—", trendDirection: "up", trendLabel: "bills cleared", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+          { id: "s3", dataKey: "cashSales", title: "Cash Collected", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "counter cash", icon: Wallet, iconBg: "bg-primary-soft text-primary" },
+          { id: "s4", dataKey: "upiSales", title: "UPI & Digital Sales", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "digital payments", icon: QrCode, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Sales Revenue & Invoices Trend", metric1Label: "Net Sales", metric2Label: "Bills Cleared", metric1Color: "#059669", metric2Color: "#38bdf8", data: [] },
+        chart: { title: "Sales Revenue & Invoices Trend", metric1Label: "Net Sales", metric2Label: "Bills Cleared", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search by invoice no., doctor, customer...",
         columns: [
           { key: "date", label: "Date" },
@@ -190,12 +190,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Sales Detail Report",
         subtitle: "Invoice wise line item breakdown with medicine, batch, quantity, GST rate, and margins.",
         stats: [
-          { id: "sd1", dataKey: "grossSales", title: "Gross Sales", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "before discount", icon: Receipt, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "sd2", dataKey: "totalDiscounts", title: "Total Discounts", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "counter discounts", icon: Percent, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "sd3", dataKey: "gstCollected", title: "GST Collected", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "tax output", icon: Tag, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "sd4", dataKey: "netRealized", title: "Net Realized", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "total net revenue", icon: TrendingUp, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+          { id: "sd1", dataKey: "grossSales", title: "Gross Sales", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "before discount", icon: Receipt, iconBg: "bg-primary-soft text-primary" },
+          { id: "sd2", dataKey: "totalDiscounts", title: "Total Discounts", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "counter discounts", icon: Percent, iconBg: "bg-warning-soft text-warning" },
+          { id: "sd3", dataKey: "gstCollected", title: "GST Collected", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "tax output", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "sd4", dataKey: "netRealized", title: "Net Realized", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "total net revenue", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Gross vs Net Realization", metric1Label: "Gross Billing", metric2Label: "Net Realized", metric1Color: "#10b981", metric2Color: "#0284c7", data: [] },
+        chart: { title: "Gross vs Net Realization", metric1Label: "Gross Billing", metric2Label: "Net Realized", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search medicine, batch, invoice number...",
         columns: [
           { key: "date", label: "Date" },
@@ -217,12 +217,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Customer Sales Report",
         subtitle: "Customer wise purchase frequency, total billing volume, outstanding ledger, and loyalty insights.",
         stats: [
-          { id: "cs1", dataKey: "activeBuyers", title: "Active Buyers", value: "0", trend: "—", trendDirection: "up", trendLabel: "unique customers", icon: Users, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "cs2", dataKey: "totalBilling", title: "Total Billing", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "customer spend", icon: ShoppingCart, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "cs3", dataKey: "udharGiven", title: "Udhar Credit Given", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "credit sales issued", icon: CreditCard, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "cs4", dataKey: "avgSpend", title: "Average Spend / Buyer", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "per active customer", icon: TrendingUp, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+          { id: "cs1", dataKey: "activeBuyers", title: "Active Buyers", value: "0", trend: "—", trendDirection: "up", trendLabel: "unique customers", icon: Users, iconBg: "bg-primary-soft text-primary" },
+          { id: "cs2", dataKey: "totalBilling", title: "Total Billing", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "customer spend", icon: ShoppingCart, iconBg: "bg-primary-soft text-primary" },
+          { id: "cs3", dataKey: "udharGiven", title: "Udhar Credit Given", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "credit sales issued", icon: CreditCard, iconBg: "bg-warning-soft text-warning" },
+          { id: "cs4", dataKey: "avgSpend", title: "Average Spend / Buyer", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "per active customer", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Patient Volume & Spend Trend", metric1Label: "Total Billing", metric2Label: "Credit Given", metric1Color: "#6366f1", metric2Color: "#10b981", data: [] },
+        chart: { title: "Patient Volume & Spend Trend", metric1Label: "Total Billing", metric2Label: "Credit Given", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search customer name, phone number, code...",
         columns: [
           { key: "customer", label: "Patient / Customer" },
@@ -242,12 +242,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Product Sales Report",
         subtitle: "Product wise turnover, units dispensed, revenue ranking, and inventory velocity.",
         stats: [
-          { id: "ps1", dataKey: "distinctSkus", title: "Distinct SKUs Sold", value: "0", trend: "—", trendDirection: "up", trendLabel: "unique medicines", icon: Boxes, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "ps2", dataKey: "top10Share", title: "Top 10 SKU Share", value: "0%", trend: "—", trendDirection: "up", trendLabel: "of total revenue", icon: Percent, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "ps3", dataKey: "totalUnits", title: "Total Units Dispensed", value: "0", trend: "—", trendDirection: "up", trendLabel: "bottles & strips sold", icon: Tag, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "ps4", dataKey: "totalRevenue", title: "Total Product Revenue", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "from dispensed items", icon: TrendingUp, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+          { id: "ps1", dataKey: "distinctSkus", title: "Distinct SKUs Sold", value: "0", trend: "—", trendDirection: "up", trendLabel: "unique medicines", icon: Boxes, iconBg: "bg-primary-soft text-primary" },
+          { id: "ps2", dataKey: "top10Share", title: "Top 10 SKU Share", value: "0%", trend: "—", trendDirection: "up", trendLabel: "of total revenue", icon: Percent, iconBg: "bg-primary-soft text-primary" },
+          { id: "ps3", dataKey: "totalUnits", title: "Total Units Dispensed", value: "0", trend: "—", trendDirection: "up", trendLabel: "bottles & strips sold", icon: Tag, iconBg: "bg-warning-soft text-warning" },
+          { id: "ps4", dataKey: "totalRevenue", title: "Total Product Revenue", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "from dispensed items", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Medicine Volume & Revenue Trend", metric1Label: "Revenue Produced", metric2Label: "Units Sold", metric1Color: "#f59e0b", metric2Color: "#10b981", data: [] },
+        chart: { title: "Medicine Volume & Revenue Trend", metric1Label: "Revenue Produced", metric2Label: "Units Sold", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search medicine name, brand, salt composition...",
         columns: [
           { key: "name", label: "Medicine / SKU" },
@@ -267,12 +267,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Sales Return Report",
         subtitle: "Customer sales returns, credit note receipts, return reasons, and stock reversal history.",
         stats: [
-          { id: "sr1", dataKey: "totalReturnValue", title: "Total Return Value", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "returned goods", icon: RotateCcw, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-          { id: "sr2", dataKey: "totalVouchers", title: "Return Vouchers", value: "0", trend: "—", trendDirection: "down", trendLabel: "credit/return notes", icon: FileText, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "sr3", dataKey: "cashRefunds", title: "Counter Cash Refunds", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "disbursed from till", icon: Wallet, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "sr4", dataKey: "creditNotes", title: "Credit Notes Issued", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "store credit issued", icon: Tag, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+          { id: "sr1", dataKey: "totalReturnValue", title: "Total Return Value", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "returned goods", icon: RotateCcw, iconBg: "bg-error-soft text-error" },
+          { id: "sr2", dataKey: "totalVouchers", title: "Return Vouchers", value: "0", trend: "—", trendDirection: "down", trendLabel: "credit/return notes", icon: FileText, iconBg: "bg-warning-soft text-warning" },
+          { id: "sr3", dataKey: "cashRefunds", title: "Counter Cash Refunds", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "disbursed from till", icon: Wallet, iconBg: "bg-primary-soft text-primary" },
+          { id: "sr4", dataKey: "creditNotes", title: "Credit Notes Issued", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "store credit issued", icon: Tag, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Daily Return & Refund Trend", metric1Label: "Return Value (₹)", metric2Label: "Credit Notes", metric1Color: "#f43f5e", metric2Color: "#8b5cf6", data: [] },
+        chart: { title: "Daily Return & Refund Trend", metric1Label: "Return Value (₹)", metric2Label: "Credit Notes", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search return no., original invoice, patient...",
         columns: [
           { key: "date", label: "Date" },
@@ -297,11 +297,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Purchase Reports",
     subtitle: "Purchase analysis and supplier insights",
     theme: {
-      headerBg: "bg-[#f0f7ff] dark:bg-sky-950/25",
-      headerBorder: "border-[#dbeafe] dark:border-sky-900/30",
-      iconBg: "bg-[#e0f2fe] dark:bg-sky-900/40 text-[#0284c7] dark:text-sky-400",
-      activeTabBg: "bg-[#f0f7ff] dark:bg-sky-950/40 text-[#0369a1] dark:text-sky-300 border-[#bae6fd] dark:border-sky-800/50",
-      activeIconBg: "bg-[#e0f2fe] dark:bg-sky-900/50 text-[#0284c7] dark:text-sky-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Truck,
     items: [
@@ -318,12 +318,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Purchase Summary",
         subtitle: "Procurement volume, vendor invoice tracking, credit terms, and stock entry overview.",
         stats: [
-          { id: "p1", dataKey: "totalPurchases", title: "Total Purchases", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "for period", icon: ShoppingCart, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "p2", dataKey: "totalBills", title: "Bills Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "invoices processed", icon: FileText, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "p3", dataKey: "taxableAmount", title: "Taxable Inward", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "procurement subtotal", icon: Tag, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "p4", dataKey: "totalGst", title: "Input GST ITC", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "tax credit claimed", icon: Percent, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "p1", dataKey: "totalPurchases", title: "Total Purchases", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "for period", icon: ShoppingCart, iconBg: "bg-primary-soft text-primary" },
+          { id: "p2", dataKey: "totalBills", title: "Bills Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "invoices processed", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+          { id: "p3", dataKey: "taxableAmount", title: "Taxable Inward", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "procurement subtotal", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "p4", dataKey: "totalGst", title: "Input GST ITC", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "tax credit claimed", icon: Percent, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Purchase Volume & Inward Stock", metric1Label: "Purchase Spend", metric2Label: "Bills Inward", metric1Color: "#0284c7", metric2Color: "#10b981", data: [] },
+        chart: { title: "Purchase Volume & Inward Stock", metric1Label: "Purchase Spend", metric2Label: "Bills Inward", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search purchase invoice, supplier, medicine...",
         columns: [
           { key: "date", label: "Date" },
@@ -346,12 +346,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Purchase Detail Report",
         subtitle: "Invoice wise line item breakdown with medicine, batch, quantity received, purchase rate, and GST slabs.",
         stats: [
-          { id: "pd1", dataKey: "totalLineItems", title: "Line Items", value: "0", trend: "—", trendDirection: "up", trendLabel: "lines received", icon: FileText, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "pd2", dataKey: "totalQty", title: "Delivered Units", value: "0", trend: "—", trendDirection: "up", trendLabel: "bottles & strips", icon: Package, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "pd3", dataKey: "totalTaxable", title: "Taxable Inward", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "pre-tax value", icon: Tag, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "pd4", dataKey: "totalInwardCost", title: "Realized Inward", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "total line cost", icon: TrendingUp, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "pd1", dataKey: "totalLineItems", title: "Line Items", value: "0", trend: "—", trendDirection: "up", trendLabel: "lines received", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+          { id: "pd2", dataKey: "totalQty", title: "Delivered Units", value: "0", trend: "—", trendDirection: "up", trendLabel: "bottles & strips", icon: Package, iconBg: "bg-primary-soft text-primary" },
+          { id: "pd3", dataKey: "totalTaxable", title: "Taxable Inward", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "pre-tax value", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "pd4", dataKey: "totalInwardCost", title: "Realized Inward", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "total line cost", icon: TrendingUp, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Purchase Inward Items vs Valuation", metric1Label: "Inward Value", metric2Label: "Line Items", metric1Color: "#0284c7", metric2Color: "#10b981", data: [] },
+        chart: { title: "Purchase Inward Items vs Valuation", metric1Label: "Inward Value", metric2Label: "Line Items", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search medicine, batch, vendor bill...",
         columns: [
           { key: "date", label: "Date" },
@@ -377,12 +377,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Supplier Purchase Report",
         subtitle: "Supplier-wise procurement volume, invoice count, GST input breakdown, and outstanding payables.",
         stats: [
-          { id: "ps1", dataKey: "activeSuppliers", title: "Active Distributors", value: "0", trend: "—", trendDirection: "up", trendLabel: "supplying vendors", icon: Truck, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "ps2", dataKey: "totalProcurement", title: "Total Procurement", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "procurement volume", icon: Building2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "ps3", dataKey: "totalBills", title: "Invoices Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "inward clearance", icon: FileText, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "ps4", dataKey: "totalOutstanding", title: "Outstanding Payables", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "due to stockists", icon: CreditCard, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "ps1", dataKey: "activeSuppliers", title: "Active Distributors", value: "0", trend: "—", trendDirection: "up", trendLabel: "supplying vendors", icon: Truck, iconBg: "bg-primary-soft text-primary" },
+          { id: "ps2", dataKey: "totalProcurement", title: "Total Procurement", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "procurement volume", icon: Building2, iconBg: "bg-primary-soft text-primary" },
+          { id: "ps3", dataKey: "totalBills", title: "Invoices Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "inward clearance", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+          { id: "ps4", dataKey: "totalOutstanding", title: "Outstanding Payables", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "due to stockists", icon: CreditCard, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Supplier Procurement Volume Share", metric1Label: "Total Purchased", metric2Label: "Outstanding", metric1Color: "#0284c7", metric2Color: "#10b981", data: [] },
+        chart: { title: "Supplier Procurement Volume Share", metric1Label: "Total Purchased", metric2Label: "Outstanding", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search distributor, GSTIN, mobile...",
         columns: [
           { key: "supplier", label: "Distributor / Supplier" },
@@ -404,12 +404,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Purchase Return Report",
         subtitle: "Returned items, debit note vouchers, return reasons, and vendor adjustment credits.",
         stats: [
-          { id: "pr1", dataKey: "totalReturnValue", title: "Total Return Value", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "returned goods", icon: RotateCcw, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-          { id: "pr2", dataKey: "totalVouchers", title: "Debit Notes Issued", value: "0", trend: "—", trendDirection: "down", trendLabel: "vouchers cleared", icon: FileText, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "pr3", dataKey: "gstReversed", title: "GST Input Reversed", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "ITC reversed", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "pr4", dataKey: "pendingAdjustment", title: "Pending Claims", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "awaiting credit note", icon: AlertTriangle, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "pr1", dataKey: "totalReturnValue", title: "Total Return Value", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "returned goods", icon: RotateCcw, iconBg: "bg-error-soft text-error" },
+          { id: "pr2", dataKey: "totalVouchers", title: "Debit Notes Issued", value: "0", trend: "—", trendDirection: "down", trendLabel: "vouchers cleared", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+          { id: "pr3", dataKey: "gstReversed", title: "GST Input Reversed", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "ITC reversed", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
+          { id: "pr4", dataKey: "pendingAdjustment", title: "Pending Claims", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "down", trendLabel: "awaiting credit note", icon: AlertTriangle, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Monthly Debit Notes & Vendor Replacements", metric1Label: "Return Value", metric2Label: "Vouchers", metric1Color: "#f43f5e", metric2Color: "#10b981", data: [] },
+        chart: { title: "Monthly Debit Notes & Vendor Replacements", metric1Label: "Return Value", metric2Label: "Vouchers", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search debit note, supplier, return reason...",
         columns: [
           { key: "date", label: "Date" },
@@ -430,12 +430,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "GRN Report / Stock Inward Log",
         subtitle: "Goods receipt note register, inspected batches, receiving pharmacist, and QC pass audit.",
         stats: [
-          { id: "pg1", dataKey: "totalInwards", title: "Total Inwards", value: "0", trend: "—", trendDirection: "up", trendLabel: "goods receipt logs", icon: FileText, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "pg2", dataKey: "totalSkusReceived", title: "SKUs Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "distinct medicines", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "pg3", dataKey: "totalUnitsReceived", title: "Units Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "bottles & strips", icon: Boxes, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "pg4", dataKey: "inwardValuation", title: "Inward Valuation", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "dock to shelf", icon: Clock, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "pg1", dataKey: "totalInwards", title: "Total Inwards", value: "0", trend: "—", trendDirection: "up", trendLabel: "goods receipt logs", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+          { id: "pg2", dataKey: "totalSkusReceived", title: "SKUs Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "distinct medicines", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
+          { id: "pg3", dataKey: "totalUnitsReceived", title: "Units Received", value: "0", trend: "—", trendDirection: "up", trendLabel: "bottles & strips", icon: Boxes, iconBg: "bg-primary-soft text-primary" },
+          { id: "pg4", dataKey: "inwardValuation", title: "Inward Valuation", value: "₹0.00", isCurrency: true, trend: "—", trendDirection: "up", trendLabel: "dock to shelf", icon: Clock, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Daily Goods Receipts & QC Pass Rate", metric1Label: "Inward Value", metric2Label: "QC Cleared", metric1Color: "#0284c7", metric2Color: "#10b981", data: [] },
+        chart: { title: "Daily Goods Receipts & QC Pass Rate", metric1Label: "Inward Value", metric2Label: "QC Cleared", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: [] },
         filterPlaceholder: "Search GRN number, vendor invoice, supplier...",
         columns: [
           { key: "grnNo", label: "Inward / PB No." },
@@ -460,11 +460,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Inventory Reports",
     subtitle: "Stock position, movement and valuation",
     theme: {
-      headerBg: "bg-[#faf5ff] dark:bg-purple-950/25",
-      headerBorder: "border-[#f3e8ff] dark:border-purple-900/30",
-      iconBg: "bg-[#f3e8ff] dark:bg-purple-900/40 text-[#9333ea] dark:text-purple-400",
-      activeTabBg: "bg-[#faf5ff] dark:bg-purple-950/40 text-[#7e22ce] dark:text-purple-300 border-[#e9d5ff] dark:border-purple-800/50",
-      activeIconBg: "bg-[#f3e8ff] dark:bg-purple-900/50 text-[#9333ea] dark:text-purple-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Package,
     items: [
@@ -481,12 +481,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Current Stock Report",
         subtitle: "Real-time on-shelf physical stock inventory, batch tracking, and warehouse valuation.",
         stats: [
-          { id: "i1", title: "Current Stock Value", value: "₹18,75,300", trend: "5.1%", trendDirection: "up", trendLabel: "vs previous month", icon: Package, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "i2", title: "Total Units on Hand", value: "42,650", trend: "3.4%", trendDirection: "up", trendLabel: "bottles & strips", icon: Boxes, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "i3", title: "Zero Stock SKUs", value: "14", trend: "8.0%", trendDirection: "down", trendLabel: "out of stock items", icon: AlertTriangle, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-          { id: "i4", title: "Reorder Triggered", value: "36", trend: "2.5%", trendDirection: "up", trendLabel: "below minimum level", icon: RotateCcw, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "i1", title: "Current Stock Value", value: "₹18,75,300", trend: "5.1%", trendDirection: "up", trendLabel: "vs previous month", icon: Package, iconBg: "bg-primary-soft text-primary" },
+          { id: "i2", title: "Total Units on Hand", value: "42,650", trend: "3.4%", trendDirection: "up", trendLabel: "bottles & strips", icon: Boxes, iconBg: "bg-primary-soft text-primary" },
+          { id: "i3", title: "Zero Stock SKUs", value: "14", trend: "8.0%", trendDirection: "down", trendLabel: "out of stock items", icon: AlertTriangle, iconBg: "bg-error-soft text-error" },
+          { id: "i4", title: "Reorder Triggered", value: "36", trend: "2.5%", trendDirection: "up", trendLabel: "below minimum level", icon: RotateCcw, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Stock Inward vs Dispensed Outward", metric1Label: "Stock Inward", metric2Label: "Sales Dispensed", metric1Color: "#a855f7", metric2Color: "#10b981", data: generateDailyTrend(0.8, 0.82) },
+        chart: { title: "Stock Inward vs Dispensed Outward", metric1Label: "Stock Inward", metric2Label: "Sales Dispensed", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.8, 0.82) },
         filterPlaceholder: "Search medicine name, generic composition, rack location...",
         columns: [
           { key: "name", label: "Medicine / Product" },
@@ -522,11 +522,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Customer Reports",
     subtitle: "Customer analysis and outstanding",
     theme: {
-      headerBg: "bg-[#fff8f1] dark:bg-orange-950/25",
-      headerBorder: "border-[#ffedd5] dark:border-orange-900/30",
-      iconBg: "bg-[#ffedd5] dark:bg-orange-900/40 text-[#ea580c] dark:text-orange-400",
-      activeTabBg: "bg-[#fff8f1] dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 border-[#fed7aa] dark:border-orange-800/50",
-      activeIconBg: "bg-[#ffedd5] dark:bg-orange-900/50 text-[#ea580c] dark:text-orange-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Users,
     items: [
@@ -543,12 +543,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Customer List",
         subtitle: "Complete pharmacy patient profiles, chronic medication schedules, and contact details.",
         stats: [
-          { id: "c1", title: "Total Registered", value: "3,482", trend: "18.3%", trendDirection: "up", trendLabel: "patient accounts", icon: Users, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "c2", title: "Active This Month", value: "642", trend: "12.0%", trendDirection: "up", trendLabel: "purchased in Oct", icon: UserCheck, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "c3", title: "Chronic Patients", value: "1,120", trend: "5.4%", trendDirection: "up", trendLabel: "monthly refills", icon: ShieldCheck, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "c4", title: "Credit Accounts", value: "84", trend: "1.2%", trendDirection: "down", trendLabel: "udhar accounts", icon: CreditCard, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+          { id: "c1", title: "Total Registered", value: "3,482", trend: "18.3%", trendDirection: "up", trendLabel: "patient accounts", icon: Users, iconBg: "bg-warning-soft text-warning" },
+          { id: "c2", title: "Active This Month", value: "642", trend: "12.0%", trendDirection: "up", trendLabel: "purchased in Oct", icon: UserCheck, iconBg: "bg-primary-soft text-primary" },
+          { id: "c3", title: "Chronic Patients", value: "1,120", trend: "5.4%", trendDirection: "up", trendLabel: "monthly refills", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
+          { id: "c4", title: "Credit Accounts", value: "84", trend: "1.2%", trendDirection: "down", trendLabel: "udhar accounts", icon: CreditCard, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Patient Registration Growth & Refills", metric1Label: "Registered Patients", metric2Label: "Refill Visits", metric1Color: "#f97316", metric2Color: "#10b981", data: generateDailyTrend(0.88, 0.7) },
+        chart: { title: "Patient Registration Growth & Refills", metric1Label: "Registered Patients", metric2Label: "Refill Visits", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.88, 0.7) },
         filterPlaceholder: "Search patient name, mobile, address, doctor...",
         columns: [
           { key: "name", label: "Customer / Patient" },
@@ -583,11 +583,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Supplier Reports",
     subtitle: "Supplier analysis and outstanding",
     theme: {
-      headerBg: "bg-[#fff1f2] dark:bg-rose-950/25",
-      headerBorder: "border-[#ffe4e6] dark:border-rose-900/30",
-      iconBg: "bg-[#ffe4e6] dark:bg-rose-900/40 text-[#e11d48] dark:text-rose-400",
-      activeTabBg: "bg-[#fff1f2] dark:bg-rose-950/40 text-[#be123c] dark:text-rose-300 border-[#fecdd3] dark:border-rose-800/50",
-      activeIconBg: "bg-[#ffe4e6] dark:bg-rose-900/50 text-[#e11d48] dark:text-rose-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Truck,
     items: [
@@ -604,12 +604,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Supplier List",
         subtitle: "Pharma distributors, stockist ledger balance, drug license numbers, and payment terms.",
         stats: [
-          { id: "sp1", title: "Total Vendors", value: "128", trend: "4.2%", trendDirection: "up", trendLabel: "verified distributors", icon: Building2, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-          { id: "sp2", title: "Active Suppliers", value: "64", trend: "2.1%", trendDirection: "up", trendLabel: "ordered this month", icon: Truck, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "sp3", title: "Total Payables", value: "₹4,12,800", trend: "6.8%", trendDirection: "down", trendLabel: "vendor balances", icon: CreditCard, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "sp4", title: "Avg Credit Period", value: "24 Days", trend: "2 Days", trendDirection: "up", trendLabel: "payment turnaround", icon: Calendar, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
+          { id: "sp1", title: "Total Vendors", value: "128", trend: "4.2%", trendDirection: "up", trendLabel: "verified distributors", icon: Building2, iconBg: "bg-error-soft text-error" },
+          { id: "sp2", title: "Active Suppliers", value: "64", trend: "2.1%", trendDirection: "up", trendLabel: "ordered this month", icon: Truck, iconBg: "bg-primary-soft text-primary" },
+          { id: "sp3", title: "Total Payables", value: "₹4,12,800", trend: "6.8%", trendDirection: "down", trendLabel: "vendor balances", icon: CreditCard, iconBg: "bg-warning-soft text-warning" },
+          { id: "sp4", title: "Avg Credit Period", value: "24 Days", trend: "2 Days", trendDirection: "up", trendLabel: "payment turnaround", icon: Calendar, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Monthly Supplier Procurement & Payables", metric1Label: "Purchases Made", metric2Label: "Payments Disbursed", metric1Color: "#f43f5e", metric2Color: "#0ea5e9", data: generateDailyTrend(0.78, 0.72) },
+        chart: { title: "Monthly Supplier Procurement & Payables", metric1Label: "Purchases Made", metric2Label: "Payments Disbursed", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.78, 0.72) },
         filterPlaceholder: "Search vendor name, GSTIN, DL number, contact...",
         columns: [
           { key: "name", label: "Distributor Name" },
@@ -644,11 +644,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Financial Reports",
     subtitle: "Profit, loss, tax and accounting reports",
     theme: {
-      headerBg: "bg-[#f0fdfa] dark:bg-teal-950/25",
-      headerBorder: "border-[#ccfbf1] dark:border-teal-900/30",
-      iconBg: "bg-[#ccfbf1] dark:bg-teal-900/40 text-[#0d9488] dark:text-teal-400",
-      activeTabBg: "bg-[#f0fdfa] dark:bg-teal-950/40 text-[#0f766e] dark:text-teal-300 border-[#99f6e4] dark:border-teal-800/50",
-      activeIconBg: "bg-[#ccfbf1] dark:bg-teal-900/50 text-[#0d9488] dark:text-teal-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Calculator,
     items: [
@@ -665,12 +665,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Profit & Loss Report",
         subtitle: "Trading statement, gross medicine margins, operating overheads, and net pharmacy profit.",
         stats: [
-          { id: "fn1", title: "Operating Revenue", value: "₹12,48,500", trend: "12.5%", trendDirection: "up", trendLabel: "sales turnover", icon: TrendingUp, iconBg: "bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400" },
-          { id: "fn2", title: "Cost of Goods (COGS)", value: "₹8,32,400", trend: "8.2%", trendDirection: "up", trendLabel: "cost of drugs sold", icon: ShoppingCart, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "fn3", title: "Gross Pharmacy Margin", value: "₹4,16,100", trend: "16.8%", trendDirection: "up", trendLabel: "33.3% gross rate", icon: Tag, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "fn4", title: "Net Net Margin", value: "₹3,29,800", trend: "14.2%", trendDirection: "up", trendLabel: "26.4% bottomline", icon: Percent, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+          { id: "fn1", title: "Operating Revenue", value: "₹12,48,500", trend: "12.5%", trendDirection: "up", trendLabel: "sales turnover", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
+          { id: "fn2", title: "Cost of Goods (COGS)", value: "₹8,32,400", trend: "8.2%", trendDirection: "up", trendLabel: "cost of drugs sold", icon: ShoppingCart, iconBg: "bg-primary-soft text-primary" },
+          { id: "fn3", title: "Gross Pharmacy Margin", value: "₹4,16,100", trend: "16.8%", trendDirection: "up", trendLabel: "33.3% gross rate", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "fn4", title: "Net Net Margin", value: "₹3,29,800", trend: "14.2%", trendDirection: "up", trendLabel: "26.4% bottomline", icon: Percent, iconBg: "bg-warning-soft text-warning" },
         ],
-        chart: { title: "Revenue vs Cost of Goods vs Net Margin", metric1Label: "Gross Sales", metric2Label: "Gross Profit", metric1Color: "#0d9488", metric2Color: "#10b981", data: generateDailyTrend(1, 0.42) },
+        chart: { title: "Revenue vs Cost of Goods vs Net Margin", metric1Label: "Gross Sales", metric2Label: "Gross Profit", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(1, 0.42) },
         filterPlaceholder: "Search account head, ledger, voucher...",
         columns: [
           { key: "period", label: "Accounting Period" },
@@ -704,11 +704,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "GST Reports",
     subtitle: "GST filing and tax reports",
     theme: {
-      headerBg: "bg-[#f5f3ff] dark:bg-indigo-950/25",
-      headerBorder: "border-[#ede9fe] dark:border-indigo-900/30",
-      iconBg: "bg-[#ede9fe] dark:bg-indigo-900/40 text-[#7c3aed] dark:text-indigo-400",
-      activeTabBg: "bg-[#f5f3ff] dark:bg-indigo-950/40 text-[#6d28d9] dark:text-indigo-300 border-[#ddd6fe] dark:border-indigo-800/50",
-      activeIconBg: "bg-[#ede9fe] dark:bg-indigo-900/50 text-[#7c3aed] dark:text-indigo-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Receipt,
     badgeText: "GST",
@@ -726,12 +726,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "GST Sales Report",
         subtitle: "Outward taxable supplies, CGST + SGST + IGST liability breakdown for monthly GST returns.",
         stats: [
-          { id: "g1", title: "Taxable Turnover", value: "₹11,14,732", trend: "12.2%", trendDirection: "up", trendLabel: "assessable value", icon: Receipt, iconBg: "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400" },
-          { id: "g2", title: "CGST Output", value: "₹66,884", trend: "10.5%", trendDirection: "up", trendLabel: "central tax", icon: Tag, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "g3", title: "SGST Output", value: "₹66,884", trend: "10.5%", trendDirection: "up", trendLabel: "state tax", icon: Tag, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-          { id: "g4", title: "Total Tax Liability", value: "₹1,33,768", trend: "11.1%", trendDirection: "up", trendLabel: "total tax generated", icon: Percent, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
+          { id: "g1", title: "Taxable Turnover", value: "₹11,14,732", trend: "12.2%", trendDirection: "up", trendLabel: "assessable value", icon: Receipt, iconBg: "bg-primary-soft text-primary" },
+          { id: "g2", title: "CGST Output", value: "₹66,884", trend: "10.5%", trendDirection: "up", trendLabel: "central tax", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "g3", title: "SGST Output", value: "₹66,884", trend: "10.5%", trendDirection: "up", trendLabel: "state tax", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "g4", title: "Total Tax Liability", value: "₹1,33,768", trend: "11.1%", trendDirection: "up", trendLabel: "total tax generated", icon: Percent, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Taxable Supplies & Output GST Collected", metric1Label: "Taxable Amount", metric2Label: "GST Tax", metric1Color: "#7c3aed", metric2Color: "#10b981", data: generateDailyTrend(0.9, 0.12) },
+        chart: { title: "Taxable Supplies & Output GST Collected", metric1Label: "Taxable Amount", metric2Label: "GST Tax", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.9, 0.12) },
         filterPlaceholder: "Search GST invoice, HSN code, tax slab...",
         columns: [
           { key: "invoiceNo", label: "Invoice No." },
@@ -767,11 +767,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Product Reports",
     subtitle: "Product analysis and performance",
     theme: {
-      headerBg: "bg-[#fff1f2] dark:bg-rose-950/25",
-      headerBorder: "border-[#ffe4e6] dark:border-rose-900/30",
-      iconBg: "bg-[#ffe4e6] dark:bg-rose-900/40 text-[#f43f5e] dark:text-rose-400",
-      activeTabBg: "bg-[#fff1f2] dark:bg-rose-950/40 text-[#e11d48] dark:text-rose-300 border-[#fecdd3] dark:border-rose-800/50",
-      activeIconBg: "bg-[#ffe4e6] dark:bg-rose-900/50 text-[#f43f5e] dark:text-rose-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Tag,
     items: [
@@ -788,12 +788,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Product List",
         subtitle: "Pharmacy inventory catalog, Schedule H drug flags, salt formulations, and pack sizes.",
         stats: [
-          { id: "pr1", title: "Master Catalog SKUs", value: "2,840", trend: "38 added", trendDirection: "up", trendLabel: "in database", icon: Boxes, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-          { id: "pr2", title: "Schedule H / H1", value: "412", trend: "Prescription", trendDirection: "up", trendLabel: "mandatory Rx", icon: ShieldCheck, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "pr3", title: "Generic Medicines", value: "680", trend: "24.0%", trendDirection: "up", trendLabel: "cost-effective salts", icon: Tag, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "pr4", title: "Discontinued SKUs", value: "18", trend: "Phased out", trendDirection: "down", trendLabel: "delisted by pharma", icon: AlertTriangle, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+          { id: "pr1", title: "Master Catalog SKUs", value: "2,840", trend: "38 added", trendDirection: "up", trendLabel: "in database", icon: Boxes, iconBg: "bg-error-soft text-error" },
+          { id: "pr2", title: "Schedule H / H1", value: "412", trend: "Prescription", trendDirection: "up", trendLabel: "mandatory Rx", icon: ShieldCheck, iconBg: "bg-warning-soft text-warning" },
+          { id: "pr3", title: "Generic Medicines", value: "680", trend: "24.0%", trendDirection: "up", trendLabel: "cost-effective salts", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+          { id: "pr4", title: "Discontinued SKUs", value: "18", trend: "Phased out", trendDirection: "down", trendLabel: "delisted by pharma", icon: AlertTriangle, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Catalog Volume by Therapy Category", metric1Label: "Total SKUs", metric2Label: "Active Stock", metric1Color: "#f43f5e", metric2Color: "#0ea5e9", data: generateDailyTrend(0.7, 0.6) },
+        chart: { title: "Catalog Volume by Therapy Category", metric1Label: "Total SKUs", metric2Label: "Active Stock", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.7, 0.6) },
         filterPlaceholder: "Search brand name, active salt, therapeutic class...",
         columns: [
           { key: "brand", label: "Brand / Medicine Name" },
@@ -828,11 +828,11 @@ export const MASTER_CATEGORIES_DATA = {
     title: "Custom Reports",
     subtitle: "Create and manage custom reports",
     theme: {
-      headerBg: "bg-[#fffbeb] dark:bg-amber-950/25",
-      headerBorder: "border-[#fef3c7] dark:border-amber-900/30",
-      iconBg: "bg-[#fef3c7] dark:bg-amber-900/40 text-[#d97706] dark:text-amber-400",
-      activeTabBg: "bg-[#fffbeb] dark:bg-amber-950/40 text-[#b45309] dark:text-amber-300 border-[#fde68a] dark:border-amber-800/50",
-      activeIconBg: "bg-[#fef3c7] dark:bg-amber-900/50 text-[#d97706] dark:text-amber-400",
+      headerBg: "bg-primary-soft/60",
+      headerBorder: "border-primary/20",
+      iconBg: "bg-primary-soft text-primary",
+      activeTabBg: "bg-primary-soft text-primary border-primary/30",
+      activeIconBg: "bg-primary text-primary-contrast",
     },
     icon: Sliders,
     items: [
@@ -849,12 +849,12 @@ export const MASTER_CATEGORIES_DATA = {
         title: "Saved Custom Reports",
         subtitle: "Saved custom queries, automated email schedules, and custom analytical data views.",
         stats: [
-          { id: "cr1", title: "Saved Reports", value: "18", trend: "4 active crons", trendDirection: "up", trendLabel: "custom workflows", icon: Sliders, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-          { id: "cr2", title: "Scheduled Auto Runs", value: "6 Daily", trend: "08:00 PM", trendDirection: "up", trendLabel: "night audit", icon: Clock, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-          { id: "cr3", title: "Exports This Month", value: "84", trend: "Excel & PDF", trendDirection: "up", trendLabel: "exported files", icon: Download, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-          { id: "cr4", title: "Custom Dashboards", value: "3", trend: "Director View", trendDirection: "up", trendLabel: "executive views", icon: Database, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+          { id: "cr1", title: "Saved Reports", value: "18", trend: "4 active crons", trendDirection: "up", trendLabel: "custom workflows", icon: Sliders, iconBg: "bg-warning-soft text-warning" },
+          { id: "cr2", title: "Scheduled Auto Runs", value: "6 Daily", trend: "08:00 PM", trendDirection: "up", trendLabel: "night audit", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+          { id: "cr3", title: "Exports This Month", value: "84", trend: "Excel & PDF", trendDirection: "up", trendLabel: "exported files", icon: Download, iconBg: "bg-primary-soft text-primary" },
+          { id: "cr4", title: "Custom Dashboards", value: "3", trend: "Director View", trendDirection: "up", trendLabel: "executive views", icon: Database, iconBg: "bg-primary-soft text-primary" },
         ],
-        chart: { title: "Automated Report Executions & Downloads", metric1Label: "Auto Runs", metric2Label: "Downloads", metric1Color: "#f59e0b", metric2Color: "#0284c7", data: generateDailyTrend(0.5, 0.4) },
+        chart: { title: "Automated Report Executions & Downloads", metric1Label: "Auto Runs", metric2Label: "Downloads", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.5, 0.4) },
         filterPlaceholder: "Search saved report name, creator, schedule...",
         columns: [
           { key: "reportName", label: "Report Name" },
@@ -894,12 +894,12 @@ const SUB_REPORTS_CATALOG = {
   // ── 3. Inventory Sub-Reports
   "inventory:stock-movement": {
     stats: [
-      { id: "im1", title: "Inward Stock Qty", value: "4,200", trend: "18.4%", trendDirection: "up", trendLabel: "units received", icon: Package, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "im2", title: "Dispensed Outward", value: "3,850", trend: "14.2%", trendDirection: "up", trendLabel: "sales fulfillment", icon: ShoppingCart, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "im3", title: "Net Stock Delta", value: "+350", trend: "Stable", trendDirection: "up", trendLabel: "monthly buffer", icon: Boxes, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "im4", title: "Turnover Velocity", value: "4.2x", trend: "High", trendDirection: "up", trendLabel: "annualized turns", icon: TrendingUp, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "im1", title: "Inward Stock Qty", value: "4,200", trend: "18.4%", trendDirection: "up", trendLabel: "units received", icon: Package, iconBg: "bg-primary-soft text-primary" },
+      { id: "im2", title: "Dispensed Outward", value: "3,850", trend: "14.2%", trendDirection: "up", trendLabel: "sales fulfillment", icon: ShoppingCart, iconBg: "bg-primary-soft text-primary" },
+      { id: "im3", title: "Net Stock Delta", value: "+350", trend: "Stable", trendDirection: "up", trendLabel: "monthly buffer", icon: Boxes, iconBg: "bg-primary-soft text-primary" },
+      { id: "im4", title: "Turnover Velocity", value: "4.2x", trend: "High", trendDirection: "up", trendLabel: "annualized turns", icon: TrendingUp, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "Daily Physical Inward vs Outward Dispensed", metric1Label: "Inward Qty", metric2Label: "Outward Qty", metric1Color: "#a855f7", metric2Color: "#10b981", data: generateDailyTrend(0.85, 0.8) },
+    chart: { title: "Daily Physical Inward vs Outward Dispensed", metric1Label: "Inward Qty", metric2Label: "Outward Qty", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.85, 0.8) },
     filterPlaceholder: "Search medicine, movement type, batch, invoice reference...",
     columns: [
       { key: "date", label: "Date" },
@@ -922,12 +922,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "inventory:stock-valuation": {
     stats: [
-      { id: "iv1", title: "Cost Valuation", value: "₹18,75,300", trend: "5.1%", trendDirection: "up", trendLabel: "inventory at cost", icon: Package, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "iv2", title: "Retail MRP Value", value: "₹24,18,000", trend: "4.8%", trendDirection: "up", trendLabel: "potential realization", icon: Tag, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "iv3", title: "Unrealized Margin", value: "₹5,42,700", trend: "28.9%", trendDirection: "up", trendLabel: "gross profit locked", icon: Percent, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "iv4", title: "Total Distinct SKUs", value: "1,240", trend: "18 categories", trendDirection: "up", trendLabel: "active product codes", icon: Boxes, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "iv1", title: "Cost Valuation", value: "₹18,75,300", trend: "5.1%", trendDirection: "up", trendLabel: "inventory at cost", icon: Package, iconBg: "bg-primary-soft text-primary" },
+      { id: "iv2", title: "Retail MRP Value", value: "₹24,18,000", trend: "4.8%", trendDirection: "up", trendLabel: "potential realization", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "iv3", title: "Unrealized Margin", value: "₹5,42,700", trend: "28.9%", trendDirection: "up", trendLabel: "gross profit locked", icon: Percent, iconBg: "bg-primary-soft text-primary" },
+      { id: "iv4", title: "Total Distinct SKUs", value: "1,240", trend: "18 categories", trendDirection: "up", trendLabel: "active product codes", icon: Boxes, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "Stock Valuation by Therapeutic Category", metric1Label: "Cost Value", metric2Label: "MRP Value", metric1Color: "#a855f7", metric2Color: "#059669", data: generateDailyTrend(0.9, 0.72) },
+    chart: { title: "Stock Valuation by Therapeutic Category", metric1Label: "Cost Value", metric2Label: "MRP Value", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.9, 0.72) },
     filterPlaceholder: "Search therapeutic category, brand, composition...",
     columns: [
       { key: "category", label: "Therapeutic Category" },
@@ -948,12 +948,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "inventory:expiry": {
     stats: [
-      { id: "ie1", title: "Expired Stock", value: "0 Units", trend: "Clean", trendDirection: "up", trendLabel: "zero on shelf", icon: ShieldCheck, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "ie2", title: "Critical (<30 Days)", value: "8 SKUs", trend: "Immediate", trendDirection: "down", trendLabel: "return to supplier", icon: AlertTriangle, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "ie3", title: "Warning (30-60 Days)", value: "19 SKUs", trend: "₹18,400", trendDirection: "down", trendLabel: "dispense first", icon: Clock, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "ie4", title: "Watchlist (60-90 Days)", value: "34 SKUs", trend: "₹42,000", trendDirection: "up", trendLabel: "monitored shelf", icon: RotateCcw, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+      { id: "ie1", title: "Expired Stock", value: "0 Units", trend: "Clean", trendDirection: "up", trendLabel: "zero on shelf", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
+      { id: "ie2", title: "Critical (<30 Days)", value: "8 SKUs", trend: "Immediate", trendDirection: "down", trendLabel: "return to supplier", icon: AlertTriangle, iconBg: "bg-error-soft text-error" },
+      { id: "ie3", title: "Warning (30-60 Days)", value: "19 SKUs", trend: "₹18,400", trendDirection: "down", trendLabel: "dispense first", icon: Clock, iconBg: "bg-warning-soft text-warning" },
+      { id: "ie4", title: "Watchlist (60-90 Days)", value: "34 SKUs", trend: "₹42,000", trendDirection: "up", trendLabel: "monitored shelf", icon: RotateCcw, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Upcoming Expiry Risk Distribution by Month", metric1Label: "Expiring Stock Value", metric2Label: "Units Affected", metric1Color: "#f43f5e", metric2Color: "#f59e0b", data: generateDailyTrend(0.4, 0.35) },
+    chart: { title: "Upcoming Expiry Risk Distribution by Month", metric1Label: "Expiring Stock Value", metric2Label: "Units Affected", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.4, 0.35) },
     filterPlaceholder: "Search medicine name, batch no, shelf rack, days remaining...",
     columns: [
       { key: "name", label: "Medicine / Product" },
@@ -975,12 +975,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "inventory:low-stock": {
     stats: [
-      { id: "il1", title: "Below Reorder Level", value: "36 SKUs", trend: "Reorder", trendDirection: "down", trendLabel: "trigger PO", icon: AlertTriangle, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "il2", title: "Out of Stock (Zero)", value: "14 SKUs", trend: "Urgent", trendDirection: "down", trendLabel: "lost sales risk", icon: Boxes, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "il3", title: "Recommended PO Value", value: "₹1,42,000", trend: "Estimated", trendDirection: "up", trendLabel: "restock cost", icon: ShoppingCart, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "il4", title: "Fast-Moving Out Risk", value: "8 SKUs", trend: "High Priority", trendDirection: "down", trendLabel: "daily runners", icon: TrendingUp, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "il1", title: "Below Reorder Level", value: "36 SKUs", trend: "Reorder", trendDirection: "down", trendLabel: "trigger PO", icon: AlertTriangle, iconBg: "bg-error-soft text-error" },
+      { id: "il2", title: "Out of Stock (Zero)", value: "14 SKUs", trend: "Urgent", trendDirection: "down", trendLabel: "lost sales risk", icon: Boxes, iconBg: "bg-warning-soft text-warning" },
+      { id: "il3", title: "Recommended PO Value", value: "₹1,42,000", trend: "Estimated", trendDirection: "up", trendLabel: "restock cost", icon: ShoppingCart, iconBg: "bg-primary-soft text-primary" },
+      { id: "il4", title: "Fast-Moving Out Risk", value: "8 SKUs", trend: "High Priority", trendDirection: "down", trendLabel: "daily runners", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Stock Shortage Distribution Across Racks", metric1Label: "Current Units", metric2Label: "Min Required", metric1Color: "#f43f5e", metric2Color: "#0284c7", data: generateDailyTrend(0.3, 0.6) },
+    chart: { title: "Stock Shortage Distribution Across Racks", metric1Label: "Current Units", metric2Label: "Min Required", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.3, 0.6) },
     filterPlaceholder: "Search low stock product, composition, rack location...",
     columns: [
       { key: "name", label: "Medicine Name" },
@@ -1004,12 +1004,12 @@ const SUB_REPORTS_CATALOG = {
   // ── 4. Customer Sub-Reports
   "customer:purchases": {
     stats: [
-      { id: "cp1", title: "Repeat Purchases", value: "68.4%", trend: "14.2%", trendDirection: "up", trendLabel: "loyalty refill rate", icon: UserCheck, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "cp2", title: "Avg Basket Size", value: "₹890", trend: "3.2 items", trendDirection: "up", trendLabel: "per visit", icon: ShoppingCart, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "cp3", title: "Top Patient Spend", value: "₹68,450", trend: "VIP Gold", trendDirection: "up", trendLabel: "annual spend", icon: Tag, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "cp4", title: "Active Prescriptions", value: "482", trend: "28 Doctors", trendDirection: "up", trendLabel: "doctor linked", icon: FileText, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "cp1", title: "Repeat Purchases", value: "68.4%", trend: "14.2%", trendDirection: "up", trendLabel: "loyalty refill rate", icon: UserCheck, iconBg: "bg-warning-soft text-warning" },
+      { id: "cp2", title: "Avg Basket Size", value: "₹890", trend: "3.2 items", trendDirection: "up", trendLabel: "per visit", icon: ShoppingCart, iconBg: "bg-primary-soft text-primary" },
+      { id: "cp3", title: "Top Patient Spend", value: "₹68,450", trend: "VIP Gold", trendDirection: "up", trendLabel: "annual spend", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "cp4", title: "Active Prescriptions", value: "482", trend: "28 Doctors", trendDirection: "up", trendLabel: "doctor linked", icon: FileText, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Customer Inward Visits vs Billed Volume", metric1Label: "Billed Amount", metric2Label: "Cash Collected", metric1Color: "#ea580c", metric2Color: "#10b981", data: generateDailyTrend(0.8, 0.75) },
+    chart: { title: "Customer Inward Visits vs Billed Volume", metric1Label: "Billed Amount", metric2Label: "Cash Collected", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.8, 0.75) },
     filterPlaceholder: "Search patient name, mobile, prescription doctor...",
     columns: [
       { key: "date", label: "Date" },
@@ -1031,12 +1031,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "customer:outstanding": {
     stats: [
-      { id: "co1", title: "Total Udhar Outstanding", value: "₹84,200", trend: "1.2%", trendDirection: "down", trendLabel: "total credit balance", icon: CreditCard, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "co2", title: "Owing Patients", value: "48", trend: "84 Accounts", trendDirection: "down", trendLabel: "active balance dues", icon: Users, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "co3", title: "Overdue >30 Days", value: "₹18,400", trend: "6 patients", trendDirection: "down", trendLabel: "followup needed", icon: AlertTriangle, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "co4", title: "Monthly Recovery", value: "₹62,800", trend: "92.4%", trendDirection: "up", trendLabel: "settlement rate", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
+      { id: "co1", title: "Total Udhar Outstanding", value: "₹84,200", trend: "1.2%", trendDirection: "down", trendLabel: "total credit balance", icon: CreditCard, iconBg: "bg-error-soft text-error" },
+      { id: "co2", title: "Owing Patients", value: "48", trend: "84 Accounts", trendDirection: "down", trendLabel: "active balance dues", icon: Users, iconBg: "bg-warning-soft text-warning" },
+      { id: "co3", title: "Overdue >30 Days", value: "₹18,400", trend: "6 patients", trendDirection: "down", trendLabel: "followup needed", icon: AlertTriangle, iconBg: "bg-primary-soft text-primary" },
+      { id: "co4", title: "Monthly Recovery", value: "₹62,800", trend: "92.4%", trendDirection: "up", trendLabel: "settlement rate", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Customer Credit Issued vs Collected", metric1Label: "Credit Given", metric2Label: "Cash Recovered", metric1Color: "#ea580c", metric2Color: "#10b981", data: generateDailyTrend(0.5, 0.45) },
+    chart: { title: "Customer Credit Issued vs Collected", metric1Label: "Credit Given", metric2Label: "Cash Recovered", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.5, 0.45) },
     filterPlaceholder: "Search patient name, phone, outstanding amount...",
     columns: [
       { key: "customer", label: "Patient / Customer" },
@@ -1057,12 +1057,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "customer:credit": {
     stats: [
-      { id: "cc1", title: "Credit Accounts", value: "84", trend: "Assigned", trendDirection: "up", trendLabel: "pre-approved limits", icon: CreditCard, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "cc2", title: "Total Assigned Pool", value: "₹3,50,000", trend: "Disbursed", trendDirection: "up", trendLabel: "maximum credit limit", icon: Tag, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "cc3", title: "Pool Utilized", value: "24.1%", trend: "Safe", trendDirection: "up", trendLabel: "healthy buffer", icon: Percent, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "cc4", title: "Zero Default Rate", value: "99.2%", trend: "Top Tier", trendDirection: "up", trendLabel: "chronic patients", icon: ShieldCheck, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "cc1", title: "Credit Accounts", value: "84", trend: "Assigned", trendDirection: "up", trendLabel: "pre-approved limits", icon: CreditCard, iconBg: "bg-warning-soft text-warning" },
+      { id: "cc2", title: "Total Assigned Pool", value: "₹3,50,000", trend: "Disbursed", trendDirection: "up", trendLabel: "maximum credit limit", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "cc3", title: "Pool Utilized", value: "24.1%", trend: "Safe", trendDirection: "up", trendLabel: "healthy buffer", icon: Percent, iconBg: "bg-primary-soft text-primary" },
+      { id: "cc4", title: "Zero Default Rate", value: "99.2%", trend: "Top Tier", trendDirection: "up", trendLabel: "chronic patients", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Credit Utilization by Patient Tier", metric1Label: "Limit Assigned", metric2Label: "Balance Utilized", metric1Color: "#ea580c", metric2Color: "#0284c7", data: generateDailyTrend(0.6, 0.25) },
+    chart: { title: "Credit Utilization by Patient Tier", metric1Label: "Limit Assigned", metric2Label: "Balance Utilized", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.6, 0.25) },
     filterPlaceholder: "Search patient, credit limit, tier...",
     columns: [
       { key: "customer", label: "Patient Name" },
@@ -1083,12 +1083,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "customer:aging": {
     stats: [
-      { id: "ca1", title: "Current (0-15 Days)", value: "₹45,200", trend: "53.6%", trendDirection: "up", trendLabel: "within cycle", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "ca2", title: "16-30 Days Due", value: "₹20,600", trend: "24.5%", trendDirection: "up", trendLabel: "grace period", icon: Clock, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "ca3", title: "31-60 Days Overdue", value: "₹12,400", trend: "14.7%", trendDirection: "down", trendLabel: "reminder sent", icon: AlertTriangle, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "ca4", title: "60+ Days Critical", value: "₹6,000", trend: "7.1%", trendDirection: "down", trendLabel: "escalated", icon: RotateCcw, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
+      { id: "ca1", title: "Current (0-15 Days)", value: "₹45,200", trend: "53.6%", trendDirection: "up", trendLabel: "within cycle", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
+      { id: "ca2", title: "16-30 Days Due", value: "₹20,600", trend: "24.5%", trendDirection: "up", trendLabel: "grace period", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "ca3", title: "31-60 Days Overdue", value: "₹12,400", trend: "14.7%", trendDirection: "down", trendLabel: "reminder sent", icon: AlertTriangle, iconBg: "bg-warning-soft text-warning" },
+      { id: "ca4", title: "60+ Days Critical", value: "₹6,000", trend: "7.1%", trendDirection: "down", trendLabel: "escalated", icon: RotateCcw, iconBg: "bg-error-soft text-error" },
     ],
-    chart: { title: "Aging Buckets Distribution of Patient Dues", metric1Label: "Total Dues", metric2Label: "Recoverable", metric1Color: "#ea580c", metric2Color: "#10b981", data: generateDailyTrend(0.5, 0.4) },
+    chart: { title: "Aging Buckets Distribution of Patient Dues", metric1Label: "Total Dues", metric2Label: "Recoverable", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.5, 0.4) },
     filterPlaceholder: "Search patient aging bucket, name, phone...",
     columns: [
       { key: "customer", label: "Patient Name" },
@@ -1111,12 +1111,12 @@ const SUB_REPORTS_CATALOG = {
   // ── 5. Supplier Sub-Reports
   "supplier:purchases": {
     stats: [
-      { id: "sp1", title: "Total Purchases", value: "₹8,32,400", trend: "8.2%", trendDirection: "up", trendLabel: "vendor purchases", icon: Truck, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "sp2", title: "Vendor Invoices", value: "412", trend: "64 vendors", trendDirection: "up", trendLabel: "received & logged", icon: FileText, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "sp3", title: "GST Input Booked", value: "₹99,880", trend: "12% avg", trendDirection: "up", trendLabel: "eligible ITC", icon: Tag, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "sp4", title: "Total Paid", value: "₹6,17,900", trend: "74.2%", trendDirection: "up", trendLabel: "cleared to date", icon: CreditCard, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "sp1", title: "Total Purchases", value: "₹8,32,400", trend: "8.2%", trendDirection: "up", trendLabel: "vendor purchases", icon: Truck, iconBg: "bg-error-soft text-error" },
+      { id: "sp2", title: "Vendor Invoices", value: "412", trend: "64 vendors", trendDirection: "up", trendLabel: "received & logged", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+      { id: "sp3", title: "GST Input Booked", value: "₹99,880", trend: "12% avg", trendDirection: "up", trendLabel: "eligible ITC", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "sp4", title: "Total Paid", value: "₹6,17,900", trend: "74.2%", trendDirection: "up", trendLabel: "cleared to date", icon: CreditCard, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Supplier Purchases vs Payments Settled", metric1Label: "Purchased", metric2Label: "Payments", metric1Color: "#e11d48", metric2Color: "#0284c7", data: generateDailyTrend(0.75, 0.65) },
+    chart: { title: "Supplier Purchases vs Payments Settled", metric1Label: "Purchased", metric2Label: "Payments", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.75, 0.65) },
     filterPlaceholder: "Search distributor, bill number, GSTIN...",
     columns: [
       { key: "supplier", label: "Distributor Name" },
@@ -1137,12 +1137,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "supplier:outstanding": {
     stats: [
-      { id: "so1", title: "Total Supplier Dues", value: "₹2,14,500", trend: "Healthy", trendDirection: "up", trendLabel: "current payables", icon: Truck, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "so2", title: "Dues in Term", value: "₹1,82,000", trend: "84.8%", trendDirection: "up", trendLabel: "within credit window", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "so3", title: "Overdue Dues", value: "₹32,500", trend: "3 bills", trendDirection: "down", trendLabel: "priority payout", icon: AlertTriangle, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "so4", title: "Next Pay Batch", value: "05 Nov", trend: "₹64,000", trendDirection: "up", trendLabel: "scheduled RTGS", icon: Calendar, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+      { id: "so1", title: "Total Supplier Dues", value: "₹2,14,500", trend: "Healthy", trendDirection: "up", trendLabel: "current payables", icon: Truck, iconBg: "bg-error-soft text-error" },
+      { id: "so2", title: "Dues in Term", value: "₹1,82,000", trend: "84.8%", trendDirection: "up", trendLabel: "within credit window", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
+      { id: "so3", title: "Overdue Dues", value: "₹32,500", trend: "3 bills", trendDirection: "down", trendLabel: "priority payout", icon: AlertTriangle, iconBg: "bg-warning-soft text-warning" },
+      { id: "so4", title: "Next Pay Batch", value: "05 Nov", trend: "₹64,000", trendDirection: "up", trendLabel: "scheduled RTGS", icon: Calendar, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Upcoming Vendor Payment Schedule", metric1Label: "Payable Amount", metric2Label: "Discounts Available", metric1Color: "#e11d48", metric2Color: "#059669", data: generateDailyTrend(0.65, 0.5) },
+    chart: { title: "Upcoming Vendor Payment Schedule", metric1Label: "Payable Amount", metric2Label: "Discounts Available", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.65, 0.5) },
     filterPlaceholder: "Search vendor, due date, invoice reference...",
     columns: [
       { key: "supplier", label: "Supplier Name" },
@@ -1163,12 +1163,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "supplier:credit": {
     stats: [
-      { id: "sc1", title: "Total Vendor Credit", value: "₹15,00,000", trend: "64 Vendors", trendDirection: "up", trendLabel: "combined credit lines", icon: CreditCard, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "sc2", title: "Credit Utilized", value: "14.3%", trend: "Low Risk", trendDirection: "up", trendLabel: "plenty of capacity", icon: Percent, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "sc3", title: "Avg Credit Period", value: "28 Days", trend: "+3 days", trendDirection: "up", trendLabel: "improved terms", icon: Clock, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "sc4", title: "Preferred Credit Tier", value: "8 Vendors", trend: "45 Days", trendDirection: "up", trendLabel: "top distributors", icon: ShieldCheck, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "sc1", title: "Total Vendor Credit", value: "₹15,00,000", trend: "64 Vendors", trendDirection: "up", trendLabel: "combined credit lines", icon: CreditCard, iconBg: "bg-error-soft text-error" },
+      { id: "sc2", title: "Credit Utilized", value: "14.3%", trend: "Low Risk", trendDirection: "up", trendLabel: "plenty of capacity", icon: Percent, iconBg: "bg-primary-soft text-primary" },
+      { id: "sc3", title: "Avg Credit Period", value: "28 Days", trend: "+3 days", trendDirection: "up", trendLabel: "improved terms", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "sc4", title: "Preferred Credit Tier", value: "8 Vendors", trend: "45 Days", trendDirection: "up", trendLabel: "top distributors", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Vendor Credit Assigned vs Utilized", metric1Label: "Credit Limit", metric2Label: "Balance Utilized", metric1Color: "#e11d48", metric2Color: "#f59e0b", data: generateDailyTrend(0.7, 0.3) },
+    chart: { title: "Vendor Credit Assigned vs Utilized", metric1Label: "Credit Limit", metric2Label: "Balance Utilized", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.7, 0.3) },
     filterPlaceholder: "Search vendor credit terms, limit, ratings...",
     columns: [
       { key: "supplier", label: "Supplier Name" },
@@ -1189,12 +1189,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "supplier:aging": {
     stats: [
-      { id: "sa1", title: "Current (0-30 Days)", value: "₹1,82,000", trend: "84.8%", trendDirection: "up", trendLabel: "within terms", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "sa2", title: "31-60 Days Over", value: "₹22,000", trend: "10.3%", trendDirection: "down", trendLabel: "approaching limit", icon: Clock, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "sa3", title: "61-90 Days Over", value: "₹10,500", trend: "4.9%", trendDirection: "down", trendLabel: "disputed invoices", icon: AlertTriangle, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "sa4", title: "Over 90 Days", value: "₹0", trend: "0%", trendDirection: "up", trendLabel: "no bad debts", icon: ShieldCheck, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+      { id: "sa1", title: "Current (0-30 Days)", value: "₹1,82,000", trend: "84.8%", trendDirection: "up", trendLabel: "within terms", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
+      { id: "sa2", title: "31-60 Days Over", value: "₹22,000", trend: "10.3%", trendDirection: "down", trendLabel: "approaching limit", icon: Clock, iconBg: "bg-warning-soft text-warning" },
+      { id: "sa3", title: "61-90 Days Over", value: "₹10,500", trend: "4.9%", trendDirection: "down", trendLabel: "disputed invoices", icon: AlertTriangle, iconBg: "bg-error-soft text-error" },
+      { id: "sa4", title: "Over 90 Days", value: "₹0", trend: "0%", trendDirection: "up", trendLabel: "no bad debts", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Supplier Payable Aging Analysis", metric1Label: "Total Payables", metric2Label: "Current Terms", metric1Color: "#e11d48", metric2Color: "#0284c7", data: generateDailyTrend(0.65, 0.55) },
+    chart: { title: "Supplier Payable Aging Analysis", metric1Label: "Total Payables", metric2Label: "Current Terms", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.65, 0.55) },
     filterPlaceholder: "Search supplier payable aging, vendor name, bill reference...",
     columns: [
       { key: "supplier", label: "Supplier Name" },
@@ -1217,12 +1217,12 @@ const SUB_REPORTS_CATALOG = {
   // ── 6. Financial Sub-Reports
   "financial:day-book": {
     stats: [
-      { id: "fb1", title: "Today's Inflow", value: "₹42,800", trend: "+14.2%", trendDirection: "up", trendLabel: "cash & UPI receipts", icon: TrendingUp, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "fb2", title: "Today's Outflow", value: "₹8,400", trend: "3 vouchers", trendDirection: "down", trendLabel: "vendor & opex cash", icon: ShoppingCart, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "fb3", title: "Bank Deposits", value: "₹25,000", trend: "Settled", trendDirection: "up", trendLabel: "counter cash deposit", icon: Building2, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "fb4", title: "Closing Till Cash", value: "₹9,400", trend: "Matched", trendDirection: "up", trendLabel: "counter float balance", icon: Tag, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "fb1", title: "Today's Inflow", value: "₹42,800", trend: "+14.2%", trendDirection: "up", trendLabel: "cash & UPI receipts", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
+      { id: "fb2", title: "Today's Outflow", value: "₹8,400", trend: "3 vouchers", trendDirection: "down", trendLabel: "vendor & opex cash", icon: ShoppingCart, iconBg: "bg-error-soft text-error" },
+      { id: "fb3", title: "Bank Deposits", value: "₹25,000", trend: "Settled", trendDirection: "up", trendLabel: "counter cash deposit", icon: Building2, iconBg: "bg-primary-soft text-primary" },
+      { id: "fb4", title: "Closing Till Cash", value: "₹9,400", trend: "Matched", trendDirection: "up", trendLabel: "counter float balance", icon: Tag, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "Day Book Inward Receipts vs Outward Disbursements", metric1Label: "Receipts", metric2Label: "Payments", metric1Color: "#059669", metric2Color: "#f43f5e", data: generateDailyTrend(0.85, 0.4) },
+    chart: { title: "Day Book Inward Receipts vs Outward Disbursements", metric1Label: "Receipts", metric2Label: "Payments", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-error)", data: generateDailyTrend(0.85, 0.4) },
     filterPlaceholder: "Search voucher, account head, narration, cashier...",
     columns: [
       { key: "time", label: "Time" },
@@ -1244,12 +1244,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "financial:cash-flow": {
     stats: [
-      { id: "fc1", title: "Net Cash from Ops", value: "₹3,12,000", trend: "18.4%", trendDirection: "up", trendLabel: "operating cash flow", icon: TrendingUp, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "fc2", title: "Vendor Payouts", value: "₹6,17,900", trend: "Purchases", trendDirection: "down", trendLabel: "procurement payments", icon: ShoppingCart, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "fc3", title: "OpEx Cash Disbursed", value: "₹82,000", trend: "Rent & Wages", trendDirection: "down", trendLabel: "monthly operations", icon: Tag, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "fc4", title: "Closing Cash & Bank", value: "₹4,82,400", trend: "+₹1,12,000", trendDirection: "up", trendLabel: "liquid liquidity", icon: Building2, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+      { id: "fc1", title: "Net Cash from Ops", value: "₹3,12,000", trend: "18.4%", trendDirection: "up", trendLabel: "operating cash flow", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
+      { id: "fc2", title: "Vendor Payouts", value: "₹6,17,900", trend: "Purchases", trendDirection: "down", trendLabel: "procurement payments", icon: ShoppingCart, iconBg: "bg-error-soft text-error" },
+      { id: "fc3", title: "OpEx Cash Disbursed", value: "₹82,000", trend: "Rent & Wages", trendDirection: "down", trendLabel: "monthly operations", icon: Tag, iconBg: "bg-warning-soft text-warning" },
+      { id: "fc4", title: "Closing Cash & Bank", value: "₹4,82,400", trend: "+₹1,12,000", trendDirection: "up", trendLabel: "liquid liquidity", icon: Building2, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Monthly Cash Inflow vs Outflow Trends", metric1Label: "Cash Inflow", metric2Label: "Cash Outflow", metric1Color: "#059669", metric2Color: "#e11d48", data: generateDailyTrend(0.9, 0.65) },
+    chart: { title: "Monthly Cash Inflow vs Outflow Trends", metric1Label: "Cash Inflow", metric2Label: "Cash Outflow", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-error)", data: generateDailyTrend(0.9, 0.65) },
     filterPlaceholder: "Search monthly cash flow, capital expenses, operating heads...",
     columns: [
       { key: "month", label: "Month / Period" },
@@ -1269,12 +1269,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "financial:payment-collection": {
     stats: [
-      { id: "fp1", title: "Total Collections", value: "₹12,48,500", trend: "12.5%", trendDirection: "up", trendLabel: "monthly sales cash", icon: TrendingUp, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "fp2", title: "UPI QR Share", value: "54.8%", trend: "₹6,84,000", trendDirection: "up", trendLabel: "instant digital receipts", icon: Tag, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "fp3", title: "Counter Cash", value: "33.0%", trend: "₹4,12,000", trendDirection: "down", trendLabel: "physical currency", icon: CreditCard, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "fp4", title: "Card POS Machine", value: "12.2%", trend: "₹1,52,500", trendDirection: "up", trendLabel: "debit & credit cards", icon: CreditCard, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "fp1", title: "Total Collections", value: "₹12,48,500", trend: "12.5%", trendDirection: "up", trendLabel: "monthly sales cash", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
+      { id: "fp2", title: "UPI QR Share", value: "54.8%", trend: "₹6,84,000", trendDirection: "up", trendLabel: "instant digital receipts", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "fp3", title: "Counter Cash", value: "33.0%", trend: "₹4,12,000", trendDirection: "down", trendLabel: "physical currency", icon: CreditCard, iconBg: "bg-warning-soft text-warning" },
+      { id: "fp4", title: "Card POS Machine", value: "12.2%", trend: "₹1,52,500", trendDirection: "up", trendLabel: "debit & credit cards", icon: CreditCard, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Daily Payment Collections Breakdown by Channel", metric1Label: "Digital (UPI + Card)", metric2Label: "Cash", metric1Color: "#0284c7", metric2Color: "#f59e0b", data: generateDailyTrend(0.7, 0.45) },
+    chart: { title: "Daily Payment Collections Breakdown by Channel", metric1Label: "Digital (UPI + Card)", metric2Label: "Cash", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.7, 0.45) },
     filterPlaceholder: "Search collections date, cashier counter, channel...",
     columns: [
       { key: "date", label: "Date" },
@@ -1295,12 +1295,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "financial:expenses": {
     stats: [
-      { id: "fe1", title: "Total OpEx Billed", value: "₹82,000", trend: "3.2%", trendDirection: "down", trendLabel: "of gross revenue", icon: Tag, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "fe2", title: "Staff Payroll", value: "₹32,000", trend: "3 Pharmacists", trendDirection: "up", trendLabel: "monthly salaries", icon: Users, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "fe3", title: "Store Rent & Power", value: "₹38,000", trend: "Fixed", trendDirection: "up", trendLabel: "utilities & lease", icon: Building2, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "fe4", title: "Packaging & Bags", value: "₹12,000", trend: "Consumables", trendDirection: "up", trendLabel: "pos supplies", icon: Package, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "fe1", title: "Total OpEx Billed", value: "₹82,000", trend: "3.2%", trendDirection: "down", trendLabel: "of gross revenue", icon: Tag, iconBg: "bg-error-soft text-error" },
+      { id: "fe2", title: "Staff Payroll", value: "₹32,000", trend: "3 Pharmacists", trendDirection: "up", trendLabel: "monthly salaries", icon: Users, iconBg: "bg-primary-soft text-primary" },
+      { id: "fe3", title: "Store Rent & Power", value: "₹38,000", trend: "Fixed", trendDirection: "up", trendLabel: "utilities & lease", icon: Building2, iconBg: "bg-warning-soft text-warning" },
+      { id: "fe4", title: "Packaging & Bags", value: "₹12,000", trend: "Consumables", trendDirection: "up", trendLabel: "pos supplies", icon: Package, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Store Operating Expenses by Category", metric1Label: "Budget", metric2Label: "Actual Spent", metric1Color: "#f43f5e", metric2Color: "#0284c7", data: generateDailyTrend(0.4, 0.38) },
+    chart: { title: "Store Operating Expenses by Category", metric1Label: "Budget", metric2Label: "Actual Spent", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.4, 0.38) },
     filterPlaceholder: "Search expense category, payee, description...",
     columns: [
       { key: "date", label: "Date" },
@@ -1324,12 +1324,12 @@ const SUB_REPORTS_CATALOG = {
   // ── 7. GST Sub-Reports
   "gst:purchase": {
     stats: [
-      { id: "gp1", title: "Eligible ITC Inward", value: "₹89,200", trend: "100% Valid", trendDirection: "up", trendLabel: "claimable tax credit", icon: Tag, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "gp2", title: "12% Bracket Inward", value: "₹54,000", trend: "Medicines", trendDirection: "up", trendLabel: "formulations tax", icon: Percent, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "gp3", title: "18% Bracket Inward", value: "₹28,200", trend: "Nutraceuticals", trendDirection: "up", trendLabel: "supplements tax", icon: Percent, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "gp4", title: "GSTR-2B Matched", value: "99.4%", trend: "Synced", trendDirection: "up", trendLabel: "reconciled with portal", icon: ShieldCheck, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "gp1", title: "Eligible ITC Inward", value: "₹89,200", trend: "100% Valid", trendDirection: "up", trendLabel: "claimable tax credit", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "gp2", title: "12% Bracket Inward", value: "₹54,000", trend: "Medicines", trendDirection: "up", trendLabel: "formulations tax", icon: Percent, iconBg: "bg-primary-soft text-primary" },
+      { id: "gp3", title: "18% Bracket Inward", value: "₹28,200", trend: "Nutraceuticals", trendDirection: "up", trendLabel: "supplements tax", icon: Percent, iconBg: "bg-primary-soft text-primary" },
+      { id: "gp4", title: "GSTR-2B Matched", value: "99.4%", trend: "Synced", trendDirection: "up", trendLabel: "reconciled with portal", icon: ShieldCheck, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "Input Tax Credit (ITC) Accumulated vs Set Off", metric1Label: "Eligible ITC", metric2Label: "Output Tax Setoff", metric1Color: "#9333ea", metric2Color: "#059669", data: generateDailyTrend(0.7, 0.6) },
+    chart: { title: "Input Tax Credit (ITC) Accumulated vs Set Off", metric1Label: "Eligible ITC", metric2Label: "Output Tax Setoff", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.7, 0.6) },
     filterPlaceholder: "Search vendor bill, supplier GSTIN, tax bracket...",
     columns: [
       { key: "date", label: "Bill Date" },
@@ -1352,12 +1352,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "gst:gstr-1": {
     stats: [
-      { id: "g1", title: "Outward Taxable Sales", value: "₹11,14,732", trend: "1,482 Bills", trendDirection: "up", trendLabel: "total net revenue", icon: FileText, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "g2", title: "Total Output GST", value: "₹1,33,768", trend: "₹66,884 each", trendDirection: "up", trendLabel: "CGST + SGST", icon: Tag, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "g3", title: "Table 7 (B2C Small)", value: "100%", trend: "1,482 Bills", trendDirection: "up", trendLabel: "consumer retail", icon: Users, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "g4", title: "HSN Summary Rows", value: "24", trend: "Validated", trendDirection: "up", trendLabel: "ready for JSON export", icon: ShieldCheck, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "g1", title: "Outward Taxable Sales", value: "₹11,14,732", trend: "1,482 Bills", trendDirection: "up", trendLabel: "total net revenue", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+      { id: "g2", title: "Total Output GST", value: "₹1,33,768", trend: "₹66,884 each", trendDirection: "up", trendLabel: "CGST + SGST", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "g3", title: "Table 7 (B2C Small)", value: "100%", trend: "1,482 Bills", trendDirection: "up", trendLabel: "consumer retail", icon: Users, iconBg: "bg-primary-soft text-primary" },
+      { id: "g4", title: "HSN Summary Rows", value: "24", trend: "Validated", trendDirection: "up", trendLabel: "ready for JSON export", icon: ShieldCheck, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "GSTR-1 Monthly Outward Tax Liability", metric1Label: "Taxable Turnover", metric2Label: "Output Tax", metric1Color: "#9333ea", metric2Color: "#0ea5e9", data: generateDailyTrend(0.85, 0.4) },
+    chart: { title: "GSTR-1 Monthly Outward Tax Liability", metric1Label: "Taxable Turnover", metric2Label: "Output Tax", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.85, 0.4) },
     filterPlaceholder: "Search GSTR-1 rate slab, table section, HSN summary...",
     columns: [
       { key: "period", label: "Tax Period" },
@@ -1376,12 +1376,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "gst:gstr-3b": {
     stats: [
-      { id: "g3b1", title: "Outward Tax Payable", value: "₹1,33,768", trend: "3.1 Table", trendDirection: "up", trendLabel: "gross tax due", icon: FileText, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "g3b2", title: "Eligible ITC Setoff", value: "₹89,200", trend: "Table 4", trendDirection: "up", trendLabel: "purchases credit", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "g3b3", title: "Net Cash Tax Due", value: "₹44,568", trend: "Table 6.1", trendDirection: "up", trendLabel: "payable in challan", icon: CreditCard, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "g3b4", title: "Late Fee & Interest", value: "₹0", trend: "On Time", trendDirection: "up", trendLabel: "zero penalty", icon: ShieldCheck, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
+      { id: "g3b1", title: "Outward Tax Payable", value: "₹1,33,768", trend: "3.1 Table", trendDirection: "up", trendLabel: "gross tax due", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+      { id: "g3b2", title: "Eligible ITC Setoff", value: "₹89,200", trend: "Table 4", trendDirection: "up", trendLabel: "purchases credit", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
+      { id: "g3b3", title: "Net Cash Tax Due", value: "₹44,568", trend: "Table 6.1", trendDirection: "up", trendLabel: "payable in challan", icon: CreditCard, iconBg: "bg-warning-soft text-warning" },
+      { id: "g3b4", title: "Late Fee & Interest", value: "₹0", trend: "On Time", trendDirection: "up", trendLabel: "zero penalty", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "GSTR-3B Tax Liability vs ITC Setoff", metric1Label: "Tax Payable", metric2Label: "ITC Available", metric1Color: "#9333ea", metric2Color: "#10b981", data: generateDailyTrend(0.75, 0.5) },
+    chart: { title: "GSTR-3B Tax Liability vs ITC Setoff", metric1Label: "Tax Payable", metric2Label: "ITC Available", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.75, 0.5) },
     filterPlaceholder: "Search GSTR-3B tax period, filing status...",
     columns: [
       { key: "period", label: "Month" },
@@ -1400,12 +1400,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "gst:hsn": {
     stats: [
-      { id: "gh1", title: "HSN 3004 (Medicines)", value: "₹11,80,000", trend: "94.5%", trendDirection: "up", trendLabel: "core formulations", icon: Package, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "gh2", title: "HSN 3005 (Wadding)", value: "₹42,000", trend: "3.4%", trendDirection: "up", trendLabel: "cotton & gauze", icon: Tag, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "gh3", title: "HSN 3006 (Appliances)", value: "₹26,500", trend: "2.1%", trendDirection: "up", trendLabel: "dental & surgicals", icon: Boxes, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "gh4", title: "HSN Codes Tracked", value: "12", trend: "6-digit code", trendDirection: "up", trendLabel: "portal compliant", icon: ShieldCheck, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "gh1", title: "HSN 3004 (Medicines)", value: "₹11,80,000", trend: "94.5%", trendDirection: "up", trendLabel: "core formulations", icon: Package, iconBg: "bg-primary-soft text-primary" },
+      { id: "gh2", title: "HSN 3005 (Wadding)", value: "₹42,000", trend: "3.4%", trendDirection: "up", trendLabel: "cotton & gauze", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "gh3", title: "HSN 3006 (Appliances)", value: "₹26,500", trend: "2.1%", trendDirection: "up", trendLabel: "dental & surgicals", icon: Boxes, iconBg: "bg-primary-soft text-primary" },
+      { id: "gh4", title: "HSN Codes Tracked", value: "12", trend: "6-digit code", trendDirection: "up", trendLabel: "portal compliant", icon: ShieldCheck, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "HSN Chapter 30 Revenue Contribution", metric1Label: "Taxable Value", metric2Label: "GST Amount", metric1Color: "#9333ea", metric2Color: "#f59e0b", data: generateDailyTrend(0.85, 0.4) },
+    chart: { title: "HSN Chapter 30 Revenue Contribution", metric1Label: "Taxable Value", metric2Label: "GST Amount", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.85, 0.4) },
     filterPlaceholder: "Search HSN code, product description...",
     columns: [
       { key: "hsnCode", label: "HSN Code" },
@@ -1428,12 +1428,12 @@ const SUB_REPORTS_CATALOG = {
   // ── 8. Product Sub-Reports
   "product:movement": {
     stats: [
-      { id: "pm1", title: "Active Catalog SKUs", value: "1,240", trend: "100% active", trendDirection: "up", trendLabel: "monitored medicines", icon: Package, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "pm2", title: "High Velocity SKUs", value: "84", trend: "Top 20%", trendDirection: "up", trendLabel: "dispensed daily", icon: TrendingUp, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "pm3", title: "Average Turnover", value: "14.2 Days", trend: "Fast", trendDirection: "up", trendLabel: "inventory turn", icon: Clock, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "pm4", title: "Slow Velocity SKUs", value: "32", trend: "Review", trendDirection: "down", trendLabel: "low movement", icon: AlertTriangle, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "pm1", title: "Active Catalog SKUs", value: "1,240", trend: "100% active", trendDirection: "up", trendLabel: "monitored medicines", icon: Package, iconBg: "bg-error-soft text-error" },
+      { id: "pm2", title: "High Velocity SKUs", value: "84", trend: "Top 20%", trendDirection: "up", trendLabel: "dispensed daily", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
+      { id: "pm3", title: "Average Turnover", value: "14.2 Days", trend: "Fast", trendDirection: "up", trendLabel: "inventory turn", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "pm4", title: "Slow Velocity SKUs", value: "32", trend: "Review", trendDirection: "down", trendLabel: "low movement", icon: AlertTriangle, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "Product Dispensing Velocity by Dosage Form", metric1Label: "Units Sold", metric2Label: "Current Stock", metric1Color: "#e11d48", metric2Color: "#059669", data: generateDailyTrend(0.85, 0.75) },
+    chart: { title: "Product Dispensing Velocity by Dosage Form", metric1Label: "Units Sold", metric2Label: "Current Stock", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.85, 0.75) },
     filterPlaceholder: "Search brand name, generic salt, velocity tier...",
     columns: [
       { key: "brand", label: "Medicine Name" },
@@ -1454,12 +1454,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "product:fast-moving": {
     stats: [
-      { id: "pf1", title: "Top 20 Revenue Share", value: "54.8%", trend: "High Impact", trendDirection: "up", trendLabel: "of total pharmacy sales", icon: TrendingUp, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "pf2", title: "Average Days on Shelf", value: "4.2 Days", trend: "Rapid Turn", trendDirection: "up", trendLabel: "high turnover items", icon: Clock, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "pf3", title: "Weekly Reorder Lines", value: "18 SKUs", trend: "Scheduled", trendDirection: "up", trendLabel: "auto PO generated", icon: ShoppingCart, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "pf4", title: "Zero Stock Risk", value: "Minimal", trend: "Safety Buffer", trendDirection: "up", trendLabel: "buffered minimums", icon: ShieldCheck, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+      { id: "pf1", title: "Top 20 Revenue Share", value: "54.8%", trend: "High Impact", trendDirection: "up", trendLabel: "of total pharmacy sales", icon: TrendingUp, iconBg: "bg-primary-soft text-primary" },
+      { id: "pf2", title: "Average Days on Shelf", value: "4.2 Days", trend: "Rapid Turn", trendDirection: "up", trendLabel: "high turnover items", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "pf3", title: "Weekly Reorder Lines", value: "18 SKUs", trend: "Scheduled", trendDirection: "up", trendLabel: "auto PO generated", icon: ShoppingCart, iconBg: "bg-primary-soft text-primary" },
+      { id: "pf4", title: "Zero Stock Risk", value: "Minimal", trend: "Safety Buffer", trendDirection: "up", trendLabel: "buffered minimums", icon: ShieldCheck, iconBg: "bg-warning-soft text-warning" },
     ],
-    chart: { title: "Top 10 Fast-Moving Medicines Revenue Contribution", metric1Label: "Revenue", metric2Label: "Profit", metric1Color: "#e11d48", metric2Color: "#10b981", data: generateDailyTrend(0.95, 0.7) },
+    chart: { title: "Top 10 Fast-Moving Medicines Revenue Contribution", metric1Label: "Revenue", metric2Label: "Profit", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.95, 0.7) },
     filterPlaceholder: "Search fast moving product, manufacturer, ranking...",
     columns: [
       { key: "rank", label: "Rank", align: "center" },
@@ -1480,12 +1480,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "product:slow-moving": {
     stats: [
-      { id: "psm1", title: "Slow Moving Items", value: "32 SKUs", trend: "Monitored", trendDirection: "down", trendLabel: ">45 days without turn", icon: AlertTriangle, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "psm2", title: "Capital Tied Up", value: "₹48,200", trend: "Locked", trendDirection: "down", trendLabel: "inventory value", icon: Tag, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "psm3", title: "Avg Days Idle", value: "54 Days", trend: "Aging", trendDirection: "down", trendLabel: "since last sale", icon: Clock, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "psm4", title: "Supplier Returnable", value: "18 SKUs", trend: "Debit Note", trendDirection: "up", trendLabel: "eligible for return", icon: RotateCcw, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
+      { id: "psm1", title: "Slow Moving Items", value: "32 SKUs", trend: "Monitored", trendDirection: "down", trendLabel: ">45 days without turn", icon: AlertTriangle, iconBg: "bg-warning-soft text-warning" },
+      { id: "psm2", title: "Capital Tied Up", value: "₹48,200", trend: "Locked", trendDirection: "down", trendLabel: "inventory value", icon: Tag, iconBg: "bg-error-soft text-error" },
+      { id: "psm3", title: "Avg Days Idle", value: "54 Days", trend: "Aging", trendDirection: "down", trendLabel: "since last sale", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "psm4", title: "Supplier Returnable", value: "18 SKUs", trend: "Debit Note", trendDirection: "up", trendLabel: "eligible for return", icon: RotateCcw, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Capital Tied in Slow-Moving Inventory", metric1Label: "Tied Value", metric2Label: "Units", metric1Color: "#f43f5e", metric2Color: "#f59e0b", data: generateDailyTrend(0.4, 0.3) },
+    chart: { title: "Capital Tied in Slow-Moving Inventory", metric1Label: "Tied Value", metric2Label: "Units", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.4, 0.3) },
     filterPlaceholder: "Search slow moving brand, days idle, action required...",
     columns: [
       { key: "brand", label: "Medicine Name" },
@@ -1506,12 +1506,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "product:non-moving": {
     stats: [
-      { id: "pnm1", title: "Non-Moving Items", value: "14 SKUs", trend: "Zero Sales", trendDirection: "down", trendLabel: ">90 days dead stock", icon: AlertTriangle, iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400" },
-      { id: "pnm2", title: "Dead Stock Value", value: "₹22,400", trend: "At Cost", trendDirection: "down", trendLabel: "locked funds", icon: Tag, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "pnm3", title: "Expiry Risk", value: "6 Batches", trend: "<6 Months", trendDirection: "down", trendLabel: "action before expiry", icon: Clock, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-      { id: "pnm4", title: "Debit Note Prepared", value: "8 SKUs", trend: "₹14,200", trendDirection: "up", trendLabel: "ready for return", icon: CheckCircle2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
+      { id: "pnm1", title: "Non-Moving Items", value: "14 SKUs", trend: "Zero Sales", trendDirection: "down", trendLabel: ">90 days dead stock", icon: AlertTriangle, iconBg: "bg-error-soft text-error" },
+      { id: "pnm2", title: "Dead Stock Value", value: "₹22,400", trend: "At Cost", trendDirection: "down", trendLabel: "locked funds", icon: Tag, iconBg: "bg-warning-soft text-warning" },
+      { id: "pnm3", title: "Expiry Risk", value: "6 Batches", trend: "<6 Months", trendDirection: "down", trendLabel: "action before expiry", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "pnm4", title: "Debit Note Prepared", value: "8 SKUs", trend: "₹14,200", trendDirection: "up", trendLabel: "ready for return", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Dead Inventory Write-off & Return Analysis", metric1Label: "Dead Value", metric2Label: "Claimable", metric1Color: "#f43f5e", metric2Color: "#10b981", data: generateDailyTrend(0.3, 0.25) },
+    chart: { title: "Dead Inventory Write-off & Return Analysis", metric1Label: "Dead Value", metric2Label: "Claimable", metric1Color: "var(--app-color-error)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.3, 0.25) },
     filterPlaceholder: "Search dead product, batch no, supplier return...",
     columns: [
       { key: "brand", label: "Medicine Name" },
@@ -1535,12 +1535,12 @@ const SUB_REPORTS_CATALOG = {
   // ── 9. Custom Sub-Reports
   "custom:create": {
     stats: [
-      { id: "ccr1", title: "Custom Queries", value: "8", trend: "Saved", trendDirection: "up", trendLabel: "active builders", icon: Sliders, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "ccr2", title: "Data Fields Available", value: "84", trend: "All Modules", trendDirection: "up", trendLabel: "sales, inventory, gst", icon: Database, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "ccr3", title: "Automated Webhooks", value: "3", trend: "Active", trendDirection: "up", trendLabel: "WhatsApp & Email", icon: Clock, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "ccr4", title: "Export Formats", value: "CSV, XLSX, PDF", trend: "Instant", trendDirection: "up", trendLabel: "file engines", icon: Download, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "ccr1", title: "Custom Queries", value: "8", trend: "Saved", trendDirection: "up", trendLabel: "active builders", icon: Sliders, iconBg: "bg-warning-soft text-warning" },
+      { id: "ccr2", title: "Data Fields Available", value: "84", trend: "All Modules", trendDirection: "up", trendLabel: "sales, inventory, gst", icon: Database, iconBg: "bg-primary-soft text-primary" },
+      { id: "ccr3", title: "Automated Webhooks", value: "3", trend: "Active", trendDirection: "up", trendLabel: "WhatsApp & Email", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "ccr4", title: "Export Formats", value: "CSV, XLSX, PDF", trend: "Instant", trendDirection: "up", trendLabel: "file engines", icon: Download, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Custom Report Builds & Executions", metric1Label: "Runs", metric2Label: "Downloads", metric1Color: "#f59e0b", metric2Color: "#0284c7", data: generateDailyTrend(0.5, 0.4) },
+    chart: { title: "Custom Report Builds & Executions", metric1Label: "Runs", metric2Label: "Downloads", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.5, 0.4) },
     filterPlaceholder: "Search query title, domain module, created by...",
     columns: [
       { key: "templateName", label: "Query Name" },
@@ -1559,12 +1559,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "custom:scheduled": {
     stats: [
-      { id: "csr1", title: "Active Crons", value: "5 Jobs", trend: "Automated", trendDirection: "up", trendLabel: "standing schedules", icon: Clock, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "csr2", title: "Daily Evening Dispatch", value: "10:00 PM", trend: "WhatsApp", trendDirection: "up", trendLabel: "owner summary", icon: Share2, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "csr3", title: "Weekly Inventory Sync", value: "Mon 09 AM", trend: "Store Email", trendDirection: "up", trendLabel: "expiry report", icon: FileText, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "csr4", title: "Delivery Success Rate", value: "100%", trend: "0 Failures", trendDirection: "up", trendLabel: "30-day reliability", icon: CheckCircle2, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "csr1", title: "Active Crons", value: "5 Jobs", trend: "Automated", trendDirection: "up", trendLabel: "standing schedules", icon: Clock, iconBg: "bg-warning-soft text-warning" },
+      { id: "csr2", title: "Daily Evening Dispatch", value: "10:00 PM", trend: "WhatsApp", trendDirection: "up", trendLabel: "owner summary", icon: Share2, iconBg: "bg-primary-soft text-primary" },
+      { id: "csr3", title: "Weekly Inventory Sync", value: "Mon 09 AM", trend: "Store Email", trendDirection: "up", trendLabel: "expiry report", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+      { id: "csr4", title: "Delivery Success Rate", value: "100%", trend: "0 Failures", trendDirection: "up", trendLabel: "30-day reliability", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Automated Delivery Triggers by Channel", metric1Label: "WhatsApp Dispatches", metric2Label: "Email Dispatches", metric1Color: "#f59e0b", metric2Color: "#10b981", data: generateDailyTrend(0.5, 0.45) },
+    chart: { title: "Automated Delivery Triggers by Channel", metric1Label: "WhatsApp Dispatches", metric2Label: "Email Dispatches", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.5, 0.45) },
     filterPlaceholder: "Search automated schedule, trigger time, recipients...",
     columns: [
       { key: "reportName", label: "Schedule Title" },
@@ -1584,12 +1584,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "custom:export": {
     stats: [
-      { id: "ce1", title: "Recent Export Jobs", value: "28", trend: "This Month", trendDirection: "up", trendLabel: "data downloads", icon: Download, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "ce2", title: "Total Records Exported", value: "48,200", trend: "Excel & CSV", trendDirection: "up", trendLabel: "verified rows", icon: FileText, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "ce3", title: "Avg Generation Time", value: "1.2s", trend: "High Speed", trendDirection: "up", trendLabel: "client-side engine", icon: Clock, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "ce4", title: "Retention Window", value: "30 Days", trend: "Secure", trendDirection: "up", trendLabel: "download logs", icon: ShieldCheck, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "ce1", title: "Recent Export Jobs", value: "28", trend: "This Month", trendDirection: "up", trendLabel: "data downloads", icon: Download, iconBg: "bg-warning-soft text-warning" },
+      { id: "ce2", title: "Total Records Exported", value: "48,200", trend: "Excel & CSV", trendDirection: "up", trendLabel: "verified rows", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+      { id: "ce3", title: "Avg Generation Time", value: "1.2s", trend: "High Speed", trendDirection: "up", trendLabel: "client-side engine", icon: Clock, iconBg: "bg-primary-soft text-primary" },
+      { id: "ce4", title: "Retention Window", value: "30 Days", trend: "Secure", trendDirection: "up", trendLabel: "download logs", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Export Jobs Volume by File Format", metric1Label: "Excel Exports", metric2Label: "PDF Exports", metric1Color: "#f59e0b", metric2Color: "#0284c7", data: generateDailyTrend(0.55, 0.4) },
+    chart: { title: "Export Jobs Volume by File Format", metric1Label: "Excel Exports", metric2Label: "PDF Exports", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.55, 0.4) },
     filterPlaceholder: "Search export job, file name, exported by...",
     columns: [
       { key: "jobId", label: "Job ID" },
@@ -1609,12 +1609,12 @@ const SUB_REPORTS_CATALOG = {
   },
   "custom:templates": {
     stats: [
-      { id: "ct1", title: "Built-in Templates", value: "12", trend: "Pharma Ready", trendDirection: "up", trendLabel: "pre-configured views", icon: FileText, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
-      { id: "ct2", title: "Regulatory Audits", value: "4", trend: "Compliant", trendDirection: "up", trendLabel: "drug inspector standard", icon: ShieldCheck, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-      { id: "ct3", title: "Financial & Tax", value: "5", trend: "CA Approved", trendDirection: "up", trendLabel: "accounting models", icon: Tag, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-      { id: "ct4", title: "Inventory Restock", value: "3", trend: "PO Assisted", trendDirection: "up", trendLabel: "reorder algorithms", icon: Package, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
+      { id: "ct1", title: "Built-in Templates", value: "12", trend: "Pharma Ready", trendDirection: "up", trendLabel: "pre-configured views", icon: FileText, iconBg: "bg-warning-soft text-warning" },
+      { id: "ct2", title: "Regulatory Audits", value: "4", trend: "Compliant", trendDirection: "up", trendLabel: "drug inspector standard", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
+      { id: "ct3", title: "Financial & Tax", value: "5", trend: "CA Approved", trendDirection: "up", trendLabel: "accounting models", icon: Tag, iconBg: "bg-primary-soft text-primary" },
+      { id: "ct4", title: "Inventory Restock", value: "3", trend: "PO Assisted", trendDirection: "up", trendLabel: "reorder algorithms", icon: Package, iconBg: "bg-primary-soft text-primary" },
     ],
-    chart: { title: "Standard Template Usage Across Pharmacy Shifts", metric1Label: "Times Run", metric2Label: "Exports", metric1Color: "#f59e0b", metric2Color: "#10b981", data: generateDailyTrend(0.6, 0.45) },
+    chart: { title: "Standard Template Usage Across Pharmacy Shifts", metric1Label: "Times Run", metric2Label: "Exports", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.6, 0.45) },
     filterPlaceholder: "Search template standard, domain, regulatory purpose...",
     columns: [
       { key: "templateTitle", label: "Template Standard" },
@@ -1657,12 +1657,12 @@ for (const [catKey, category] of Object.entries(MASTER_CATEGORIES_DATA)) {
           title: item.title,
           subtitle: item.subtitle,
           stats: [
-            { id: "st1", title: "Tracked Records", value: "340", trend: "+8.4%", trendDirection: "up", trendLabel: "vs last cycle", icon: FileText, iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400" },
-            { id: "st2", title: "Active Turnaround", value: "98.2%", trend: "Optimal", trendDirection: "up", trendLabel: "execution rate", icon: CheckCircle2, iconBg: "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" },
-            { id: "st3", title: "Audited Lines", value: "1,240", trend: "Verified", trendDirection: "up", trendLabel: "reconciled items", icon: ShieldCheck, iconBg: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400" },
-            { id: "st4", title: "Report Status", value: "Active", trend: "Realtime", trendDirection: "up", trendLabel: "live database feed", icon: Tag, iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" },
+            { id: "st1", title: "Tracked Records", value: "340", trend: "+8.4%", trendDirection: "up", trendLabel: "vs last cycle", icon: FileText, iconBg: "bg-primary-soft text-primary" },
+            { id: "st2", title: "Active Turnaround", value: "98.2%", trend: "Optimal", trendDirection: "up", trendLabel: "execution rate", icon: CheckCircle2, iconBg: "bg-primary-soft text-primary" },
+            { id: "st3", title: "Audited Lines", value: "1,240", trend: "Verified", trendDirection: "up", trendLabel: "reconciled items", icon: ShieldCheck, iconBg: "bg-primary-soft text-primary" },
+            { id: "st4", title: "Report Status", value: "Active", trend: "Realtime", trendDirection: "up", trendLabel: "live database feed", icon: Tag, iconBg: "bg-warning-soft text-warning" },
           ],
-          chart: { title: `${item.title} Monthly Analysis`, metric1Label: "Primary Metric", metric2Label: "Secondary Metric", metric1Color: "#059669", metric2Color: "#0284c7", data: generateDailyTrend(0.7, 0.6) },
+          chart: { title: `${item.title} Monthly Analysis`, metric1Label: "Primary Metric", metric2Label: "Secondary Metric", metric1Color: "var(--app-color-primary)", metric2Color: "var(--app-color-text-muted)", data: generateDailyTrend(0.7, 0.6) },
           filterPlaceholder: `Search ${item.title.toLowerCase()}...`,
           columns: [
             { key: "date", label: "Date" },

@@ -38,15 +38,15 @@ import DepositModal from "../components/DepositModal";
 import WithdrawModal from "../components/WithdrawModal";
 
 const DENOMINATIONS_CONFIG = [
-  { note: 500, label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800", icon: "P" },
-  { note: 200, label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800", icon: "P" },
-  { note: 100, label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800", icon: "P" },
-  { note: 50,  label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", icon: "P" },
-  { note: 20,  label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800", icon: "P" },
-  { note: 10,  label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800", icon: "P" },
-  { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800", icon: "P" },
-  { note: 2,   label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
-  { note: 1,   label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
+  { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 200, label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 100, label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 50,  label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 20,  label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 10,  label: "₹ 10",  color: "bg-error-soft text-error border-error/25", icon: "P" },
+  { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 2,   label: "₹ 2",   color: "bg-surface-alt text-text border-border", icon: "i" },
+  { note: 1,   label: "₹ 1",   color: "bg-surface-alt text-text border-border", icon: "i" },
 ];
 
 const formatCurrency = (val) =>
@@ -71,16 +71,16 @@ export const BranchCashPage = () => {
   const dispatch = useDispatch();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
     branches,
   } = useBranchFilter();
 
-  const isAllBranches = isCompanyLevel && (!selectedBranchId || selectedBranchId === "all");
+  const isAllBranches = isBusinessLevel && (!selectedBranchId || selectedBranchId === "all");
 
-  const effectiveBranchId = !isCompanyLevel
+  const effectiveBranchId = !isBusinessLevel
     ? currentBranch?._id
     : (selectedBranchId !== "all" ? selectedBranchId : null);
 
@@ -321,7 +321,7 @@ export const BranchCashPage = () => {
 
   const businessDateDisplay = realBusinessDateDisplay || "Today";
 
-  const activeBranchObj = isCompanyLevel
+  const activeBranchObj = isBusinessLevel
     ? branches.find((b) => String(b._id) === String(effectiveBranchId))
     : currentBranch;
   const branchName = isAllBranches
@@ -386,10 +386,10 @@ export const BranchCashPage = () => {
           </div>
           <div className="min-w-0">
             <div className="text-[11.5px] font-medium text-text-muted truncate">Running Drawer</div>
-            <div className="text-xl sm:text-[22px] font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight tabular-nums">
+            <div className="text-xl sm:text-[22px] font-bold font-mono text-primary leading-tight tabular-nums">
               {formatCurrency(runningTotal)}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono mt-0.5 truncate">
+            <div className="text-[10px] text-primary font-mono mt-0.5 truncate">
               {runningDenomsCount} active denominations
             </div>
           </div>
@@ -402,7 +402,7 @@ export const BranchCashPage = () => {
           </div>
           <div className="min-w-0">
             <div className="text-[11.5px] font-medium text-text-muted truncate">Frozen Reserve</div>
-            <div className="text-xl sm:text-[22px] font-bold font-mono text-amber-700 dark:text-amber-400 leading-tight tabular-nums">
+            <div className="text-xl sm:text-[22px] font-bold font-mono text-warning leading-tight tabular-nums">
               {formatCurrency(frozenTotal)}
             </div>
             <div className="text-[10px] text-text-muted mt-0.5 truncate">
@@ -419,9 +419,9 @@ export const BranchCashPage = () => {
               isAllBranches
                 ? "bg-primary/10 text-primary"
                 : isShiftActive
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                ? "bg-primary-soft text-primary"
                 : isBusinessDayOpen
-                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                ? "bg-warning-soft text-warning"
                 : "bg-surface-alt text-text-muted"
             )}
           >
@@ -453,10 +453,10 @@ export const BranchCashPage = () => {
                     className={cn(
                       "size-2 rounded-full shrink-0",
                       isShiftActive
-                        ? "bg-emerald-500 animate-pulse"
+                        ? "bg-primary animate-pulse"
                         : isBusinessDayOpen
-                        ? "bg-amber-500"
-                        : "bg-slate-400"
+                        ? "bg-warning"
+                        : "bg-text-muted/40"
                     )}
                   />
                   <span className="truncate">
@@ -486,7 +486,7 @@ export const BranchCashPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           {/* Branch Filter (Company Level Only) */}
-          {isCompanyLevel && (
+          {isBusinessLevel && (
             <div className="w-[190px] sm:w-[220px] shrink-0">
               <BranchFilterSelect
                 value={selectedBranchId}
@@ -554,20 +554,20 @@ export const BranchCashPage = () => {
           </UIButton>
 
           {/* Initialize Cash button: Only show when NOT initialized and at Branch level (branch context) */}
-          {!isInitialized && !isCompanyLevel && (
+          {!isInitialized && !isBusinessLevel && (
             <UIButton
               type="button"
               size="sm"
               onClick={() => setIsInitModalOpen(true)}
               startIcon={<Lock className="size-3.5" />}
-              className="h-9 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer"
+              className="h-9 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-contrast shadow-xs cursor-pointer"
             >
               Initialize Cash
             </UIButton>
           )}
 
           {/* Deposit & Withdraw Buttons: Only shown when initialized, at Branch level, and shift is active */}
-          {isInitialized && isShiftActive && !isCompanyLevel && (
+          {isInitialized && isShiftActive && !isBusinessLevel && (
             <>
               <UIButton
                 type="button"
@@ -575,7 +575,7 @@ export const BranchCashPage = () => {
                 onClick={() => setIsDepositModalOpen(true)}
                 disabled={isLoading}
                 startIcon={<ArrowDownToLine className="size-3.5" />}
-                className="h-9 px-3.5 rounded-xl text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white shadow-xs cursor-pointer transition"
+                className="h-9 px-3.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs cursor-pointer transition"
               >
                 Deposit
               </UIButton>
@@ -586,7 +586,7 @@ export const BranchCashPage = () => {
                 onClick={() => setIsWithdrawModalOpen(true)}
                 disabled={isLoading}
                 startIcon={<ArrowUpFromLine className="size-3.5" />}
-                className="h-9 px-3.5 rounded-xl text-xs font-bold bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-xs cursor-pointer transition"
+                className="h-9 px-3.5 rounded-xl text-xs font-bold bg-error hover:bg-error-hover text-error-contrast shadow-xs cursor-pointer transition"
               >
                 Withdraw
               </UIButton>
@@ -800,13 +800,13 @@ export const BranchCashPage = () => {
                 xmlns="http://www.w3.org/2000/svg"
               >
                 {/* Soft backdrop blur ellipse */}
-                <ellipse cx="100" cy="120" rx="80" ry="24" fill="#e2e8f0" fillOpacity="0.45" />
+                <ellipse cx="100" cy="120" rx="80" ry="24" fill="var(--app-color-surface-alt)" fillOpacity="0.45" />
 
                 {/* Cash drawer back lid */}
                 <path
                   d="M48 68 L72 38 L148 38 L124 68 Z"
-                  fill="#cbd5e1"
-                  stroke="#94a3b8"
+                  fill="var(--app-color-border)"
+                  stroke="var(--app-color-border-strong)"
                   strokeWidth="2"
                   strokeLinejoin="round"
                 />
@@ -814,15 +814,15 @@ export const BranchCashPage = () => {
                 {/* Cash drawer main open box */}
                 <path
                   d="M38 70 L136 70 L122 118 L24 118 Z"
-                  fill="#e2e8f0"
-                  stroke="#94a3b8"
+                  fill="var(--app-color-surface-alt)"
+                  stroke="var(--app-color-border-strong)"
                   strokeWidth="2.5"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M136 70 L174 70 L160 118 L122 118 Z"
-                  fill="#cbd5e1"
-                  stroke="#94a3b8"
+                  fill="var(--app-color-border)"
+                  stroke="var(--app-color-border-strong)"
                   strokeWidth="2.5"
                   strokeLinejoin="round"
                 />
@@ -830,34 +830,34 @@ export const BranchCashPage = () => {
                 {/* Drawer front face */}
                 <path
                   d="M24 118 L160 118 L152 136 L16 136 Z"
-                  fill="#94a3b8"
-                  stroke="#64748b"
+                  fill="var(--app-color-border-strong)"
+                  stroke="var(--app-color-text-muted)"
                   strokeWidth="2"
                   strokeLinejoin="round"
                 />
                 {/* Drawer handle */}
-                <rect x="76" y="124" width="32" height="4" rx="2" fill="#f8fafc" />
+                <rect x="76" y="124" width="32" height="4" rx="2" fill="var(--app-color-surface)" />
 
                 {/* Coins Stacks on Left */}
-                <ellipse cx="42" cy="112" rx="14" ry="5" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="1.5" />
-                <ellipse cx="42" cy="108" rx="14" ry="5" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
-                <ellipse cx="42" cy="104" rx="14" ry="5" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="1.5" />
-                <ellipse cx="42" cy="100" rx="14" ry="5" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
+                <ellipse cx="42" cy="112" rx="14" ry="5" fill="var(--app-color-surface-alt)" stroke="var(--app-color-border-strong)" strokeWidth="1.5" />
+                <ellipse cx="42" cy="108" rx="14" ry="5" fill="var(--app-color-surface)" stroke="var(--app-color-border-strong)" strokeWidth="1.5" />
+                <ellipse cx="42" cy="104" rx="14" ry="5" fill="var(--app-color-surface-alt)" stroke="var(--app-color-border-strong)" strokeWidth="1.5" />
+                <ellipse cx="42" cy="100" rx="14" ry="5" fill="var(--app-color-surface)" stroke="var(--app-color-border-strong)" strokeWidth="1.5" />
 
-                <ellipse cx="58" cy="116" rx="12" ry="4.5" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="1.5" />
-                <ellipse cx="58" cy="112" rx="12" ry="4.5" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
+                <ellipse cx="58" cy="116" rx="12" ry="4.5" fill="var(--app-color-surface-alt)" stroke="var(--app-color-border-strong)" strokeWidth="1.5" />
+                <ellipse cx="58" cy="112" rx="12" ry="4.5" fill="var(--app-color-surface)" stroke="var(--app-color-border-strong)" strokeWidth="1.5" />
 
-                {/* Orange circular warning badge with exclamation mark */}
+                {/* Circular warning badge with exclamation mark */}
                 <g filter="url(#dropShadow)">
-                  <circle cx="140" cy="98" r="24" fill="#f59e0b" />
-                  <circle cx="140" cy="98" r="21" fill="#f59e0b" stroke="#ffffff" strokeWidth="2.5" />
+                  <circle cx="140" cy="98" r="24" fill="var(--app-color-primary)" />
+                  <circle cx="140" cy="98" r="21" fill="var(--app-color-primary)" stroke="var(--app-color-primary-contrast)" strokeWidth="2.5" />
                   <path
                     d="M140 86 L140 98"
-                    stroke="#ffffff"
+                    stroke="var(--app-color-primary-contrast)"
                     strokeWidth="3.5"
                     strokeLinecap="round"
                   />
-                  <circle cx="140" cy="106" r="2.2" fill="#ffffff" />
+                  <circle cx="140" cy="106" r="2.2" fill="var(--app-color-primary-contrast)" />
                 </g>
 
                 <defs>
@@ -879,17 +879,17 @@ export const BranchCashPage = () => {
               </p>
             </div>
 
-            {!isCompanyLevel ? (
+            {!isBusinessLevel ? (
               <UIButton
                 type="button"
                 onClick={() => setIsInitModalOpen(true)}
                 startIcon={<Coins className="size-4" />}
-                className="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+                className="px-6 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-contrast text-xs font-bold shadow-xs cursor-pointer"
               >
                 Initialize Branch Cash
               </UIButton>
             ) : (
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-semibold">
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-warning-soft border border-warning/20 text-warning text-xs font-semibold">
                 <span>Switch to Branch mode to initialize opening vault cash for this branch</span>
               </div>
             )}
@@ -899,7 +899,7 @@ export const BranchCashPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {/* Feature 1 */}
             <div className="bg-surface rounded-2xl border border-border p-3.5 flex items-start gap-3 shadow-xs">
-              <div className="size-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Tag className="size-4" />
               </div>
               <div className="space-y-0.5 min-w-0">
@@ -912,7 +912,7 @@ export const BranchCashPage = () => {
 
             {/* Feature 2 */}
             <div className="bg-surface rounded-2xl border border-border p-3.5 flex items-start gap-3 shadow-xs">
-              <div className="size-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Shield className="size-4" />
               </div>
               <div className="space-y-0.5 min-w-0">
@@ -925,7 +925,7 @@ export const BranchCashPage = () => {
 
             {/* Feature 3 */}
             <div className="bg-surface rounded-2xl border border-border p-3.5 flex items-start gap-3 shadow-xs">
-              <div className="size-8 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <BarChart3 className="size-4" />
               </div>
               <div className="space-y-0.5 min-w-0">
@@ -938,7 +938,7 @@ export const BranchCashPage = () => {
 
             {/* Feature 4 */}
             <div className="bg-surface rounded-2xl border border-border p-3.5 flex items-start gap-3 shadow-xs">
-              <div className="size-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0">
                 <Lock className="size-4" />
               </div>
               <div className="space-y-0.5 min-w-0">
@@ -961,7 +961,7 @@ export const BranchCashPage = () => {
               {/* Header */}
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-2xs shrink-0">
+                  <div className="size-9 rounded-xl bg-primary text-primary-contrast flex items-center justify-center shadow-2xs shrink-0">
                     <Banknote className="size-4.5" />
                   </div>
                   <div>
@@ -969,7 +969,7 @@ export const BranchCashPage = () => {
                     <p className="text-[10px] sm:text-[11px] text-text-muted">Used for daily transactions (POS, sales, etc.)</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 shrink-0">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary shrink-0">
                   Active
                 </span>
               </div>
@@ -977,7 +977,7 @@ export const BranchCashPage = () => {
               {/* Balance */}
               <div>
                 <div className="text-[10px] sm:text-[11px] font-medium text-text-muted">Current Balance</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="text-xl sm:text-2xl font-black font-mono text-primary">
                   {formatCurrency(runningTotal)}
                 </div>
               </div>
@@ -1006,15 +1006,15 @@ export const BranchCashPage = () => {
             </div>
 
             {/* Actions: Only show when shift is active and at Branch level */}
-            {isShiftActive && !isCompanyLevel && (
+            {isShiftActive && !isBusinessLevel && (
               <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-border/60 mt-3">
                 <UIButton
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setIsDepositModalOpen(true)}
-                  startIcon={<ArrowDownToLine className="size-3.5 text-emerald-600" />}
-                  className="w-full rounded-xl text-xs font-bold border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                  startIcon={<ArrowDownToLine className="size-3.5 text-primary" />}
+                  className="w-full rounded-xl text-xs font-bold border-primary/25 text-primary hover:bg-primary-soft cursor-pointer"
                 >
                   Deposit Cash
                 </UIButton>
@@ -1023,8 +1023,8 @@ export const BranchCashPage = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => setIsWithdrawModalOpen(true)}
-                  startIcon={<ArrowUpFromLine className="size-3.5 text-rose-600" />}
-                  className="w-full rounded-xl text-xs font-bold border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                  startIcon={<ArrowUpFromLine className="size-3.5 text-error" />}
+                  className="w-full rounded-xl text-xs font-bold border-error/25 text-error hover:bg-error-soft cursor-pointer"
                 >
                   Withdraw Cash
                 </UIButton>
@@ -1038,7 +1038,7 @@ export const BranchCashPage = () => {
               {/* Header */}
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-2xs shrink-0">
+                  <div className="size-9 rounded-xl bg-warning text-warning-contrast flex items-center justify-center shadow-2xs shrink-0">
                     <Lock className="size-4.5" />
                   </div>
                   <div>
@@ -1046,7 +1046,7 @@ export const BranchCashPage = () => {
                     <p className="text-[10px] sm:text-[11px] text-text-muted">Reserved cash for security and future use</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 shrink-0">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning-soft text-warning shrink-0">
                   Locked
                 </span>
               </div>
@@ -1054,7 +1054,7 @@ export const BranchCashPage = () => {
               {/* Balance */}
               <div>
                 <div className="text-[10px] sm:text-[11px] font-medium text-text-muted">Current Balance</div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-amber-700 dark:text-amber-400">
+                <div className="text-xl sm:text-2xl font-black font-mono text-warning">
                   {formatCurrency(frozenTotal)}
                 </div>
               </div>
@@ -1089,8 +1089,8 @@ export const BranchCashPage = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setActiveTab("matrix")}
-                startIcon={<Lock className="size-3.5 text-amber-600" />}
-                className="w-full rounded-xl text-xs font-bold border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
+                startIcon={<Lock className="size-3.5 text-warning" />}
+                className="w-full rounded-xl text-xs font-bold border-warning/25 text-warning hover:bg-warning-soft cursor-pointer"
               >
                 View Vault Details
               </UIButton>
@@ -1100,7 +1100,7 @@ export const BranchCashPage = () => {
           {/* ── CARD 3: Combined Summary (4 Cols) ── */}
           <div className="lg:col-span-4 bg-surface rounded-xl border border-border p-3.5 sm:p-4 space-y-3 shadow-2xs overflow-y-auto">
             <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <div className="size-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Layers className="size-4.5" />
               </div>
               <h3 className="text-xs sm:text-sm font-bold text-text">Combined Summary</h3>
@@ -1119,7 +1119,7 @@ export const BranchCashPage = () => {
 
             <div className="border-t border-border/80 pt-2.5 flex items-center justify-between">
               <span className="text-xs font-bold text-text">Total Branch Cash</span>
-              <span className="text-base sm:text-lg font-black font-mono text-blue-600 dark:text-blue-400">
+              <span className="text-base sm:text-lg font-black font-mono text-primary">
                 {formatCurrency(totalVault)}
               </span>
             </div>
@@ -1128,7 +1128,7 @@ export const BranchCashPage = () => {
               <div className="flex items-center justify-between">
                 <span className="text-text-muted">Shift Status</span>
                 <span className="font-semibold text-text flex items-center gap-1.5">
-                  <span className={`size-2 rounded-full ${isShiftActive ? "bg-emerald-500" : "bg-slate-400"}`} />
+                  <span className={`size-2 rounded-full ${isShiftActive ? "bg-primary" : "bg-text-muted/40"}`} />
                   {isShiftActive ? "Active" : "Closed"}
                 </span>
               </div>
@@ -1139,7 +1139,7 @@ export const BranchCashPage = () => {
                   <span className={cn(
                     "text-[10px] font-bold px-2 py-0.5 rounded-full",
                     isBusinessDayOpen
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      ? "bg-primary-soft text-primary"
                       : "bg-surface-alt text-text-muted"
                   )}>
                     {isBusinessDayOpen ? "Open" : "Closed"}
@@ -1161,7 +1161,7 @@ export const BranchCashPage = () => {
           {/* Header Bar */}
           <div className="shrink-0 px-4 py-2.5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface">
             <div className="flex items-center gap-2">
-              <div className="size-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-text-muted flex items-center justify-center shrink-0">
+              <div className="size-7 rounded-lg bg-surface-alt text-text-muted flex items-center justify-center shrink-0">
                 <Lock className="size-3.5" />
               </div>
               <h3 className="text-xs sm:text-sm font-bold text-text">Denomination Breakdown</h3>
@@ -1174,7 +1174,7 @@ export const BranchCashPage = () => {
                 onClick={() => setMatrixViewMode("matrix")}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   matrixViewMode === "matrix"
-                    ? "bg-blue-600 text-white shadow-2xs"
+                    ? "bg-primary text-primary-contrast shadow-2xs"
                     : "bg-surface-alt text-text-muted hover:text-text border border-border"
                 }`}
               >
@@ -1186,7 +1186,7 @@ export const BranchCashPage = () => {
                 onClick={() => setMatrixViewMode("chart")}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   matrixViewMode === "chart"
-                    ? "bg-blue-600 text-white shadow-2xs"
+                    ? "bg-primary text-primary-contrast shadow-2xs"
                     : "bg-surface-alt text-text-muted hover:text-text border border-border"
                 }`}
               >
@@ -1204,13 +1204,13 @@ export const BranchCashPage = () => {
                   {/* Super Header */}
                   <tr className="border-b border-border/80 text-[11px] font-bold text-text">
                     <th className="py-2 px-3 bg-surface-alt/60">Denomination</th>
-                    <th colSpan={2} className="py-2 px-3 text-center bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border-x border-border/60">
+                    <th colSpan={2} className="py-2 px-3 text-center bg-primary-soft text-primary border-x border-border/60">
                       Running Cash Drawer
                     </th>
-                    <th colSpan={2} className="py-2 px-3 text-center bg-amber-50/70 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-r border-border/60">
+                    <th colSpan={2} className="py-2 px-3 text-center bg-warning-soft text-warning border-r border-border/60">
                       Frozen Reserve Vault
                     </th>
-                    <th colSpan={2} className="py-2 px-3 text-center bg-blue-50/70 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 border-r border-border/60">
+                    <th colSpan={2} className="py-2 px-3 text-center bg-primary-soft text-primary border-r border-border/60">
                       Total
                     </th>
                     <th className="py-2 px-3 bg-surface-alt/60 text-left">% of Total</th>
@@ -1274,9 +1274,9 @@ export const BranchCashPage = () => {
                           <span className="w-9 text-right font-mono font-semibold text-text-muted">
                             {row.pct.toFixed(1)}%
                           </span>
-                          <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                          <div className="flex-1 h-2 rounded-full bg-surface-alt overflow-hidden">
                             <div
-                              className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                              className="h-full bg-primary rounded-full transition-all duration-300"
                               style={{ width: `${Math.min(100, Math.max(0, row.pct))}%` }}
                             />
                           </div>
@@ -1291,26 +1291,26 @@ export const BranchCashPage = () => {
                   <tr className="font-bold text-xs">
                     <td className="py-2.5 px-3 font-black text-text">Total</td>
                     {/* Running Totals */}
-                    <td className="py-2.5 px-2.5 text-center font-mono font-black text-emerald-700 dark:text-emerald-400 border-l border-border/40 bg-emerald-50/40 dark:bg-emerald-950/10">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-black text-primary border-l border-border/40 bg-primary-soft">
                       {runningNotesCount}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-black text-emerald-700 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/10">
+                    <td className="py-2.5 px-3 text-right font-mono font-black text-primary bg-primary-soft">
                       {formatCurrency(runningTotal)}
                     </td>
 
                     {/* Frozen Totals */}
-                    <td className="py-2.5 px-2.5 text-center font-mono font-black text-amber-700 dark:text-amber-400 border-l border-border/40 bg-amber-50/40 dark:bg-amber-950/10">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-black text-warning border-l border-border/40 bg-warning-soft">
                       {frozenNotesCount}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-black text-amber-700 dark:text-amber-400 bg-amber-50/40 dark:bg-amber-950/10">
+                    <td className="py-2.5 px-3 text-right font-mono font-black text-warning bg-warning-soft">
                       {formatCurrency(frozenTotal)}
                     </td>
 
                     {/* Grand Totals */}
-                    <td className="py-2.5 px-2.5 text-center font-mono font-black text-blue-700 dark:text-blue-400 border-l border-border/40 bg-blue-50/40 dark:bg-blue-950/10">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-black text-primary border-l border-border/40 bg-primary-soft">
                       {totalNotesCount}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-black text-blue-700 dark:text-blue-400 bg-blue-50/40 dark:bg-blue-950/10">
+                    <td className="py-2.5 px-3 text-right font-mono font-black text-primary bg-primary-soft">
                       {formatCurrency(totalVault)}
                     </td>
 
@@ -1323,7 +1323,7 @@ export const BranchCashPage = () => {
                         <div
                           className={cn(
                             "flex-1 h-2 rounded-full",
-                            totalVault > 0 ? "bg-blue-600" : "bg-slate-200 dark:bg-slate-800"
+                            totalVault > 0 ? "bg-primary" : "bg-surface-alt"
                           )}
                         />
                       </div>
@@ -1349,14 +1349,14 @@ export const BranchCashPage = () => {
                     </div>
                     <div className="h-3.5 rounded-lg bg-surface-alt overflow-hidden flex">
                       <div
-                        className="bg-emerald-500 h-full transition-all duration-300"
+                        className="bg-primary h-full transition-all duration-300"
                         style={{
                           width: `${totalVault > 0 ? (row.rAmount / totalVault) * 100 : 0}%`,
                         }}
                         title={`Running: ${formatCurrency(row.rAmount)}`}
                       />
                       <div
-                        className="bg-amber-500 h-full transition-all duration-300"
+                        className="bg-warning h-full transition-all duration-300"
                         style={{
                           width: `${totalVault > 0 ? (row.fAmount / totalVault) * 100 : 0}%`,
                         }}

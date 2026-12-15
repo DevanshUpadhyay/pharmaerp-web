@@ -1,6 +1,5 @@
-import React from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Building2, Store, Layers, ArrowRight, Eye, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,136 +10,171 @@ const ContextSwitchLoader = ({
   toName,
   title,
 }) => {
-  if (!isOpen) return null;
+  const prefersReducedMotion = useReducedMotion();
 
   const isModeView = type === "mode-view";
   const isModeOp = type === "mode-operation";
-  const isWorkspace = type === "workspace" || type === "level-workspace";
+  const isWorkspace =
+    type === "workspace" || type === "level-workspace" || type === "business";
   const isCompany = type === "company" || type === "level-company";
+  const isBranch = type === "branch" || type === "store" || (!isModeView && !isModeOp && !isWorkspace && !isCompany);
 
   const Icon = isModeView
     ? Eye
     : isModeOp
-    ? Zap
-    : isWorkspace
-    ? Layers
-    : isCompany
-    ? Building2
-    : Store;
+      ? Zap
+      : isWorkspace
+        ? Layers
+        : isCompany
+          ? Building2
+          : Store;
 
-  const colorStyles = isModeView
-    ? {
-        spinner: "border-emerald-500/20 border-t-emerald-600 dark:border-t-emerald-400",
-        iconBox: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-        progressBar: "via-emerald-500/60",
-        toText: "text-emerald-600 dark:text-emerald-400",
-      }
-    : isModeOp || isWorkspace
-    ? {
-        spinner: "border-purple-500/20 border-t-purple-600 dark:border-t-purple-400",
-        iconBox: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20",
-        progressBar: "via-purple-500/60",
-        toText: "text-purple-600 dark:text-purple-400",
-      }
-    : isCompany
+  const colorStyles = isModeView || isBranch
     ? {
         spinner: "border-primary/20 border-t-primary",
-        iconBox: "bg-primary-soft text-primary border border-primary/20",
-        progressBar: "via-primary/60",
+        iconBox: "bg-primary/10 text-primary border border-primary/25",
+        progressBar: "via-primary/70",
         toText: "text-primary",
+        badge: "bg-primary/10 text-primary border-primary/20",
+        badgeText: "Branch",
       }
-    : {
-        spinner: "border-emerald-500/20 border-t-emerald-600 dark:border-t-emerald-400",
-        iconBox: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-        progressBar: "via-emerald-500/60",
-        toText: "text-emerald-600 dark:text-emerald-400",
-      };
+    : isModeOp || isWorkspace
+      ? {
+          spinner: "border-primary/20 border-t-primary",
+          iconBox: "bg-primary/10 text-primary border border-primary/25",
+          progressBar: "via-primary/70",
+          toText: "text-primary",
+          badge: "bg-primary/10 text-primary border-primary/20",
+          badgeText: "Workspace",
+        }
+      : {
+          spinner: "border-primary/20 border-t-primary",
+          iconBox: "bg-primary/10 text-primary border border-primary/25",
+          progressBar: "via-primary/70",
+          toText: "text-primary",
+          badge: "bg-primary/10 text-primary border-primary/20",
+          badgeText: "Company",
+        };
 
   const displayTitle =
     title ||
     (isModeView
       ? "Entering View Mode"
       : isModeOp
-      ? "Entering Operation Mode"
-      : isWorkspace
-      ? "Switching to Workspace"
+        ? "Entering Operation Mode"
+        : isWorkspace
+          ? "Switching to workspace"
+          : isCompany
+            ? "Switching to company"
+            : "Switching to branch");
+
+  const resolvedTargetLabel =
+    toName ||
+    (isWorkspace
+      ? "Workspace"
       : isCompany
-      ? "Switching Company"
-      : "Switching Branch");
+        ? "Company"
+        : isBranch
+          ? "Branch"
+          : isModeView
+            ? "View Mode"
+            : "Operation Mode");
 
   return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-          animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
-          exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center pointer-events-auto bg-surface/60"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          className="fixed inset-0 z-[9999] flex items-center justify-center pointer-events-auto bg-surface/65 backdrop-blur-sm"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -6 }}
-            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col items-center justify-center p-8 max-w-sm w-full mx-4 bg-surface rounded-[24px] border border-border shadow-[var(--app-shadow-2xl)]"
-            style={{
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.18)",
-            }}
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, transform: "translateY(10px) scale(0.95)" }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, transform: "translateY(0px) scale(1)" }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, transform: "translateY(-6px) scale(0.97)" }
+            }
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="flex flex-col items-center justify-center p-7 sm:p-8 max-w-sm w-full mx-4 bg-surface rounded-[24px] border border-border shadow-2xl"
           >
             {/* Animated Icon & Spinner */}
-            <div className="relative flex items-center justify-center size-16 mb-5">
+            <div className="relative flex items-center justify-center size-16 mb-4">
               <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1.8, ease: "linear", repeat: Infinity }}
+                animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+                transition={{ duration: 1.4, ease: "linear", repeat: Infinity }}
                 className={cn(
                   "absolute inset-0 rounded-full border-2",
-                  colorStyles.spinner
+                  colorStyles.spinner,
                 )}
               />
               <div
                 className={cn(
-                  "flex items-center justify-center size-10 rounded-full shadow-2xs",
-                  colorStyles.iconBox
+                  "flex items-center justify-center size-10.5 rounded-full shadow-2xs",
+                  colorStyles.iconBox,
                 )}
               >
                 <Icon className="size-5" />
               </div>
             </div>
 
-            {/* Dynamic Title & Breadcrumbs */}
-            <div className="text-center space-y-2">
+            <span
+              className={cn(
+                "mb-2 inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider",
+                colorStyles.badge,
+              )}
+            >
+              {colorStyles.badgeText}
+            </span>
+
+            {/* Specific Switching Heading & From -> To Path */}
+            <div className="text-center space-y-2 w-full">
               <h3 className="text-[17px] font-bold text-text tracking-tight">
                 {displayTitle}
               </h3>
 
-              <div className="flex items-center justify-center gap-2 text-[13px] font-medium text-text-muted">
-                {fromName ? (
+              <div className="flex items-center justify-center gap-2 text-[13px] font-medium text-text-muted px-2">
+                {fromName && fromName !== resolvedTargetLabel ? (
                   <>
-                    <span className="truncate max-w-[130px]" title={fromName}>
+                    <span className="truncate max-w-[125px]" title={fromName}>
                       {fromName}
                     </span>
-                    <ArrowRight className="size-3.5 shrink-0 opacity-40" />
+                    <ArrowRight className="size-3.5 shrink-0 opacity-45" />
                   </>
                 ) : null}
                 <span
-                  className={cn("truncate max-w-[140px] font-bold", colorStyles.toText)}
-                  title={toName}
+                  className={cn("truncate max-w-[160px] font-bold", colorStyles.toText)}
+                  title={resolvedTargetLabel}
                 >
-                  {toName || (isModeView ? "View Mode" : isModeOp ? "Operation Mode" : "Next")}
+                  {resolvedTargetLabel}
                 </span>
               </div>
             </div>
 
-            {/* Progress Bar with Contextual Gradient */}
+            {/* Smooth Progress Shimmer */}
             <div className="w-full h-1 mt-6 bg-surface-hover rounded-full overflow-hidden relative">
               <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: "100%" }}
-                transition={{ duration: 1.2, ease: "linear", repeat: Infinity }}
+                initial={{ transform: "translateX(-100%)" }}
+                animate={
+                  prefersReducedMotion
+                    ? { transform: "translateX(0%)" }
+                    : { transform: "translateX(200%)" }
+                }
+                transition={{ duration: 1.05, ease: "linear", repeat: Infinity }}
                 className={cn(
                   "absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent to-transparent",
-                  colorStyles.progressBar
+                  colorStyles.progressBar,
                 )}
               />
             </div>
@@ -148,7 +182,7 @@ const ContextSwitchLoader = ({
         </motion.div>
       )}
     </AnimatePresence>,
-    document.body
+    document.body,
   );
 };
 

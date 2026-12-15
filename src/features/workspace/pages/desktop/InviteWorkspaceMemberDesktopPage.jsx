@@ -218,10 +218,10 @@ export default function InviteWorkspaceMemberDesktopPage({
 
       {/* Prerequisite Alert Banners */}
       {!hasCompanies && !isFetchingCompanies && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-200">
+        <div className="rounded-2xl border border-warning/30 bg-warning-soft p-4 text-warning">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-amber-500/20 rounded-xl text-amber-600 dark:text-amber-400 shrink-0">
+              <div className="p-2 bg-warning-soft rounded-xl text-warning shrink-0">
                 <Building2 className="size-5" />
               </div>
               <div>
@@ -246,10 +246,10 @@ export default function InviteWorkspaceMemberDesktopPage({
       )}
 
       {hasCompanies && !hasBranches && !isFetchingBranches && (
-        <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-4 text-cyan-900 dark:text-cyan-200">
+        <div className="rounded-2xl border border-primary/30 bg-primary-soft p-4 text-primary">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-cyan-500/20 rounded-xl text-cyan-600 dark:text-cyan-400 shrink-0">
+              <div className="p-2 bg-primary-soft rounded-xl text-primary shrink-0">
                 <GitBranch className="size-5" />
               </div>
               <div>
@@ -282,14 +282,14 @@ export default function InviteWorkspaceMemberDesktopPage({
             className={cn(
               "py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2.5 cursor-pointer select-none",
               isDirectMode
-                ? "bg-primary text-text-inverse shadow-xs ring-1 ring-primary/30"
+                ? "bg-primary text-primary-contrast shadow-xs ring-1 ring-primary/30"
                 : "text-text-muted hover:text-text hover:bg-surface-alt/70"
             )}
           >
-            <Zap className={cn("size-4", isDirectMode ? "text-amber-300" : "text-text-muted")} />
+            <Zap className={cn("size-4", isDirectMode ? "text-primary-contrast" : "text-text-muted")} />
             <div className="text-left">
               <span className="block leading-tight">Direct Add Staff</span>
-              <span className={cn("text-[10px] font-normal block", isDirectMode ? "text-white/80" : "text-text-muted")}>
+              <span className={cn("text-[10px] font-normal block", isDirectMode ? "text-primary-contrast/80" : "text-text-muted")}>
                 Instant account creation with one-time credentials
               </span>
             </div>
@@ -301,14 +301,14 @@ export default function InviteWorkspaceMemberDesktopPage({
             className={cn(
               "py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2.5 cursor-pointer select-none",
               !isDirectMode
-                ? "bg-primary text-text-inverse shadow-xs ring-1 ring-primary/30"
+                ? "bg-primary text-primary-contrast shadow-xs ring-1 ring-primary/30"
                 : "text-text-muted hover:text-text hover:bg-surface-alt/70"
             )}
           >
-            <Mail className={cn("size-4", !isDirectMode ? "text-cyan-200" : "text-text-muted")} />
+            <Mail className={cn("size-4", !isDirectMode ? "text-primary-contrast" : "text-text-muted")} />
             <div className="text-left">
               <span className="block leading-tight">Send Email Invitation Link</span>
-              <span className={cn("text-[10px] font-normal block", !isDirectMode ? "text-white/80" : "text-text-muted")}>
+              <span className={cn("text-[10px] font-normal block", !isDirectMode ? "text-primary-contrast/80" : "text-text-muted")}>
                 Send email invite for self-registration
               </span>
             </div>

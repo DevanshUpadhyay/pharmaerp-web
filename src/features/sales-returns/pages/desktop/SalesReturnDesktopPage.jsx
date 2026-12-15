@@ -113,7 +113,7 @@ export const SalesReturnDesktopPage = () => {
   const location = useLocation();
   const { currentBranch } = useBranch();
   const { currentCompany } = useWorkspace();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
 
   const [returns, setReturns] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -150,7 +150,7 @@ export const SalesReturnDesktopPage = () => {
 
   const buildQueryParams = useCallback(
     (targetPage = 1) => {
-      const activeBranchId = isCompanyLevel
+      const activeBranchId = isBusinessLevel
         ? queryBranchId
         : currentBranch?._id || currentBranch?.id || undefined;
 
@@ -191,7 +191,7 @@ export const SalesReturnDesktopPage = () => {
 
       return params;
     },
-    [isCompanyLevel, queryBranchId, currentBranch, debouncedSearch, refundType, billingMode, dateRange],
+    [isBusinessLevel, queryBranchId, currentBranch, debouncedSearch, refundType, billingMode, dateRange],
   );
 
   // Fetch initial batch (Page 1)
@@ -332,7 +332,7 @@ export const SalesReturnDesktopPage = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         {/* Card 1: Total Returns */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/20">
+          <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0 border border-error/20">
             <RotateIcon className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
@@ -350,14 +350,14 @@ export const SalesReturnDesktopPage = () => {
 
         {/* Card 2: Total Refund Value */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/20">
+          <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0 border border-error/20">
             <Receipt className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
             <div className="text-[11.5px] font-medium text-text-muted truncate">
               Total Refund Value
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-rose-600 dark:text-rose-400 leading-tight font-mono tabular-nums">
+            <div className="text-xl sm:text-[22px] font-bold text-error leading-tight font-mono tabular-nums">
               {formatCurrency(metrics.totalRefundAmt)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -368,14 +368,14 @@ export const SalesReturnDesktopPage = () => {
 
         {/* Card 3: Cash Disbursed */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0 border border-primary/20">
             <Banknote className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Cash Disbursed
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-emerald-600 dark:text-emerald-400 leading-tight font-mono tabular-nums">
+            <div className="text-xl sm:text-[22px] font-bold text-primary leading-tight font-mono tabular-nums">
               {formatCurrency(metrics.cashRefundAmt)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -386,14 +386,14 @@ export const SalesReturnDesktopPage = () => {
 
         {/* Card 4: Advance & Credit Notes */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/20">
+          <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0 border border-info/20">
             <Wallet className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-sky-600 dark:text-sky-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Advance & Credit Notes
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-sky-600 dark:text-sky-400 leading-tight font-mono tabular-nums">
+            <div className="text-xl sm:text-[22px] font-bold text-primary leading-tight font-mono tabular-nums">
               {formatCurrency(metrics.advanceRefundAmt + metrics.creditNoteAmt)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -423,7 +423,7 @@ export const SalesReturnDesktopPage = () => {
         </div>
 
         {/* Branch Filter (Only renders at Company Level) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <BranchFilterSelect
             value={selectedBranchId}
             onChange={setSelectedBranchId}
@@ -532,7 +532,7 @@ export const SalesReturnDesktopPage = () => {
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                 <UITableHead sticky className="min-w-[130px]">Return Date</UITableHead>
                 <UITableHead sticky className="min-w-[140px]">Return Memo No</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[130px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[140px]">Debit Note No</UITableHead>
@@ -545,10 +545,10 @@ export const SalesReturnDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={8} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={8} />
               ) : returns.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No sales return records found"
                   description="When items are returned, credit memos and refund transactions appear here."
                 />
@@ -599,7 +599,7 @@ export const SalesReturnDesktopPage = () => {
                       </UITableCell>
 
                       {/* Return Memo Number */}
-                      <UITableCell className="py-2.5 px-3 font-mono font-bold text-xs text-rose-600 dark:text-rose-400">
+                      <UITableCell className="py-2.5 px-3 font-mono font-bold text-xs text-error">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span>{returnNo}</span>
                           {item.isInterCompany && (
@@ -619,7 +619,7 @@ export const SalesReturnDesktopPage = () => {
                               className="px-1.5 py-0.5 inline-flex items-center gap-1 text-[9.5px] font-bold"
                               title={item.approvalNote ? `Approved: ${item.approvalNote}` : "Approved"}
                             >
-                              <CheckCircle2 className="size-2.5 text-emerald-600 dark:text-emerald-400" />
+                              <CheckCircle2 className="size-2.5 text-primary" />
                               Approved
                             </UIBadge>
                           )}
@@ -627,7 +627,7 @@ export const SalesReturnDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch Badge (Only Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="py-2.5 px-3">
                           <BranchBadge
                             branch={item.branchId}
@@ -673,7 +673,7 @@ export const SalesReturnDesktopPage = () => {
                       </UITableCell>
 
                       {/* Grand Total */}
-                      <UITableCell align="right" className="py-2.5 px-3 font-mono font-bold text-xs text-rose-600 dark:text-rose-400">
+                      <UITableCell align="right" className="py-2.5 px-3 font-mono font-bold text-xs text-error">
                         {formatCurrency(gTotal)}
                       </UITableCell>
 

@@ -22,7 +22,6 @@ import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency } from "@/utils";
 import { cn } from "@/lib/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccountGroup from "@/features/finance/chart-of-accounts/account-groups/hooks/useAccountGroup";
 import { AccountGroupDialog } from "@/features/finance/chart-of-accounts/account-groups/components/AccountGroupDialog";
@@ -72,7 +71,6 @@ const LedgerGroupsDesktopPage = () => {
   const companyFilter = useCompanyFilter();
   const { currentBranch } = useBranch();
   const { can } = usePermission();
-  const { workMode } = useWorkMode();
 
   const {
     pyramidGroups = [],
@@ -118,14 +116,13 @@ const LedgerGroupsDesktopPage = () => {
   });
 
   const queryCompanyId = companyFilter.queryCompanyId;
-  const isWorkspaceLevel = companyFilter.isWorkspaceLevel;
+  const hasCompanyContext = companyFilter.hasCompanyContext;
+  const showCompanyBadges = companyFilter.showCompanyBadges;
   const branchId = currentBranch?._id;
 
-  const isCompanyOperating =
-    !isWorkspaceLevel && workMode === WORK_MODES.OPERATION;
-  const canCreateGroup = isCompanyOperating && can("account-group:create");
-  const canUpdateGroup = isCompanyOperating && can("account-group:update");
-  const canDeleteGroup = isCompanyOperating && can("account-group:delete");
+  const canCreateGroup = hasCompanyContext && can("account-group:create");
+  const canUpdateGroup = hasCompanyContext && can("account-group:update");
+  const canDeleteGroup = hasCompanyContext && can("account-group:delete");
 
   const fetchGroupsPage = useCallback(
     async (pageNum = 1, append = false) => {
@@ -164,9 +161,9 @@ const LedgerGroupsDesktopPage = () => {
   }, [pyramidGroupsHasMore, pyramidGroupsIsLoadingMore, pyramidGroupsPage, fetchGroupsPage]);
 
   const ensureFlatGroupsLoaded = useCallback(() => {
-    if (!normalizedNature || isWorkspaceLevel) return;
+    if (!normalizedNature || !hasCompanyContext) return;
     getAccountGroups({ all: true, nature: normalizedNature }).catch(() => {});
-  }, [normalizedNature, isWorkspaceLevel, getAccountGroups]);
+  }, [normalizedNature, hasCompanyContext, getAccountGroups]);
 
   const isLoading = getPyramidGroupsStatus === API_STATUS.LOADING;
 
@@ -492,7 +489,7 @@ const LedgerGroupsDesktopPage = () => {
                               Inactive
                             </UIBadge>
                           )}
-                          {isWorkspaceLevel && !queryCompanyId && (
+                          {showCompanyBadges && (
                             <CompanyBadge company={grp.companyId} />
                           )}
                         </div>

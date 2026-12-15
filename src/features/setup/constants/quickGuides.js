@@ -10,8 +10,8 @@ export const quickGuides = [
   },
   {
     id: "workspace-guide",
-    title: "Workspace Guide",
-    description: "Learn how workspace, company, and branch structure works.",
+    title: "Business & Store Guide",
+    description: "Learn how Business HQ and Store Counter structure works.",
     route: "/help-center",
     colorVariant: "info",
   },

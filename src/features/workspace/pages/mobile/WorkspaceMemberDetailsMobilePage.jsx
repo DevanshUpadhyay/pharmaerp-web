@@ -375,7 +375,6 @@ export default function WorkspaceMemberDetailsMobilePage({
                 {workAccess && (
                   <div className="pb-2.5">
                     <RoleWorkAccessFields
-                      workModes={workAccess.allowedWorkModes}
                       workLevel={workAccess.highestWorkLevel}
                       viewOnly
                       compact

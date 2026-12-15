@@ -279,7 +279,7 @@ const WorkspaceProductsMobilePage = ({
                               p: 0.5,
                               minWidth: 0,
                               "&:hover": {
-                                backgroundColor: "var(--app-color-surface-hover, #f1f5f9)",
+                                backgroundColor: "var(--app-color-surface-hover)",
                               },
                             },
                           }}
@@ -388,8 +388,8 @@ const greenAddProductBtnSx = {
   px: 1.6,
   fontSize: "11.5px",
   fontWeight: 750,
-  bgcolor: "var(--app-color-success, #10b981)",
-  color: "var(--app-color-text-inverse, #ffffff)",
+  bgcolor: "var(--app-color-success)",
+  color: "var(--app-color-text-inverse)",
   "&:hover": {
     bgcolor: "color-mix(in_srgb, var(--app-color-success) 90%, black)",
   },

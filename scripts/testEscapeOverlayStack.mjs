@@ -83,13 +83,17 @@ const run = () => {
     false,
   );
 
-  // Blocked on root / dashboard / auth routes
+  // Blocked on root / dashboard / auth routes (Option B: business & store dashboards + hub)
   assert.equal(
     shouldNavigateBackOnEscape({ pathname: "/dashboard" }),
     false,
   );
   assert.equal(
-    shouldNavigateBackOnEscape({ pathname: "/company-operations" }),
+    shouldNavigateBackOnEscape({ pathname: "/dashboard/business" }),
+    false,
+  );
+  assert.equal(
+    shouldNavigateBackOnEscape({ pathname: "/dashboard/store" }),
     false,
   );
   assert.equal(
@@ -97,15 +101,11 @@ const run = () => {
     false,
   );
   assert.equal(
-    shouldNavigateBackOnEscape({ pathname: "/workspace-operations" }),
-    false,
-  );
-  assert.equal(
     shouldNavigateBackOnEscape({ pathname: "/login" }),
     false,
   );
   assert.equal(
-    shouldNavigateBackOnEscape({ pathname: "/choose-work-mode" }),
+    shouldNavigateBackOnEscape({ pathname: "/setup-center" }),
     false,
   );
 

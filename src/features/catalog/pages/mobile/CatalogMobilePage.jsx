@@ -32,16 +32,21 @@ const moduleIcons = {
   bankMaster: <FiCreditCard className="text-[20px]" />,
 };
 
+const THEME_CATALOG_COLOR = {
+  bg: "var(--app-color-primary-soft)",
+  text: "var(--app-color-primary)",
+};
+
 const overviewColors = {
-  globalProducts: { bg: "#f5f3ff", text: "#8b5cf6" },
-  workspaceProducts: { bg: "#f0fdf4", text: "#16a34a" },
-  hsnMaster: { bg: "#eff6ff", text: "#2563eb" },
-  manufacturerMaster: { bg: "#fff7ed", text: "#ea580c" },
-  uomMaster: { bg: "#f0fdfa", text: "#0d9488" },
-  categoryMaster: { bg: "#fff1f2", text: "#e11d48" },
-  productFormMaster: { bg: "#f0f9ff", text: "#0284c7" },
-  saltMaster: { bg: "#fdf2f8", text: "#db2777" },
-  bankMaster: { bg: "#e0e7ff", text: "#4f46e5" },
+  globalProducts: THEME_CATALOG_COLOR,
+  workspaceProducts: THEME_CATALOG_COLOR,
+  hsnMaster: THEME_CATALOG_COLOR,
+  manufacturerMaster: THEME_CATALOG_COLOR,
+  uomMaster: THEME_CATALOG_COLOR,
+  categoryMaster: THEME_CATALOG_COLOR,
+  productFormMaster: THEME_CATALOG_COLOR,
+  saltMaster: THEME_CATALOG_COLOR,
+  bankMaster: THEME_CATALOG_COLOR,
 };
 
 const getStatIcon = (id) => {
@@ -92,7 +97,7 @@ const CatalogMobilePage = ({
         <AppBox sx={sectionWrapperSx}>
           <AppStack direction="column" gap={1.2}>
             {catalogModules.map((item) => {
-              const colors = overviewColors[item.id] || { bg: "#f8fafc", text: "#64748b" };
+              const colors = overviewColors[item.id] || THEME_CATALOG_COLOR;
               return (
                 <AppCard
                   key={item.id}

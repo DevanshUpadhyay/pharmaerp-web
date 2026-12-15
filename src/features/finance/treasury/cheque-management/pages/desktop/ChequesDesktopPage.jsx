@@ -294,11 +294,11 @@ export const ChequesDesktopPage = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         {/* Card 1: Total Cheques */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <CreditCard className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate flex items-center gap-1">
+            <div className="text-[11.5px] font-medium text-warning truncate flex items-center gap-1">
               <Sparkles className="size-3" />
               Cheque Register
             </div>
@@ -313,14 +313,14 @@ export const ChequesDesktopPage = ({
 
         {/* Card 2: Total Pending / In-Transit */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
             <Clock className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-blue-600 dark:text-blue-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Pending / In-Transit
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-blue-600 dark:text-blue-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.pendingAmt)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -331,14 +331,14 @@ export const ChequesDesktopPage = ({
 
         {/* Card 3: Cleared Volume */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <CheckCircle2 className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Cleared Volume
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.clearedAmt)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -349,11 +349,11 @@ export const ChequesDesktopPage = ({
 
         {/* Card 4: Bounced / Disputed */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
             <AlertTriangle className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-rose-600 dark:text-rose-400 truncate">
+            <div className="text-[11.5px] font-medium text-error truncate">
               Bounced / Cancelled
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -454,7 +454,7 @@ export const ChequesDesktopPage = ({
             size="md"
             startIcon={<Plus className="size-4" />}
             onClick={handleCreateNew}
-            className="h-10 px-4 font-bold shadow-xs shrink-0 cursor-pointer bg-amber-600 hover:bg-amber-700 text-white"
+            className="h-10 px-4 font-bold shadow-xs shrink-0 cursor-pointer bg-warning hover:bg-warning-hover text-warning-contrast"
           >
             Record Cheque
           </UIButton>
@@ -529,7 +529,7 @@ export const ChequesDesktopPage = ({
                           size="sm"
                           startIcon={<Plus className="size-4" />}
                           onClick={handleCreateNew}
-                          className="bg-amber-600 hover:bg-amber-700 text-white"
+                          className="bg-warning hover:bg-warning-hover text-warning-contrast"
                         >
                           Record First Cheque
                         </UIButton>
@@ -561,7 +561,7 @@ export const ChequesDesktopPage = ({
                       {/* 1. Cheque # & Date */}
                       <UITableCell className="py-2.5">
                         <div className="flex flex-col min-w-0">
-                          <span className="font-mono font-bold text-xs sm:text-sm text-text group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                          <span className="font-mono font-bold text-xs sm:text-sm text-text group-hover:text-warning dark:group-hover:text-warning transition-colors">
                             #{c.chequeNumber || "—"}
                           </span>
                           <span className="text-[11px] text-text-muted mt-0.5">
@@ -576,8 +576,8 @@ export const ChequesDesktopPage = ({
                           className={cn(
                             "inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border",
                             isReceived
-                              ? "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20"
-                              : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20"
+                              ? "bg-primary-soft text-primary border-primary/20"
+                              : "bg-warning-soft text-warning border-warning/20"
                           )}
                         >
                           {isReceived ? (
@@ -620,7 +620,7 @@ export const ChequesDesktopPage = ({
                         align="right"
                         className="whitespace-nowrap font-mono tabular-nums text-xs py-2"
                       >
-                        <span className="font-bold text-text text-xs sm:text-sm text-amber-600 dark:text-amber-400">
+                        <span className="font-bold text-text text-xs sm:text-sm text-warning">
                           ₹{formatCurrency(c.amount)}
                         </span>
                       </UITableCell>
@@ -632,7 +632,7 @@ export const ChequesDesktopPage = ({
                             {dayjs(c.clearedAt || c.clearDate || c.clearedDate).format("DD MMM YYYY")}
                           </span>
                         ) : isCleared ? (
-                          <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="font-mono text-xs font-semibold text-primary">
                             {c.updatedAt ? dayjs(c.updatedAt).format("DD MMM YYYY") : "Cleared"}
                           </span>
                         ) : isBounced ? (
@@ -652,24 +652,24 @@ export const ChequesDesktopPage = ({
                           className={cn(
                             "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border tracking-wider",
                             isCleared
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                              ? "bg-primary-soft text-primary border-primary/30"
                               : isBounced || isCancelled
-                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30"
+                              ? "bg-error-soft text-error border-error/30"
                               : isDeposited
-                              ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30"
-                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                              ? "bg-primary-soft text-primary border-primary/30"
+                              : "bg-warning-soft text-warning border-warning/30"
                           )}
                         >
                           <span
                             className={cn(
                               "size-1.5 rounded-full",
                               isCleared
-                                ? "bg-emerald-500"
+                                ? "bg-primary"
                                 : isBounced || isCancelled
-                                ? "bg-rose-500"
+                                ? "bg-error"
                                 : isDeposited
-                                ? "bg-blue-500"
-                                : "bg-amber-500"
+                                ? "bg-primary"
+                                : "bg-warning"
                             )}
                           />
                           <span>{c.status || "PENDING"}</span>
@@ -726,7 +726,7 @@ export const ChequesDesktopPage = ({
                             {isPending && (
                               <PermissionGate permission="cheque:deposit">
                                 <UIDropdownItem
-                                  icon={<Send className="size-4 text-blue-600 shrink-0" />}
+                                  icon={<Send className="size-4 text-info shrink-0" />}
                                   onClick={() => setDepositTargetCheque(c)}
                                 >
                                   Deposit to Bank
@@ -737,7 +737,7 @@ export const ChequesDesktopPage = ({
                             {isDeposited && (
                               <PermissionGate permission="cheque:clear">
                                 <UIDropdownItem
-                                  icon={<CheckCircle2 className="size-4 text-emerald-600 shrink-0" />}
+                                  icon={<CheckCircle2 className="size-4 text-primary shrink-0" />}
                                   onClick={() => setClearModalTarget(c)}
                                 >
                                   Mark as Cleared
@@ -749,7 +749,7 @@ export const ChequesDesktopPage = ({
                               <PermissionGate permission="cheque:bounce">
                                 <UIDropdownItem
                                   destructive
-                                  icon={<AlertOctagon className="size-4 text-rose-600 shrink-0" />}
+                                  icon={<AlertOctagon className="size-4 text-error shrink-0" />}
                                   onClick={() => setBounceModalTarget(c)}
                                 >
                                   Mark as Bounced
@@ -761,7 +761,7 @@ export const ChequesDesktopPage = ({
                               <PermissionGate permission="cheque:cancel">
                                 <UIDropdownItem
                                   destructive
-                                  icon={<Ban className="size-4 text-rose-600 shrink-0" />}
+                                  icon={<Ban className="size-4 text-error shrink-0" />}
                                   onClick={() => setCancelModalTarget(c)}
                                 >
                                   Cancel Cheque

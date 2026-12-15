@@ -26,15 +26,15 @@ import { useBranchCash } from "../hooks/useBranchCash";
 import useBranch from "@/features/branch/hooks/useBranch";
 
 const DENOMINATIONS_CONFIG = [
-  { note: 500, label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800", icon: "P" },
-  { note: 200, label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800", icon: "P" },
-  { note: 100, label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800", icon: "P" },
-  { note: 50,  label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", icon: "P" },
-  { note: 20,  label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800", icon: "P" },
-  { note: 10,  label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800", icon: "P" },
-  { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800", icon: "P" },
-  { note: 2,   label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
-  { note: 1,   label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
+  { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 200, label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 100, label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 50,  label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 20,  label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 10,  label: "₹ 10",  color: "bg-error-soft text-error border-error/25", icon: "P" },
+  { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 2,   label: "₹ 2",   color: "bg-surface-alt text-text border-border", icon: "i" },
+  { note: 1,   label: "₹ 1",   color: "bg-surface-alt text-text border-border", icon: "i" },
 ];
 
 const formatCurrency = (val) =>
@@ -156,7 +156,7 @@ export const DepositModal = ({ isOpen, onClose }) => {
       {/* ── Modal Header: Green Icon + Title + Subtitle ── */}
       <UIModalHeader className="border-b border-border/80 px-6 py-4.5 bg-surface shrink-0">
         <div className="flex items-center gap-3.5">
-          <div className="size-11 rounded-2xl bg-[#059669] text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-11 rounded-2xl bg-primary text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
             <ArrowDownToLine className="size-5" />
           </div>
           <div>
@@ -187,7 +187,7 @@ export const DepositModal = ({ isOpen, onClose }) => {
           <div className="lg:col-span-5 space-y-4">
             {/* Card 1: Branch */}
             <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-              <div className="size-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-text-muted flex items-center justify-center shrink-0">
+              <div className="size-10 rounded-xl bg-surface-alt text-text-muted flex items-center justify-center shrink-0">
                 <Building2 className="size-5" />
               </div>
               <div>
@@ -200,25 +200,25 @@ export const DepositModal = ({ isOpen, onClose }) => {
             {/* Card 2: Current Running Cash + Info Callout */}
             <div className="bg-surface rounded-2xl border border-border p-4 space-y-3 shadow-xs">
               <div className="flex items-center gap-3.5">
-                <div className="size-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <div className="size-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Wallet className="size-5" />
                 </div>
                 <div>
                   <div className="text-xs font-medium text-text-muted">
                     Current Running Cash
                   </div>
-                  <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                  <div className="text-2xl font-black font-mono text-primary">
                     {formatCurrency(currentRunningCash)}
                   </div>
                 </div>
               </div>
 
               {/* Blue Info Callout */}
-              <div className="bg-sky-50/80 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/40 rounded-xl p-3 flex items-start gap-2.5">
-                <div className="size-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+              <div className="bg-info-soft border border-info/25 rounded-xl p-3 flex items-start gap-2.5">
+                <div className="size-5 rounded-full bg-primary text-primary-contrast flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                   <Info className="size-3 stroke-[2.5]" />
                 </div>
-                <p className="text-[11px] text-sky-900/90 dark:text-sky-300/80 leading-relaxed">
+                <p className="text-[11px] text-info/90 leading-relaxed">
                   This amount will be increased in the running cash drawer after deposit.
                 </p>
               </div>
@@ -250,7 +250,7 @@ export const DepositModal = ({ isOpen, onClose }) => {
           <div className="lg:col-span-7 space-y-4">
             <div className="bg-surface rounded-2xl border border-border overflow-hidden shadow-xs">
               <div className="px-4 py-3 border-b border-border bg-surface-alt/50 flex items-center gap-2">
-                <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <Banknote className="size-4 text-primary" />
                 <span className="text-xs font-bold text-text">Denominations</span>
               </div>
 
@@ -330,14 +330,14 @@ export const DepositModal = ({ isOpen, onClose }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           {/* Card 1: Total Deposit Amount */}
           <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="size-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="size-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Coins className="size-5" />
             </div>
             <div>
               <div className="text-xs font-medium text-text-muted">
                 Total Deposit Amount
               </div>
-              <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="text-2xl font-black font-mono text-primary">
                 {formatCurrency(totalDepositAmount)}
               </div>
             </div>
@@ -345,14 +345,14 @@ export const DepositModal = ({ isOpen, onClose }) => {
 
           {/* Card 2: Projected Running Cash */}
           <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="size-11 rounded-2xl bg-sky-50 dark:bg-sky-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div className="size-11 rounded-2xl bg-info-soft text-info flex items-center justify-center shrink-0">
               <BarChart3 className="size-5" />
             </div>
             <div>
               <div className="text-xs font-medium text-text-muted">
                 Projected Running Cash
               </div>
-              <div className="text-2xl font-black font-mono text-blue-600 dark:text-blue-400">
+              <div className="text-2xl font-black font-mono text-primary">
                 {formatCurrency(projectedRunningCash)}
               </div>
             </div>
@@ -378,7 +378,7 @@ export const DepositModal = ({ isOpen, onClose }) => {
           disabled={isSubmitting || totalDepositAmount <= 0}
           isLoading={isSubmitting}
           startIcon={<ArrowDownToLine className="size-4" />}
-          className="px-6 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs cursor-pointer"
+          className="px-6 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-contrast text-xs font-bold shadow-xs cursor-pointer"
         >
           Deposit Cash
         </UIButton>

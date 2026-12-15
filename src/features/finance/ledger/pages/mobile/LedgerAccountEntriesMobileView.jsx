@@ -5,7 +5,6 @@ import { ArrowLeft, Eye, FileSpreadsheet, RefreshCw } from "lucide-react";
 import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency, formatDate } from "@/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
 import useAccountBalance from "@/features/finance/account-balances/hooks/useAccountBalance";
@@ -48,7 +47,6 @@ const LedgerAccountEntriesMobileView = () => {
   const companyFilter = useCompanyFilter();
   const { currentBranch } = useBranch();
   const { can } = usePermission();
-  const { workMode } = useWorkMode();
 
   const stateAccount = location.state?.account || null;
 
@@ -81,19 +79,17 @@ const LedgerAccountEntriesMobileView = () => {
   }, [stateAccount]);
 
   const queryCompanyId = companyFilter.queryCompanyId;
-  const isWorkspaceLevel = companyFilter.isWorkspaceLevel;
+  const hasCompanyContext = companyFilter.hasCompanyContext;
   const branchId = currentBranch?._id;
-  const effectiveCompanyId = queryCompanyId || (isWorkspaceLevel ? stateCompanyId : undefined);
-  const canRecalculate =
-    !isWorkspaceLevel &&
-    workMode === WORK_MODES.OPERATION &&
-    can("ledger:view");
+  const effectiveCompanyId = queryCompanyId || companyFilter.activeCompanyId || stateCompanyId;
+  const hasAccountScope = hasCompanyContext || Boolean(effectiveCompanyId);
+  const canRecalculate = hasAccountScope && can("ledger:view");
 
   const fetchAccountMeta = useCallback(() => {
-    if (!accountId || isWorkspaceLevel) return;
+    if (!accountId || !hasAccountScope) return;
     getAccountById(accountId).catch(() => {});
     getAccountBalanceByAccountId(accountId).catch(() => {});
-  }, [accountId, isWorkspaceLevel, getAccountById, getAccountBalanceByAccountId]);
+  }, [accountId, hasAccountScope, getAccountById, getAccountBalanceByAccountId]);
 
   useEffect(() => {
     fetchAccountMeta();
@@ -113,7 +109,7 @@ const LedgerAccountEntriesMobileView = () => {
           endDate: toEndOfDayIso(endDate),
           branchId,
           companyId: effectiveCompanyId,
-          sort: "-voucherDate -createdAt",
+          sort: "-updatedAt -createdAt",
         });
       } catch (err) {
         if (!append) {
@@ -175,7 +171,7 @@ const LedgerAccountEntriesMobileView = () => {
           </div>
 
           <div className="flex items-center gap-1.5">
-            {!companyFilter.isWorkspaceLevel && (
+            {hasAccountScope && (
               <UIIconButton
                 size="sm"
                 variant="outline"
@@ -200,13 +196,13 @@ const LedgerAccountEntriesMobileView = () => {
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/60 text-xs">
           <div>
             <span className="text-[10px] text-text-muted block">Period Debit</span>
-            <span className="font-mono font-bold text-sky-600 dark:text-sky-400">
+            <span className="font-mono font-bold text-primary">
               {formatCurrency(ledgerSummary.totalDebit ?? 0)}
             </span>
           </div>
           <div className="text-right">
             <span className="text-[10px] text-text-muted block">Period Credit</span>
-            <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+            <span className="font-mono font-bold text-warning">
               {formatCurrency(ledgerSummary.totalCredit ?? 0)}
             </span>
           </div>
@@ -285,10 +281,10 @@ const LedgerAccountEntriesMobileView = () => {
               </p>
 
               <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs font-mono">
-                <span className={entry.debit > 0 ? "text-sky-600 font-semibold" : "text-text-muted"}>
+                <span className={entry.debit > 0 ? "text-primary font-semibold" : "text-text-muted"}>
                   Dr {formatCurrency(entry.debit ?? 0)}
                 </span>
-                <span className={entry.credit > 0 ? "text-amber-600 font-semibold" : "text-text-muted"}>
+                <span className={entry.credit > 0 ? "text-warning font-semibold" : "text-text-muted"}>
                   Cr {formatCurrency(entry.credit ?? 0)}
                 </span>
                 <span className="font-bold text-text">

@@ -33,10 +33,18 @@ const THEME_ACCENT_COLORS = {
     color: "#d97706",
     gradient: "from-[#d97706] to-[#b45309]",
   },
+  [THEME_NAMES.CLASSIC_BW]: {
+    color: "#111111",
+    swatchBackground: "linear-gradient(135deg, #111111 50%, #ffffff 50%)",
+    swatchRingClass: "border border-border-strong",
+    stripStyle: "linear-gradient(90deg, #111111 0%, #525252 50%, #f5f5f5 100%)",
+    gradient: "from-[#111111] to-[#525252]",
+  },
 };
 
 const AppearanceTab = () => {
   const { mode, setMode, colorTheme, setColorTheme } = useTheme();
+  const isClassicBw = colorTheme === THEME_NAMES.CLASSIC_BW;
 
   return (
     <div className="space-y-4">
@@ -80,16 +88,30 @@ const AppearanceTab = () => {
               </div>
 
               {/* Mini UI Preview */}
-              <div className="mt-3 overflow-hidden rounded-[8px] border border-slate-200 bg-[#F8FFFB] p-2 shadow-inner">
-                <div className="flex items-center justify-between border-b border-slate-200/80 pb-1.5">
-                  <div className="h-1.5 w-10 rounded-full bg-slate-300" />
-                  <div className="h-1.5 w-3.5 rounded-full bg-primary/60" />
+              <div
+                className={`mt-3 overflow-hidden rounded-[8px] border p-2 shadow-inner ${
+                  isClassicBw
+                    ? "border-zinc-200 bg-[#fafafa]"
+                    : "border-slate-200 bg-[#F8FFFB]"
+                }`}
+              >
+                <div
+                  className={`flex items-center justify-between border-b pb-1.5 ${
+                    isClassicBw ? "border-zinc-200/90" : "border-slate-200/80"
+                  }`}
+                >
+                  <div className={`h-1.5 w-10 rounded-full ${isClassicBw ? "bg-zinc-300" : "bg-slate-300"}`} />
+                  <div
+                    className={`h-1.5 w-4 rounded-full ${
+                      isClassicBw ? "bg-[#111111]" : "bg-primary/60"
+                    }`}
+                  />
                 </div>
                 <div className="mt-2 flex gap-1.5">
-                  <div className="h-7 w-6 shrink-0 rounded-[4px] bg-slate-200" />
+                  <div className={`h-7 w-6 shrink-0 rounded-[4px] ${isClassicBw ? "bg-zinc-200" : "bg-slate-200"}`} />
                   <div className="w-full space-y-1">
-                    <div className="h-1.5 w-3/4 rounded-full bg-slate-300" />
-                    <div className="h-1.5 w-1/2 rounded-full bg-slate-200" />
+                    <div className={`h-1.5 w-3/4 rounded-full ${isClassicBw ? "bg-zinc-300" : "bg-slate-300"}`} />
+                    <div className={`h-1.5 w-1/2 rounded-full ${isClassicBw ? "bg-zinc-200" : "bg-slate-200"}`} />
                   </div>
                 </div>
               </div>
@@ -123,16 +145,30 @@ const AppearanceTab = () => {
               </div>
 
               {/* Mini UI Preview */}
-              <div className="mt-3 overflow-hidden rounded-[8px] border border-slate-700 bg-slate-900 p-2 shadow-inner">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
-                  <div className="h-1.5 w-10 rounded-full bg-slate-700" />
-                  <div className="h-1.5 w-3.5 rounded-full bg-primary/80" />
+              <div
+                className={`mt-3 overflow-hidden rounded-[8px] border p-2 shadow-inner ${
+                  isClassicBw
+                    ? "border-zinc-800 bg-[#0a0a0a]"
+                    : "border-slate-700 bg-slate-900"
+                }`}
+              >
+                <div
+                  className={`flex items-center justify-between border-b pb-1.5 ${
+                    isClassicBw ? "border-zinc-800" : "border-slate-800"
+                  }`}
+                >
+                  <div className={`h-1.5 w-10 rounded-full ${isClassicBw ? "bg-zinc-700" : "bg-slate-700"}`} />
+                  <div
+                    className={`h-1.5 w-4 rounded-full ${
+                      isClassicBw ? "bg-white" : "bg-primary/80"
+                    }`}
+                  />
                 </div>
                 <div className="mt-2 flex gap-1.5">
-                  <div className="h-7 w-6 shrink-0 rounded-[4px] bg-slate-800" />
+                  <div className={`h-7 w-6 shrink-0 rounded-[4px] ${isClassicBw ? "bg-zinc-800" : "bg-slate-800"}`} />
                   <div className="w-full space-y-1">
-                    <div className="h-1.5 w-3/4 rounded-full bg-slate-700" />
-                    <div className="h-1.5 w-1/2 rounded-full bg-slate-800" />
+                    <div className={`h-1.5 w-3/4 rounded-full ${isClassicBw ? "bg-zinc-700" : "bg-slate-700"}`} />
+                    <div className={`h-1.5 w-1/2 rounded-full ${isClassicBw ? "bg-zinc-800" : "bg-slate-800"}`} />
                   </div>
                 </div>
               </div>
@@ -174,8 +210,10 @@ const AppearanceTab = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div
-                          className="size-4.5 rounded-full shadow-xs ring-2 ring-surface shrink-0"
-                          style={{ backgroundColor: accentConfig.color }}
+                          className={`size-4.5 rounded-full shadow-xs ring-2 ring-surface shrink-0 ${accentConfig.swatchRingClass || ""}`}
+                          style={{
+                            background: accentConfig.swatchBackground || accentConfig.color,
+                          }}
                         />
                         <h4 className="text-xs sm:text-sm font-bold text-text">
                           {themeOption.label}
@@ -196,7 +234,16 @@ const AppearanceTab = () => {
 
                   {/* Visual Swatch Strip */}
                   <div
-                    className={`mt-3 h-1.5 w-full rounded-full bg-gradient-to-r ${accentConfig.gradient}`}
+                    className={`mt-3 h-1.5 w-full rounded-full ${
+                      accentConfig.stripStyle
+                        ? "border border-border/60"
+                        : `bg-gradient-to-r ${accentConfig.gradient}`
+                    }`}
+                    style={
+                      accentConfig.stripStyle
+                        ? { background: accentConfig.stripStyle }
+                        : undefined
+                    }
                   />
                 </div>
               );

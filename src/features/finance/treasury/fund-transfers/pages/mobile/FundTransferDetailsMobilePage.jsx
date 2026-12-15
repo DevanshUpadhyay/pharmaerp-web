@@ -42,7 +42,7 @@ const FundTransferDetailsMobilePage = ({
         </AppText>
         <button
           onClick={handleBack}
-          className="mt-4 px-4 py-2 bg-primary text-surface rounded-md text-[12px] font-bold"
+          className="mt-4 px-4 py-2 bg-primary text-primary-contrast rounded-md text-[12px] font-bold"
         >
           Back to List
         </button>
@@ -273,7 +273,7 @@ const FundTransferDetailsMobilePage = ({
                   handleCancelTransfer(reason);
                 }
               }}
-              className="flex-1 py-2 text-[12px] font-bold bg-[#c92a2a] text-surface rounded-md hover:bg-red-700 transition flex items-center justify-center gap-1.5"
+              className="flex-1 py-2 text-[12px] font-bold bg-error text-error-contrast rounded-md hover:bg-error-hover transition flex items-center justify-center gap-1.5"
             >
               <FiSlash className={isCancelling ? "animate-spin" : ""} />
               <span>{isCancelling ? "Cancelling..." : "Cancel Transfer"}</span>

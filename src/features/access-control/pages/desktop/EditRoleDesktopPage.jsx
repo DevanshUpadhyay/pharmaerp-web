@@ -37,8 +37,7 @@ export default function EditRoleDesktopPage({
     name: "",
     code: "",
     description: "",
-    workModes: ["view"],
-    workLevel: "branch",
+    workLevel: "store",
     permissions: [],
     status: "active",
   },
@@ -50,7 +49,6 @@ export default function EditRoleDesktopPage({
   permissionSearch = "",
   permissionSummary = { total: 0, selected: 0, groups: 0, remaining: 0 },
 
-  actorAllowedWorkModes = null,
   actorHighestWorkLevel = null,
   isRoleLocked = false,
   isOwnerRole = false,
@@ -59,7 +57,6 @@ export default function EditRoleDesktopPage({
   isLoadingPermissions = false,
 
   handleChange,
-  handleWorkModesChange,
   handleWorkLevelChange,
   handleTogglePermission,
   handleToggleModule,
@@ -73,8 +70,7 @@ export default function EditRoleDesktopPage({
   setModuleFilter,
 }) {
   const workAccessSummary = buildWorkAccessDisplaySummary({
-    workModes: formData.workModes,
-    workLevel: formData.workLevel,
+    highestWorkLevel: formData.workLevel,
   });
 
   return (
@@ -215,26 +211,23 @@ export default function EditRoleDesktopPage({
             </div>
           </div>
 
-          {/* Card 2: Work Modes & Level Hierarchy */}
+          {/* Card 2: Operating Access Scope */}
           <div className="bg-surface rounded-2xl p-5 border border-border/60 shadow-2xs space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-border/40">
               <Layers className="size-4 text-primary shrink-0" />
               <div>
                 <h2 className="text-sm font-bold text-text">
-                  2. Work Modes & Level Hierarchy
+                  2. Operating Access Scope
                 </h2>
                 <p className="text-[11px] text-text-muted">
-                  Assign explicit modes (View / Operation) and hierarchical level ceiling (Workspace &gt; Company &gt; Branch).
+                  Assign Business + Store or Store Only access scope for staff holding this role.
                 </p>
               </div>
             </div>
 
             <RoleWorkAccessFields
-              workModes={formData.workModes}
               workLevel={formData.workLevel}
-              onChangeWorkModes={handleWorkModesChange}
               onChangeWorkLevel={handleWorkLevelChange}
-              allowedActorWorkModes={actorAllowedWorkModes}
               maxActorWorkLevel={actorHighestWorkLevel}
               disabled={isRoleLocked}
               error={formErrors.workAccess}
@@ -423,7 +416,6 @@ export default function EditRoleDesktopPage({
                   code: {formData.code || "-"}
                 </div>
                 <RoleWorkAccessBadges
-                  workModes={formData.workModes}
                   workLevel={formData.workLevel}
                   compact
                 />
@@ -435,13 +427,7 @@ export default function EditRoleDesktopPage({
               {/* Permission Metrics Breakdown */}
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between py-1 border-b border-border/30">
-                  <span className="text-text-muted">Allowed Work Modes</span>
-                  <span className="font-semibold text-text">
-                    {workAccessSummary.modeShortText || "None"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-border/30">
-                  <span className="text-text-muted">Level Hierarchy</span>
+                  <span className="text-text-muted">Access Scope</span>
                   <span className="font-semibold text-text">
                     {workAccessSummary.hierarchyLabel}
                   </span>

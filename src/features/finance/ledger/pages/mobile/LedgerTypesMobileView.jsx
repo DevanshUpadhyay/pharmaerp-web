@@ -102,7 +102,7 @@ const LedgerTypesMobileView = () => {
       </div>
 
       {/* Company Scope Filter */}
-      {companyFilter.isWorkspaceLevel && (
+      {companyFilter.canFilterCompanies && (
         <CompanyFilterSelect
           size="sm"
           value={companyFilter.selectedCompanyId}

@@ -3,12 +3,12 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Plus, Settings, HelpCircle, Layers } from "lucide-react";
+import { Sparkles, Plus, Layers } from "lucide-react";
 
 import { ROUTES } from "@/constants";
-import { useWorkMode } from "@/contexts";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
+import useCompany from "@/features/company/hooks/useCompany";
 import usePermission from "@/hooks/usePermission";
 import { ProductFacilityTableDialog } from "@/components";
 import {
@@ -16,18 +16,21 @@ import {
   HeaderNotifications,
   HeaderBreadcrumbTrail,
   getHeaderBreadcrumbs,
+  HeaderAppMenu,
 } from "@/layouts/app/components/header";
 
 /**
  * Route-to-Title Dictionary & Formatter
  */
-const getPageTitle = (pathname) => {
-  if (pathname === "/dashboard/branch" || pathname === ROUTES.BRANCH_DASHBOARD)
-    return "Branch Dashboard";
-  if (pathname === "/dashboard/company" || pathname === ROUTES.COMPANY_DASHBOARD)
-    return "Company Dashboard";
-  if (pathname === "/dashboard/workspace" || pathname === ROUTES.WORKSPACE_DASHBOARD)
-    return "Workspace Dashboard";
+const getPageTitle = (pathname, isScopedToCompany = true) => {
+  if (pathname === "/dashboard/store" || pathname === ROUTES.STORE_DASHBOARD)
+    return "Store Dashboard";
+  if (pathname === "/dashboard/business" || pathname === ROUTES.BUSINESS_DASHBOARD)
+    return isScopedToCompany ? "Company Dashboard" : "Workspace Dashboard";
+  if (pathname === "/dashboard/branch")
+    return "Store Dashboard";
+  if (pathname === "/dashboard/company") return "Company Dashboard";
+  if (pathname === "/dashboard/workspace") return "Workspace Dashboard";
   if (
     !pathname ||
     pathname === "/" ||
@@ -203,7 +206,6 @@ const getPageTitle = (pathname) => {
   if (pathname.startsWith("/finance/treasury/branch-cash"))
     return "Cash Counter (Till)";
   if (pathname.startsWith("/operations/shifts")) return "Shifts";
-  if (pathname.startsWith("/operations/day-closings")) return "Day Closings";
   if (pathname.startsWith("/operations/business-days")) return "Business Days";
   if (pathname.startsWith("/finance/journal-vouchers")) return "Journal Vouchers";
   if (pathname === "/finance/ledger/accounts" || pathname.startsWith("/finance/ledger/accounts/")) {
@@ -249,21 +251,24 @@ const getPageTitle = (pathname) => {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 };
 
-export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240, onOpenShortcuts }) => {
+export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240 }) => {
   const effectiveWidth = sidebarWidth ?? (sidebarCollapsed ? 68 : 240);
   const location = useLocation();
   const { isSetupComplete, completedCount } = useSetupStatus();
-  const { workMode, isOperationMode } = useWorkMode();
-  const { isBranchLevel } = useNavigationPipeline();
-  const { canWorkLevel, canWorkMode } = usePermission();
-  const canOpenWorkspaceSetup = canWorkLevel("workspace");
+  const { isStoreLevel } = useNavigationPipeline();
+  const { currentCompany } = useCompany();
+  const isScopedToCompany = Boolean(currentCompany?._id || currentCompany?.id);
+  const { canAny, canWorkLevel } = usePermission();
+  const canOpenWorkspaceSetup = canWorkLevel("business");
   const canQuickPosLaunch =
-    isOperationMode &&
-    isBranchLevel &&
-    canWorkLevel("branch") &&
-    canWorkMode("operation");
+    isStoreLevel &&
+    canWorkLevel("store") &&
+    canAny(["pos:view", "sale:create", "bill:create"]);
 
-  const pageTitle = useMemo(() => getPageTitle(location.pathname), [location.pathname]);
+  const pageTitle = useMemo(
+    () => getPageTitle(location.pathname, isScopedToCompany),
+    [location.pathname, isScopedToCompany],
+  );
   const breadcrumbs = useMemo(
     () => getHeaderBreadcrumbs(location.pathname),
     [location.pathname]
@@ -289,57 +294,6 @@ export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240, onOpenS
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
-
-  // ── Neutral Default Header (When workMode is null / Choose Mode screen) ──
-  if (!workMode) {
-    return (
-      <header
-        className="fixed top-0 z-[60] h-[62px] border-b border-border bg-surface/95 backdrop-blur-md transition-[left] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-        style={{
-          left: effectiveWidth,
-          right: 0,
-        }}
-      >
-        <div className="flex h-full w-full items-center justify-between px-6 gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L2 7.5V16.5L12 22L22 16.5V7.5L12 2ZM13 7V11H17V13H13V17H11V13H7V11H11V7H13Z" />
-              </svg>
-            </div>
-            <div>
-              <div className="text-sm font-extrabold tracking-tight text-text leading-tight">
-                Pahuch <span className="text-primary font-bold">ERP</span>
-              </div>
-              <div className="text-[11px] font-medium text-text-muted leading-tight">
-                Pharmacy Management System
-              </div>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center justify-end gap-3 w-auto">
-            <Link
-              to={ROUTES.SETTINGS}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text shadow-2xs transition-all"
-              title="Settings"
-            >
-              <Settings className="size-3.5 text-text-muted" />
-              <span className="hidden sm:inline">Settings</span>
-            </Link>
-
-            <Link
-              to={ROUTES.HELP_CENTER}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text shadow-2xs transition-all"
-              title="Help & Support"
-            >
-              <HelpCircle className="size-3.5 text-text-muted" />
-              <span className="hidden sm:inline">Help & Support</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-    );
-  }
 
   return (
     <header
@@ -373,10 +327,10 @@ export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240, onOpenS
           </div>
         </div>
 
-        {/* ── RIGHT: Search Bar, Notifications & Branch-Op POS (+) ── */}
+        {/* ── RIGHT: Search Bar, Stock Matrix, Notifications & Store POS (+) ── */}
         <div className="flex shrink-0 items-center justify-end gap-2.5 sm:gap-3 w-auto">
           {isSetupComplete ? (
-            <div className="w-[240px] lg:w-[360px]">
+            <div className="w-[220px] xl:w-[300px]">
               <HeaderSearchBar />
             </div>
           ) : canOpenWorkspaceSetup ? (
@@ -402,15 +356,16 @@ export const AppDesktopHeader = ({ sidebarCollapsed, sidebarWidth = 240, onOpenS
           </button>
 
           {isSetupComplete && <HeaderNotifications />}
+          {isSetupComplete && <HeaderAppMenu />}
 
           {canQuickPosLaunch && (
             <Link
               to={ROUTES.SALES}
-              className="flex items-center justify-center size-9 rounded-full bg-primary hover:bg-primary/90 transition-all hover:scale-105 active:scale-95 shadow-sm ring-2 ring-primary/20 shrink-0"
+              className="flex items-center justify-center size-9 rounded-full bg-primary text-primary-contrast hover:bg-primary/90 transition-all hover:scale-105 active:scale-95 shadow-sm ring-2 ring-primary/20 shrink-0"
               title="POS Billing (Alt + N)"
               aria-label="Open POS Billing"
             >
-              <Plus className="size-5 text-white dark:text-white" color="white" />
+              <Plus className="size-5 text-primary-contrast" />
             </Link>
           )}
 

@@ -79,7 +79,7 @@ const STATUS_SELECT_OPTIONS = [
 
 export const PurchasesDesktopPage = () => {
   const navigate = useNavigate();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const tableContainerRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -327,7 +327,7 @@ export const PurchasesDesktopPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {stats.received}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               Confirmed stock receipts
             </div>
           </div>
@@ -465,7 +465,7 @@ export const PurchasesDesktopPage = () => {
             variant="outline"
             size="md"
             onClick={() => setIsBulkPaymentOpen(true)}
-            className="h-10 px-3 text-xs font-semibold border-emerald-600/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+            className="h-10 px-3 text-xs font-semibold border-primary/40 text-primary hover:bg-primary-soft"
           >
             Bulk Payment
           </UIButton>
@@ -479,9 +479,9 @@ export const PurchasesDesktopPage = () => {
               type="button"
               variant="outline"
               size="md"
-              startIcon={<Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
+              startIcon={<Sparkles className="size-3.5 text-primary" />}
               onClick={() => setIsImportModalOpen(true)}
-              className="h-10 px-3.5 text-xs font-semibold border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+              className="h-10 px-3.5 text-xs font-semibold border-primary/40 text-primary hover:bg-primary-soft"
             >
               Import Bill (OCR)
             </UIButton>
@@ -539,7 +539,7 @@ export const PurchasesDesktopPage = () => {
             <UITableHeader sticky className="sticky top-0 z-20 bg-surface-alt/95 backdrop-blur-xs select-none shadow-xs">
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                 <UITableHead sticky className="min-w-[150px]">Bill Number</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[130px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[220px]">Supplier</UITableHead>
@@ -554,10 +554,10 @@ export const PurchasesDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 9 : 8} rows={6} />
+                <UITableLoading colSpan={isBusinessLevel ? 9 : 8} rows={6} />
               ) : bills.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 9 : 8}
+                  colSpan={isBusinessLevel ? 9 : 8}
                   title="No purchase bills found"
                   description={
                     searchQuery || selectedStatus !== "all"
@@ -591,7 +591,7 @@ export const PurchasesDesktopPage = () => {
                     </UITableCell>
 
                     {/* Branch Badge (Only at Company Level) */}
-                    {isCompanyLevel && (
+                    {isBusinessLevel && (
                       <UITableCell className="whitespace-nowrap">
                         <BranchBadge branch={bill.branchId} />
                       </UITableCell>
@@ -644,7 +644,7 @@ export const PurchasesDesktopPage = () => {
                             variant="ghost"
                             size="xs"
                             onClick={() => setPaymentBill(bill)}
-                            className="text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 font-bold text-xs"
+                            className="text-primary hover:bg-primary-soft font-bold text-xs"
                           >
                             Pay
                           </UIButton>

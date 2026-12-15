@@ -83,7 +83,7 @@ const AppRadio = ({
       main: isDark ? t.neutral[500] : t.neutral[700],
       hover: isDark ? t.neutral[400] : t.neutral[800],
       soft: isDark ? t.surfaceHover : t.neutral[100],
-      contrast: isDark ? t.textInverse : "#ffffff",
+      contrast: isDark ? t.textInverse : t.textInverse,
       border: isDark ? t.neutral[400] : t.neutral[400],
     },
   };

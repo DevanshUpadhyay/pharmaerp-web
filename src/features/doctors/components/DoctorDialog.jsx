@@ -89,7 +89,7 @@ function DoctorCardPreview({
     <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-linear-to-br from-primary/5 via-surface to-surface p-5 shadow-xs transition-all">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="size-12 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          <div className="size-12 rounded-xl bg-primary text-primary-contrast flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
             {initials || "DR"}
           </div>
           <div className="min-w-0">
@@ -365,7 +365,7 @@ export function DoctorDialog({
             <div className="rounded-2xl border border-border/80 bg-linear-to-br from-primary/10 via-surface to-surface-alt/40 p-6 shadow-xs">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="size-16 rounded-2xl bg-primary text-white flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
+                  <div className="size-16 rounded-2xl bg-primary text-primary-contrast flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
                     {doctorInitials || "DR"}
                   </div>
                   <div className="min-w-0">
@@ -450,10 +450,10 @@ export function DoctorDialog({
 
             {/* 4 Clinical & Reference Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-3.5 shadow-2xs">
+              <div className="rounded-xl border border-primary/20 bg-primary-soft p-3.5 shadow-2xs">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                   <span>Practicing Status</span>
-                  <CheckCircle2 className="size-4 text-sky-500" />
+                  <CheckCircle2 className="size-4 text-primary" />
                 </div>
                 <div className="mt-1.5 text-base font-bold text-text">
                   <UIBadge
@@ -470,10 +470,10 @@ export function DoctorDialog({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-purple-500/20 bg-purple-500/5 p-3.5 shadow-2xs">
+              <div className="rounded-xl border border-primary/20 bg-primary-soft p-3.5 shadow-2xs">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                   <span>Specialty Domain</span>
-                  <Award className="size-4 text-purple-600" />
+                  <Award className="size-4 text-primary" />
                 </div>
                 <div className="mt-1.5 text-base font-bold text-text truncate">
                   {doctorData.specialty || "General Physician"}
@@ -486,7 +486,7 @@ export function DoctorDialog({
               <div className="rounded-xl border border-border bg-surface p-3.5 shadow-2xs">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                   <span>Medical Reg #</span>
-                  <ShieldCheck className="size-4 text-emerald-600" />
+                  <ShieldCheck className="size-4 text-success" />
                 </div>
                 <div className="mt-1.5 text-base font-bold text-text font-mono truncate">
                   {doctorData.registrationNumber || "Not Specified"}
@@ -499,7 +499,7 @@ export function DoctorDialog({
               <div className="rounded-xl border border-border bg-surface p-3.5 shadow-2xs">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                   <span>Prescription Scope</span>
-                  <Clock className="size-4 text-amber-500" />
+                  <Clock className="size-4 text-warning" />
                 </div>
                 <div className="mt-1.5 text-base font-bold text-text">
                   Company-Wide
@@ -683,7 +683,7 @@ export function DoctorDialog({
             {/* SECTION 2: Premises & Contact Details */}
             <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <MapPin className="size-4" />
                 </div>
                 <div>

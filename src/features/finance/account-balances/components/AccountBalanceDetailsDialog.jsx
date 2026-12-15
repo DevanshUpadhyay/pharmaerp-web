@@ -178,21 +178,21 @@ export const AccountBalanceDetailsDialog = ({
     }
     if (c.includes("SUPPLIER")) {
       return (
-        <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 px-2 py-0.5 bg-amber-500/10 rounded-md">
+        <span className="text-[11px] font-semibold text-warning px-2 py-0.5 bg-warning-soft rounded-md">
           Supplier Ledger
         </span>
       );
     }
     if (c.includes("CASH") || c.includes("BANK")) {
       return (
-        <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 px-2 py-0.5 bg-emerald-500/10 rounded-md">
+        <span className="text-[11px] font-semibold text-primary px-2 py-0.5 bg-primary-soft rounded-md">
           Treasury Account
         </span>
       );
     }
     if (c.includes("SALES")) {
       return (
-        <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 px-2 py-0.5 bg-indigo-500/10 rounded-md">
+        <span className="text-[11px] font-semibold text-primary px-2 py-0.5 bg-primary-soft rounded-md">
           Revenue / Sales
         </span>
       );
@@ -240,7 +240,7 @@ export const AccountBalanceDetailsDialog = ({
                   title="Copy Account Code"
                 >
                   {copiedCode ? (
-                    <Check className="size-3 text-emerald-600" />
+                    <Check className="size-3 text-primary" />
                   ) : (
                     <Copy className="size-3" />
                   )}
@@ -257,14 +257,14 @@ export const AccountBalanceDetailsDialog = ({
             className={cn(
               "flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold",
               feedback.type === "success"
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-                : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"
+                ? "bg-primary-soft border-primary/30 text-primary"
+                : "bg-error-soft border-error/30 text-error"
             )}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="size-4 shrink-0 text-primary" />
             ) : (
-              <AlertCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <AlertCircle className="size-4 shrink-0 text-error" />
             )}
             <span>{feedback.message}</span>
           </div>
@@ -283,8 +283,8 @@ export const AccountBalanceDetailsDialog = ({
               className={cn(
                 "rounded-2xl p-5 border shadow-sm transition-all relative overflow-hidden",
                 isDebit
-                  ? "bg-emerald-500/[0.04] border-emerald-500/30 dark:bg-emerald-950/20"
-                  : "bg-rose-500/[0.04] border-rose-500/30 dark:bg-rose-950/20"
+                  ? "bg-primary-soft/40 border-primary/30"
+                  : "bg-error-soft/40 border-error/30"
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -339,8 +339,8 @@ export const AccountBalanceDetailsDialog = ({
                     className={cn(
                       "size-11 rounded-2xl flex items-center justify-center shadow-xs self-end",
                       isDebit
-                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                        : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                        ? "bg-primary-soft text-primary"
+                        : "bg-error-soft text-error"
                     )}
                   >
                     {isDebit ? (
@@ -358,10 +358,10 @@ export const AccountBalanceDetailsDialog = ({
               {/* Debit Volume */}
               <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-border/80">
                 <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                  <ArrowUpRight className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <ArrowUpRight className="size-3.5 text-primary" />
                   Debit Turnover (Dr)
                 </span>
-                <p className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
+                <p className="text-lg font-bold font-mono text-primary mt-1 tabular-nums">
                   ₹ {formatCurrency(debitTotal)}
                 </p>
                 <span className="text-[10.5px] text-text-muted">Total debited to ledger</span>
@@ -370,10 +370,10 @@ export const AccountBalanceDetailsDialog = ({
               {/* Credit Volume */}
               <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-border/80">
                 <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                  <ArrowDownRight className="size-3.5 text-rose-600 dark:text-rose-400" />
+                  <ArrowDownRight className="size-3.5 text-error" />
                   Credit Turnover (Cr)
                 </span>
-                <p className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400 mt-1 tabular-nums">
+                <p className="text-lg font-bold font-mono text-error mt-1 tabular-nums">
                   ₹ {formatCurrency(creditTotal)}
                 </p>
                 <span className="text-[10.5px] text-text-muted">Total credited to ledger</span>
@@ -466,7 +466,7 @@ export const AccountBalanceDetailsDialog = ({
                 </p>
 
                 <div className="p-2.5 rounded-lg bg-surface-alt/60 text-[11px] text-text-muted flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-emerald-600 shrink-0" />
+                  <ShieldCheck className="size-4 text-success shrink-0" />
                   <span>Real-time balance derived from posted Journal & Settlement Vouchers.</span>
                 </div>
               </div>

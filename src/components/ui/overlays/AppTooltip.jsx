@@ -57,43 +57,43 @@ const AppTooltip = ({
 
   const variantMap = {
     default: {
-      bg: isDark ? "#f9fafb" : "#111827",
-      color: isDark ? "#111827" : "#ffffff",
-      border: isDark ? "rgba(255,255,255,0.18)" : "transparent",
+      bg: isDark ? t.neutral[900] : t.neutral[900],
+      color: isDark ? t.neutral[50] : t.textInverse,
+      border: isDark ? t.borderStrong : "transparent",
     },
     dark: {
-      bg: isDark ? "#f9fafb" : "#111827",
-      color: isDark ? "#111827" : "#ffffff",
-      border: isDark ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.12)",
+      bg: isDark ? t.neutral[900] : t.neutral[900],
+      color: isDark ? t.neutral[50] : t.textInverse,
+      border: isDark ? t.borderStrong : t.border,
     },
     light: {
-      bg: isDark ? t.surfaceAlt : "#ffffff",
+      bg: isDark ? t.surfaceAlt : t.surface,
       color: t.text,
       border: t.borderStrong || t.border,
     },
     primary: {
       bg: t.primary,
-      color: t.primaryContrast || "#ffffff",
+      color: t.primaryContrast,
       border: t.primary,
     },
     success: {
       bg: t.success,
-      color: t.successContrast || "#ffffff",
+      color: t.successContrast,
       border: t.success,
     },
     error: {
       bg: t.error,
-      color: t.errorContrast || "#ffffff",
+      color: t.errorContrast,
       border: t.error,
     },
     warning: {
       bg: t.warning,
-      color: t.warningContrast || "#ffffff",
+      color: t.warningContrast,
       border: t.warning,
     },
     info: {
       bg: t.info,
-      color: t.infoContrast || "#ffffff",
+      color: t.infoContrast,
       border: t.info,
     },
   };

@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useIsMobile } from "@/hooks";
 import { UIConfirmDialog } from "@/components/ui";
-import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import { useCompanyFilter } from "@/hooks";
 import useCompany from "@/features/company/hooks/useCompany";
 import doctorService from "../services/doctorService";
@@ -21,13 +20,11 @@ const INITIAL_FILTERS = {
 
 export const DoctorsPage = () => {
   const isMobile = useIsMobile();
-  const { currentLevel } = useNavigationPipeline();
-  const isWorkspaceLevel =
-    currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
   const companyFilter = useCompanyFilter();
 
-  const { currentCompany } = useCompany();
-  const companyId = currentCompany?._id;
+  const { currentCompany, companies = [] } = useCompany();
+  const companyId =
+    currentCompany?._id || (companies.length === 1 ? companies[0]?._id : null);
 
   const { createDoctor, updateDoctor, deleteDoctor } = useDoctor();
 
@@ -71,7 +68,7 @@ export const DoctorsPage = () => {
 
   const fetchBatch = useCallback(
     async (pageToLoad = 1, isAppend = false) => {
-      if (!isWorkspaceLevel && !companyId) return;
+      if (!companyFilter.canFilterCompanies && !companyId) return;
 
       if (isAppend) {
         setIsLoadingMore(true);
@@ -85,7 +82,7 @@ export const DoctorsPage = () => {
         sort: filters.sort || "createdAt-desc",
       };
 
-      if (isWorkspaceLevel && companyFilter.queryCompanyId) {
+      if (companyFilter.queryCompanyId) {
         params.companyId = companyFilter.queryCompanyId;
       }
 
@@ -132,7 +129,7 @@ export const DoctorsPage = () => {
     },
     [
       companyId,
-      isWorkspaceLevel,
+      companyFilter.canFilterCompanies,
       companyFilter.queryCompanyId,
       debouncedSearch,
       filters.specialty,

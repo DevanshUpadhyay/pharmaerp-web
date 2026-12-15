@@ -339,8 +339,8 @@ const MobileWorkflowStepper = ({ currentStep, onStepClick }) => {
                       zIndex: 1,
                       backgroundColor:
                         isCompleted || isActive
-                          ? "var(--app-color-primary, #3b82f6)"
-                          : "var(--app-color-border, #e2e8f0)",
+                          ? "var(--app-color-primary)"
+                          : "var(--app-color-border)",
                     }}
                   />
                 )}
@@ -351,19 +351,19 @@ const MobileWorkflowStepper = ({ currentStep, onStepClick }) => {
                   className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold transition-all outline-none border-0"
                   style={{
                     backgroundColor: isActive
-                      ? "var(--app-color-primary, #3b82f6)"
+                      ? "var(--app-color-primary)"
                       : isCompleted
-                        ? "var(--app-color-primary-soft, #e6f0fa)"
-                        : "var(--app-color-surface-alt, #f8fafc)",
+                        ? "var(--app-color-primary-soft)"
+                        : "var(--app-color-surface-alt)",
                     color: isActive
-                      ? "var(--app-color-text-inverse, #ffffff)"
+                      ? "var(--app-color-primary-contrast)"
                       : isCompleted || isActive
-                        ? "var(--app-color-primary, #3b82f6)"
-                        : "var(--app-color-text-muted, #94a3b8)",
+                        ? "var(--app-color-primary)"
+                        : "var(--app-color-text-muted)",
                     border:
                       isCompleted || isActive
                         ? "none"
-                        : "1px solid var(--app-color-border, #e2e8f0)",
+                        : "1px solid var(--app-color-border)",
                   }}
                 >
                   {isCompleted ? <FiCheck className="text-[13px]" /> : step.id}
@@ -924,7 +924,7 @@ const headerTitleBlockSx = { pb: 0.5 };
 
 const stepTrackerLabelSx = {
   fontSize: "11px",
-  color: "var(--app-color-primary, #3b82f6)",
+  color: "var(--app-color-primary)",
   textTransform: "uppercase",
   letterSpacing: "0.2px",
 };
@@ -1021,7 +1021,7 @@ const mobileTextareaSx = {
 const guidelinesFooterBannerSx = {
   mt: 1.5,
   p: 1,
-  bgcolor: "var(--app-color-readonly-bg, #f8fafc)",
+  bgcolor: "var(--app-color-readonly-bg)",
   border: "1px dashed var(--app-color-border)",
 };
 

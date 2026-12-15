@@ -75,7 +75,7 @@ const PaymentQrsMobilePage = ({
   clearError,
   clearMessage,
   currentBranch,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -148,7 +148,7 @@ const PaymentQrsMobilePage = ({
         </AppBox>
 
         {/* inline Search Field */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="mb-2">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -359,7 +359,7 @@ const PaymentQrsMobilePage = ({
                             )}
                             {getProviderTag(qr.provider)}
                             {qr.isPrimary && (
-                              <span className="inline-flex items-center rounded bg-[#fff9db] px-1.5 py-0.2 text-[8px] font-bold text-[#f08c00] uppercase tracking-wide">
+                              <span className="inline-flex items-center rounded bg-warning-soft px-1.5 py-0.2 text-[8px] font-bold text-warning uppercase tracking-wide">
                                 Primary
                               </span>
                             )}
@@ -387,7 +387,7 @@ const PaymentQrsMobilePage = ({
                               p: 0.5,
                               minWidth: 0,
                               "&:hover": {
-                                backgroundColor: "var(--app-color-surface-hover, #f1f5f9)",
+                                backgroundColor: "var(--app-color-surface-hover)",
                               },
                             },
                           }}

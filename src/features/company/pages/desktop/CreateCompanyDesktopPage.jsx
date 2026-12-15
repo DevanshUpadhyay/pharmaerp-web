@@ -166,7 +166,7 @@ const CreateCompanyDesktopPage = memo(
                           <div
                             className={`size-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold font-mono transition-all ${
                               isCompleted
-                                ? "bg-emerald-500 text-white shadow-2xs"
+                                ? "bg-success text-success-contrast shadow-2xs"
                                 : isActive
                                 ? "bg-primary text-primary-foreground shadow-xs ring-4 ring-primary/15"
                                 : "bg-surface-alt text-text-muted border border-border"
@@ -199,7 +199,7 @@ const CreateCompanyDesktopPage = memo(
                                 </span>
                               )}
                               {isCompleted && (
-                                <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                                <span className="text-[9px] font-bold text-success shrink-0">
                                   Done
                                 </span>
                               )}

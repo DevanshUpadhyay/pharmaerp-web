@@ -317,7 +317,7 @@ export default function WorkspaceMemberDetailsDesktopPage({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {/* Stat 1: Assigned Role */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <Shield className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -332,7 +332,7 @@ export default function WorkspaceMemberDetailsDesktopPage({
 
           {/* Stat 2: Operating Companies */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <Building2 className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -347,7 +347,7 @@ export default function WorkspaceMemberDetailsDesktopPage({
 
           {/* Stat 3: Branch Clearances */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <GitBranch className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -362,7 +362,7 @@ export default function WorkspaceMemberDetailsDesktopPage({
 
           {/* Stat 4: Account Status & Activity */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning border border-warning/20 flex items-center justify-center shrink-0">
               <UserCheck className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -664,12 +664,11 @@ export default function WorkspaceMemberDetailsDesktopPage({
                 <div className="pt-2 border-t border-border/50">
                   <div className="flex items-center justify-between pb-2">
                     <span className="text-xs font-semibold text-text">
-                      Work Modes & Level Ceiling
+                      Operating Access Scope
                     </span>
                     <RoleWorkAccessBadges workAccess={workAccess} compact />
                   </div>
                   <RoleWorkAccessFields
-                    workModes={workAccess.allowedWorkModes}
                     workLevel={workAccess.highestWorkLevel}
                     viewOnly
                     compact

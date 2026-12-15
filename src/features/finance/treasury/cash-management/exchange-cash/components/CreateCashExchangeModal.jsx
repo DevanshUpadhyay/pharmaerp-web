@@ -34,15 +34,15 @@ import useCashExchange from "../hooks/useCashExchange";
 import { API_STATUS } from "@/constants";
 
 const DENOMINATIONS_CONFIG = [
-  { note: 500, label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800" },
-  { note: 200, label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800" },
-  { note: 100, label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800" },
-  { note: 50,  label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" },
-  { note: 20,  label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800" },
-  { note: 10,  label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800" },
-  { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800" },
-  { note: 2,   label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700" },
-  { note: 1,   label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700" },
+  { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 200, label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25" },
+  { note: 100, label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 50,  label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 20,  label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25" },
+  { note: 10,  label: "₹ 10",  color: "bg-error-soft text-error border-error/25" },
+  { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 2,   label: "₹ 2",   color: "bg-surface-alt text-text border-border" },
+  { note: 1,   label: "₹ 1",   color: "bg-surface-alt text-text border-border" },
 ];
 
 const INITIAL_DENOM_MAP = DENOMINATIONS_CONFIG.reduce((acc, d) => {
@@ -245,7 +245,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
       {/* ── Modal Header ── */}
       <UIModalHeader className="px-6 py-4 border-b border-border bg-surface shrink-0">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 text-white flex items-center justify-center shadow-xs">
+          <div className="size-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary-hover text-primary-contrast flex items-center justify-center shadow-xs">
             <Repeat className="size-5" />
           </div>
           <div>
@@ -253,7 +253,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
               <UIModalTitle className="text-base font-bold text-text">
                 New Cash Exchange
               </UIModalTitle>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/25">
                 RUNNING DRAWER ONLY
               </span>
             </div>
@@ -265,12 +265,12 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
       </UIModalHeader>
 
       {/* ── Modal Body (Scrollable) ── */}
-      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#f8fafc] dark:bg-bg">
+      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-bg">
 
         {/* Warning if no active shift */}
         {!isShiftOpen && (
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-center gap-3 text-amber-800 dark:text-amber-200">
-            <AlertTriangle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div className="bg-warning-soft border border-warning/30 rounded-xl p-3 flex items-center gap-3 text-warning">
+            <AlertTriangle className="size-4 shrink-0 text-warning" />
             <p className="text-xs font-medium">
               An active open shift is required to perform cash exchanges in the running cash drawer. Please open a shift first.
             </p>
@@ -292,9 +292,9 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                 {currentBranch?.name || "Current Branch"}
               </div>
               <div className={`text-[10px] font-medium truncate flex items-center gap-1 ${
-                isShiftOpen ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
+                isShiftOpen ? "text-primary" : "text-warning"
               }`}>
-                <span className={`size-1.5 rounded-full ${isShiftOpen ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+                <span className={`size-1.5 rounded-full ${isShiftOpen ? "bg-primary animate-pulse" : "bg-warning"}`} />
                 {activeShift?.name || activeShift?.shiftNo || (isShiftOpen ? "Active Shift Open" : "No Open Shift")}
               </div>
             </div>
@@ -305,10 +305,10 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
               Drawer Source
             </span>
-            <div className="flex items-center gap-2 h-9 px-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <div className="flex items-center gap-2 h-9 px-3 rounded-lg bg-primary-soft border border-primary/20 text-primary">
+              <span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />
               <span className="text-xs font-bold truncate">Running Cash Drawer</span>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 ml-auto shrink-0 uppercase tracking-wider">
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-primary-soft text-primary ml-auto shrink-0 uppercase tracking-wider">
                 Running Only
               </span>
             </div>
@@ -320,7 +320,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
               <Wallet className="size-4 text-text-muted shrink-0" />
               <div className="min-w-0">
                 <div className="text-[10px] text-text-muted font-medium">Running Drawer Cash</div>
-                <div className="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="text-xs font-black font-mono text-primary">
                   {formatCurrency(drawerTotal)}
                 </div>
               </div>
@@ -338,11 +338,11 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
         {/* ── Side-by-Side Denominations Grid ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Panel 1: Received FROM Customer */}
-          <div className="bg-surface border border-emerald-500/20 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+          <div className="bg-surface border border-primary/20 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-border/70 mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="size-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                  <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
                     <ArrowDownToLine className="size-4" />
                   </div>
                   <div>
@@ -355,7 +355,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                     <button
                       type="button"
                       onClick={handleClearReceived}
-                      className="text-[10px] font-semibold text-rose-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-500/10 transition cursor-pointer"
+                      className="text-[10px] font-semibold text-error hover:text-error px-1.5 py-0.5 rounded hover:bg-error-soft transition cursor-pointer"
                       title="Clear received notes"
                     >
                       Clear
@@ -363,7 +363,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                   )}
                   <div className="text-right">
                     <div className="text-[10px] text-text-muted font-medium">Total In</div>
-                    <div className="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400">
+                    <div className="text-sm font-black font-mono text-primary">
                       {formatCurrency(totalReceived)}
                     </div>
                   </div>
@@ -379,7 +379,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                   return (
                     <div
                       key={d.note}
-                      className="flex items-center justify-between p-1.5 rounded-xl border border-border/60 hover:border-emerald-500/30 bg-surface-alt/30 transition-colors"
+                      className="flex items-center justify-between p-1.5 rounded-xl border border-border/60 hover:border-primary/30 bg-surface-alt/30 transition-colors"
                     >
                       <span
                         className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded-md border ${d.color} min-w-[50px] text-center`}
@@ -403,7 +403,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                           value={count === 0 ? "" : count}
                           placeholder="0"
                           onChange={(e) => handleReceivedChange(d.note, e.target.value)}
-                          className="w-12 h-6 text-center text-xs font-bold font-mono bg-surface border border-border rounded-md focus:border-emerald-500 outline-none"
+                          className="w-12 h-6 text-center text-xs font-bold font-mono bg-surface border border-border rounded-md focus:border-primary/25 outline-none"
                         />
                         <button
                           type="button"
@@ -428,11 +428,11 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
           </div>
 
           {/* Panel 2: Given TO Customer */}
-          <div className="bg-surface border border-blue-500/20 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+          <div className="bg-surface border border-primary/20 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-border/70 mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="size-7 rounded-lg bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+                  <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
                     <ArrowUpFromLine className="size-4" />
                   </div>
                   <div>
@@ -445,7 +445,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                     <button
                       type="button"
                       onClick={handleClearGiven}
-                      className="text-[10px] font-semibold text-rose-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-500/10 transition cursor-pointer"
+                      className="text-[10px] font-semibold text-error hover:text-error px-1.5 py-0.5 rounded hover:bg-error-soft transition cursor-pointer"
                       title="Clear given notes"
                     >
                       Clear
@@ -453,7 +453,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                   )}
                   <div className="text-right">
                     <div className="text-[10px] text-text-muted font-medium">Total Out</div>
-                    <div className="text-sm font-black font-mono text-blue-600 dark:text-blue-400">
+                    <div className="text-sm font-black font-mono text-primary">
                       {formatCurrency(totalGiven)}
                     </div>
                   </div>
@@ -470,7 +470,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                   return (
                     <div
                       key={d.note}
-                      className="flex items-center justify-between p-1.5 rounded-xl border border-border/60 hover:border-blue-500/30 bg-surface-alt/30 transition-colors"
+                      className="flex items-center justify-between p-1.5 rounded-xl border border-border/60 hover:border-primary/30 bg-surface-alt/30 transition-colors"
                     >
                       <div className="flex items-center gap-1.5">
                         <span
@@ -480,7 +480,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                         </span>
                         <span
                           className={`text-[9px] font-mono px-1 rounded ${
-                            maxAvail > 0 ? "text-text-muted" : "text-rose-500 font-bold"
+                            maxAvail > 0 ? "text-text-muted" : "text-error font-bold"
                           }`}
                           title={`Available in drawer: ${maxAvail}`}
                         >
@@ -506,7 +506,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
                           placeholder="0"
                           disabled={maxAvail <= 0}
                           onChange={(e) => handleGivenChange(d.note, e.target.value)}
-                          className="w-12 h-6 text-center text-xs font-bold font-mono bg-surface border border-border rounded-md focus:border-blue-500 outline-none disabled:opacity-40"
+                          className="w-12 h-6 text-center text-xs font-bold font-mono bg-surface border border-border rounded-md focus:border-primary/25 outline-none disabled:opacity-40"
                         />
                         <button
                           type="button"
@@ -536,17 +536,17 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
         <div
           className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
             isBalanced
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
+              ? "bg-success-soft border-success/30 text-success"
               : totalReceived > 0 || totalGiven > 0
-              ? "bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200"
+              ? "bg-warning-soft border-warning/30 text-warning"
               : "bg-surface border-border text-text-muted"
           }`}
         >
           <div className="flex items-center gap-2.5">
             {isBalanced ? (
-              <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="size-5 text-success shrink-0" />
             ) : (
-              <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <AlertTriangle className="size-5 text-warning shrink-0" />
             )}
             <div>
               <div className="text-xs font-bold">
@@ -569,12 +569,12 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
           <div className="flex items-center gap-4 shrink-0 font-mono text-xs font-bold">
             <div>
               <span className="text-[10px] text-text-muted block">Total In</span>
-              <span className="text-emerald-600 dark:text-emerald-400">{formatCurrency(totalReceived)}</span>
+              <span className="text-primary">{formatCurrency(totalReceived)}</span>
             </div>
             <span className="text-text-muted">=</span>
             <div>
               <span className="text-[10px] text-text-muted block">Total Out</span>
-              <span className="text-blue-600 dark:text-blue-400">{formatCurrency(totalGiven)}</span>
+              <span className="text-primary">{formatCurrency(totalGiven)}</span>
             </div>
           </div>
         </div>
@@ -592,7 +592,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
               value={narration}
               onChange={(e) => setNarration(e.target.value)}
               placeholder="e.g., Gave change for ₹500 note (5x ₹100 notes)..."
-              className="w-full bg-surface border border-border rounded-xl px-3 py-2 text-xs text-text placeholder:text-text-muted/60 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none outline-none"
+              className="w-full bg-surface border border-border rounded-xl px-3 py-2 text-xs text-text placeholder:text-text-muted/60 focus:ring-2 focus:ring-primary focus:border-primary/25 transition-all resize-none outline-none"
             />
             <div className="text-[10px] font-mono text-text-muted text-right mt-0.5">
               {narration.length}/500
@@ -621,7 +621,7 @@ export const CreateCashExchangeModal = ({ isOpen, onClose, onSuccess }) => {
           disabled={!isShiftOpen || !isBalanced || isSubmitting}
           isLoading={isSubmitting}
           startIcon={<Repeat className="size-3.5" />}
-          className="rounded-xl text-xs font-bold px-5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer transition disabled:opacity-40"
+          className="rounded-xl text-xs font-bold px-5 bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs cursor-pointer transition disabled:opacity-40"
         >
           Record Cash Exchange
         </UIButton>

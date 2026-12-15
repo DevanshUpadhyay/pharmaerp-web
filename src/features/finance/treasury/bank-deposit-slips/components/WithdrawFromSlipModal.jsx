@@ -87,13 +87,13 @@ const WithdrawFromSlipModal = ({ isOpen, onClose, slip }) => {
       <UIModalBody>
         <div className="flex flex-col gap-5 p-1">
         {(error || apiError) && (
-          <div className="p-3 bg-danger-soft text-danger rounded-lg flex items-start gap-2 text-sm border border-danger/20">
+          <div className="p-3 bg-error-soft text-error rounded-lg flex items-start gap-2 text-sm border border-error/20">
             <FiAlertCircle className="mt-0.5 shrink-0" />
             <div>{error || apiError}</div>
           </div>
         )}
 
-        <div className="bg-primary-50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800/30 text-primary-800 dark:text-primary-300 p-3 rounded-lg text-sm flex gap-3 items-center">
+        <div className="bg-primary-soft border border-primary/25 text-primary p-3 rounded-lg text-sm flex gap-3 items-center">
           <HandCoins className="w-5 h-5 shrink-0" />
           <div>
             <strong>Partial Withdrawal:</strong> You are withdrawing cash back to <strong>Frozen Reserve</strong> from Slip ID {slip.slipId?.slice(-6) || slip._id.slice(-6)}.

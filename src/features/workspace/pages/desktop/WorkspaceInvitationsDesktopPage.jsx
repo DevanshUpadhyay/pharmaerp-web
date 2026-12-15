@@ -128,9 +128,9 @@ export default function WorkspaceInvitationsDesktopPage({
         value: stats.find((s) => s.id === "total")?.value ?? total,
         subtitle: "Workspace team invites",
         icon: Mail,
-        color: "text-indigo-600 dark:text-indigo-400",
-        bg: "bg-indigo-500/10",
-        border: "border-indigo-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "pending",
@@ -138,9 +138,9 @@ export default function WorkspaceInvitationsDesktopPage({
         value: stats.find((s) => s.id === "pending")?.value ?? pending,
         subtitle: "Awaiting registration",
         icon: Clock,
-        color: "text-amber-600 dark:text-amber-400",
-        bg: "bg-amber-500/10",
-        border: "border-amber-500/20",
+        color: "text-warning",
+        bg: "bg-warning-soft",
+        border: "border-warning/20",
       },
       {
         id: "accepted",
@@ -148,9 +148,9 @@ export default function WorkspaceInvitationsDesktopPage({
         value: stats.find((s) => s.id === "accepted")?.value ?? accepted,
         subtitle: "Joined workspace",
         icon: CheckCircle2,
-        color: "text-emerald-600 dark:text-emerald-400",
-        bg: "bg-emerald-500/10",
-        border: "border-emerald-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
       },
       {
         id: "closed",
@@ -160,9 +160,9 @@ export default function WorkspaceInvitationsDesktopPage({
           (stats.find((s) => s.id === "cancelled")?.value ?? closed),
         subtitle: "Lapsed or cancelled",
         icon: AlertCircle,
-        color: "text-rose-600 dark:text-rose-400",
-        bg: "bg-rose-500/10",
-        border: "border-rose-500/20",
+        color: "text-error",
+        bg: "bg-error-soft",
+        border: "border-error/20",
       },
     ];
   }, [invitations, stats]);
@@ -425,7 +425,7 @@ export default function WorkspaceInvitationsDesktopPage({
                                 onClick={() => handleCopyLink(invitation)}
                                 startIcon={
                                   isCopied ? (
-                                    <Check className="size-3 text-emerald-600" />
+                                    <Check className="size-3 text-primary" />
                                   ) : (
                                     <Copy className="size-3" />
                                   )

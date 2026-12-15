@@ -198,7 +198,7 @@ const GlobalProductDetailsMobilePage = ({
             {/* Warning / Alert Banner */}
             <AppBox sx={infoBannerSx}>
               <AppStack direction="row" align="flex-start" gap={1}>
-                <FiInfo className="text-[16px] shrink-0 mt-0.5" style={{ color: "#2563eb" }} />
+                <FiInfo className="text-[16px] shrink-0 mt-0.5 text-info" />
                 <AppBox>
                   <AppText variant="body2" weight={700} sx={infoBannerTitleSx}>
                     This is a global product.
@@ -211,7 +211,7 @@ const GlobalProductDetailsMobilePage = ({
             </AppBox>
 
             {/* Quick Micro Stats Grid */}
-            <div className="grid grid-cols-3 divide-x divide-gray-100 border border-gray-200/50 rounded-xl bg-white py-3.5 mt-4 shadow-sm">
+            <div className="grid grid-cols-3 divide-x divide-border border border-border/50 rounded-xl bg-surface py-3.5 mt-4 shadow-sm">
               <QuickFactCell
                 icon={<FiBox className="text-[16px] stroke-[2]" />}
                 label="Product Type"
@@ -293,7 +293,7 @@ const GlobalProductDetailsMobilePage = ({
                 />
                 
                 {/* Status Badge Row */}
-                <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-gray-100">
+                <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-border">
                   <AppStack direction="row" align="center" gap={0.75} sx={{ minWidth: 0 }}>
                     <span className="text-[14px] text-text-muted shrink-0 flex items-center">
                       <FiCheckCircle />
@@ -710,7 +710,7 @@ const QuickFactCell = ({ icon, label, value }) => (
 );
 
 const InfoRow = ({ label, icon, value }) => (
-  <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-gray-100 last:border-b-0">
+  <div className="grid grid-cols-[125px_10px_1fr] items-center py-2.5 text-[12px] border-b border-border last:border-b-0">
     <AppStack direction="row" align="center" gap={0.75} sx={{ minWidth: 0 }}>
       <span className="text-[14px] text-text-muted shrink-0 flex items-center">{icon}</span>
       <AppText variant="body2" sx={infoLabelSx}>{label}</AppText>
@@ -831,8 +831,8 @@ const pillIconBoxSx = {
   width: 60,
   height: 60,
   borderRadius: "12px",
-  bgcolor: "#e8f7ec",
-  color: "#0faf59",
+  bgcolor: "var(--app-color-primary-soft)",
+  color: "var(--app-color-primary)",
   flexShrink: 0,
 };
 
@@ -855,9 +855,9 @@ const globalTagSx = {
   fontSize: "9px",
   fontWeight: 800,
   px: 0.8,
-  bgcolor: "#eff6ff",
+  bgcolor: "var(--app-color-primary-soft)",
   color: "var(--app-color-primary)",
-  border: "1px solid #bfdbfe",
+  border: "1px solid var(--app-color-primary)",
   "& .MuiButton-startIcon": { mr: 0.4, fontSize: "11px" },
 };
 
@@ -879,20 +879,20 @@ const infoBannerSx = {
   mt: 2,
   p: 1.5,
   borderRadius: "8px",
-  bgcolor: "#eff6ff",
-  border: "1px solid #dbeafe",
+  bgcolor: "var(--app-color-info-soft)",
+  border: "1px solid var(--app-color-border)",
 };
 
 const infoBannerTitleSx = {
   fontSize: "12px",
   fontWeight: 700,
-  color: "#1e3a8a",
+  color: "var(--app-color-info)",
 };
 
 const infoBannerDescSx = {
   mt: 0.5,
   fontSize: "11px",
-  color: "#1e40af",
+  color: "var(--app-color-text-muted)",
   lineHeight: 1.4,
 };
 
@@ -1017,11 +1017,11 @@ const actionBtnRightSx = {
   height: 38,
   fontSize: "11.5px",
   fontWeight: 700,
-  bgcolor: "var(--app-color-success)",
-  color: "#fff",
+  bgcolor: "var(--app-color-primary)",
+  color: "var(--app-color-primary-contrast)",
   px: 1,
   "&:hover": {
-    bgcolor: "color-mix(in_srgb, var(--app-color-success) 90%, black)",
+    bgcolor: "var(--app-color-primary-hover)",
   },
 };
 

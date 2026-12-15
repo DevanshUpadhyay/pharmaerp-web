@@ -72,7 +72,7 @@ export const ShiftsDesktopPage = ({
   clearMessage,
 
   // Branch filter state (Company Level Only)
-  isCompanyLevel,
+  isBusinessLevel,
   selectedBranchId,
   setSelectedBranchId,
 
@@ -207,7 +207,7 @@ export const ShiftsDesktopPage = ({
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {openCount}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               Currently active sessions
             </div>
           </div>
@@ -243,7 +243,7 @@ export const ShiftsDesktopPage = ({
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {cancelledCount}
             </div>
-            <div className="text-[10px] text-rose-600 dark:text-rose-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-error font-mono truncate mt-0.5">
               Unstarted or terminated
             </div>
           </div>
@@ -476,7 +476,7 @@ export const ShiftsDesktopPage = ({
         onClose={() => setCloseShift?.(null)}
         onSuccess={handleRefresh}
         onOpenNewShift={() => setIsCreateOpen?.(true)}
-        onCreateDayClosing={() => navigate("/operations/business-days")}
+        onGoToBusinessDay={() => navigate("/operations/business-days")}
       />
 
       <CloseBusinessDayDialog

@@ -41,47 +41,21 @@ const ICON_MAP = {
 };
 
 // Color theme styles matching Company and Branch Operations Hubs
+const THEME_STYLE = {
+  iconBg: "bg-primary-soft text-primary border-primary/20",
+  badgeBg: "bg-primary-soft text-primary border-primary/20",
+  accentHover: "hover:border-primary/40",
+};
+
 const COLOR_STYLES = {
-  emerald: {
-    iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    badgeBg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-    accentHover: "hover:border-emerald-500/40",
-  },
-  blue: {
-    iconBg: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-    badgeBg: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
-    accentHover: "hover:border-blue-500/40",
-  },
-  indigo: {
-    iconBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
-    badgeBg: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
-    accentHover: "hover:border-indigo-500/40",
-  },
-  purple: {
-    iconBg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-    badgeBg: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
-    accentHover: "hover:border-purple-500/40",
-  },
-  amber: {
-    iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-    badgeBg: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
-    accentHover: "hover:border-amber-500/40",
-  },
-  rose: {
-    iconBg: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
-    badgeBg: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
-    accentHover: "hover:border-rose-500/40",
-  },
-  teal: {
-    iconBg: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
-    badgeBg: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20",
-    accentHover: "hover:border-teal-500/40",
-  },
-  cyan: {
-    iconBg: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20",
-    badgeBg: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20",
-    accentHover: "hover:border-cyan-500/40",
-  },
+  emerald: THEME_STYLE,
+  blue: THEME_STYLE,
+  indigo: THEME_STYLE,
+  purple: THEME_STYLE,
+  amber: THEME_STYLE,
+  rose: THEME_STYLE,
+  teal: THEME_STYLE,
+  cyan: THEME_STYLE,
 };
 
 // Financial report categories
@@ -369,7 +343,7 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
           {/* Card 1: Available Reports */}
           <div className="p-3.5 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3.5">
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-soft text-primary border border-primary/20 shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -379,8 +353,8 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
                   9 Reports
                 </span>
               </div>
-              <p className="text-[11px] text-blue-600 dark:text-blue-400 mt-0.5 font-medium flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" />
+              <p className="text-[11px] text-primary mt-0.5 font-medium flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
                 Official financial books
               </p>
             </div>
@@ -388,7 +362,7 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
 
           {/* Card 2: Monthly Generation */}
           <div className="p-3.5 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3.5">
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-soft text-primary border border-primary/20 shrink-0">
               <TrendingUp className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -398,7 +372,7 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
                   28 Exports
                 </span>
               </div>
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium flex items-center gap-1">
+              <p className="text-[11px] text-text-muted mt-0.5 font-medium flex items-center gap-1">
                 Reconciled & audited exports
               </p>
             </div>
@@ -406,7 +380,7 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
 
           {/* Card 3: Automated Schedules */}
           <div className="p-3.5 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3.5">
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
+            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-soft text-primary border border-primary/20 shrink-0">
               <CalendarDays className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -416,7 +390,7 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
                   4 Active
                 </span>
               </div>
-              <p className="text-[11px] text-purple-600 dark:text-purple-400 mt-0.5 font-medium flex items-center gap-1">
+              <p className="text-[11px] text-text-muted mt-0.5 font-medium flex items-center gap-1">
                 Auto-generated periodic books
               </p>
             </div>
@@ -424,7 +398,7 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
 
           {/* Card 4: Recent Generation */}
           <div className="p-3.5 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3.5">
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-soft text-primary border border-primary/20 shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -434,7 +408,7 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
                   2 hrs ago
                 </span>
               </div>
-              <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5 font-medium flex items-center gap-1">
+              <p className="text-[11px] text-text-muted mt-0.5 font-medium flex items-center gap-1">
                 Trial Balance statement
               </p>
             </div>
@@ -657,8 +631,8 @@ export const ReportsDesktopPage = ({ handleReportChange }) => {
                   {RECENT_REPORTS.map((report) => {
                     const isPdf = report.type === "PDF";
                     const pillClass = isPdf
-                      ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                      : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20";
+                      ? "bg-error-soft text-error border border-error/20"
+                      : "bg-success-soft text-success border border-success/20";
 
                     return (
                       <tr

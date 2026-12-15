@@ -171,7 +171,7 @@ const ReportsMobilePage = ({ handleReportChange }) => {
         <AppBox sx={headerWrapperSx}>
           <AppStack direction="row" align="center" gap={1.5}>
             <button
-              onClick={() => navigate(ROUTES.FINANCE)}
+              onClick={() => navigate(ROUTES.BUSINESS_DASHBOARD)}
               className="p-1 border border-border hover:bg-surface-hover rounded-md shrink-0 text-text-muted cursor-pointer"
             >
               <FiArrowLeft className="text-[18px]" />
@@ -218,9 +218,9 @@ const ReportsMobilePage = ({ handleReportChange }) => {
           <div className="flex flex-col gap-3">
             {REPORT_MODULES.map((module) => {
               let iconBg = "bg-primary-soft text-primary";
-              if (module.color === "success") iconBg = "bg-success-soft text-success";
-              else if (module.color === "warning") iconBg = "bg-warning-soft text-warning";
-              else if (module.color === "purple") iconBg = "bg-purple-soft text-purple";
+              if (module.color === "success") iconBg = "bg-primary-soft text-primary";
+              else if (module.color === "warning") iconBg = "bg-primary-soft text-primary";
+              else if (module.color === "purple") iconBg = "bg-primary-soft text-primary";
 
               return (
                 <AppCard
@@ -234,7 +234,7 @@ const ReportsMobilePage = ({ handleReportChange }) => {
                 >
                   <div className="p-4">
                     {/* Circle number index badge */}
-                    <div className="absolute top-2 left-2 w-4 h-4 rounded-full bg-success text-success-contrast text-[9px] font-black flex items-center justify-center border border-white font-mono">
+                    <div className="absolute top-2 left-2 w-4 h-4 rounded-full bg-primary text-primary-contrast text-[9px] font-black flex items-center justify-center border border-surface font-mono">
                       {module.index}
                     </div>
 
@@ -247,7 +247,7 @@ const ReportsMobilePage = ({ handleReportChange }) => {
                           {module.title}
                         </h3>
                         {module.isCore && (
-                          <span className="inline-block mt-0.5 bg-success-soft text-success text-[8.5px] font-extrabold px-1.5 py-0.2 rounded uppercase">
+                          <span className="inline-block mt-0.5 bg-primary-soft text-primary text-[8.5px] font-extrabold px-1.5 py-0.2 rounded uppercase">
                             Core Report
                           </span>
                         )}
@@ -261,7 +261,7 @@ const ReportsMobilePage = ({ handleReportChange }) => {
                     <div className="mt-4 border-t border-divider pt-2.5 flex justify-between items-center text-[11.5px] font-bold pl-3">
                       <button
                         onClick={() => handleReportChange(module.key)}
-                        className="text-success hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                        className="text-primary hover:underline flex items-center gap-1 cursor-pointer font-bold"
                       >
                         View Report →
                       </button>
@@ -317,10 +317,7 @@ const ReportsMobilePage = ({ handleReportChange }) => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             {QUICK_ACTIONS.map((action) => {
-              let colClass = "bg-primary-soft text-primary";
-              if (action.color === "success") colClass = "bg-success-soft text-success";
-              else if (action.color === "warning") colClass = "bg-warning-soft text-warning";
-              else if (action.color === "purple") colClass = "bg-purple-soft text-purple";
+              const colClass = "bg-primary-soft text-primary";
 
               return (
                 <button

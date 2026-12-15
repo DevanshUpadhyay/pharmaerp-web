@@ -142,7 +142,7 @@ const PAGE_LIMIT = 20;
 export const CreditNotesDesktopPage = () => {
   const { currentWorkspace } = useWorkspace();
   const { currentBranch } = useBranch();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const tableContainerRef = useRef(null);
 
   // Credit Notes & Infinite Scroll State
@@ -253,7 +253,7 @@ export const CreditNotesDesktopPage = () => {
   const buildQueryParams = (page) => {
     const [sBy, sOrder] = sortOption.split("-");
     const dateParams = computeDateRangeParams(dateRange, customStartDate, customEndDate);
-    const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+    const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
     const params = {
       page,
@@ -276,7 +276,7 @@ export const CreditNotesDesktopPage = () => {
     if (!currentWorkspace) return;
     setIsLoading(true);
     try {
-      const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+      const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
       const params = buildQueryParams(1);
       const [notesRes, statsRes] = await Promise.all([
         creditNoteService.getCreditNotes(params),
@@ -323,7 +323,7 @@ export const CreditNotesDesktopPage = () => {
   }, [
     currentWorkspace,
     currentBranch?._id,
-    isCompanyLevel,
+    isBusinessLevel,
     queryBranchId,
     debouncedSearch,
     statusFilter,
@@ -380,7 +380,7 @@ export const CreditNotesDesktopPage = () => {
     isLoadingMore,
     currentWorkspace,
     currentBranch?._id,
-    isCompanyLevel,
+    isBusinessLevel,
     queryBranchId,
     debouncedSearch,
     statusFilter,
@@ -533,17 +533,17 @@ export const CreditNotesDesktopPage = () => {
 
         {/* Card 3: Redeemed in Invoices */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
             <CheckCircle2 className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-blue-600 dark:text-blue-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Redeemed in Sales
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.totalRedeemedAmount)}
             </div>
-            <div className="text-[10px] text-blue-600/80 dark:text-blue-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary/80 font-mono truncate mt-0.5">
               {stats.totalIssuedAmount > 0
                 ? `${Math.round((stats.totalRedeemedAmount / stats.totalIssuedAmount) * 100)}% utilized across invoices`
                 : "Used against purchases"}
@@ -563,7 +563,7 @@ export const CreditNotesDesktopPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.totalActiveBalance)}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               {stats.activeCount} notes ready for checkout
             </div>
           </div>
@@ -627,7 +627,7 @@ export const CreditNotesDesktopPage = () => {
         >
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="size-4.5 rounded-full bg-primary text-white text-[10.5px] font-bold flex items-center justify-center">
+            <span className="size-4.5 rounded-full bg-primary text-primary-contrast text-[10.5px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -679,7 +679,7 @@ export const CreditNotesDesktopPage = () => {
             <UITableHeader sticky className="sticky top-0 z-20 bg-surface-alt/95 backdrop-blur-xs select-none shadow-xs">
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                 <UITableHead sticky className="min-w-[180px]">Credit Note #</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[130px]">Issue Date</UITableHead>
@@ -693,10 +693,10 @@ export const CreditNotesDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={8} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={8} />
               ) : creditNotes.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No credit notes found"
                   description={
                     debouncedSearch || statusFilter !== "all" || dateRange !== "all" || billingModeFilter !== "all"
@@ -743,7 +743,7 @@ export const CreditNotesDesktopPage = () => {
                           <div className="flex items-center gap-1.5 text-[10.5px] mt-0.5 truncate">
                             {cnItem.source === "PURCHASE_RETURN" ? (
                               <span
-                                className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold truncate"
+                                className="font-mono text-primary font-semibold truncate"
                                 title={`Purchase Return: ${cnItem.sourceReturnNo || "PR"}`}
                               >
                                 PR: {cnItem.sourceReturnNo || "Return"}
@@ -778,7 +778,7 @@ export const CreditNotesDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch Badge (Only at Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="whitespace-nowrap">
                           <BranchBadge branch={cnItem.branchId} />
                         </UITableCell>
@@ -824,13 +824,13 @@ export const CreditNotesDesktopPage = () => {
                       </UITableCell>
 
                       {/* 5. Redeemed Amount */}
-                      <UITableCell align="right" className="whitespace-nowrap font-mono tabular-nums font-semibold text-blue-600 dark:text-blue-400 text-xs">
+                      <UITableCell align="right" className="whitespace-nowrap font-mono tabular-nums font-semibold text-primary text-xs">
                         ₹{formatCurrency(cnItem.redeemedAmount)}
                       </UITableCell>
 
                       {/* 6. Balance Available */}
                       <UITableCell align="right" className="whitespace-nowrap">
-                        <span className="font-mono font-bold text-sm tabular-nums text-emerald-600 dark:text-emerald-400">
+                        <span className="font-mono font-bold text-sm tabular-nums text-primary">
                           ₹{formatCurrency(cnItem.balanceAmount)}
                         </span>
                       </UITableCell>

@@ -501,35 +501,35 @@ export const BankTransactionsDesktopPage = () => {
     switch (type) {
       case "DEPOSIT":
         badgeNode = (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
             Deposit
           </span>
         );
         break;
       case "WITHDRAWAL":
         badgeNode = (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-error-soft text-error border border-error/20">
             Withdrawal
           </span>
         );
         break;
       case "NEFT":
         badgeNode = (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-info-soft text-info border border-info/20">
             NEFT
           </span>
         );
         break;
       case "RTGS":
         badgeNode = (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
             RTGS
           </span>
         );
         break;
       case "IMPS":
         badgeNode = (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
             IMPS
           </span>
         );
@@ -539,14 +539,14 @@ export const BankTransactionsDesktopPage = () => {
           badgeNode = (
             <span
               title="Consolidated Business Day UPI Settlement"
-              className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30"
+              className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/30"
             >
               Day Settlement
             </span>
           );
         } else {
           badgeNode = (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
               UPI Pay
             </span>
           );
@@ -554,7 +554,7 @@ export const BankTransactionsDesktopPage = () => {
         break;
       case "CHEQUE":
         badgeNode = (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-warning-soft text-warning border border-warning/20">
             Cheque
           </span>
         );
@@ -568,7 +568,7 @@ export const BankTransactionsDesktopPage = () => {
         break;
       case "INTEREST":
         badgeNode = (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
             Interest
           </span>
         );
@@ -652,11 +652,11 @@ export const BankTransactionsDesktopPage = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         {/* Card 1: Bank Register Tally */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Landmark className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-indigo-600 dark:text-indigo-400 truncate flex items-center gap-1">
+            <div className="text-[11.5px] font-medium text-primary truncate flex items-center gap-1">
               <Sparkles className="size-3" />
               Bank Register Tally
             </div>
@@ -678,7 +678,7 @@ export const BankTransactionsDesktopPage = () => {
             <div className="text-[11.5px] font-medium text-success truncate">
               Bank Inward (Credits)
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.totalCredits)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -689,14 +689,14 @@ export const BankTransactionsDesktopPage = () => {
 
         {/* Card 3: Total Debits (Outward Volume) */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
             <TrendingDown className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-rose-600 dark:text-rose-400 truncate">
+            <div className="text-[11.5px] font-medium text-error truncate">
               Bank Outward (Debits)
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-rose-600 dark:text-rose-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-error">
               ₹{formatCurrency(stats.totalDebits)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -822,7 +822,7 @@ export const BankTransactionsDesktopPage = () => {
           <SlidersHorizontal className="size-4" />
           <span>Filters</span>
           {activeAdvancedFilterCount > 0 && (
-            <span className="size-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
+            <span className="size-5 rounded-full bg-primary text-primary-contrast text-[11px] font-bold flex items-center justify-center">
               {activeAdvancedFilterCount}
             </span>
           )}
@@ -860,7 +860,7 @@ export const BankTransactionsDesktopPage = () => {
             variant="primary"
             size="md"
             onClick={() => setIsDepositModalOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 shadow-xs px-3.5 py-2 rounded-xl text-xs transition-transform active:scale-95 cursor-pointer"
+            className="bg-primary hover:bg-primary-hover text-primary-contrast font-semibold flex items-center gap-1.5 shadow-xs px-3.5 py-2 rounded-xl text-xs transition-transform active:scale-95 cursor-pointer"
             title="Deposit funds or personal capital into bank account"
           >
             <ArrowDownToLine className="size-4 stroke-[2.2]" />
@@ -870,7 +870,7 @@ export const BankTransactionsDesktopPage = () => {
             variant="primary"
             size="md"
             onClick={() => setIsWithdrawModalOpen(true)}
-            className="bg-rose-600 hover:bg-rose-700 text-white font-semibold flex items-center gap-1.5 shadow-xs px-3.5 py-2 rounded-xl text-xs transition-transform active:scale-95 cursor-pointer"
+            className="bg-error hover:bg-error-hover text-error-contrast font-semibold flex items-center gap-1.5 shadow-xs px-3.5 py-2 rounded-xl text-xs transition-transform active:scale-95 cursor-pointer"
             title="Withdraw funds or personal drawings from bank account"
           >
             <ArrowUpFromLine className="size-4 stroke-[2.2]" />
@@ -1042,8 +1042,8 @@ export const BankTransactionsDesktopPage = () => {
                             <div className={cn(
                               "size-7 rounded-lg flex items-center justify-center shrink-0 border",
                               isCredit
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                                : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                                ? "bg-primary-soft text-primary border-primary/20"
+                                : "bg-error-soft text-error border-error/20"
                             )}>
                               {isCredit ? (
                                 <ArrowDownLeft className="size-3.5 stroke-[2.2]" />
@@ -1109,8 +1109,8 @@ export const BankTransactionsDesktopPage = () => {
                           <div className={cn(
                             "text-sm font-extrabold font-mono tabular-nums leading-tight",
                             isCredit
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-600 dark:text-rose-400"
+                              ? "text-primary"
+                              : "text-error"
                           )}>
                             {isCredit ? "+" : "-"} ₹{formatCurrency(txn.amount)}
                           </div>

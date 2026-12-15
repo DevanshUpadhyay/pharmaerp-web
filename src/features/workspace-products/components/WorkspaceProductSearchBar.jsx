@@ -431,7 +431,7 @@ export const WorkspaceProductSearchBar = forwardRef(
                           className={cn(
                             "flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors mt-0.5",
                             isSelected
-                              ? "bg-primary text-white border-primary"
+                              ? "bg-primary text-primary-contrast border-primary"
                               : "bg-surface-alt border-border text-text-muted group-hover/item:border-primary/40 group-hover/item:text-primary"
                           )}
                         >
@@ -462,7 +462,7 @@ export const WorkspaceProductSearchBar = forwardRef(
                             )}
 
                             {category && (
-                              <span className="flex items-center gap-1 text-[11px] font-medium text-purple-600 dark:text-purple-400">
+                              <span className="flex items-center gap-1 text-[11px] font-medium text-primary">
                                 <Tag className="size-3" />
                                 {category}
                               </span>
@@ -487,14 +487,14 @@ export const WorkspaceProductSearchBar = forwardRef(
                       {/* Right: Actions */}
                       <div className="flex items-center gap-1 shrink-0 ml-2">
                         {product.stock !== undefined && product.stock > 0 && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded border border-emerald-500/30 whitespace-nowrap mr-1">
-                            <Layers className="size-3 text-emerald-600 dark:text-emerald-400" /> {product.stock} Qty
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/30 whitespace-nowrap mr-1">
+                            <Layers className="size-3 text-primary" /> {product.stock} Qty
                           </span>
                         )}
                         
                         {product.stock !== undefined && product.stock <= 0 && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-700 dark:text-red-300 bg-red-500/15 px-1.5 py-0.5 rounded border border-red-500/30 whitespace-nowrap mr-1">
-                            <Layers className="size-3 text-red-600 dark:text-red-400" /> Out of Stock
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-error bg-error-soft px-1.5 py-0.5 rounded border border-error/30 whitespace-nowrap mr-1">
+                            <Layers className="size-3 text-error" /> Out of Stock
                           </span>
                         )}
 
@@ -536,7 +536,7 @@ export const WorkspaceProductSearchBar = forwardRef(
                         setIsOpen(false);
                         onCreateProductClick(currentValue);
                       }}
-                      className="mt-3.5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-primary/90 transition-all cursor-pointer"
+                      className="mt-3.5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-contrast shadow-sm hover:bg-primary/90 transition-all cursor-pointer"
                     >
                       <Plus className="size-3.5" />
                       Create Custom Product

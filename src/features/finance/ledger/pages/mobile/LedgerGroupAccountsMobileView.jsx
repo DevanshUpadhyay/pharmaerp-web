@@ -15,7 +15,6 @@ import {
 import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency } from "@/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
 import useAccountGroup from "@/features/finance/chart-of-accounts/account-groups/hooks/useAccountGroup";
@@ -49,7 +48,6 @@ const LedgerGroupAccountsMobileView = () => {
   const companyFilter = useCompanyFilter();
   const { currentBranch } = useBranch();
   const { can } = usePermission();
-  const { workMode } = useWorkMode();
 
   const {
     pyramidGroupAccounts = [],
@@ -68,7 +66,7 @@ const LedgerGroupAccountsMobileView = () => {
 
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [includeSubgroups, setIncludeSubgroups] = useState(false);
+  const [includeSubgroups, setIncludeSubgroups] = useState(true);
   const [balanceDialogAccountId, setBalanceDialogAccountId] = useState(null);
   const [accountDialogState, setAccountDialogState] = useState({
     isOpen: false,
@@ -83,16 +81,14 @@ const LedgerGroupAccountsMobileView = () => {
   });
 
   const queryCompanyId = companyFilter.queryCompanyId;
-  const isWorkspaceLevel = companyFilter.isWorkspaceLevel;
+  const hasCompanyContext = companyFilter.hasCompanyContext;
   const branchId = currentBranch?._id;
   const targetDeleteId = deleteConfirm.accountId;
   const targetDeleteName = deleteConfirm.accountName;
 
-  const isCompanyOperating =
-    !isWorkspaceLevel && workMode === WORK_MODES.OPERATION;
-  const canCreateAccount = isCompanyOperating && can("account:create");
-  const canUpdateAccount = isCompanyOperating && can("account:update");
-  const canDeleteAccount = isCompanyOperating && can("account:delete");
+  const canCreateAccount = hasCompanyContext && can("account:create");
+  const canUpdateAccount = hasCompanyContext && can("account:update");
+  const canDeleteAccount = hasCompanyContext && can("account:delete");
 
   const fetchGroupAccountsPage = useCallback(
     async (pageNum = 1, append = false) => {
@@ -123,12 +119,12 @@ const LedgerGroupAccountsMobileView = () => {
 
   const handleOpenAccountDialog = useCallback(
     (mode, accountData = null) => {
-      if (normalizedNature && !isWorkspaceLevel) {
+      if (normalizedNature && hasCompanyContext) {
         getAccountGroups({ all: true, nature: normalizedNature }).catch(() => {});
       }
       setAccountDialogState({ isOpen: true, mode, accountData });
     },
-    [normalizedNature, isWorkspaceLevel, getAccountGroups],
+    [normalizedNature, hasCompanyContext, getAccountGroups],
   );
 
   const handleConfirmDelete = useCallback(async () => {
@@ -241,7 +237,7 @@ const LedgerGroupAccountsMobileView = () => {
           </div>
         )}
 
-        {companyFilter.isWorkspaceLevel && (
+        {companyFilter.canFilterCompanies && (
           <CompanyFilterSelect
             size="sm"
             value={companyFilter.selectedCompanyId}

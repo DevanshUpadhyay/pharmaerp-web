@@ -24,7 +24,7 @@ export const WorkspaceBranchesCard = ({ branches = [], isLoading = false }) => {
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3 bg-surface">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-9 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-200/50 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-xl bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <Store className="size-4.5" />
           </div>
           <div className="min-w-0">
@@ -58,7 +58,7 @@ export const WorkspaceBranchesCard = ({ branches = [], isLoading = false }) => {
           <UIEmptyState
             title="No Branches Configured"
             description="Enter a company to create retail counters or pharmacy store branches."
-            icon={<Store className="size-6 text-teal-600 dark:text-teal-400" />}
+            icon={<Store className="size-6 text-primary" />}
             className="py-8"
           />
         ) : (

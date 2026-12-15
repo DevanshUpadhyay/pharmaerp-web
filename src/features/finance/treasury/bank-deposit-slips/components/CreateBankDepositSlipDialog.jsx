@@ -36,15 +36,15 @@ import { useBranchCash } from "@/features/finance/treasury/cash-management/branc
 import useBankDepositSlip from "../hooks/useBankDepositSlip";
 
 const DENOMINATIONS_CONFIG = [
-  { note: 500, label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800", icon: "₹" },
-  { note: 200, label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800", icon: "₹" },
-  { note: 100, label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800", icon: "₹" },
-  { note: 50,  label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", icon: "₹" },
-  { note: 20,  label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800", icon: "₹" },
-  { note: 10,  label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800", icon: "₹" },
-  { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800", icon: "₹" },
-  { note: 2,   label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "•" },
-  { note: 1,   label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "•" },
+  { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  { note: 200, label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25", icon: "₹" },
+  { note: 100, label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  { note: 50,  label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  { note: 20,  label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25", icon: "₹" },
+  { note: 10,  label: "₹ 10",  color: "bg-error-soft text-error border-error/25", icon: "₹" },
+  { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
+  { note: 2,   label: "₹ 2",   color: "bg-surface-alt text-text border-border", icon: "•" },
+  { note: 1,   label: "₹ 1",   color: "bg-surface-alt text-text border-border", icon: "•" },
 ];
 
 const formatCurrency = (val) =>
@@ -57,7 +57,7 @@ export const CreateBankDepositSlipDialog = ({
   isOpen,
   onClose,
   onSuccess,
-  prefillDayClosingId = null,
+  prefillBusinessDayId = null,
   defaultBranchId = null,
 }) => {
   const { currentBranch, branches = [] } = useBranch();
@@ -78,7 +78,7 @@ export const CreateBankDepositSlipDialog = ({
   const [depositBagReference, setDepositBagReference] = useState("");
   const [bankBranchName, setBankBranchName] = useState("");
   const [narration, setNarration] = useState("");
-  const [dayClosingId, setDayClosingId] = useState(prefillDayClosingId || "");
+  const [businessDayId, setBusinessDayId] = useState(prefillBusinessDayId || "");
 
   const [counts, setCounts] = useState(
     DENOMINATIONS_CONFIG.reduce((acc, d) => ({ ...acc, [d.note]: 0 }), {})
@@ -103,11 +103,11 @@ export const CreateBankDepositSlipDialog = ({
       setDepositBagReference("");
       setBankBranchName("");
       setNarration("");
-      setDayClosingId(prefillDayClosingId || "");
+      setBusinessDayId(prefillBusinessDayId || "");
       setValidationError("");
       if (typeof clearError === "function") clearError();
     }
-  }, [isOpen, currentBranch?._id, defaultBranchId, branches, fetchBranchCash, getBankAccounts, prefillDayClosingId, clearError]);
+  }, [isOpen, currentBranch?._id, defaultBranchId, branches, fetchBranchCash, getBankAccounts, prefillBusinessDayId, clearError]);
 
   // Map available denominations in frozen vault
   const availableDenominationsMap = useMemo(() => {
@@ -257,7 +257,7 @@ export const CreateBankDepositSlipDialog = ({
       depositBagReference: depositBagReference.trim() || undefined,
       bankBranchName: bankBranchName.trim() || undefined,
       narration: narration.trim() || undefined,
-      dayClosingId: dayClosingId || null,
+      businessDayId: businessDayId || undefined,
       amount: totalDepositAmount,
       denominations: filteredDenominations,
     };
@@ -291,13 +291,13 @@ export const CreateBankDepositSlipDialog = ({
       {/* ── Modal Header: Matching Cash Counter Deposit/Withdraw Header ── */}
       <UIModalHeader className="border-b border-border/80 px-6 py-4.5 bg-surface shrink-0">
         <div className="flex items-center gap-3.5">
-          <div className="size-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-11 rounded-2xl bg-primary text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
             <ArrowDownToLine className="size-5" />
           </div>
           <div>
             <UIModalTitle className="text-xl font-bold text-text tracking-tight flex items-center gap-2">
               <span>Create Bank Deposit Slip</span>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/20">
                 Cash Vault → Bank
               </span>
             </UIModalTitle>
@@ -362,23 +362,23 @@ export const CreateBankDepositSlipDialog = ({
             {/* Card 2: Frozen Vault Balance (Source of Cash) */}
             <div className="bg-surface rounded-2xl border border-border p-3.5 space-y-2.5 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="size-10 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0">
                   <Lock className="size-5" />
                 </div>
                 <div>
                   <div className="text-xs font-medium text-text-muted">
                     Available Frozen Vault Cash
                   </div>
-                  <div className="text-2xl font-black font-mono text-amber-600 dark:text-amber-400">
+                  <div className="text-2xl font-black font-mono text-warning">
                     {formatCurrency(availableFrozenCash)}
                   </div>
                 </div>
               </div>
 
               {/* Informational Callout */}
-              <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 rounded-xl p-2.5 flex items-start gap-2">
-                <Info className="size-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-amber-900/90 dark:text-amber-300/80 leading-relaxed">
+              <div className="bg-warning-soft border border-warning/25 rounded-xl p-2.5 flex items-start gap-2">
+                <Info className="size-3.5 text-warning shrink-0 mt-0.5" />
+                <p className="text-[11px] text-warning/90 leading-relaxed">
                   Only locked cash stored in the frozen vault is eligible for bank deposit slips.
                 </p>
               </div>
@@ -387,7 +387,7 @@ export const CreateBankDepositSlipDialog = ({
             {/* Card 3: Destination Bank Account */}
             <div className="bg-surface rounded-2xl border border-border p-3.5 space-y-2.5 shadow-xs">
               <div className="flex items-center gap-2 text-xs font-bold text-text">
-                <Landmark className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <Landmark className="size-4 text-primary" />
                 <span>Destination Bank Account *</span>
               </div>
               <UISelect
@@ -471,7 +471,7 @@ export const CreateBankDepositSlipDialog = ({
               {/* Header with Title and Quick Fill Actions */}
               <div className="px-4 py-3 border-b border-border bg-surface-alt/50 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
+                  <Banknote className="size-4 text-primary" />
                   <span className="text-xs font-bold text-text">Denominations Breakdown</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -519,7 +519,7 @@ export const CreateBankDepositSlipDialog = ({
                     <div
                       key={d.note}
                       className={`grid grid-cols-12 px-4 py-2 items-center hover:bg-surface-alt/30 transition text-xs ${
-                        isExceeded ? "bg-rose-500/10" : ""
+                        isExceeded ? "bg-error-soft" : ""
                       }`}
                     >
                       {/* Denomination Pill */}
@@ -549,7 +549,7 @@ export const CreateBankDepositSlipDialog = ({
                       <div className="col-span-3 flex items-center justify-center">
                         <div
                           className={`flex items-center border rounded-lg bg-surface shadow-2xs overflow-hidden w-24 ${
-                            isExceeded ? "border-rose-500" : "border-border"
+                            isExceeded ? "border-error/25" : "border-border"
                           }`}
                         >
                           <input
@@ -597,14 +597,14 @@ export const CreateBankDepositSlipDialog = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           {/* Card 1: Total Deposit Amount */}
           <div className="bg-surface rounded-2xl border border-border p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="size-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="size-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Coins className="size-5" />
             </div>
             <div>
               <div className="text-xs font-medium text-text-muted">
                 Total Slip Deposit Amount
               </div>
-              <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="text-2xl font-black font-mono text-primary">
                 {formatCurrency(totalDepositAmount)}
               </div>
             </div>
@@ -615,8 +615,8 @@ export const CreateBankDepositSlipDialog = ({
             <div
               className={`size-11 rounded-2xl flex items-center justify-center shrink-0 ${
                 projectedRemainingVault < 0
-                  ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
-                  : "bg-sky-50 dark:bg-sky-950/40 text-blue-600 dark:text-blue-400"
+                  ? "bg-error-soft text-error"
+                  : "bg-primary-soft text-primary"
               }`}
             >
               <BarChart3 className="size-5" />
@@ -628,8 +628,8 @@ export const CreateBankDepositSlipDialog = ({
               <div
                 className={`text-2xl font-black font-mono ${
                   projectedRemainingVault < 0
-                    ? "text-rose-600 dark:text-rose-400"
-                    : "text-blue-600 dark:text-blue-400"
+                    ? "text-error"
+                    : "text-primary"
                 }`}
               >
                 {formatCurrency(Math.max(0, projectedRemainingVault))}

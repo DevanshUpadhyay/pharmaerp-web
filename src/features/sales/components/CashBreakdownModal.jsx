@@ -23,15 +23,15 @@ const DENOM_COINS = [5, 2, 1];
 const ALL_DENOMS = [...DENOM_NOTES, ...DENOM_COINS];
 
 const DENOM_THEMES = {
-  500: { bg: "bg-emerald-500/10 dark:bg-emerald-950/20", border: "border-emerald-500/30", text: "text-emerald-700 dark:text-emerald-300" },
-  200: { bg: "bg-amber-500/10 dark:bg-amber-950/20", border: "border-amber-500/30", text: "text-amber-700 dark:text-amber-300" },
-  100: { bg: "bg-indigo-500/10 dark:bg-indigo-950/20", border: "border-indigo-500/30", text: "text-indigo-700 dark:text-indigo-300" },
-  50: { bg: "bg-cyan-500/10 dark:bg-cyan-950/20", border: "border-cyan-500/30", text: "text-cyan-700 dark:text-cyan-300" },
-  20: { bg: "bg-orange-500/10 dark:bg-orange-950/20", border: "border-orange-500/30", text: "text-orange-700 dark:text-orange-300" },
-  10: { bg: "bg-amber-900/10 dark:bg-amber-950/30", border: "border-amber-700/30", text: "text-amber-800 dark:text-amber-300" },
-  5: { bg: "bg-slate-500/10 dark:bg-slate-800/30", border: "border-slate-500/30", text: "text-slate-700 dark:text-slate-300" },
-  2: { bg: "bg-slate-500/10 dark:bg-slate-800/30", border: "border-slate-500/30", text: "text-slate-700 dark:text-slate-300" },
-  1: { bg: "bg-slate-500/10 dark:bg-slate-800/30", border: "border-slate-500/30", text: "text-slate-700 dark:text-slate-300" },
+  500: { bg: "bg-primary-soft", border: "border-primary/30", text: "text-primary" },
+  200: { bg: "bg-warning-soft", border: "border-warning/30", text: "text-warning" },
+  100: { bg: "bg-primary-soft", border: "border-primary/30", text: "text-primary" },
+  50: { bg: "bg-primary-soft", border: "border-primary/30", text: "text-primary" },
+  20: { bg: "bg-warning-soft", border: "border-warning/30", text: "text-warning" },
+  10: { bg: "bg-warning-soft", border: "border-warning/30", text: "text-warning" },
+  5: { bg: "bg-surface-alt", border: "border-border", text: "text-text" },
+  2: { bg: "bg-surface-alt", border: "border-border", text: "text-text" },
+  1: { bg: "bg-surface-alt", border: "border-border", text: "text-text" },
 };
 
 /** Decompose an integer amount into optimal currency denominations */
@@ -465,7 +465,7 @@ export function CashBreakdownModal({
           <div className="flex items-center gap-2.5">
             <div className={cn(
               "p-2 rounded-xl",
-              isCancelMode ? "bg-amber-500/10 text-amber-700 dark:text-amber-400" : "bg-primary/10 text-primary"
+              isCancelMode ? "bg-warning-soft text-warning" : "bg-primary/10 text-primary"
             )}>
               {isCancelMode ? <RotateCcw className="size-5" /> : <Banknote className="size-5" />}
             </div>
@@ -488,7 +488,7 @@ export function CashBreakdownModal({
             </span>
             <span className={cn(
               "text-lg font-black font-mono leading-tight",
-              isCancelMode ? "text-amber-700 dark:text-amber-400" : "text-primary"
+              isCancelMode ? "text-warning" : "text-primary"
             )}>
               ₹{Number(targetAmount).toFixed(2)}
             </span>
@@ -508,17 +508,17 @@ export function CashBreakdownModal({
           {/* Received / Dispensed Total */}
           <div className={cn(
             "p-2.5 rounded-xl border",
-            isCancelMode ? "bg-amber-500/10 border-amber-500/30" : "bg-primary/10 border-primary/20"
+            isCancelMode ? "bg-warning-soft border-warning/30" : "bg-primary/10 border-primary/20"
           )}>
             <span className={cn(
               "text-[10px] font-bold uppercase tracking-wider block truncate",
-              isCancelMode ? "text-amber-700 dark:text-amber-300" : "text-primary"
+              isCancelMode ? "text-warning" : "text-primary"
             )}>
               {isCancelMode ? `Dispensed (${totalReceivedNotes} pcs)` : `Received (${totalReceivedNotes} pcs)`}
             </span>
             <span className={cn(
               "text-lg font-black font-mono block mt-0.5",
-              isCancelMode ? "text-amber-700 dark:text-amber-300" : "text-primary"
+              isCancelMode ? "text-warning" : "text-primary"
             )}>
               ₹{receivedTotal.toFixed(2)}
             </span>
@@ -529,10 +529,10 @@ export function CashBreakdownModal({
             "p-2.5 rounded-xl border transition-all",
             receivedTotal > 0
               ? (expectedChange > 0
-                  ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300"
+                  ? "bg-warning-soft border-warning/30 text-warning"
                   : "bg-success-soft/30 border-success/30 text-success")
               : (selectedTenderAmount > targetAmount
-                  ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300"
+                  ? "bg-warning-soft border-warning/30 text-warning"
                   : "bg-surface-alt/60 border-border text-text-muted")
           )}>
             <span className="text-[10px] font-bold uppercase tracking-wider block opacity-80 truncate">
@@ -564,7 +564,7 @@ export function CashBreakdownModal({
         <div className="flex items-center justify-between gap-2 p-2 bg-surface-alt/40 rounded-xl border border-border mb-3 shrink-0 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted px-1.5 flex items-center gap-1">
-              <Zap className="size-3 text-amber-500" /> {isCancelMode ? "Suggest Refund:" : "Suggest Tender:"}
+              <Zap className="size-3 text-warning" /> {isCancelMode ? "Suggest Refund:" : "Suggest Tender:"}
             </span>
             {quickTenders.map((btn) => {
               const isSelected = btn.amount === selectedTenderAmount;
@@ -577,10 +577,10 @@ export function CashBreakdownModal({
                     "px-3 py-1 rounded-lg text-xs font-bold transition-all border cursor-pointer shadow-2xs flex items-center gap-1.5",
                     isSelected
                       ? (isCancelMode
-                          ? "bg-amber-600 text-white border-amber-600 ring-2 ring-amber-500/40 shadow-xs"
+                          ? "bg-warning text-warning-contrast border-warning/25 ring-2 ring-warning/40 shadow-xs"
                           : "bg-primary text-primary-foreground border-primary ring-2 ring-primary/40 shadow-xs")
                       : btn.isExact
-                      ? "bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/40"
+                      ? "bg-primary-soft hover:bg-primary-soft text-primary border-primary/40"
                       : "bg-surface hover:bg-surface-hover text-text border-border"
                   )}
                   title={
@@ -629,7 +629,7 @@ export function CashBreakdownModal({
             <div className="flex items-center justify-between pb-1.5 border-b border-border shrink-0">
               <div className="min-w-0">
                 <span className="text-xs font-bold text-text flex items-center gap-1.5">
-                  <Banknote className={cn("size-3.5", isCancelMode ? "text-amber-600 dark:text-amber-400" : "text-primary")} />
+                  <Banknote className={cn("size-3.5", isCancelMode ? "text-warning" : "text-primary")} />
                   {isCancelMode ? "Cash Dispensed from Drawer (Refund to Customer)" : "Notes Given by Customer"}
                 </span>
                 <span className="text-[10px] text-text-muted block">
@@ -642,7 +642,7 @@ export function CashBreakdownModal({
                         : "Tap cards to add +1, or type quantity directly.")}
                 </span>
               </div>
-              <span className={cn("text-xs font-mono font-bold shrink-0", isCancelMode ? "text-amber-700 dark:text-amber-400" : "text-primary")}>
+              <span className={cn("text-xs font-mono font-bold shrink-0", isCancelMode ? "text-warning" : "text-primary")}>
                 {isCancelMode ? "Dispensed" : "Total"}: ₹{receivedTotal.toFixed(2)}
               </span>
             </div>
@@ -770,7 +770,7 @@ export function CashBreakdownModal({
                             ? "bg-surface-alt/30 border-border/40 opacity-50 cursor-not-allowed"
                             : "cursor-pointer",
                           count > 0
-                            ? "bg-slate-500/10 border-slate-500/30 ring-1.5 ring-primary/80 shadow-xs"
+                            ? "bg-primary-soft/50 border-primary/40 ring-1.5 ring-primary/80 shadow-xs"
                             : (!isOutOfStock ? "bg-surface border-border hover:border-primary/50 hover:bg-surface-hover/60" : "")
                         )}
                       >
@@ -836,9 +836,9 @@ export function CashBreakdownModal({
               <div className="flex items-center justify-between pb-1.5 border-b border-border shrink-0">
                 <div className="flex items-center gap-1.5 min-w-0">
                   {isCancelMode ? (
-                    <RotateCcw className="size-3.5 text-emerald-600 shrink-0" />
+                    <RotateCcw className="size-3.5 text-primary shrink-0" />
                   ) : (
-                    <ArrowRight className="size-3.5 text-amber-600 shrink-0" />
+                    <ArrowRight className="size-3.5 text-warning shrink-0" />
                   )}
                   <span className="text-xs font-bold text-text truncate">
                     {isCancelMode ? "Change Received from Customer" : "Return to Customer"}
@@ -857,7 +857,7 @@ export function CashBreakdownModal({
                         <CheckCircle2 className="size-2.5" /> Balanced
                       </span>
                     ) : returnedTotal < expectedChange ? (
-                      <span className="text-[9.5px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.2 rounded font-bold shrink-0">
+                      <span className="text-[9.5px] text-warning bg-warning-soft border border-warning/30 px-1.5 py-0.2 rounded font-bold shrink-0">
                         Short ₹{(expectedChange - returnedTotal).toFixed(0)}
                       </span>
                     ) : (
@@ -872,7 +872,7 @@ export function CashBreakdownModal({
                   {isCancelMode ? (
                     <div className="flex items-center gap-1.5 text-right text-xs">
                       <span className="text-[10px] text-text-muted">
-                        Due: <strong className="font-mono text-emerald-700 dark:text-emerald-300 font-bold">₹{expectedChange.toFixed(2)}</strong>
+                        Due: <strong className="font-mono text-primary font-bold">₹{expectedChange.toFixed(2)}</strong>
                       </span>
                       <span className="text-text-muted/40 text-[10px]">|</span>
                       <span className="text-[10px] text-text-muted">
@@ -890,7 +890,7 @@ export function CashBreakdownModal({
                       )}
                     </div>
                   ) : (
-                    <span className="text-sm font-black font-mono text-amber-700 dark:text-amber-300">
+                    <span className="text-sm font-black font-mono text-warning">
                       ₹{receivedTotal > 0
                         ? expectedChange.toFixed(2)
                         : Math.max(0, selectedTenderAmount - targetAmount).toFixed(2)}
@@ -916,8 +916,8 @@ export function CashBreakdownModal({
                           className={cn(
                             "rounded-lg border px-2 py-1.5 flex flex-col justify-between transition-all select-none cursor-pointer shadow-2xs hover:shadow-xs",
                             count > 0
-                              ? "bg-emerald-500/10 border-emerald-500/40 ring-1.5 ring-emerald-500/80 shadow-xs"
-                              : "bg-surface border-border hover:border-emerald-500/50 hover:bg-surface-hover/60"
+                              ? "bg-primary-soft border-primary/40 ring-1.5 ring-primary/80 shadow-xs"
+                              : "bg-surface border-border hover:border-primary/50 hover:bg-surface-hover/60"
                           )}
                           title={`Click to add 1 ₹${d} note from customer`}
                         >
@@ -926,13 +926,13 @@ export function CashBreakdownModal({
                             <div className="flex items-baseline gap-1">
                               <span className="text-xs font-black text-text">₹{d}</span>
                               {count > 0 && (
-                                <span className="text-[9.5px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                                <span className="text-[9.5px] font-mono font-bold text-primary">
                                   ₹{d * count}
                                 </span>
                               )}
                             </div>
                             {count > 0 ? (
-                              <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1 py-0.2 rounded">
+                              <span className="text-[9px] font-bold text-primary bg-primary-soft px-1 py-0.2 rounded">
                                 {count} pcs
                               </span>
                             ) : (
@@ -973,7 +973,7 @@ export function CashBreakdownModal({
                               }}
                               onClick={(e) => e.stopPropagation()}
                               placeholder="0"
-                              className="w-9 h-5 text-center font-mono font-bold text-xs bg-surface border border-border rounded focus:border-emerald-500 focus:outline-none"
+                              className="w-9 h-5 text-center font-mono font-bold text-xs bg-surface border border-border rounded focus:border-primary/25 focus:outline-none"
                             />
 
                             <button
@@ -982,7 +982,7 @@ export function CashBreakdownModal({
                                 e.stopPropagation();
                                 handleUpdateReturned(d, 1);
                               }}
-                              className="size-5 rounded flex items-center justify-center text-text-muted hover:text-emerald-600 hover:bg-surface-hover cursor-pointer"
+                              className="size-5 rounded flex items-center justify-center text-text-muted hover:text-primary hover:bg-surface-hover cursor-pointer"
                               title={`Add 1 ₹${d}`}
                             >
                               <Plus className="size-2.5" />
@@ -996,7 +996,7 @@ export function CashBreakdownModal({
                   {/* Coins Row */}
                   <div className="pt-0.5">
                     <span className="text-[9px] font-bold uppercase tracking-wider text-text-muted block mb-1 flex items-center gap-1">
-                      <Coins className="size-2.5 text-emerald-600" /> Coins (₹5, ₹2, ₹1)
+                      <Coins className="size-2.5 text-primary" /> Coins (₹5, ₹2, ₹1)
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
                       {DENOM_COINS.map((d) => {
@@ -1009,8 +1009,8 @@ export function CashBreakdownModal({
                             className={cn(
                               "rounded-lg border px-2 py-1 flex items-center justify-between transition-all select-none cursor-pointer shadow-2xs hover:shadow-xs",
                               count > 0
-                                ? "bg-emerald-500/10 border-emerald-500/40 ring-1.5 ring-emerald-500/80 shadow-xs"
-                                : "bg-surface border-border hover:border-emerald-500/50 hover:bg-surface-hover/60"
+                                ? "bg-primary-soft border-primary/40 ring-1.5 ring-primary/80 shadow-xs"
+                                : "bg-surface border-border hover:border-primary/50 hover:bg-surface-hover/60"
                             )}
                             title={`Click to add 1 ₹${d} coin from customer`}
                           >
@@ -1019,7 +1019,7 @@ export function CashBreakdownModal({
                                 ₹{d}
                               </span>
                               {count > 0 && (
-                                <span className="text-[8.5px] font-mono text-emerald-700 dark:text-emerald-300 font-bold block">
+                                <span className="text-[8.5px] font-mono text-primary font-bold block">
                                   ₹{d * count}
                                 </span>
                               )}
@@ -1047,7 +1047,7 @@ export function CashBreakdownModal({
                                   e.stopPropagation();
                                   handleUpdateReturned(d, 1);
                                 }}
-                                className="size-4.5 rounded flex items-center justify-center text-text-muted hover:text-emerald-600 cursor-pointer"
+                                className="size-4.5 rounded flex items-center justify-center text-text-muted hover:text-primary cursor-pointer"
                               >
                                 <Plus className="size-2" />
                               </button>
@@ -1086,7 +1086,7 @@ export function CashBreakdownModal({
                           {Object.entries(decomposeChangeWithDrawer(selectedTenderAmount - targetAmount, availableDenomsMap))
                             .filter(([, q]) => Number(q) > 0)
                             .map(([d, q]) => (
-                              <div key={`anticipate-${d}`} className="flex justify-between text-xs font-mono font-bold text-amber-700 dark:text-amber-300">
+                              <div key={`anticipate-${d}`} className="flex justify-between text-xs font-mono font-bold text-warning">
                                 <span>₹{d} note</span>
                                 <span>× {q} note{Number(q) > 1 ? "s" : ""}</span>
                               </div>
@@ -1130,7 +1130,7 @@ export function CashBreakdownModal({
                                 <span className="text-xs font-black text-text px-1.5 py-0.5 rounded bg-surface-alt border border-border">
                                   ₹{d}
                                 </span>
-                                <span className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                                <span className="text-xs font-bold text-warning">
                                   × {qty} note{qty !== 1 ? "s" : ""}
                                 </span>
                               </div>
@@ -1151,9 +1151,9 @@ export function CashBreakdownModal({
 
                       {/* Manual adjustment section (if customized) */}
                       {isCustomizingChange && (
-                        <div className="p-2.5 rounded-xl border border-dashed border-amber-500/40 bg-surface space-y-2 mt-2">
+                        <div className="p-2.5 rounded-xl border border-dashed border-warning/40 bg-surface space-y-2 mt-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 block">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-warning block">
                               Adjust Notes Manually (Drawer Capped)
                             </span>
                             <button
@@ -1235,7 +1235,7 @@ export function CashBreakdownModal({
               </span>
               <span className={cn(
                 "text-sm font-black font-mono",
-                isCancelMode ? "text-amber-700 dark:text-amber-400" : "text-primary"
+                isCancelMode ? "text-warning" : "text-primary"
               )}>
                 ₹{netApplied.toFixed(2)}
               </span>
@@ -1259,8 +1259,8 @@ export function CashBreakdownModal({
                   : "Select denominations received from customer"}
               </span>
             ) : receivedTotal < targetAmount ? (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-medium max-w-full truncate">
-                <AlertCircle className="size-3.5 shrink-0 text-amber-600" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-soft border border-warning/30 text-warning text-xs font-medium max-w-full truncate">
+                <AlertCircle className="size-3.5 shrink-0 text-warning" />
                 <span className="truncate">
                   {isCancelMode
                     ? `Dispensed ₹${receivedTotal.toFixed(2)} — short by ₹${(Number(targetAmount) - receivedTotal).toFixed(2)}`

@@ -52,7 +52,7 @@ const ShiftsPage = () => {
     (state) => state.shift
   );
   const { currentBranch } = useBranch();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const { openBusinessDay, businessDays } = useSelector((state) => state.businessDay);
 
   const [filters, setFilters] = useState(initialFilters);
@@ -108,13 +108,13 @@ const ShiftsPage = () => {
 
   const fetchShiftsData = useCallback(() => {
     const params = {};
-    const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+    const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
     if (activeBranchId) params.branchId = activeBranchId;
     if (filters.date) params.date = filters.date;
     if (filters.status !== "all") params.status = filters.status;
     params.sort = sortBy;
     dispatch(listShifts(params));
-  }, [dispatch, isCompanyLevel, queryBranchId, currentBranch?._id, filters.date, filters.status, sortBy]);
+  }, [dispatch, isBusinessLevel, queryBranchId, currentBranch?._id, filters.date, filters.status, sortBy]);
 
   useEffect(() => {
     fetchShiftsData();
@@ -337,7 +337,7 @@ const ShiftsPage = () => {
     clearMessage: () => dispatch(clearShiftMessage()),
 
     // Branch filter state (Company Level Only)
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
 

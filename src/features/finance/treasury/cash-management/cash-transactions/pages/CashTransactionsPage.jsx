@@ -10,12 +10,12 @@ const CashTransactionsPage = () => {
   const isMobile = useIsMobile();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const {
     cashTransactions,
@@ -70,7 +70,7 @@ const CashTransactionsPage = () => {
       pageSize={pageSize}
       totalTransactions={cashTransactions?.length || 0}
       isLoading={getCashTransactionsStatus === API_STATUS.LOADING}
-      isCompanyLevel={isCompanyLevel}
+      isBusinessLevel={isBusinessLevel}
       selectedBranchId={selectedBranchId}
       setSelectedBranchId={setSelectedBranchId}
       error={error}

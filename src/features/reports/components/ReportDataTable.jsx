@@ -88,7 +88,7 @@ export const ReportDataTable = ({
 
     if (col.type === "percent") {
       return (
-        <span className="font-mono tabular-nums text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+        <span className="font-mono tabular-nums text-xs font-semibold text-success">
           {(val || 0).toFixed(1)}%
         </span>
       );
@@ -149,13 +149,13 @@ export const ReportDataTable = ({
       const diff = Number(val || 0);
       if (diff === 0) {
         return (
-          <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="font-mono text-xs font-bold text-success">
             ₹0.00 (Balanced)
           </span>
         );
       }
       return (
-        <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+        <span className="font-mono text-xs font-bold text-error">
           {diff > 0 ? `+₹${formatCurrency(diff)} Over` : `-₹${formatCurrency(Math.abs(diff))} Short`}
         </span>
       );
@@ -168,8 +168,8 @@ export const ReportDataTable = ({
           className={cn(
             "font-mono text-xs font-bold px-2 py-0.5 rounded-md",
             stock <= 0
-              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-              : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+              ? "bg-error-soft text-error"
+              : "bg-warning-soft text-warning"
           )}
         >
           {stock} Units

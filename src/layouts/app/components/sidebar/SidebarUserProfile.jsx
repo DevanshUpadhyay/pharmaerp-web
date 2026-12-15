@@ -1,9 +1,9 @@
-import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { LogOut, Settings } from "lucide-react";
 import { UIIconButton } from "@/components/ui";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/constants";
+import { useCollapsedTooltip } from "./useCollapsedTooltip";
 
 const SidebarUserProfile = ({
   user,
@@ -19,21 +19,12 @@ const SidebarUserProfile = ({
     ?.slice(0, 2)
     ?.toUpperCase() || "JW";
 
-  const [tooltipPos, setTooltipPos] = useState(null);
-  const profileRef = useRef(null);
-
-  const handleMouseEnter = () => {
-    if (!collapsed || !profileRef.current) return;
-    const rect = profileRef.current.getBoundingClientRect();
-    setTooltipPos({
-      top: rect.top + rect.height / 2,
-      left: rect.right + 10,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTooltipPos(null);
-  };
+  const {
+    triggerRef: profileRef,
+    tooltipPos,
+    showTooltip: handleMouseEnter,
+    hideTooltip: handleMouseLeave,
+  } = useCollapsedTooltip(collapsed);
 
   if (collapsed) {
     return (
@@ -41,6 +32,7 @@ const SidebarUserProfile = ({
         ref={profileRef}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onPointerDown={handleMouseLeave}
         className="relative flex flex-col items-center gap-2 border-t border-border p-2"
       >
         <div className="flex size-7 items-center justify-center rounded-full bg-primary/10 font-bold text-xs text-primary shadow-2xs">

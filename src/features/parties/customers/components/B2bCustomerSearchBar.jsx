@@ -84,17 +84,17 @@ export const B2bCustomerSearchBar = forwardRef(
 
         let apiResults = [];
         try {
-          const types =
-            b2bPartyType === "all"
-              ? "retail,wholesale"
-              : b2bPartyType === "wholesaler"
-                ? "wholesale"
-                : "retail";
-          const res = await customerService.getCustomers({
+          const params = {
             search: q,
-            customerType: types,
+            customerType: "B2B",
             limit: 50,
-          });
+          };
+          if (b2bPartyType === "wholesaler") {
+            params.customerCategory = "wholesale";
+          } else if (b2bPartyType === "retailer") {
+            params.customerCategory = "retail";
+          }
+          const res = await customerService.getCustomers(params);
           const list =
             res.data?.data?.customers ||
             res.data?.customers ||
@@ -130,7 +130,9 @@ export const B2bCustomerSearchBar = forwardRef(
             gstin: apiCust.gstNumber || "",
             address,
             billingAddress: apiCust.billingAddress,
-            partyType: apiCust.customerType || "wholesale",
+            partyType: apiCust.customerCategory || "wholesale",
+            customerType: apiCust.customerType || "B2B",
+            customerCategory: apiCust.customerCategory || "wholesale",
             creditLimit: apiCust.creditLimit || 0,
             creditDays: apiCust.creditDays || 0,
             outstandingAmount: apiCust.outstandingAmount || 0,
@@ -298,7 +300,7 @@ export const B2bCustomerSearchBar = forwardRef(
             inputClassName,
           )}
         >
-          <div className="flex items-center text-purple-600 dark:text-purple-400 shrink-0 mr-2.5">
+          <div className="flex items-center text-primary shrink-0 mr-2.5">
             {isLoading ? (
               <Loader2 className="size-4 animate-spin text-primary" />
             ) : (
@@ -352,7 +354,7 @@ export const B2bCustomerSearchBar = forwardRef(
           >
             {/* Dropdown Top Bar */}
             <div className="flex items-center justify-between border-b border-border/60 bg-surface-alt/60 px-3.5 py-2 text-[11px] font-semibold text-text-muted">
-              <span className="flex items-center gap-1 text-purple-700 dark:text-purple-400">
+              <span className="flex items-center gap-1 text-primary">
                 <Building2 className="size-3" /> Commercial Parties (B2B)
               </span>
               <span className="text-[10px] text-text-muted/70">
@@ -388,8 +390,8 @@ export const B2bCustomerSearchBar = forwardRef(
                           className={cn(
                             "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors mt-0.5",
                             isSelected
-                              ? "bg-primary text-white border-primary"
-                              : "bg-purple-500/10 text-purple-600 border-purple-500/20",
+                              ? "bg-primary text-primary-contrast border-primary"
+                              : "bg-primary-soft text-primary border-primary/20",
                           )}
                         >
                           <Building2 className="size-4" />
@@ -401,7 +403,7 @@ export const B2bCustomerSearchBar = forwardRef(
                               {cust.name}
                             </span>
                             {cust.partyType && (
-                              <span className="rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider">
+                              <span className="rounded bg-primary-soft text-primary px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider">
                                 {cust.partyType}
                               </span>
                             )}
@@ -416,13 +418,13 @@ export const B2bCustomerSearchBar = forwardRef(
                             )}
                             {cust.gstin && (
                               <span className="flex items-center gap-1 truncate max-w-[150px] shrink-0">
-                                <Briefcase className="size-3 text-purple-500/70" />{" "}
+                                <Briefcase className="size-3 text-primary/70" />{" "}
                                 {cust.gstin}
                               </span>
                             )}
                             {cust.address && (
                               <span className="flex items-center gap-1 truncate max-w-[240px]">
-                                <MapPin className="size-3 text-purple-500/70 shrink-0" />
+                                <MapPin className="size-3 text-primary/70 shrink-0" />
                                 <span className="truncate">{cust.address}</span>
                               </span>
                             )}
@@ -432,7 +434,7 @@ export const B2bCustomerSearchBar = forwardRef(
 
                       <div className="flex items-center gap-1 shrink-0 ml-2">
                         {cust.creditLimit > 0 && (
-                          <span className="text-[10px] font-mono font-bold text-purple-600 bg-purple-500/10 px-1.5 py-0.5 rounded border border-purple-500/20">
+                          <span className="text-[10px] font-mono font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20">
                             Limit: ₹{cust.creditLimit}
                           </span>
                         )}
@@ -466,7 +468,7 @@ export const B2bCustomerSearchBar = forwardRef(
                         handleSelect(newCust);
                         if (onAddNewCustomer) onAddNewCustomer(currentValue);
                       }}
-                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-primary/90 transition-all cursor-pointer"
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-contrast shadow-xs hover:bg-primary/90 transition-all cursor-pointer"
                     >
                       <Plus className="size-3.5" /> Use &quot;{currentValue}
                       &quot; as Party

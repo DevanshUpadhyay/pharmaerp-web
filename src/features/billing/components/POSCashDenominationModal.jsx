@@ -80,7 +80,7 @@ export const POSCashDenominationModal = ({
           <div className="grid grid-cols-2 gap-4">
             {/* Received */}
             <div className="space-y-2">
-              <h4 className="font-bold text-xs uppercase text-emerald-600 border-b border-border pb-1">Customer Paid (Received)</h4>
+              <h4 className="font-bold text-xs uppercase text-primary border-b border-border pb-1">Customer Paid (Received)</h4>
               <div className="space-y-1">
                 {DENOMINATIONS.map(denom => (
                   <div key={`rec-${denom}`} className="grid grid-cols-[60px_1fr] items-center gap-2">
@@ -95,14 +95,14 @@ export const POSCashDenominationModal = ({
                   </div>
                 ))}
               </div>
-              <div className="pt-2 font-bold text-sm text-emerald-600 text-right">
+              <div className="pt-2 font-bold text-sm text-primary text-right">
                 Total: ₹ {receivedTotal.toLocaleString("en-IN")}
               </div>
             </div>
 
             {/* Returned */}
             <div className="space-y-2">
-              <h4 className="font-bold text-xs uppercase text-amber-600 border-b border-border pb-1">Change Given (Returned)</h4>
+              <h4 className="font-bold text-xs uppercase text-warning border-b border-border pb-1">Change Given (Returned)</h4>
               <div className="space-y-1">
                 {DENOMINATIONS.map(denom => (
                   <div key={`ret-${denom}`} className="grid grid-cols-[60px_1fr] items-center gap-2">
@@ -117,7 +117,7 @@ export const POSCashDenominationModal = ({
                   </div>
                 ))}
               </div>
-              <div className="pt-2 font-bold text-sm text-amber-600 text-right">
+              <div className="pt-2 font-bold text-sm text-warning text-right">
                 Total: ₹ {returnedTotal.toLocaleString("en-IN")}
               </div>
             </div>

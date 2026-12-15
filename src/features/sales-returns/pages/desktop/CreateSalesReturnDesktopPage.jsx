@@ -604,7 +604,7 @@ export const CreateSalesReturnDesktopPage = () => {
           <div className="h-5 w-px bg-border" />
 
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+            <div className="size-8 rounded-lg bg-error-soft text-error flex items-center justify-center font-bold">
               <RotateCcw className="size-4" />
             </div>
             <div>
@@ -653,7 +653,7 @@ export const CreateSalesReturnDesktopPage = () => {
               size="sm"
               icon={Trash2}
               onClick={handleClearCart}
-              className="text-error hover:bg-rose-500/10 text-xs cursor-pointer"
+              className="text-error hover:bg-error-soft text-xs cursor-pointer"
             >
               Clear ({cart.length})
             </UIButton>
@@ -728,16 +728,16 @@ export const CreateSalesReturnDesktopPage = () => {
                   <span className="font-mono text-[11px]">{selectedCustomer.mobile}</span>
                 )}
                 {selectedCustomer.gstNumber ? (
-                  <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <span className="font-mono text-[11px] text-primary font-semibold">
                     GST: {selectedCustomer.gstNumber} · Registered
                   </span>
                 ) : (
-                  <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                  <span className="text-[10px] font-medium text-warning bg-warning-soft px-1.5 py-0.5 rounded border border-warning/20">
                     Unregistered Party
                   </span>
                 )}
                 {selectedCustomer.advanceBalance > 0 && (
-                  <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 font-mono font-bold text-[10.5px] border border-blue-500/20">
+                  <span className="px-2 py-0.5 rounded-md bg-primary-soft text-primary font-mono font-bold text-[10.5px] border border-primary/20">
                     Advance Balance: {formatCurrency(selectedCustomer.advanceBalance)}
                   </span>
                 )}
@@ -772,7 +772,7 @@ export const CreateSalesReturnDesktopPage = () => {
             <div className="flex items-center gap-2 shrink-0 text-xs text-text-muted font-medium">
               <span className="hidden lg:inline-block">
                 {cart.length > 0 ? (
-                  <span className="font-bold text-rose-600 dark:text-rose-400">
+                  <span className="font-bold text-error">
                     {cart.length} item{cart.length > 1 ? "s" : ""} in Return Cart
                   </span>
                 ) : (
@@ -857,7 +857,7 @@ export const CreateSalesReturnDesktopPage = () => {
                       </td>
 
                       {/* Available Qty */}
-                      <td className="py-2.5 px-2 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <td className="py-2.5 px-2 text-center font-mono font-bold text-primary">
                         {item.availableQty}
                       </td>
 
@@ -896,7 +896,7 @@ export const CreateSalesReturnDesktopPage = () => {
                             className={cn(
                               "px-1.5 py-0.5 rounded font-semibold transition-all cursor-pointer",
                               (item.motive || "general") === "general"
-                                ? "bg-emerald-600 text-white shadow-2xs"
+                                ? "bg-primary text-primary-contrast shadow-2xs"
                                 : "text-text-muted hover:text-text"
                             )}
                             title="General (Resellable) - Restock in current branch"
@@ -909,7 +909,7 @@ export const CreateSalesReturnDesktopPage = () => {
                             className={cn(
                               "px-1.5 py-0.5 rounded font-semibold transition-all cursor-pointer",
                               item.motive === "expired"
-                                ? "bg-amber-600 text-white shadow-2xs"
+                                ? "bg-warning text-warning-contrast shadow-2xs"
                                 : "text-text-muted hover:text-text"
                             )}
                             title="Expired - Auto-transfer to Scrap Store"
@@ -922,7 +922,7 @@ export const CreateSalesReturnDesktopPage = () => {
                             className={cn(
                               "px-1.5 py-0.5 rounded font-semibold transition-all cursor-pointer",
                               item.motive === "broken"
-                                ? "bg-rose-600 text-white shadow-2xs"
+                                ? "bg-error text-error-contrast shadow-2xs"
                                 : "text-text-muted hover:text-text"
                             )}
                             title="Broken / Damaged - Auto-transfer to Scrap Store"
@@ -943,7 +943,7 @@ export const CreateSalesReturnDesktopPage = () => {
                       </td>
 
                       {/* Refund Total */}
-                      <td className="py-2.5 px-3 text-right font-mono font-extrabold text-xs text-rose-600 dark:text-rose-400">
+                      <td className="py-2.5 px-3 text-right font-mono font-extrabold text-xs text-error">
                         {formatCurrency(item.returnQty * item.rate)}
                       </td>
 
@@ -966,7 +966,7 @@ export const CreateSalesReturnDesktopPage = () => {
               /* Empty Cart State */
               <div className="h-full flex flex-col items-center justify-center p-8 text-center text-text-muted">
                 <div className="size-16 rounded-2xl bg-surface-alt/70 border border-border flex items-center justify-center mb-3 text-text-muted">
-                  <RotateCcw className="size-8 opacity-30 text-rose-500" />
+                  <RotateCcw className="size-8 opacity-30 text-error" />
                 </div>
                 <h3 className="font-bold text-text text-sm mb-1">Return Cart is Empty</h3>
                 <p className="text-xs text-text-muted max-w-sm">
@@ -1024,14 +1024,14 @@ export const CreateSalesReturnDesktopPage = () => {
             <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
               <div className="p-4 space-y-4 flex-1">
                 {/* Financial Overview Card */}
-                <div className="p-4 rounded-xl border border-rose-500/20 bg-rose-500/5 space-y-2.5">
-                  <span className="text-[10px] uppercase font-bold text-rose-600 dark:text-rose-400 tracking-wider block">
+                <div className="p-4 rounded-xl border border-error/20 bg-error-soft space-y-2.5">
+                  <span className="text-[10px] uppercase font-bold text-error tracking-wider block">
                     Total Refund Payable
                   </span>
-                  <div className="font-mono font-black text-2xl text-rose-600 dark:text-rose-400 leading-none">
+                  <div className="font-mono font-black text-2xl text-error leading-none">
                     {formatCurrency(grandTotal)}
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-rose-500/15 text-[11px] text-text-muted font-mono">
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-error/15 text-[11px] text-text-muted font-mono">
                     <div>
                       <span>Lines: </span>
                       <strong className="text-text">{cart.length}</strong>
@@ -1055,12 +1055,12 @@ export const CreateSalesReturnDesktopPage = () => {
 
                 {/* Scrap Store Auto-Transfer Notice */}
                 {hasScrapItems && (
-                  <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs space-y-1.5">
+                  <div className="p-3 rounded-xl border border-warning/30 bg-warning-soft text-warning text-xs space-y-1.5">
                     <div className="flex items-center gap-1.5 font-bold">
-                      <Archive className="size-4 text-amber-600 shrink-0" />
+                      <Archive className="size-4 text-warning shrink-0" />
                       <span>Scrap Store Transfer Notice</span>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-amber-800/90 dark:text-amber-300/90">
+                    <p className="text-[11px] leading-relaxed text-warning/90">
                       <strong>{scrapItemsCount} scrap item(s)</strong> marked as Expired or Broken will be automatically transferred to the <strong>Scrap Store</strong> branch to preserve active branch inventory.
                     </p>
                   </div>
@@ -1079,18 +1079,18 @@ export const CreateSalesReturnDesktopPage = () => {
                       className={cn(
                         "p-2.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer",
                         refundMode === "Cash"
-                          ? "border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-600 font-bold"
+                          ? "border-primary/25 bg-primary-soft text-primary ring-1 ring-primary/25 font-bold"
                           : "border-border bg-surface text-text-muted hover:border-text-muted"
                       )}
                     >
-                      <div className="size-8 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Banknote className="size-4" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold text-text">Cash Drawer Refund</div>
                         <div className="text-[10.5px] text-text-muted font-normal">Dispense cash from drawer</div>
                       </div>
-                      {refundMode === "Cash" && <Check className="size-4 text-emerald-600 shrink-0" />}
+                      {refundMode === "Cash" && <Check className="size-4 text-primary shrink-0" />}
                     </button>
 
                     <button
@@ -1099,18 +1099,18 @@ export const CreateSalesReturnDesktopPage = () => {
                       className={cn(
                         "p-2.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer",
                         refundMode === "Advance"
-                          ? "border-blue-600 bg-blue-500/10 text-blue-800 dark:text-blue-300 ring-1 ring-blue-600 font-bold"
+                          ? "border-primary/25 bg-primary-soft text-primary ring-1 ring-primary/25 font-bold"
                           : "border-border bg-surface text-text-muted hover:border-text-muted"
                       )}
                     >
-                      <div className="size-8 rounded-lg bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Wallet className="size-4" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold text-text">Customer Advance Credit</div>
                         <div className="text-[10.5px] text-text-muted font-normal">Credit to customer ledger</div>
                       </div>
-                      {refundMode === "Advance" && <Check className="size-4 text-blue-600 shrink-0" />}
+                      {refundMode === "Advance" && <Check className="size-4 text-primary shrink-0" />}
                     </button>
 
                     <button
@@ -1119,18 +1119,18 @@ export const CreateSalesReturnDesktopPage = () => {
                       className={cn(
                         "p-2.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer",
                         refundMode === "Credit"
-                          ? "border-purple-600 bg-purple-500/10 text-purple-800 dark:text-purple-300 ring-1 ring-purple-600 font-bold"
+                          ? "border-primary/25 bg-primary-soft text-primary ring-1 ring-primary/25 font-bold"
                           : "border-border bg-surface text-text-muted hover:border-text-muted"
                       )}
                     >
-                      <div className="size-8 rounded-lg bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                      <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Receipt className="size-4" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold text-text">Credit Note Voucher</div>
                         <div className="text-[10.5px] text-text-muted font-normal">Issue official voucher</div>
                       </div>
-                      {refundMode === "Credit" && <Check className="size-4 text-purple-600 shrink-0" />}
+                      {refundMode === "Credit" && <Check className="size-4 text-primary shrink-0" />}
                     </button>
                   </div>
                 </div>
@@ -1143,7 +1143,7 @@ export const CreateSalesReturnDesktopPage = () => {
                       <button
                         type="button"
                         onClick={() => setShowDenomBreakdown((prev) => !prev)}
-                        className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <SlidersHorizontal className="size-3" />
                         {showDenomBreakdown ? "Hide Notes" : "Adjust Notes"}
@@ -1207,7 +1207,7 @@ export const CreateSalesReturnDesktopPage = () => {
                 </div>
 
                 {submitError && (
-                  <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+                  <div className="p-2.5 rounded-xl bg-error-soft border border-error/20 text-error text-xs flex items-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>{submitError}</span>
                   </div>

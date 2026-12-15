@@ -37,7 +37,7 @@ export const BranchDashboardHeader = ({
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text">
-            Branch Dashboard
+            Store Dashboard
           </h1>
 
           <UIBadge

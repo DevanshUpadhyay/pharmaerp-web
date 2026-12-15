@@ -492,7 +492,7 @@ export const SuppliersDesktopPage = ({
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.totalCr)}
             </div>
-            <div className="text-[10px] text-rose-600 dark:text-rose-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-error font-mono truncate mt-0.5">
               Outstanding bills payable
             </div>
           </div>
@@ -510,7 +510,7 @@ export const SuppliersDesktopPage = ({
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.totalDr)}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               Advance payments made
             </div>
           </div>
@@ -598,7 +598,7 @@ export const SuppliersDesktopPage = ({
         >
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="size-4.5 rounded-full bg-primary text-white text-[10.5px] font-bold flex items-center justify-center">
+            <span className="size-4.5 rounded-full bg-primary text-primary-contrast text-[10.5px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -797,8 +797,8 @@ export const SuppliersDesktopPage = ({
                               className={cn(
                                 "font-bold text-sm",
                                 isCredit
-                                  ? "text-rose-600 dark:text-rose-400"
-                                  : "text-emerald-600 dark:text-emerald-400",
+                                  ? "text-error"
+                                  : "text-primary",
                               )}
                             >
                               ₹{formatCurrency(sup.outstandingAmount)}

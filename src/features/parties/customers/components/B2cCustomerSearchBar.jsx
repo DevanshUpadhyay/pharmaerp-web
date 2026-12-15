@@ -27,7 +27,7 @@ export const B2cCustomerSearchBar = forwardRef(
       showAddNewAction = true,
       onAddNewCustomer,
       onInputChange,
-      customerType = "walk_in,hospital,clinic,corporate,other",
+      customerType = "B2C",
       className = "",
       inputClassName = "",
       dropdownClassName = "",
@@ -67,7 +67,8 @@ export const B2cCustomerSearchBar = forwardRef(
               phone: w.mobile || w.phone || "",
               mobile: w.mobile || w.phone || "",
               isWalkIn: true,
-              customerType: "walk_in",
+              customerType: "B2C",
+          customerCategory: "walk_in",
               customerCode: w.customerCode || "WALK-IN",
               ...w,
             });
@@ -137,7 +138,7 @@ export const B2cCustomerSearchBar = forwardRef(
         setIsLoading(true);
 
         try {
-          // Strictly fetch company-scoped B2C customers (excluding B2B retail/wholesale unless overridden)
+          // Strictly fetch company-scoped customers (defaults to B2C; pass customerType="all" to include B2B)
           const params = { search: q, limit: 50 };
           if (customerType && customerType !== "all") {
             params.customerType = customerType;
@@ -178,7 +179,7 @@ export const B2cCustomerSearchBar = forwardRef(
                 address,
                 billingAddress: apiCust.billingAddress,
                 creditBalance: apiCust.creditBalance || apiCust.advanceBalance || 0,
-                billingType: "B2C",
+                billingType: String(apiCust.customerType || "").toUpperCase() === "B2B" ? "B2B" : "B2C",
                 ...apiCust,
               };
             });
@@ -313,7 +314,8 @@ export const B2cCustomerSearchBar = forwardRef(
           const targetWalkIn = walkInCustomer || {
             name: "Walk-in Customer",
             isWalkIn: true,
-            customerType: "walk_in",
+            customerType: "B2C",
+          customerCategory: "walk_in",
             customerCode: "WALK-IN",
           };
           handleSelect(targetWalkIn);
@@ -377,7 +379,7 @@ export const B2cCustomerSearchBar = forwardRef(
             inputClassName
           )}
         >
-          <div className="flex items-center text-emerald-600 dark:text-emerald-400 shrink-0 mr-2.5">
+          <div className="flex items-center text-primary shrink-0 mr-2.5">
             {isLoading ? (
               <Loader2 className="size-4 animate-spin text-primary" />
             ) : (
@@ -445,7 +447,7 @@ export const B2cCustomerSearchBar = forwardRef(
               /* Pre-type Mode: Single Walk-in Customer Suggestion */
               <>
                 <div className="flex items-center justify-between border-b border-border/60 bg-surface-alt/60 px-3.5 py-2 text-[11px] font-semibold text-text-muted shrink-0">
-                  <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                  <span className="flex items-center gap-1.5 text-primary">
                     <Store className="size-3.5" /> Walk-in Customer
                   </span>
                   <span className="text-[10px] text-text-muted/80">
@@ -461,7 +463,8 @@ export const B2cCustomerSearchBar = forwardRef(
                       const targetWalkIn = walkInCustomer || {
                         name: "Walk-in Customer",
                         isWalkIn: true,
-                        customerType: "walk_in",
+                        customerType: "B2C",
+          customerCategory: "walk_in",
                         customerCode: "WALK-IN",
                       };
                       handleSelect(targetWalkIn);
@@ -469,7 +472,7 @@ export const B2cCustomerSearchBar = forwardRef(
                     className={cn(
                       "group/item relative flex items-center justify-between rounded-xl p-2.5 transition-all cursor-pointer border",
                       selectedIndex === 0
-                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold shadow-2xs"
+                        ? "bg-primary-soft border-primary/30 text-primary font-bold shadow-2xs"
                         : "border-transparent hover:bg-surface-hover text-text"
                     )}
                   >
@@ -478,8 +481,8 @@ export const B2cCustomerSearchBar = forwardRef(
                         className={cn(
                           "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors mt-0.5",
                           selectedIndex === 0
-                            ? "bg-emerald-600 text-white border-emerald-600"
-                            : "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                            ? "bg-primary text-primary-contrast border-primary/25"
+                            : "bg-primary-soft text-primary border-primary/20"
                         )}
                       >
                         <Store className="size-4" />
@@ -487,10 +490,10 @@ export const B2cCustomerSearchBar = forwardRef(
 
                       <div className="flex flex-col min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs truncate text-text group-hover/item:text-emerald-600 dark:group-hover/item:text-emerald-400 transition-colors">
+                          <span className="font-bold text-xs truncate text-text group-hover/item:text-primary dark:group-hover/item:text-primary transition-colors">
                             {walkInCustomer?.name || "Walk-in Customer"}
                           </span>
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 shrink-0">
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary-soft border border-primary/30 text-primary shrink-0">
                             Default Walk-in
                           </span>
                         </div>
@@ -505,7 +508,7 @@ export const B2cCustomerSearchBar = forwardRef(
                       <span className="text-[10px] text-text-muted/70 font-mono hidden sm:inline-block">
                         Press ↵ Enter
                       </span>
-                      {selectedIndex === 0 && <Check className="size-4 text-emerald-600" />}
+                      {selectedIndex === 0 && <Check className="size-4 text-primary" />}
                     </div>
                   </div>
                 </div>
@@ -515,7 +518,7 @@ export const B2cCustomerSearchBar = forwardRef(
               <>
                 {/* Dropdown Top Bar */}
                 <div className="flex items-center justify-between border-b border-border/60 bg-surface-alt/60 px-3.5 py-2 text-[11px] font-semibold text-text-muted shrink-0">
-                  <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                  <span className="flex items-center gap-1 text-primary">
                     <User className="size-3" /> Company Customers
                   </span>
                   <span className="text-[10px] text-text-muted/70">
@@ -566,9 +569,9 @@ export const B2cCustomerSearchBar = forwardRef(
                               className={cn(
                                 "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors mt-0.5",
                                 isSelected
-                                  ? "bg-primary text-white border-primary"
+                                  ? "bg-primary text-primary-contrast border-primary"
                                   : cust.isWalkIn
-                                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                                  ? "bg-primary-soft text-primary border-primary/20"
                                   : "bg-surface-alt text-text-muted border-border"
                               )}
                             >
@@ -581,7 +584,7 @@ export const B2cCustomerSearchBar = forwardRef(
                                   {cust.name}
                                 </span>
                                 {cust.isWalkIn && (
-                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 shrink-0">
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary-soft border border-primary/30 text-primary shrink-0">
                                     Walk-in
                                   </span>
                                 )}
@@ -595,7 +598,7 @@ export const B2cCustomerSearchBar = forwardRef(
                                 )}
                                 {cust.address && (
                                   <div className="flex items-center gap-1 text-[11px] text-text-muted truncate max-w-[280px]">
-                                    <MapPin className="size-3 text-emerald-600/70 dark:text-emerald-400/70 shrink-0" />
+                                    <MapPin className="size-3 text-primary/70 shrink-0" />
                                     <span className="truncate">{cust.address}</span>
                                   </div>
                                 )}
@@ -647,7 +650,7 @@ export const B2cCustomerSearchBar = forwardRef(
                       className={cn(
                         "w-full flex items-center justify-between gap-2 p-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
                         selectedIndex === results.length
-                          ? "bg-primary text-white font-bold shadow-xs"
+                          ? "bg-primary text-primary-contrast font-bold shadow-xs"
                           : "hover:bg-primary/10 text-primary font-semibold bg-primary/5 border border-primary/20"
                       )}
                     >
@@ -655,7 +658,7 @@ export const B2cCustomerSearchBar = forwardRef(
                         <div
                           className={cn(
                             "size-6 rounded-md flex items-center justify-center shrink-0",
-                            selectedIndex === results.length ? "bg-white/20 text-white" : "bg-primary/20 text-primary"
+                            selectedIndex === results.length ? "bg-primary-contrast/20 text-primary-contrast" : "bg-primary/20 text-primary"
                           )}
                         >
                           <Plus className="size-3.5 stroke-[2.5]" />
@@ -667,7 +670,7 @@ export const B2cCustomerSearchBar = forwardRef(
                       <span
                         className={cn(
                           "text-[10px] uppercase font-mono tracking-wider font-bold shrink-0 px-1.5 py-0.5 rounded",
-                          selectedIndex === results.length ? "bg-white/20 text-white" : "bg-primary/15 text-primary"
+                          selectedIndex === results.length ? "bg-primary-contrast/20 text-primary-contrast" : "bg-primary/15 text-primary"
                         )}
                       >
                         + Add New

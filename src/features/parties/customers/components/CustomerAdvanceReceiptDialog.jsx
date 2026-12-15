@@ -178,7 +178,7 @@ export default function CustomerAdvanceReceiptDialog({
     <UIModal isOpen={isOpen} onClose={onClose} size="xl">
       <UIModalHeader>
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+          <div className="size-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold">
             <Wallet className="size-5" />
           </div>
           <div>
@@ -198,17 +198,17 @@ export default function CustomerAdvanceReceiptDialog({
           {error && <UIAlert variant="danger">{error}</UIAlert>}
 
           {/* Current & New Balance Banner */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-linear-to-r from-emerald-500/10 via-emerald-500/5 to-surface border border-emerald-500/20">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-linear-to-r from-primary via-primary to-surface border border-primary/20">
             <div>
               <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                 Current Advance Balance
               </div>
-              <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
+              <div className="text-lg font-bold text-primary font-mono mt-0.5">
                 ₹{currentAdvance.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
               </div>
             </div>
 
-            <div className="sm:text-right border-t sm:border-t-0 sm:border-l border-emerald-500/15 pt-2 sm:pt-0 sm:pl-3">
+            <div className="sm:text-right border-t sm:border-t-0 sm:border-l border-primary/15 pt-2 sm:pt-0 sm:pl-3">
               <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                 Balance After Receipt
               </div>
@@ -239,7 +239,7 @@ export default function CustomerAdvanceReceiptDialog({
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-border bg-surface text-lg font-bold font-mono text-text focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-border bg-surface text-lg font-bold font-mono text-text focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-primary/25 transition-all"
                 required
                 autoFocus
               />

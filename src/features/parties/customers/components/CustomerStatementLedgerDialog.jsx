@@ -181,7 +181,7 @@ export const CustomerStatementLedgerDialog = ({
           {/* ── 1. Modal Header Bar ────────────────────────────────────────── */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="size-11 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold shrink-0">
+              <div className="size-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold shrink-0">
                 <FileSpreadsheet className="size-6 stroke-[2]" />
               </div>
               <div>
@@ -208,7 +208,8 @@ export const CustomerStatementLedgerDialog = ({
                     {customer?.status || "active"}
                   </UIBadge>
                   <span className="text-[11px] font-semibold text-primary px-2 py-0.5 bg-primary/10 rounded-md">
-                    {(customer?.customerType || "retail").toUpperCase()}
+                    {String(customer?.customerType || "B2C").toUpperCase()}
+                    {customer?.customerCategory ? ` • ${String(customer.customerCategory).toUpperCase()}` : ""}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-text-muted mt-1 flex-wrap">
@@ -248,7 +249,7 @@ export const CustomerStatementLedgerDialog = ({
               <UIButton
                 variant="outline"
                 size="sm"
-                startIcon={<PlusCircle className="size-3.5 text-emerald-600" />}
+                startIcon={<PlusCircle className="size-3.5 text-primary" />}
                 onClick={() => setIsAdvanceDialogOpen(true)}
               >
                 Receive Advance
@@ -276,20 +277,20 @@ export const CustomerStatementLedgerDialog = ({
           {/* ── 2. Compact 4-Card Financial Overview ──────────────────────── */}
           <div className="shrink-0 py-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Credit Outstanding */}
-            <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.03] dark:bg-rose-950/20 p-3.5 shadow-2xs">
+            <div className="rounded-xl border border-error/20 bg-error-soft/30 p-3.5 shadow-2xs">
               <div className="flex items-center justify-between text-xs font-semibold text-text-muted uppercase tracking-wider">
-                <span className="text-rose-600 dark:text-rose-400">Credit Outstanding</span>
-                <div className="size-7 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                <span className="text-error">Credit Outstanding</span>
+                <div className="size-7 rounded-lg bg-error-soft text-error flex items-center justify-center">
                   <CreditCard className="size-3.5" />
                 </div>
               </div>
-              <div className="mt-1 text-xl sm:text-2xl font-bold font-mono text-rose-600 dark:text-rose-400 tabular-nums">
+              <div className="mt-1 text-xl sm:text-2xl font-bold font-mono text-error tabular-nums">
                 ₹{formatCurrency(creditOutstanding)}
               </div>
               <div className="mt-1 flex items-center gap-1.5 text-[11px]">
                 {overdueCount > 0 ? (
-                  <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
-                    <AlertTriangle className="size-3 text-amber-500" /> {overdueCount} Overdue Invoices
+                  <span className="flex items-center gap-1 text-warning font-semibold">
+                    <AlertTriangle className="size-3 text-warning" /> {overdueCount} Overdue Invoices
                   </span>
                 ) : (
                   <span className="text-text-muted">All credit within maturity term</span>
@@ -298,14 +299,14 @@ export const CustomerStatementLedgerDialog = ({
             </div>
 
             {/* Advance Balance Held */}
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.03] dark:bg-emerald-950/20 p-3.5 shadow-2xs">
+            <div className="rounded-xl border border-primary/20 bg-primary-soft/30 p-3.5 shadow-2xs">
               <div className="flex items-center justify-between text-xs font-semibold text-text-muted uppercase tracking-wider">
-                <span className="text-emerald-600 dark:text-emerald-400">Advance Balance Held</span>
-                <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                <span className="text-primary">Advance Balance Held</span>
+                <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
                   <Wallet className="size-3.5" />
                 </div>
               </div>
-              <div className="mt-1 text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <div className="mt-1 text-xl sm:text-2xl font-bold font-mono text-primary tabular-nums">
                 ₹{formatCurrency(advanceBalance)}
               </div>
               <div className="mt-1 text-[11px] text-text-muted">
@@ -333,7 +334,7 @@ export const CustomerStatementLedgerDialog = ({
             <div className="rounded-xl border border-border bg-surface p-3.5 shadow-2xs">
               <div className="flex items-center justify-between text-xs font-semibold text-text-muted uppercase tracking-wider">
                 <span>Maturity Window</span>
-                <div className="size-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                <div className="size-7 rounded-lg bg-warning-soft text-warning flex items-center justify-center">
                   <Clock className="size-3.5" />
                 </div>
               </div>
@@ -406,7 +407,7 @@ export const CustomerStatementLedgerDialog = ({
                       className={cn(
                         "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                         creditFilter === "PENDING"
-                          ? "bg-primary text-white shadow-xs"
+                          ? "bg-primary text-primary-contrast shadow-xs"
                           : "bg-surface-alt text-text-muted hover:text-text"
                       )}
                     >
@@ -418,7 +419,7 @@ export const CustomerStatementLedgerDialog = ({
                       className={cn(
                         "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                         creditFilter === "SETTLED"
-                          ? "bg-primary text-white shadow-xs"
+                          ? "bg-primary text-primary-contrast shadow-xs"
                           : "bg-surface-alt text-text-muted hover:text-text"
                       )}
                     >
@@ -430,7 +431,7 @@ export const CustomerStatementLedgerDialog = ({
                       className={cn(
                         "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                         creditFilter === "ALL"
-                          ? "bg-primary text-white shadow-xs"
+                          ? "bg-primary text-primary-contrast shadow-xs"
                           : "bg-surface-alt text-text-muted hover:text-text"
                       )}
                     >
@@ -486,17 +487,17 @@ export const CustomerStatementLedgerDialog = ({
                             <td className="p-3 text-right font-mono font-bold text-text tabular-nums">
                               ₹{formatCurrency(c.invoiceAmount)}
                             </td>
-                            <td className="p-3 text-right font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+                            <td className="p-3 text-right font-mono text-primary tabular-nums">
                               ₹{formatCurrency(c.paidAmount)}
                             </td>
-                            <td className="p-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                            <td className="p-3 text-right font-mono font-bold text-error tabular-nums">
                               ₹{formatCurrency(c.balanceDue)}
                             </td>
                             <td className="p-3">
                               <span
                                 className={cn(
                                   "flex items-center gap-1 font-mono text-xs",
-                                  isOverdue ? "text-amber-600 dark:text-amber-400 font-bold" : "text-text-muted"
+                                  isOverdue ? "text-warning font-bold" : "text-text-muted"
                                 )}
                               >
                                 {c.dueDate
@@ -506,7 +507,7 @@ export const CustomerStatementLedgerDialog = ({
                                       year: "numeric",
                                     })
                                   : "N/A"}
-                                {isOverdue && <AlertTriangle className="size-3 text-amber-500" />}
+                                {isOverdue && <AlertTriangle className="size-3 text-warning" />}
                               </span>
                             </td>
                             <td className="p-3 text-center">
@@ -610,7 +611,7 @@ export const CustomerStatementLedgerDialog = ({
                             <span
                               className={
                                 adv.type === "ADVANCE_RECEIVED"
-                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  ? "text-primary"
                                   : "text-text"
                               }
                             >
@@ -712,10 +713,10 @@ export const CustomerStatementLedgerDialog = ({
                             </td>
                             <td className="p-3 font-semibold text-text">{rowVoucherType}</td>
                             <td className="p-3 font-mono text-primary font-bold">{row.voucherNumber || row.refNo || "-"}</td>
-                            <td className="p-3 text-right font-mono text-rose-600 dark:text-rose-400 font-bold tabular-nums">
+                            <td className="p-3 text-right font-mono text-error font-bold tabular-nums">
                               {row.debit ? `₹${formatCurrency(row.debit)}` : "-"}
                             </td>
-                            <td className="p-3 text-right font-mono text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
+                            <td className="p-3 text-right font-mono text-primary font-bold tabular-nums">
                               {row.credit ? `₹${formatCurrency(row.credit)}` : "-"}
                             </td>
                             <td className="p-3 text-right font-mono font-bold text-text tabular-nums">

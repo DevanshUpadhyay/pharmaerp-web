@@ -58,11 +58,11 @@ const formatTime = (val) => {
 const renderProviderBadge = (provider) => {
   const raw = String(provider || "").toUpperCase();
   let bg = "bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 border-neutral-500/20";
-  if (raw === "GPAY") bg = "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30";
-  else if (raw === "PHONEPE") bg = "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30";
-  else if (raw === "PAYTM") bg = "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30";
-  else if (raw === "BHIM") bg = "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30";
-  else if (raw === "RAZORPAY") bg = "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30";
+  if (raw === "GPAY") bg = "bg-primary-soft text-primary border-primary/30";
+  else if (raw === "PHONEPE") bg = "bg-primary-soft text-primary border-primary/30";
+  else if (raw === "PAYTM") bg = "bg-primary-soft text-primary border-primary/30";
+  else if (raw === "BHIM") bg = "bg-primary-soft text-primary border-primary/30";
+  else if (raw === "RAZORPAY") bg = "bg-primary-soft text-primary border-primary/30";
   return (
     <span className={cn("px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase border tracking-wider", bg)}>
       {raw || "UPI"}
@@ -181,7 +181,7 @@ export const UpiTransactionDetailsDialog = ({
       <UIModalHeader className="px-5 py-3 border-b border-border bg-surface shrink-0">
         <div className="flex items-center justify-between gap-3 w-full pr-7">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <QrCode className="size-4 stroke-[2]" />
             </div>
             <div className="min-w-0 flex items-center gap-2 flex-wrap">
@@ -209,20 +209,20 @@ export const UpiTransactionDetailsDialog = ({
         {/* ── 1. Amount & Attribution Banner (Unified Single Row) ── */}
         <div className="rounded-xl bg-surface border border-border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
           <div className="space-y-0.5">
-            <div className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
+            <div className="text-[10px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
               <Sparkles className="size-3" />
               Verified UPI Amount
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold text-text font-mono tabular-nums text-indigo-600 dark:text-indigo-400">
+              <span className="text-2xl sm:text-3xl font-extrabold text-text font-mono tabular-nums text-primary">
                 ₹{formatCurrency(upiAmount)}
               </span>
               {isSplit ? (
-                <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                <span className="text-[11px] text-warning font-semibold bg-warning-soft px-2 py-0.5 rounded-md border border-warning/20">
                   Split of ₹{formatCurrency(totalAmount)}
                 </span>
               ) : (
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                <span className="text-[11px] text-primary font-medium bg-primary-soft px-1.5 py-0.5 rounded">
                   100% Direct Digital
                 </span>
               )}
@@ -264,8 +264,8 @@ export const UpiTransactionDetailsDialog = ({
                 >
                   {copiedUpi ? (
                     <>
-                      <Check className="size-3 text-emerald-500" />
-                      <span className="text-emerald-500 font-semibold">Copied</span>
+                      <Check className="size-3 text-primary" />
+                      <span className="text-primary font-semibold">Copied</span>
                     </>
                   ) : (
                     <>
@@ -397,7 +397,7 @@ export const UpiTransactionDetailsDialog = ({
                         className={cn(
                           "px-1.5 py-0.2 rounded font-mono font-semibold",
                           p.method === "UPI"
-                            ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+                            ? "bg-primary-soft text-primary border border-primary/20"
                             : "bg-surface-alt text-text border border-border/60"
                         )}
                       >
@@ -414,7 +414,7 @@ export const UpiTransactionDetailsDialog = ({
         {sourceType === "CREDIT_SETTLEMENT" && (
           <div className="rounded-xl border border-border bg-surface p-3 space-y-2 shadow-2xs">
             <div className="flex items-center gap-1.5 border-b border-border/60 pb-1.5 text-text font-bold text-[11px] uppercase tracking-wider">
-              <CreditCard className="size-3.5 text-amber-500" />
+              <CreditCard className="size-3.5 text-warning" />
               <span>Credit Settlement Breakdown</span>
             </div>
 
@@ -431,11 +431,11 @@ export const UpiTransactionDetailsDialog = ({
                   ₹{formatCurrency(details.invoiceAmount)}
                 </span>
               </div>
-              <div className="bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
-                <span className="text-amber-700 dark:text-amber-300 block text-[10.5px] font-medium">
+              <div className="bg-warning-soft p-2 rounded-lg border border-warning/20">
+                <span className="text-warning block text-[10.5px] font-medium">
                   Remaining Due
                 </span>
-                <span className="font-mono font-bold text-amber-600 dark:text-amber-400 block mt-0.5">
+                <span className="font-mono font-bold text-warning block mt-0.5">
                   ₹{formatCurrency(details.balanceDue)}
                 </span>
               </div>
@@ -446,16 +446,16 @@ export const UpiTransactionDetailsDialog = ({
         {sourceType === "ADVANCE_RECEIPT" && (
           <div className="rounded-xl border border-border bg-surface p-3 space-y-2 shadow-2xs">
             <div className="flex items-center gap-1.5 border-b border-border/60 pb-1.5 text-text font-bold text-[11px] uppercase tracking-wider">
-              <Banknote className="size-3.5 text-emerald-500" />
+              <Banknote className="size-3.5 text-primary" />
               <span>Customer Advance Wallet Deposit</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-emerald-500/10 p-2.5 rounded-lg border border-emerald-500/20">
-                <span className="text-emerald-700 dark:text-emerald-300 block text-[10.5px] font-medium">
+              <div className="bg-primary-soft p-2.5 rounded-lg border border-primary/20">
+                <span className="text-primary block text-[10.5px] font-medium">
                   Advance Credited to Wallet
                 </span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm block mt-0.5">
+                <span className="font-mono font-bold text-primary text-sm block mt-0.5">
                   ₹{formatCurrency(upiAmount)}
                 </span>
               </div>
@@ -479,7 +479,7 @@ export const UpiTransactionDetailsDialog = ({
           variant="secondary"
           size="sm"
           onClick={handleCopySummary}
-          startIcon={copiedSummary ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
+          startIcon={copiedSummary ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />}
           className="text-xs h-8"
         >
           {copiedSummary ? "Copied Summary" : "Copy Tally Text"}

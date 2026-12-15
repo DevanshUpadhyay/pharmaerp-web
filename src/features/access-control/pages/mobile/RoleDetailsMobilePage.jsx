@@ -143,7 +143,7 @@ export default function RoleDetailsMobilePage({
         <div className="bg-surface rounded-2xl p-3.5 border border-border/60 shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-text-muted text-[11px]">
             <span>Module Perms</span>
-            <FileKey className="size-3.5 text-emerald-500" />
+            <FileKey className="size-3.5 text-primary" />
           </div>
           <div className="text-lg font-bold text-text font-mono">
             {role?.permissionCount ?? 0}
@@ -152,13 +152,12 @@ export default function RoleDetailsMobilePage({
         </div>
       </div>
 
-      {/* Work Modes & Level Hierarchy */}
+      {/* Operating Access Scope */}
       <div className="bg-surface rounded-2xl p-4 border border-border/60 shadow-2xs space-y-2.5">
         <h2 className="text-xs font-bold text-text uppercase tracking-wider">
-          Work Modes & Level Hierarchy
+          Operating Access Scope
         </h2>
         <RoleWorkAccessFields
-          workModes={workAccessSummary.allowedWorkModes}
           workLevel={workAccessSummary.highestWorkLevel}
           viewOnly
           compact
@@ -201,7 +200,7 @@ export default function RoleDetailsMobilePage({
                       key={perm}
                       className="px-2 py-0.5 rounded-md text-[11px] bg-surface border border-border/50 text-text flex items-center gap-1"
                     >
-                      <Check className="size-2.5 text-emerald-500" />
+                      <Check className="size-2.5 text-primary" />
                       <span>{perm}</span>
                     </span>
                   ))}

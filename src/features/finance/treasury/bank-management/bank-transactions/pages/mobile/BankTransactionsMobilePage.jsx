@@ -112,7 +112,7 @@ const BankTransactionsMobilePage = ({
 
   const getDirectionBadge = (direction) => {
     const isCredit = String(direction).toUpperCase() === "CREDIT";
-    const bg = isCredit ? "bg-[#ebfbee] text-[#2b8a3e] border-[#c3fae8]" : "bg-[#fff5f5] text-[#fa5252] border-[#ffc9c9]";
+    const bg = isCredit ? "bg-success-soft text-success border-success/25" : "bg-error-soft text-error border-error/25";
     const label = isCredit ? "IN" : "OUT";
 
     return (
@@ -124,11 +124,11 @@ const BankTransactionsMobilePage = ({
 
   const getStatusBadge = (status) => {
     const raw = String(status || "").toUpperCase();
-    let bg = "bg-[#f8f9fa] text-[#495057] border-[#dee2e6]";
+    let bg = "bg-surface-alt text-text-muted border-border";
 
-    if (raw === "DRAFT") bg = "bg-[#fff9db] text-[#f08c00] border-[#ffe066]";
-    else if (raw === "POSTED") bg = "bg-[#ebfbee] text-[#2b8a3e] border-[#c3fae8]";
-    else if (raw === "CANCELLED") bg = "bg-[#f1f3f5] text-[#868e96] border-[#e9ecef]";
+    if (raw === "DRAFT") bg = "bg-warning-soft text-warning border-warning/25";
+    else if (raw === "POSTED") bg = "bg-success-soft text-success border-success/25";
+    else if (raw === "CANCELLED") bg = "bg-surface-alt text-text-muted border-border";
 
     return (
       <span className={`inline-flex items-center rounded px-1.5 py-0.2 text-[8px] font-bold uppercase border ${bg}`}>
@@ -159,7 +159,7 @@ const BankTransactionsMobilePage = ({
               <button
                 type="button"
                 onClick={() => setIsDepositModalOpen(true)}
-                className="px-2.5 py-1.5 rounded-lg bg-emerald-600 active:bg-emerald-700 text-white font-semibold text-[11px] flex items-center gap-1 shadow-xs cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-primary active:bg-primary text-primary-contrast font-semibold text-[11px] flex items-center gap-1 shadow-xs cursor-pointer"
                 title="Deposit"
               >
                 <ArrowDownToLine className="size-3.5" />
@@ -168,7 +168,7 @@ const BankTransactionsMobilePage = ({
               <button
                 type="button"
                 onClick={() => setIsWithdrawModalOpen(true)}
-                className="px-2.5 py-1.5 rounded-lg bg-rose-600 active:bg-rose-700 text-white font-semibold text-[11px] flex items-center gap-1 shadow-xs cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-error active:bg-error text-error-contrast font-semibold text-[11px] flex items-center gap-1 shadow-xs cursor-pointer"
                 title="Withdraw"
               >
                 <ArrowUpFromLine className="size-3.5" />
@@ -349,7 +349,7 @@ const BankTransactionsMobilePage = ({
                       <AppStack direction="row" align="center" gap={1} sx={{ flexShrink: 0 }}>
                         <AppStack direction="column" align="flex-end" gap={0.5} sx={rightMetadataStackSx}>
                           <span className="text-[9.5px] text-text-muted block">Amount</span>
-                          <span className={`text-[12.5px] font-extrabold block mt-0.5 ${isCredit ? "text-[#2b8a3e]" : "text-[#fa5252]"}`}>
+                          <span className={`text-[12.5px] font-extrabold block mt-0.5 ${isCredit ? "text-success" : "text-error"}`}>
                             {isCredit ? "+" : "-"} {formatCurrency(tx.amount)}
                           </span>
                         </AppStack>
@@ -375,7 +375,7 @@ const BankTransactionsMobilePage = ({
                               p: 0.5,
                               minWidth: 0,
                               "&:hover": {
-                                backgroundColor: "var(--app-color-surface-hover, #f1f5f9)",
+                                backgroundColor: "var(--app-color-surface-hover)",
                               },
                             },
                           }}

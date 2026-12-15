@@ -112,7 +112,7 @@ export const ReportFilterToolbar = ({
       >
         <span>Filters</span>
         {activeFilterCount > 0 && (
-          <span className="size-4.5 rounded-full bg-primary text-white text-[10.5px] font-bold flex items-center justify-center">
+          <span className="size-4.5 rounded-full bg-primary text-primary-contrast text-[10.5px] font-bold flex items-center justify-center">
             {activeFilterCount}
           </span>
         )}

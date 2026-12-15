@@ -52,8 +52,8 @@ export const BranchCurrentShiftCard = ({ shiftData, className, isLoading = false
         </h2>
 
         {isLive ? (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
-            <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-success/30 bg-success-soft text-success text-[10px] font-bold">
+            <span className="size-1.5 rounded-full bg-success animate-pulse" />
             <span>Live</span>
           </span>
         ) : (
@@ -71,7 +71,7 @@ export const BranchCurrentShiftCard = ({ shiftData, className, isLoading = false
             className={cn(
               "size-6 rounded-md flex items-center justify-center shrink-0",
               isLive
-                ? "bg-amber-500/10 text-amber-500"
+                ? "bg-primary-soft text-primary"
                 : "bg-surface-alt text-text-muted"
             )}
           >
@@ -112,7 +112,7 @@ export const BranchCurrentShiftCard = ({ shiftData, className, isLoading = false
 
         <div className="flex items-center justify-between gap-2 py-1.5 text-xs">
           <span className="text-text-muted text-[11px] shrink-0">Cash in Drawer</span>
-          <span className="font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 shrink-0">
+          <span className="font-bold font-mono tabular-nums text-primary shrink-0">
             ₹ {cashInDrawer.toLocaleString("en-IN")}
           </span>
         </div>

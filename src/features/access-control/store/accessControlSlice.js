@@ -29,7 +29,6 @@ const enrichRoleItem = (role) => {
   });
   return {
     ...role,
-    workModes: workAccess.allowedWorkModes,
     workLevel: workAccess.highestWorkLevel,
     allowedWorkLevels: workAccess.allowedWorkLevels,
     workAccess,

@@ -6,10 +6,8 @@ export { default as SidebarWorkspaceHeader } from "./SidebarWorkspaceHeader";
 export { default as SidebarUserProfile } from "./SidebarUserProfile";
 export { default as SidebarScrollArea } from "./SidebarScrollArea";
 export { SidebarContextualStatusWidget } from "./SidebarContextualStatusWidget";
-export { filterNavByWorkMode } from "./filterNavByWorkMode";
 export {
   filterNavByPipeline,
   filterNavForCollapsedRail,
 } from "./filterNavByPipeline";
 export { default as SidebarLevelIndicator } from "./SidebarLevelIndicator";
-export { default as SidebarWorkModeSwitcher } from "./SidebarWorkModeSwitcher";

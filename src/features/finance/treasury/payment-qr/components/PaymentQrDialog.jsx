@@ -103,32 +103,32 @@ const CountertopUpiStandee = ({
   }, [provider]);
 
   return (
-    <div className="relative w-full max-w-[340px] mx-auto rounded-3xl bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 p-5 text-white shadow-2xl border border-white/15 overflow-hidden flex flex-col items-center select-none">
+    <div className="relative w-full max-w-[340px] mx-auto rounded-3xl bg-gradient-to-b from-primary via-primary to-primary-hover p-5 text-primary-contrast shadow-2xl border border-primary-contrast/15 overflow-hidden flex flex-col items-center select-none">
       {/* Background Refraction Lights */}
-      <div className="pointer-events-none absolute -top-12 -right-12 size-40 rounded-full bg-indigo-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-12 -left-12 size-40 rounded-full bg-blue-500/15 blur-3xl" />
+      <div className="pointer-events-none absolute -top-12 -right-12 size-40 rounded-full bg-primary-contrast/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-12 -left-12 size-40 rounded-full bg-primary-contrast/10 blur-3xl" />
 
       {/* Top Banner: BHIM UPI Header */}
-      <div className="relative z-10 w-full flex items-center justify-between pb-3.5 border-b border-white/10 mb-4">
+      <div className="relative z-10 w-full flex items-center justify-between pb-3.5 border-b border-primary-contrast/15 mb-4">
         <div className="flex items-center gap-2">
-          <div className="size-6 rounded-md bg-white/10 flex items-center justify-center text-white text-[10px] font-black tracking-tighter">
+          <div className="size-6 rounded-md bg-primary-contrast/15 flex items-center justify-center text-primary-contrast text-[10px] font-black tracking-tighter">
             UPI
           </div>
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-indigo-200">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-primary-contrast/90">
             Scan & Pay
           </span>
         </div>
 
         {isPrimary && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30 backdrop-blur-md">
-            <Star className="size-2.5 fill-amber-300" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-warning text-warning-contrast border border-warning-contrast/20 backdrop-blur-md">
+            <Star className="size-2.5 fill-current" />
             PRIMARY POS
           </span>
         )}
       </div>
 
-      {/* White QR Code Plate */}
-      <div className="relative z-10 w-full max-w-[230px] aspect-square bg-white rounded-2xl p-3.5 shadow-xl border border-white/40 flex flex-col items-center justify-center">
+      {/* White QR Code Plate (must stay white for camera QR scanners) */}
+      <div className="relative z-10 w-full max-w-[230px] aspect-square bg-white rounded-2xl p-3.5 shadow-xl border border-black/10 flex flex-col items-center justify-center">
         {cleanUpi ? (
           <img
             src={qrImageUrl}
@@ -136,7 +136,7 @@ const CountertopUpiStandee = ({
             className="w-full h-full object-contain mix-blend-multiply"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-neutral-400 border-2 border-dashed border-neutral-200 rounded-xl p-3 text-center">
+          <div className="w-full h-full flex flex-col items-center justify-center text-black/50 border-2 border-dashed border-black/15 rounded-xl p-3 text-center">
             <QrCode className="size-12 stroke-[1.2] mb-1.5 opacity-50" />
             <span className="text-[10px] font-medium leading-tight">
               Enter UPI ID to generate live QR
@@ -147,10 +147,10 @@ const CountertopUpiStandee = ({
 
       {/* Merchant / Display Name */}
       <div className="relative z-10 w-full text-center mt-4">
-        <div className="text-[10px] tracking-wider uppercase font-semibold text-indigo-300/80">
+        <div className="text-[10px] tracking-wider uppercase font-semibold text-primary-contrast/75">
           Accepted At
         </div>
-        <div className="text-sm font-bold text-white truncate px-2 drop-shadow-sm">
+        <div className="text-sm font-bold text-primary-contrast truncate px-2 drop-shadow-sm">
           {displayName}
         </div>
       </div>
@@ -161,35 +161,35 @@ const CountertopUpiStandee = ({
           type="button"
           onClick={handleCopyUpi}
           disabled={!cleanUpi}
-          className="w-full px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md flex items-center justify-between gap-2 text-xs font-mono font-medium text-white transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full px-3 py-1.5 rounded-xl bg-primary-contrast/12 hover:bg-primary-contrast/20 border border-primary-contrast/20 backdrop-blur-md flex items-center justify-between gap-2 text-xs font-mono font-medium text-primary-contrast transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           title="Click to copy UPI ID"
         >
           <div className="flex items-center gap-1.5 truncate">
-            <AtSign className="size-3 text-indigo-300 shrink-0" />
+            <AtSign className="size-3 text-primary-contrast/80 shrink-0" />
             <span className="truncate">{cleanUpi || "handle@bank"}</span>
           </div>
           {copied ? (
-            <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-bold shrink-0">
+            <span className="flex items-center gap-1 text-[10px] text-primary-contrast font-bold shrink-0">
               <Check className="size-3" /> Copied
             </span>
           ) : (
-            <Copy className="size-3 text-white/60 hover:text-white shrink-0" />
+            <Copy className="size-3 text-primary-contrast/70 hover:text-primary-contrast shrink-0" />
           )}
         </button>
       </div>
 
       {/* Bottom Footer: Accepted Wallets & Bank Chip */}
-      <div className="relative z-10 w-full mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-white/60">
+      <div className="relative z-10 w-full mt-4 pt-3 border-t border-primary-contrast/15 flex items-center justify-between text-[10px] text-primary-contrast/75">
         <span className="truncate max-w-[170px]">
           {bankAccount ? (
-            <span className="text-indigo-200 font-medium">
+            <span className="text-primary-contrast font-medium">
               Settles: {bankAccount.accountName || "Bank Account"}
             </span>
           ) : (
             "GPay • PhonePe • Paytm • BHIM"
           )}
         </span>
-        <span className="px-1.5 py-0.5 rounded bg-white/10 text-white/80 font-bold text-[9px] uppercase tracking-wider shrink-0">
+        <span className="px-1.5 py-0.5 rounded bg-primary-contrast/15 text-primary-contrast/90 font-bold text-[9px] uppercase tracking-wider shrink-0">
           {providerLabel}
         </span>
       </div>
@@ -468,7 +468,7 @@ export function PaymentQrDialog({
       <UIModalHeader className="px-6 sm:px-8 pt-6 pb-4 border-b border-border/70 shrink-0">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="size-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="size-11 rounded-2xl bg-primary-soft border border-primary/25 text-primary flex items-center justify-center shrink-0 shadow-xs">
               <QrCode className="size-5" />
             </div>
             <div className="min-w-0">
@@ -543,7 +543,7 @@ export function PaymentQrDialog({
                     <span
                       className={`size-2 rounded-full ${
                         details.status !== "INACTIVE" && details.isActive !== false
-                          ? "bg-emerald-500"
+                          ? "bg-success"
                           : "bg-neutral-400"
                       }`}
                     />
@@ -647,7 +647,7 @@ export function PaymentQrDialog({
                 {/* 1. UPI Identity & Provider */}
                 <div className="bg-surface-alt/40 dark:bg-surface-alt/20 rounded-2xl border border-border/80 p-5 sm:p-6 space-y-5 shadow-2xs">
                   <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                    <div className="size-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Smartphone className="size-4" />
                     </div>
                     <div>
@@ -679,7 +679,7 @@ export function PaymentQrDialog({
                         }
                         startIcon={
                           isEdit ? (
-                            <Lock className="size-4 text-amber-500" />
+                            <Lock className="size-4 text-warning" />
                           ) : (
                             <AtSign className="size-4 text-text-muted" />
                           )
@@ -725,7 +725,7 @@ export function PaymentQrDialog({
                 {/* 2. Bank Account Settlement Mapping */}
                 <div className="bg-surface-alt/40 dark:bg-surface-alt/20 rounded-2xl border border-border/80 p-5 sm:p-6 space-y-4 shadow-2xs">
                   <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                    <div className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                       <Landmark className="size-4" />
                     </div>
                     <div>
@@ -771,7 +771,7 @@ export function PaymentQrDialog({
                 {/* 3. Operational Controls & POS Status */}
                 <div className="bg-surface-alt/40 dark:bg-surface-alt/20 rounded-2xl border border-border/80 p-5 sm:p-6 space-y-4 shadow-2xs">
                   <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                    <div className="size-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                       <Layers className="size-4" />
                     </div>
                     <div>

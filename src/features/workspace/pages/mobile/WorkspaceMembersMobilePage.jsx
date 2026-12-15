@@ -112,9 +112,9 @@ export default function WorkspaceMembersMobilePage({
 
       {/* Prerequisite Alert Banners for Owner / Member Management */}
       {!hasCompanies && !isLoading && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+        <div className="rounded-2xl border border-warning/30 bg-warning-soft p-3.5 text-warning text-xs space-y-2">
           <div className="flex items-center gap-2 font-bold">
-            <Building2 className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <Building2 className="size-4 text-warning shrink-0" />
             <span>Operating Company Required</span>
           </div>
           <p className="text-[11px] text-text-muted leading-relaxed">
@@ -133,9 +133,9 @@ export default function WorkspaceMembersMobilePage({
       )}
 
       {hasCompanies && !hasBranches && !isLoading && (
-        <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-3.5 text-cyan-900 dark:text-cyan-200 text-xs space-y-2">
+        <div className="rounded-2xl border border-primary/30 bg-primary-soft p-3.5 text-primary text-xs space-y-2">
           <div className="flex items-center gap-2 font-bold">
-            <GitBranch className="size-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+            <GitBranch className="size-4 text-primary shrink-0" />
             <span>Dispensary Branch Required</span>
           </div>
           <p className="text-[11px] text-text-muted leading-relaxed">

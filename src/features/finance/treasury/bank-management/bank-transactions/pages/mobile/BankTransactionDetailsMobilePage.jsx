@@ -81,11 +81,11 @@ const BankTransactionDetailsMobilePage = ({
 
   const getStatusBadge = (status) => {
     const raw = String(status || "").toUpperCase();
-    let bg = "bg-[#f8f9fa] text-[#495057] border-[#dee2e6]";
+    let bg = "bg-surface-alt text-text-muted border-border";
 
-    if (raw === "DRAFT") bg = "bg-[#fff9db] text-[#f08c00] border-[#ffe066]";
-    else if (raw === "POSTED") bg = "bg-[#ebfbee] text-[#2b8a3e] border-[#c3fae8]";
-    else if (raw === "CANCELLED") bg = "bg-[#f1f3f5] text-[#868e96] border-[#e9ecef]";
+    if (raw === "DRAFT") bg = "bg-warning-soft text-warning border-warning/25";
+    else if (raw === "POSTED") bg = "bg-success-soft text-success border-success/25";
+    else if (raw === "CANCELLED") bg = "bg-surface-alt text-text-muted border-border";
 
     return (
       <span className={`inline-flex items-center rounded px-1.5 py-0.2 text-[8px] font-bold uppercase border ${bg}`}>
@@ -175,7 +175,7 @@ const BankTransactionDetailsMobilePage = ({
               <span className="text-[10px] text-text-muted uppercase tracking-wider block">Transaction Amount</span>
               <span
                 className={`text-[22px] font-black mt-1 block ${
-                  isCredit ? "text-[#2b8a3e]" : "text-[#fa5252]"
+                  isCredit ? "text-success" : "text-error"
                 }`}
               >
                 {isCredit ? "+" : "-"} {formatCurrency(transaction.amount)}
@@ -250,7 +250,7 @@ const BankTransactionDetailsMobilePage = ({
               {/* Posted */}
               {transaction.postedAt && (
                 <div className="flex items-start gap-3 pt-2 border-t border-border/30">
-                  <FiCheckCircle className="text-[#2b8a3e] mt-0.5 shrink-0" />
+                  <FiCheckCircle className="text-success mt-0.5 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <span className="text-text-muted font-semibold block">Posted & Ledger Cleared</span>
                     <span className="font-bold text-text block">
@@ -266,7 +266,7 @@ const BankTransactionDetailsMobilePage = ({
               {/* Cancelled */}
               {isCancelled && (
                 <div className="flex items-start gap-3 pt-3 p-2.5 bg-danger-soft/10 border border-danger/15 rounded-md">
-                  <FiXCircle className="text-[#fa5252] mt-0.5 shrink-0" />
+                  <FiXCircle className="text-error mt-0.5 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <span className="text-danger font-extrabold block">Void / Cancelled</span>
                     <span className="font-bold text-text block">

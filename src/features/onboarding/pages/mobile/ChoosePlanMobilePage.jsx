@@ -455,7 +455,7 @@ const popularBadgeSx = {
   top: 0,
   right: 0,
   bgcolor: "var(--app-color-success)",
-  color: "#fff",
+  color: "var(--app-color-success-contrast)",
   px: 0.85,
   py: 0.3,
   fontSize: "8.5px",

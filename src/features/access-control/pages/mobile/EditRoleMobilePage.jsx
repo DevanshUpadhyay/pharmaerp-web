@@ -25,8 +25,7 @@ export default function EditRoleMobilePage({
     name: "",
     code: "",
     description: "",
-    workModes: ["view"],
-    workLevel: "branch",
+    workLevel: "store",
     permissions: [],
     status: "active",
   },
@@ -36,7 +35,6 @@ export default function EditRoleMobilePage({
   permissionSearch = "",
   permissionSummary = { total: 0, selected: 0, groups: 0, remaining: 0 },
 
-  actorAllowedWorkModes = null,
   actorHighestWorkLevel = null,
   isRoleLocked = false,
   isOwnerRole = false,
@@ -45,7 +43,6 @@ export default function EditRoleMobilePage({
   isLoadingPermissions = false,
 
   handleChange,
-  handleWorkModesChange,
   handleWorkLevelChange,
   handleTogglePermission,
   handleToggleModule,
@@ -157,14 +154,11 @@ export default function EditRoleMobilePage({
         </div>
       </div>
 
-      {/* Work Modes & Level Hierarchy */}
+      {/* Operating Access Scope */}
       <div className="bg-surface rounded-2xl p-4 border border-border/60 shadow-2xs space-y-3">
         <RoleWorkAccessFields
-          workModes={formData.workModes}
           workLevel={formData.workLevel}
-          onChangeWorkModes={handleWorkModesChange}
           onChangeWorkLevel={handleWorkLevelChange}
-          allowedActorWorkModes={actorAllowedWorkModes}
           maxActorWorkLevel={actorHighestWorkLevel}
           disabled={isRoleLocked}
           error={formErrors.workAccess}

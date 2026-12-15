@@ -163,7 +163,7 @@ const AcceptInvitationPage = () => {
           shadow="sm"
           className="w-full max-w-md p-6 text-center"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10 text-rose-500">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-error-soft text-error">
             <FiAlertCircle className="text-2xl" />
           </div>
           <h2 className="mt-3 text-lg font-bold text-text">
@@ -259,7 +259,7 @@ const AcceptInvitationPage = () => {
               </span>
 
               {accessAllBranches ? (
-                <div className="flex items-center gap-1.5 text-xs text-emerald-500 font-medium">
+                <div className="flex items-center gap-1.5 text-xs text-primary font-medium">
                   <FiCheckCircle className="text-sm" />
                   <span>Full access to all pharmacy stores and branches</span>
                 </div>
@@ -293,7 +293,7 @@ const AcceptInvitationPage = () => {
                         {ba.canOperateMarketplaceStore && (
                           <span
                             title="Marketplace Operator"
-                            className="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/10 text-emerald-500 font-semibold flex items-center gap-1"
+                            className="px-1.5 py-0.5 text-[10px] rounded bg-primary-soft text-primary font-semibold flex items-center gap-1"
                           >
                             <FiShoppingBag className="text-[10px]" />
                             <span>Operator</span>

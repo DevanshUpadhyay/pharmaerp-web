@@ -1,18 +1,19 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, ChevronDown, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { UIBadge, uiToast } from "@/components/ui";
+import { uiToast } from "@/components/ui";
 import { ROUTES } from "@/constants";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
+import { useCollapsedTooltip } from "./useCollapsedTooltip";
 
 /**
  * Check if a path or any child paths match the active pathname
  */
 const isBranchActive = (item, pathname, search = "") => {
-  if (item.path) {
+  if (typeof item?.path === "string" && item.path) {
     const hasQuery = item.path.includes("?");
     if (hasQuery) {
       const [itemPath, itemQuery] = item.path.split("?");
@@ -21,7 +22,7 @@ const isBranchActive = (item, pathname, search = "") => {
       if (pathname === item.path) return true;
     }
   }
-  if (item.children) {
+  if (item?.children) {
     return item.children.some((child) => isBranchActive(child, pathname, search));
   }
   return false;
@@ -54,18 +55,14 @@ const checkIsItemLocked = (item, setupInfo) => {
     return false;
   }
 
-  // Company Operations, Starter & Branches accessible in Step 2 once company exists
+  // Stores & Branch Operations accessible in Step 2 once company exists
   if (
-    id === "company-operations-starter" ||
-    id === "company-ops" ||
     id === "company-branches" ||
-    id === "company-branches-view" ||
-    id === "company-branch-operations-hub" ||
+    id === "business-branches" ||
+    id === "branch-operations-hub" ||
     id === "branches" ||
-    path === ROUTES.COMPANY_OPERATIONS_STARTER ||
     path === ROUTES.BRANCH_OPERATIONS_HUB ||
     path === ROUTES.BRANCHES ||
-    path.startsWith("/company/operations") ||
     path.startsWith("/branch-operations") ||
     path.includes("/branches")
   ) {
@@ -91,37 +88,28 @@ const SidebarItem = ({
   const location = useLocation();
   const navigate = useNavigate();
   const setupInfo = useSetupStatus();
-  const { isSetupComplete, completedCount, totalSteps } = setupInfo;
 
   const hasChildren = Boolean(item.children && item.children.length > 0);
   const activeInBranch = isBranchActive(item, location.pathname, location.search);
   const isLocked = useMemo(() => checkIsItemLocked(item, setupInfo), [item, setupInfo]);
 
-  // Auto-expand if active route is inside this branch
+  // Auto-expand when active route enters this branch (without synchronous effect setState)
   const [isOpen, setIsOpen] = useState(activeInBranch);
+  const [wasActiveInBranch, setWasActiveInBranch] = useState(activeInBranch);
+  if (activeInBranch && !wasActiveInBranch) {
+    setWasActiveInBranch(true);
+    setIsOpen(true);
+  } else if (!activeInBranch && wasActiveInBranch) {
+    setWasActiveInBranch(false);
+  }
 
   // Tooltip coordinates for unclipped portal tooltip in collapsed rail mode
-  const [tooltipPos, setTooltipPos] = useState(null);
-  const itemRef = useRef(null);
-
-  useEffect(() => {
-    if (activeInBranch) {
-      setIsOpen(true);
-    }
-  }, [location.pathname, activeInBranch]);
-
-  const handleMouseEnter = () => {
-    if (!collapsed || !itemRef.current) return;
-    const rect = itemRef.current.getBoundingClientRect();
-    setTooltipPos({
-      top: rect.top + rect.height / 2,
-      left: rect.right + 10,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTooltipPos(null);
-  };
+  const {
+    triggerRef: itemRef,
+    tooltipPos,
+    showTooltip: handleMouseEnter,
+    hideTooltip: handleMouseLeave,
+  } = useCollapsedTooltip(collapsed);
 
   const handleLockedClick = (e) => {
     e.preventDefault();
@@ -132,21 +120,10 @@ const SidebarItem = ({
 
   const Icon = item.icon;
 
-  // Dynamic badge for Setup Center vs custom badge
-  const displayBadge = useMemo(() => {
-    if (item.id === "setup-center" || item.path === ROUTES.SETUP_CENTER) {
-      if (!isSetupComplete) {
-        return `${completedCount}/${totalSteps}`;
-      }
-      return null;
-    }
-    return item.badge || null;
-  }, [item, isSetupComplete, completedCount, totalSteps]);
-
   // ── Collapsed Rail Mode ────────────────────────────────────────────
   if (collapsed) {
     const handleCollapsedParentClick = (e) => {
-      setTooltipPos(null);
+      handleMouseLeave();
       if (isLocked) {
         handleLockedClick(e);
         return;
@@ -165,20 +142,21 @@ const SidebarItem = ({
         ref={itemRef}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onPointerDown={handleMouseLeave}
         className="relative flex justify-center py-0.5"
       >
-        {item.path && !isLocked ? (
+        {typeof item.path === "string" && item.path && !isLocked ? (
           <NavLink
             to={item.path.includes("?") ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` } : item.path}
             onClick={(e) => {
               e.currentTarget?.blur?.();
-              setTooltipPos(null);
+              handleMouseLeave();
               if (hasChildren) {
                 setIsOpen(true);
               }
               onItemClick?.(e);
             }}
-            title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}
+            title={item.label}
             className={() => {
               const isItemActive = item.path.includes("?")
                 ? location.pathname === item.path.split("?")[0] && location.search === `?${item.path.split("?")[1]}`
@@ -192,15 +170,12 @@ const SidebarItem = ({
             }}
           >
             {Icon && <Icon className="size-4" />}
-            {displayBadge && (
-              <span className="absolute -top-1 -right-1 size-2 rounded-full bg-primary" />
-            )}
           </NavLink>
         ) : (
           <button
             type="button"
             onClick={handleCollapsedParentClick}
-            title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}
+            title={item.label}
             className={cn(
               "flex size-9 items-center justify-center rounded-[8px] transition-colors duration-150 cursor-pointer relative",
               isLocked && "opacity-50 hover:opacity-80",
@@ -301,15 +276,20 @@ const SidebarItem = ({
         </button>
       ) : (
         <NavLink
-          to={item.path.includes("?") ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` } : item.path}
+          to={
+            typeof item.path === "string" && item.path.includes("?")
+              ? { pathname: item.path.split("?")[0], search: `?${item.path.split("?")[1]}` }
+              : item.path || ROUTES.DASHBOARD
+          }
           onClick={(e) => {
             e.currentTarget?.blur?.();
             onItemClick?.(e);
           }}
           className={() => {
-            const isItemActive = item.path.includes("?")
-              ? location.pathname === item.path.split("?")[0] && location.search === `?${item.path.split("?")[1]}`
-              : location.pathname === item.path;
+            const safePath = typeof item.path === "string" ? item.path : "";
+            const isItemActive = safePath.includes("?")
+              ? location.pathname === safePath.split("?")[0] && location.search === `?${safePath.split("?")[1]}`
+              : Boolean(safePath) && location.pathname === safePath;
             return cn(
               "group flex h-9 items-center justify-between gap-2.5 rounded-[8px] px-2.5",
               "text-[13px] font-medium transition-colors duration-150 select-none",
@@ -329,54 +309,6 @@ const SidebarItem = ({
               />
             )}
             <span className="truncate text-[13px] font-medium text-current">{item.label}</span>
-          </div>
-
-          {/* Right side: Quick Filter Pills, Marg Shortcut Badge, OR Badge */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            {item.quickFilters && item.quickFilters.length > 0 && (
-              item.quickFilters.map((qf) => {
-                const isFilterActive =
-                  location.pathname === item.path &&
-                  location.search === `?segment=${qf.segment}`;
-
-                return (
-                  <span
-                    key={qf.segment}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      e.currentTarget?.blur?.();
-                      navigate(`${item.path}?segment=${qf.segment}`);
-                      onItemClick?.(e);
-                    }}
-                    className={cn(
-                      "inline-flex items-center px-1.5 py-0.5 rounded-[5px] text-[10px] font-bold cursor-pointer transition-all duration-150",
-                      isFilterActive
-                        ? "bg-primary text-white"
-                        : "bg-surface-alt text-text-muted hover:bg-surface-hover hover:text-text border border-border/60"
-                    )}
-                  >
-                    {qf.label}
-                  </span>
-                );
-              })
-            )}
-
-            {item.shortcut && (
-              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-[4px] border border-border/70 bg-surface-alt/80 text-[9.5px] font-mono font-medium text-text-muted/80 opacity-0 group-hover:opacity-100 transition-opacity select-none shadow-2xs">
-                {item.shortcut}
-              </kbd>
-            )}
-
-            {displayBadge && (
-              <UIBadge
-                variant={item.id === "setup-center" && !isSetupComplete ? "primary" : "primary"}
-                size="xs"
-                className={item.id === "setup-center" && !isSetupComplete ? "animate-pulse font-bold" : ""}
-              >
-                {displayBadge}
-              </UIBadge>
-            )}
           </div>
         </NavLink>
 

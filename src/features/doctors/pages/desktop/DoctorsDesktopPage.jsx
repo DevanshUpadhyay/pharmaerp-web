@@ -138,7 +138,7 @@ export const DoctorsDesktopPage = ({
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {Number(summary.activeDoctors || 0).toLocaleString("en-IN")}
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary font-mono truncate mt-0.5">
               Ready for prescription billing
             </div>
           </div>
@@ -242,7 +242,7 @@ export const DoctorsDesktopPage = ({
         >
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="size-4.5 rounded-full bg-primary text-white text-[10.5px] font-bold flex items-center justify-center">
+            <span className="size-4.5 rounded-full bg-primary text-primary-contrast text-[10.5px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -521,14 +521,14 @@ export const DoctorsDesktopPage = ({
                             <UIDropdownMenu align="end" className="w-48">
                               <UIDropdownItem
                                 onClick={() => onOpenViewDialog(doc)}
-                                icon={<Eye className="size-4 text-sky-600" />}
+                                icon={<Eye className="size-4 text-primary" />}
                               >
                                 View Profile
                               </UIDropdownItem>
                               <PermissionGate permission="doctor:update">
                                 <UIDropdownItem
                                   onClick={() => onOpenEditDialog(doc)}
-                                  icon={<Edit3 className="size-4 text-amber-600" />}
+                                  icon={<Edit3 className="size-4 text-warning" />}
                                 >
                                   Edit Doctor
                                 </UIDropdownItem>

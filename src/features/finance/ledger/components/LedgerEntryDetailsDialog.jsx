@@ -165,31 +165,31 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
       case "RECEIPT":
       case "CUSTOMER_RECEIPT":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
             Receipt
           </span>
         );
       case "PAYMENT":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-error-soft text-error border border-error/20">
             Payment
           </span>
         );
       case "CONTRA":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
             Contra
           </span>
         );
       case "SALES":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
             Sales
           </span>
         );
       case "PURCHASE":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-warning-soft text-warning border border-warning/20">
             Purchase
           </span>
         );
@@ -274,9 +274,9 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
           <div className="bg-surface-alt/40 border border-border/70 rounded-xl p-2.5">
             <div className="flex items-center gap-1.5 text-text-muted text-[11px] font-medium mb-1">
               {isDebitEntry ? (
-                <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                <TrendingUp className="size-3.5 text-primary" />
               ) : (
-                <TrendingDown className="size-3.5 text-rose-600 dark:text-rose-400" />
+                <TrendingDown className="size-3.5 text-error" />
               )}
               <span>{isDebitEntry ? "Debit (Dr)" : "Credit (Cr)"}</span>
             </div>
@@ -284,8 +284,8 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
               className={cn(
                 "text-[14px] font-extrabold font-mono tabular-nums truncate",
                 isDebitEntry
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-rose-600 dark:text-rose-400"
+                  ? "text-primary"
+                  : "text-error"
               )}
             >
               {isDebitEntry ? "+" : "-"} ₹{formatCurrency(entryAmount)}
@@ -409,7 +409,7 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
               </span>
             </div>
             {isBalanced && linesList.length > 0 && (
-              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-success bg-success-soft px-2 py-0.5 rounded-full border border-success/20">
                 <ShieldCheck className="size-3" />
                 Balanced (Dr = Cr)
               </span>
@@ -422,7 +422,7 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
               <span>Loading complete journal voucher lines...</span>
             </div>
           ) : fetchError ? (
-            <div className="p-4 text-center text-xs text-amber-600 dark:text-amber-400">
+            <div className="p-4 text-center text-xs text-warning">
               {fetchError}
             </div>
           ) : linesList.length === 0 ? (
@@ -485,7 +485,7 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums">
                           {lDebit > 0 ? (
-                            <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                            <span className="font-bold text-primary">
                               ₹{formatCurrency(lDebit)}
                             </span>
                           ) : (
@@ -494,7 +494,7 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums">
                           {lCredit > 0 ? (
-                            <span className="font-bold text-rose-600 dark:text-rose-400">
+                            <span className="font-bold text-error">
                               ₹{formatCurrency(lCredit)}
                             </span>
                           ) : (
@@ -513,10 +513,10 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
                     <td colSpan={2} className="py-2.5 px-3 text-right text-text-muted font-medium">
                       Sum of Entries:
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-primary">
                       ₹{formatCurrency(totalDebit)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-error">
                       ₹{formatCurrency(totalCredit)}
                     </td>
                     <td className="py-2.5 px-3 text-[11px] text-text-muted font-normal">

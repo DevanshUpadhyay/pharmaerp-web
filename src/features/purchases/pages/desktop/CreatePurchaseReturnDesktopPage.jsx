@@ -1346,9 +1346,16 @@ export const CreatePurchaseReturnDesktopPage = () => {
                           </td>
                           <td className="py-1.5 px-2">
                             {isCreditNoteMode ? (
-                              <span className="font-semibold text-[11px] text-amber-700 dark:text-amber-400 block leading-tight truncate max-w-[140px]">
-                                {item.sourceBranchName || sourceBranchName || "Inter-Branch"}
-                              </span>
+                              <div>
+                                <span className="font-semibold text-[11px] text-amber-700 dark:text-amber-400 block leading-tight truncate max-w-[140px]">
+                                  {item.sourceBranchName || sourceBranchName || "Inter-Branch"}
+                                </span>
+                                {(item.sourceTransferOrderNo || sourceTransferOrderNo) && (
+                                  <span className="font-mono text-[10px] text-text-muted block mt-0.5 truncate max-w-[140px]">
+                                    Ref: #{item.sourceTransferOrderNo || sourceTransferOrderNo}
+                                  </span>
+                                )}
+                              </div>
                             ) : (
                               <div>
                                 <span className="font-semibold text-[11px] text-text block leading-tight truncate max-w-[140px]">

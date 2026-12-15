@@ -25,15 +25,15 @@ import { useBranchCash } from "../hooks/useBranchCash";
 import useBranch from "@/features/branch/hooks/useBranch";
 
 const DENOMINATIONS_CONFIG = [
-  { note: 500, label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800", icon: "P" },
-  { note: 200, label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800", icon: "P" },
-  { note: 100, label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800", icon: "P" },
-  { note: 50,  label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", icon: "P" },
-  { note: 20,  label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800", icon: "P" },
-  { note: 10,  label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800", icon: "P" },
-  { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800", icon: "P" },
-  { note: 2,   label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
-  { note: 1,   label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700", icon: "i" },
+  { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 200, label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 100, label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 50,  label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 20,  label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25", icon: "P" },
+  { note: 10,  label: "₹ 10",  color: "bg-error-soft text-error border-error/25", icon: "P" },
+  { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25", icon: "P" },
+  { note: 2,   label: "₹ 2",   color: "bg-surface-alt text-text border-border", icon: "i" },
+  { note: 1,   label: "₹ 1",   color: "bg-surface-alt text-text border-border", icon: "i" },
 ];
 
 const formatCurrency = (val) =>
@@ -143,7 +143,7 @@ export const InitializeBranchCashModal = ({ isOpen, onClose }) => {
       {/* ── Modal Header: Blue Icon + Title + Subtitle ── */}
       <UIModalHeader className="border-b border-border/80 px-6 py-4.5 bg-surface shrink-0">
         <div className="flex items-center gap-3.5">
-          <div className="size-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="size-11 rounded-2xl bg-primary text-primary-contrast flex items-center justify-center shadow-xs shrink-0">
             <Coins className="size-5" />
           </div>
           <div>
@@ -169,15 +169,15 @@ export const InitializeBranchCashModal = ({ isOpen, onClose }) => {
         )}
 
         {/* ── Amber Warning Banner ── */}
-        <div className="bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 rounded-2xl p-3.5 flex items-start gap-3">
-          <div className="size-8 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+        <div className="bg-warning-soft border border-warning/80 rounded-2xl p-3.5 flex items-start gap-3">
+          <div className="size-8 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
             <AlertTriangle className="size-4" />
           </div>
-          <div className="text-xs text-amber-900 dark:text-amber-200 space-y-0.5 leading-relaxed">
+          <div className="text-xs text-warning space-y-0.5 leading-relaxed">
             <div className="font-bold">
               Note: Initializing branch cash will set the opening balance in the RUNNING partition.
             </div>
-            <p className="text-amber-800/90 dark:text-amber-300/80">
+            <p className="text-warning/90">
               Ensure the physical cash matches this amount (leave at ₹ 0.00 if starting with an empty drawer). This will be recorded as the initial amount for the branch.
             </p>
           </div>
@@ -230,15 +230,15 @@ export const InitializeBranchCashModal = ({ isOpen, onClose }) => {
             </div>
 
             {/* Card 3: Blue Information Callout */}
-            <div className="bg-sky-50/80 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/40 rounded-2xl p-3.5 flex items-start gap-3">
-              <div className="size-7 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+            <div className="bg-info-soft border border-info/25 rounded-2xl p-3.5 flex items-start gap-3">
+              <div className="size-7 rounded-full bg-primary text-primary-contrast flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                 <Info className="size-4 stroke-[2.5]" />
               </div>
-              <div className="text-xs text-sky-950 dark:text-sky-200 space-y-0.5">
-                <div className="font-bold text-blue-600 dark:text-blue-400">
+              <div className="text-xs text-info space-y-0.5">
+                <div className="font-bold text-primary">
                   Information
                 </div>
-                <p className="text-[11.5px] leading-relaxed text-sky-900/90 dark:text-sky-300/80">
+                <p className="text-[11.5px] leading-relaxed text-primary/90">
                   Enter the count of each denomination below, or leave all counts at 0 to initialize with ₹ 0.00. Only non-zero denominations will be saved.
                 </p>
               </div>
@@ -249,7 +249,7 @@ export const InitializeBranchCashModal = ({ isOpen, onClose }) => {
           <div className="lg:col-span-7 space-y-4">
             <div className="bg-surface rounded-2xl border border-border overflow-hidden shadow-xs">
               <div className="px-4 py-3 border-b border-border bg-surface-alt/50 flex items-center gap-2">
-                <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <Banknote className="size-4 text-primary" />
                 <span className="text-xs font-bold text-text">Cash Denominations</span>
               </div>
 
@@ -324,16 +324,16 @@ export const InitializeBranchCashModal = ({ isOpen, onClose }) => {
             </div>
 
             {/* Total Opening Amount Card */}
-            <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-2xl p-4 flex items-center justify-between shadow-xs">
+            <div className="bg-primary-soft border border-primary/25 rounded-2xl p-4 flex items-center justify-between shadow-xs">
               <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-2xs">
+                <div className="size-8 rounded-xl bg-primary text-primary-contrast flex items-center justify-center shadow-2xs">
                   <Banknote className="size-4" />
                 </div>
-                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                <span className="text-xs font-bold text-primary">
                   Total Opening Amount
                 </span>
               </div>
-              <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="text-2xl font-black font-mono text-primary">
                 {formatCurrency(totalAmount)}
               </div>
             </div>
@@ -359,7 +359,7 @@ export const InitializeBranchCashModal = ({ isOpen, onClose }) => {
           disabled={isSubmitting || totalAmount < 0}
           isLoading={isSubmitting}
           startIcon={<Save className="size-4" />}
-          className="px-6 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs cursor-pointer"
+          className="px-6 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-contrast text-xs font-bold shadow-xs cursor-pointer"
         >
           Initialize Cash
         </UIButton>

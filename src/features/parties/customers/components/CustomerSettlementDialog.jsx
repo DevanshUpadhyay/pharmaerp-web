@@ -287,7 +287,7 @@ export default function CustomerSettlementDialog({
     <UIModal isOpen={isOpen} onClose={onClose} size="xl">
       <UIModalHeader>
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
+          <div className="size-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold">
             <CheckCircle2 className="size-5" />
           </div>
           <div>
@@ -313,11 +313,11 @@ export default function CustomerSettlementDialog({
                 <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                   Advance Balance Available
                 </div>
-                <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
+                <div className="text-lg font-bold text-primary font-mono mt-0.5">
                   ₹{advanceBalance.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </div>
               </div>
-              <div className="size-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+              <div className="size-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center">
                 <Wallet className="size-4" />
               </div>
             </div>
@@ -327,14 +327,14 @@ export default function CustomerSettlementDialog({
                 <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                   Total Outstanding Debt
                 </div>
-                <div className="text-lg font-bold text-red-600 dark:text-red-400 font-mono mt-0.5">
+                <div className="text-lg font-bold text-error font-mono mt-0.5">
                   ₹
                   {invoices
                     .reduce((sum, inv) => sum + Number(inv.balanceDue || 0), 0)
                     .toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </div>
               </div>
-              <div className="size-9 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center">
+              <div className="size-9 rounded-xl bg-error-soft text-error flex items-center justify-center">
                 <CreditCard className="size-4" />
               </div>
             </div>
@@ -363,7 +363,7 @@ export default function CustomerSettlementDialog({
               </div>
             ) : invoices.length === 0 ? (
               <div className="py-8 text-center rounded-xl border border-dashed border-border bg-surface-alt/30">
-                <ShieldCheck className="size-8 text-emerald-600 mx-auto mb-2" />
+                <ShieldCheck className="size-8 text-success mx-auto mb-2" />
                 <p className="text-sm font-semibold text-text">No pending credit invoices</p>
                 <p className="text-xs text-text-muted mt-0.5">
                   All credit sales for this customer have been fully settled.
@@ -417,13 +417,13 @@ export default function CustomerSettlementDialog({
                           <td className="p-2.5 text-right font-mono text-text">
                             ₹{Number(inv.invoiceAmount || 0).toLocaleString("en-IN")}
                           </td>
-                          <td className="p-2.5 text-right font-mono font-bold text-red-600 dark:text-red-400">
+                          <td className="p-2.5 text-right font-mono font-bold text-error">
                             ₹{Number(inv.balanceDue || 0).toLocaleString("en-IN")}
                           </td>
                           <td className="p-2.5">
                             <span
                               className={`flex items-center gap-1 font-mono ${
-                                isOverdue ? "text-amber-600 dark:text-amber-400 font-bold" : "text-text-muted"
+                                isOverdue ? "text-warning font-bold" : "text-text-muted"
                               }`}
                             >
                               {inv.dueDate
@@ -432,7 +432,7 @@ export default function CustomerSettlementDialog({
                                     month: "short",
                                   })
                                 : "N/A"}
-                              {isOverdue && <AlertTriangle className="size-3 text-amber-500" />}
+                              {isOverdue && <AlertTriangle className="size-3 text-warning" />}
                             </span>
                           </td>
                           <td className="p-2.5 text-center">
@@ -475,7 +475,7 @@ export default function CustomerSettlementDialog({
                   step="any"
                   value={settleAmount}
                   onChange={(e) => setSettleAmount(e.target.value)}
-                  className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-border bg-surface text-base font-bold font-mono text-text focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-border bg-surface text-base font-bold font-mono text-text focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-primary/25"
                   required
                 />
               </div>

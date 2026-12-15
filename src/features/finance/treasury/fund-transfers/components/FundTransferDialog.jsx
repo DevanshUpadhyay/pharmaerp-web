@@ -223,7 +223,7 @@ export function FundTransferDialog({
       {/* ── Modal Header ── */}
       <UIModalHeader className="px-6 py-4 border-b border-border bg-surface shrink-0 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-700 text-white flex items-center justify-center shadow-xs">
+          <div className="size-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary-hover text-primary-contrast flex items-center justify-center shadow-xs">
             <ArrowLeftRight className="size-5" />
           </div>
           <div>
@@ -234,17 +234,17 @@ export function FundTransferDialog({
                   : "New Fund Transfer"}
               </UIModalTitle>
               {isView && isCompleted && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-success-soft text-success border border-success/25 flex items-center gap-1">
                   <CheckCircle2 className="size-3" /> POSTED
                 </span>
               )}
               {isView && isCancelled && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-error-soft text-error border border-error/25 flex items-center gap-1">
                   <Ban className="size-3" /> CANCELLED
                 </span>
               )}
               {!isView && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/25 flex items-center gap-1">
                   <Sparkles className="size-3" /> INTERNAL TRANSFER
                 </span>
               )}
@@ -267,7 +267,7 @@ export function FundTransferDialog({
       </UIModalHeader>
 
       {/* ── Modal Body ── */}
-      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#f8fafc] dark:bg-bg">
+      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-bg">
         {isFetching ? (
           <div className="space-y-4">
             <UISkeleton className="h-28 rounded-2xl" />
@@ -285,7 +285,7 @@ export function FundTransferDialog({
               <div className="grid grid-cols-1 md:grid-cols-7 gap-3 items-center">
                 {/* Source Bank */}
                 <div className="md:col-span-3 p-3 rounded-xl bg-surface-alt/50 border border-border/70 flex items-start gap-3">
-                  <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
                     <ArrowUpRight className="size-5" />
                   </div>
                   <div className="min-w-0">
@@ -308,17 +308,17 @@ export function FundTransferDialog({
 
                 {/* Transfer Arrow & Amount */}
                 <div className="md:col-span-1 flex flex-col items-center justify-center text-center py-1">
-                  <div className="size-8 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-2xs">
+                  <div className="size-8 rounded-full bg-primary-soft border border-primary/25 text-primary flex items-center justify-center shadow-2xs">
                     <ArrowRight className="size-4" />
                   </div>
-                  <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mt-1">
+                  <span className="text-[10px] font-bold text-primary mt-1">
                     TRANSFERRED
                   </span>
                 </div>
 
                 {/* Destination Bank */}
                 <div className="md:col-span-3 p-3 rounded-xl bg-surface-alt/50 border border-border/70 flex items-start gap-3">
-                  <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                     <ArrowDownLeft className="size-5" />
                   </div>
                   <div className="min-w-0">
@@ -346,7 +346,7 @@ export function FundTransferDialog({
                   <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider">
                     Total Transferred Amount
                   </span>
-                  <div className="text-xl sm:text-2xl font-black font-mono text-indigo-600 dark:text-indigo-400">
+                  <div className="text-xl sm:text-2xl font-black font-mono text-primary">
                     ₹{formatCurrency(details.amount)}
                   </div>
                 </div>
@@ -360,7 +360,7 @@ export function FundTransferDialog({
                   >
                     <span>UTR: {details.referenceNumber}</span>
                     {copiedKey === "utr" ? (
-                      <Check className="size-3.5 text-emerald-600" />
+                      <Check className="size-3.5 text-primary" />
                     ) : (
                       <Copy className="size-3.5 text-text-muted" />
                     )}
@@ -409,7 +409,7 @@ export function FundTransferDialog({
                 <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                   Status
                 </span>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 block capitalize">
+                <span className="text-xs font-bold text-success mt-0.5 block capitalize">
                   {details.status || "POSTED"}
                 </span>
                 <span className="text-[10px] text-text-muted">Ledger Synchronized</span>
@@ -438,7 +438,7 @@ export function FundTransferDialog({
               <div className="grid grid-cols-1 md:grid-cols-7 gap-3 items-center">
                 {/* Source Account Box */}
                 <div className="md:col-span-3 p-3 rounded-xl bg-surface-alt/40 border border-border flex items-start gap-2.5">
-                  <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <div className="size-8 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
                     <ArrowUpRight className="size-4" />
                   </div>
                   <div className="min-w-0">
@@ -456,17 +456,17 @@ export function FundTransferDialog({
 
                 {/* Arrow & Dynamic Amount */}
                 <div className="md:col-span-1 flex flex-col items-center justify-center text-center">
-                  <div className="size-7 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <div className="size-7 rounded-full bg-primary-soft border border-primary/25 text-primary flex items-center justify-center">
                     <ArrowRight className="size-3.5" />
                   </div>
-                  <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  <span className="text-[11px] font-mono font-bold text-primary mt-0.5">
                     {formData.amount ? `₹${formatCurrency(formData.amount)}` : "₹ 0.00"}
                   </span>
                 </div>
 
                 {/* Destination Account Box */}
                 <div className="md:col-span-3 p-3 rounded-xl bg-surface-alt/40 border border-border flex items-start gap-2.5">
-                  <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                     <ArrowDownLeft className="size-4" />
                   </div>
                   <div className="min-w-0">
@@ -488,7 +488,7 @@ export function FundTransferDialog({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-text block mb-1">
-                  Source Account (From) <span className="text-rose-500">*</span>
+                  Source Account (From) <span className="text-error">*</span>
                 </label>
                 <UISelect
                   value={formData.fromAccountId}
@@ -501,7 +501,7 @@ export function FundTransferDialog({
 
               <div>
                 <label className="text-xs font-bold text-text block mb-1">
-                  Destination Account (To) <span className="text-rose-500">*</span>
+                  Destination Account (To) <span className="text-error">*</span>
                 </label>
                 <UISelect
                   value={formData.toAccountId}
@@ -517,7 +517,7 @@ export function FundTransferDialog({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-text block mb-1">
-                  Transfer Amount (₹) <span className="text-rose-500">*</span>
+                  Transfer Amount (₹) <span className="text-error">*</span>
                 </label>
                 <UIInput
                   type="number"
@@ -538,7 +538,7 @@ export function FundTransferDialog({
                       key={preset}
                       type="button"
                       onClick={() => handleFieldChange("amount", String(preset))}
-                      className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-surface border border-border hover:bg-surface-alt hover:border-indigo-500/40 text-text transition cursor-pointer"
+                      className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-surface border border-border hover:bg-surface-alt hover:border-primary/40 text-text transition cursor-pointer"
                     >
                       ₹{preset.toLocaleString("en-IN")}
                     </button>
@@ -548,7 +548,7 @@ export function FundTransferDialog({
 
               <div>
                 <label className="text-xs font-bold text-text block mb-1">
-                  Transfer Date <span className="text-rose-500">*</span>
+                  Transfer Date <span className="text-error">*</span>
                 </label>
                 <UIInput
                   type="date"
@@ -649,7 +649,7 @@ export function FundTransferDialog({
               variant="primary"
               isLoading={isSubmitting}
               startIcon={<ArrowLeftRight className="size-3.5" />}
-              className="rounded-xl text-xs font-bold px-5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs cursor-pointer transition"
+              className="rounded-xl text-xs font-bold px-5 bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs cursor-pointer transition"
             >
               Transfer Funds
             </UIButton>

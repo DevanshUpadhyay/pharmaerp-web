@@ -197,10 +197,6 @@ const ReportViewerDesktopPage = ({
                     label: "Dashboard",
                     onClick: () => navigate(ROUTES.DASHBOARD),
                   },
-                  {
-                    label: "Finance & Accounting",
-                    onClick: () => navigate(ROUTES.FINANCE),
-                  },
                   { label: "Reports", onClick: handleBackToDashboard },
                   { label: activeReportTitle, current: true },
                 ]}
@@ -346,7 +342,7 @@ const ReportViewerDesktopPage = ({
                             onClick={() => handleFilterPreset && handleFilterPreset("all-time")}
                             className={`px-2 py-1 text-[11px] font-semibold rounded transition ${
                               !filters.startDate && !filters.endDate
-                                ? "bg-primary text-white"
+                                ? "bg-primary text-primary-contrast"
                                 : "bg-surface border border-border/80 hover:bg-surface-hover text-text"
                             }`}
                             title="Show all transactions (No date cutoff)"
@@ -533,8 +529,8 @@ const ReportViewerDesktopPage = ({
                     <span className="text-text-muted block text-[9.5px] font-bold uppercase">
                       Report Status
                     </span>
-                    <span className="font-bold text-[#2b8a3e] mt-0.5 block flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#2b8a3e] inline-block"></span>
+                    <span className="font-bold text-success mt-0.5 block flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-success inline-block"></span>
                       Reconciled
                     </span>
                   </div>
@@ -705,14 +701,14 @@ const TrialBalanceView = ({
               <td className="py-2 px-3 text-text-muted">
                 {row.accountCategory}
               </td>
-              <td className="py-2 px-3 text-right font-mono font-semibold text-[#2b8a3e]">
+              <td className="py-2 px-3 text-right font-mono font-semibold text-success">
                 {row.debitTotal > 0 ? (
                   formatCurrency(row.debitTotal)
                 ) : (
                   <span className="text-text-muted/40 font-normal">₹0.00</span>
                 )}
               </td>
-              <td className="py-2 px-3 text-right font-mono font-semibold text-[#c92a2a]">
+              <td className="py-2 px-3 text-right font-mono font-semibold text-error">
                 {row.creditTotal > 0 ? (
                   formatCurrency(row.creditTotal)
                 ) : (
@@ -727,10 +723,10 @@ const TrialBalanceView = ({
             <td colSpan={4} className="py-3 px-3 text-right font-bold">
               Total Balances
             </td>
-            <td className="py-3 px-3 text-right font-mono font-black text-[#2b8a3e]">
+            <td className="py-3 px-3 text-right font-mono font-black text-success">
               {formatCurrency(data.totalDebit)}
             </td>
-            <td className="py-3 px-3 text-right font-mono font-black text-[#c92a2a]">
+            <td className="py-3 px-3 text-right font-mono font-black text-error">
               {formatCurrency(data.totalCredit)}
             </td>
           </tr>
@@ -753,9 +749,9 @@ const TrialBalanceView = ({
       <div className="mt-5 p-4 rounded-lg flex items-center justify-between border no-print bg-surface-hover/5 border-border/80">
         <div className="flex items-center gap-3">
           {data.isBalanced ? (
-            <FiCheckCircle className="text-[20px] text-[#2b8a3e]" />
+            <FiCheckCircle className="text-[20px] text-success" />
           ) : (
-            <FiAlertCircle className="text-[20px] text-[#c92a2a]" />
+            <FiAlertCircle className="text-[20px] text-error" />
           )}
           <div>
             <span className="block text-[12.5px] font-bold text-text">
@@ -769,7 +765,7 @@ const TrialBalanceView = ({
         </div>
         <div>
           <span
-            className={`text-[15px] font-black font-mono ${data.isBalanced ? "text-[#2b8a3e]" : "text-[#c92a2a]"}`}
+            className={`text-[15px] font-black font-mono ${data.isBalanced ? "text-success" : "text-error"}`}
           >
             {formatCurrency(Math.abs(data.totalDebit - data.totalCredit))}
           </span>
@@ -820,7 +816,7 @@ const LedgerBookView = ({
           <span className="text-[9px] font-bold uppercase text-text-muted block tracking-wider">
             Total Debits
           </span>
-          <span className="text-[14px] font-extrabold text-[#2b8a3e] mt-1 block font-mono">
+          <span className="text-[14px] font-extrabold text-success mt-1 block font-mono">
             {formatCurrency(totals.debit)}
           </span>
         </div>
@@ -828,7 +824,7 @@ const LedgerBookView = ({
           <span className="text-[9px] font-bold uppercase text-text-muted block tracking-wider">
             Total Credits
           </span>
-          <span className="text-[14px] font-extrabold text-[#c92a2a] mt-1 block font-mono">
+          <span className="text-[14px] font-extrabold text-error mt-1 block font-mono">
             {formatCurrency(totals.credit)}
           </span>
         </div>
@@ -866,28 +862,6 @@ const LedgerBookView = ({
           </tr>
         </thead>
         <tbody>
-          <tr className="border-b border-border/30 bg-surface-hover/5">
-            <td colSpan={4} className="py-2 px-3 text-text-muted italic">
-              Opening balance carried forward
-            </td>
-            <td className="py-2 px-3 text-right font-mono font-semibold text-[#2b8a3e]">
-              {openingBalanceType === "DR" ? (
-                formatCurrency(openingBalance)
-              ) : (
-                <span className="text-text-muted/40 font-normal">₹0.00</span>
-              )}
-            </td>
-            <td className="py-2 px-3 text-right font-mono font-semibold text-[#c92a2a]">
-              {openingBalanceType === "CR" ? (
-                formatCurrency(openingBalance)
-              ) : (
-                <span className="text-text-muted/40 font-normal">₹0.00</span>
-              )}
-            </td>
-            <td className="py-2 px-3 text-right font-mono font-black text-text">
-              {formatCurrency(openingBalance)}
-            </td>
-          </tr>
           {paginatedEntries.map((e, idx) => (
             <tr
               key={e._id || idx}
@@ -905,14 +879,14 @@ const LedgerBookView = ({
               <td className="py-2 px-3 text-text-muted">
                 {e.narration || "N/A"}
               </td>
-              <td className="py-2 px-3 text-right font-mono font-semibold text-[#2b8a3e]">
+              <td className="py-2 px-3 text-right font-mono font-semibold text-success">
                 {e.debit > 0 ? (
                   formatCurrency(e.debit)
                 ) : (
                   <span className="text-text-muted/40 font-normal">₹0.00</span>
                 )}
               </td>
-              <td className="py-2 px-3 text-right font-mono font-semibold text-[#c92a2a]">
+              <td className="py-2 px-3 text-right font-mono font-semibold text-error">
                 {e.credit > 0 ? (
                   formatCurrency(e.credit)
                 ) : (
@@ -924,16 +898,40 @@ const LedgerBookView = ({
               </td>
             </tr>
           ))}
+          {currentPage * pageSize >= entries.length && (
+            <tr className="border-b border-border/30 bg-surface-hover/5">
+              <td colSpan={4} className="py-2 px-3 text-text-muted italic">
+                Opening balance carried forward
+              </td>
+              <td className="py-2 px-3 text-right font-mono font-semibold text-success">
+                {openingBalanceType === "DR" ? (
+                  formatCurrency(openingBalance)
+                ) : (
+                  <span className="text-text-muted/40 font-normal">₹0.00</span>
+                )}
+              </td>
+              <td className="py-2 px-3 text-right font-mono font-semibold text-error">
+                {openingBalanceType === "CR" ? (
+                  formatCurrency(openingBalance)
+                ) : (
+                  <span className="text-text-muted/40 font-normal">₹0.00</span>
+                )}
+              </td>
+              <td className="py-2 px-3 text-right font-mono font-black text-text">
+                {formatCurrency(openingBalance)}
+              </td>
+            </tr>
+          )}
         </tbody>
         <tfoot>
           <tr className="border-t border-b-4 border-double border-text bg-surface-hover/10 font-bold text-text">
             <td colSpan={4} className="py-3 px-3 text-right font-bold">
               Total Operations & Closing
             </td>
-            <td className="py-3 px-3 text-right font-mono font-black text-[#2b8a3e]">
+            <td className="py-3 px-3 text-right font-mono font-black text-success">
               {formatCurrency(totals.debit)}
             </td>
-            <td className="py-3 px-3 text-right font-mono font-black text-[#c92a2a]">
+            <td className="py-3 px-3 text-right font-mono font-black text-error">
               {formatCurrency(totals.credit)}
             </td>
             <td className="py-3 px-3 text-right font-mono font-black text-primary">
@@ -963,114 +961,132 @@ const LedgerBookView = ({
   );
 };
 
+const PnlSectionTable = ({ title, rows = [], totalLabel, totalAmount, valueColorClass, formatCurrency }) => (
+  <div>
+    <h3 className="text-[12px] font-black text-text border-b border-border pb-1.5 uppercase tracking-wide">
+      {title}
+    </h3>
+    <table className="w-full text-left mt-2 text-[11.5px] border border-border/40">
+      <thead>
+        <tr className="border-b border-border/40 bg-surface-hover/10 text-text font-bold uppercase tracking-wider">
+          <th className="py-2 px-3 font-bold text-[10px] w-24">Code</th>
+          <th className="py-2 px-3 font-bold text-[10px]">Account Name</th>
+          <th className="py-2 px-3 text-right font-bold text-[10px] w-32">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 ? (
+          <tr>
+            <td colSpan={3} className="py-3 px-3 text-center text-text-muted text-[11px]">
+              No entries in period
+            </td>
+          </tr>
+        ) : (
+          rows.map((item, idx) => (
+            <tr
+              key={item.accountId || idx}
+              className="border-b border-border/30 hover:bg-surface-hover/5 transition"
+            >
+              <td className="py-2 px-3 font-mono text-[11px] text-text-muted">
+                {item.accountCode}
+              </td>
+              <td className="py-2 px-3 font-semibold text-text">
+                {item.accountName}
+              </td>
+              <td className={`py-2 px-3 text-right font-mono font-bold ${valueColorClass}`}>
+                {formatCurrency(item.amount)}
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+      <tfoot>
+        <tr className="border-t border-b-4 border-double border-text bg-surface-hover/10 font-bold text-text">
+          <td colSpan={2} className="py-2.5 px-3 text-right font-bold">
+            {totalLabel}
+          </td>
+          <td className={`py-2.5 px-3 text-right font-mono font-black ${valueColorClass}`}>
+            {formatCurrency(totalAmount)}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+);
+
 const ProfitLossView = ({ data, formatCurrency }) => {
+  const cogsRows = Array.isArray(data.cogsAccounts) ? data.cogsAccounts : [];
+  const operatingRows = Array.isArray(data.operatingExpenses)
+    ? data.operatingExpenses
+    : (data.expenses || []);
+  const netSales = data.netSales ?? data.totalIncome ?? 0;
+  const totalCogs = data.totalCogs ?? 0;
+  const grossProfit = data.grossProfit ?? (netSales - totalCogs);
+  const grossMarginPct = Number(data.grossMarginPct || 0);
+  const totalOperatingExpenses =
+    data.totalOperatingExpenses ?? data.totalExpenses ?? 0;
+
   return (
     <div>
       <div className="grid grid-cols-2 gap-8 mt-4">
-        <div>
-          <h3 className="text-[12px] font-black text-text border-b border-border pb-1.5 uppercase tracking-wide">
-            Revenue & Inflows
-          </h3>
-          <table className="w-full text-left mt-2 text-[11.5px] border border-border/40">
-            <thead>
-              <tr className="border-b border-border/40 bg-surface-hover/10 text-text font-bold uppercase tracking-wider">
-                <th className="py-2 px-3 font-bold text-[10px] w-24">Code</th>
-                <th className="py-2 px-3 font-bold text-[10px]">
-                  Account Name
-                </th>
-                <th className="py-2 px-3 text-right font-bold text-[10px] w-32">
-                  Amount
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.income?.map((item, idx) => (
-                <tr
-                  key={item.accountId || idx}
-                  className="border-b border-border/30 hover:bg-surface-hover/5 transition"
-                >
-                  <td className="py-2 px-3 font-mono text-[11px] text-text-muted">
-                    {item.accountCode}
-                  </td>
-                  <td className="py-2 px-3 font-semibold text-text">
-                    {item.accountName}
-                  </td>
-                  <td className="py-2 px-3 text-right font-mono font-bold text-[#2b8a3e]">
-                    {formatCurrency(item.amount)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-b-4 border-double border-text bg-surface-hover/10 font-bold text-text">
-                <td colSpan={2} className="py-2.5 px-3 text-right font-bold">
-                  Total Revenue
-                </td>
-                <td className="py-2.5 px-3 text-right font-mono font-black text-[#2b8a3e]">
-                  {formatCurrency(data.totalIncome)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        <div>
-          <h3 className="text-[12px] font-black text-text border-b border-border pb-1.5 uppercase tracking-wide">
-            Operating Expenses
-          </h3>
-          <table className="w-full text-left mt-2 text-[11.5px] border border-border/40">
-            <thead>
-              <tr className="border-b border-border/40 bg-surface-hover/10 text-text font-bold uppercase tracking-wider">
-                <th className="py-2 px-3 font-bold text-[10px] w-24">Code</th>
-                <th className="py-2 px-3 font-bold text-[10px]">
-                  Account Name
-                </th>
-                <th className="py-2 px-3 text-right font-bold text-[10px] w-32">
-                  Amount
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.expenses?.map((item, idx) => (
-                <tr
-                  key={item.accountId || idx}
-                  className="border-b border-border/30 hover:bg-surface-hover/5 transition"
-                >
-                  <td className="py-2 px-3 font-mono text-[11px] text-text-muted">
-                    {item.accountCode}
-                  </td>
-                  <td className="py-2 px-3 font-semibold text-text">
-                    {item.accountName}
-                  </td>
-                  <td className="py-2 px-3 text-right font-mono font-bold text-[#c92a2a]">
-                    {formatCurrency(item.amount)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-b-4 border-double border-text bg-surface-hover/10 font-bold text-text">
-                <td colSpan={2} className="py-2.5 px-3 text-right font-bold">
-                  Total Expenses
-                </td>
-                <td className="py-2.5 px-3 text-right font-mono font-black text-[#c92a2a]">
-                  {formatCurrency(data.totalExpenses)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+        <PnlSectionTable
+          title="Revenue & Inflows (Ex-GST)"
+          rows={data.income || []}
+          totalLabel="Total Revenue"
+          totalAmount={data.totalIncome}
+          valueColorClass="text-success"
+          formatCurrency={formatCurrency}
+        />
+        <PnlSectionTable
+          title="Cost of Goods Sold (COGS)"
+          rows={cogsRows}
+          totalLabel="Total COGS"
+          totalAmount={totalCogs}
+          valueColorClass="text-error"
+          formatCurrency={formatCurrency}
+        />
       </div>
-      <div className="mt-8 p-5 rounded-lg flex items-center justify-between border border-primary/20 bg-primary-soft">
+
+      {/* Gross Profit Strip */}
+      <div className="mt-5 p-4 rounded-lg flex items-center justify-between border border-success/25 bg-success-soft/40">
+        <div>
+          <span className="block text-[12.5px] font-black text-text uppercase">
+            Gross Profit {netSales !== 0 ? `(${grossMarginPct.toFixed(2)}% Margin)` : ""}
+          </span>
+          <span className="block text-[11px] text-text-muted mt-0.5 font-semibold">
+            Net Sales Revenue (Ex-GST {formatCurrency(netSales)}) minus Cost of Goods Sold ({formatCurrency(totalCogs)}).
+          </span>
+        </div>
+        <span
+          className={`text-[17px] font-black font-mono ${grossProfit >= 0 ? "text-success" : "text-error"}`}
+        >
+          {formatCurrency(grossProfit)}
+        </span>
+      </div>
+
+      {/* Operating Expenses */}
+      <div className="mt-6">
+        <PnlSectionTable
+          title="Operating Expenses"
+          rows={operatingRows}
+          totalLabel="Total Operating Expenses"
+          totalAmount={totalOperatingExpenses}
+          valueColorClass="text-error"
+          formatCurrency={formatCurrency}
+        />
+      </div>
+
+      <div className="mt-6 p-5 rounded-lg flex items-center justify-between border border-primary/20 bg-primary-soft">
         <div>
           <span className="block text-[13.5px] font-black text-text uppercase">
             Net Result ({data.isProfit ? "Net Profit" : "Net Loss"})
           </span>
           <span className="block text-[11px] text-text-muted mt-0.5 font-semibold">
-            Total Revenue minus Total Operating Expenses.
+            Total Revenue ({formatCurrency(data.totalIncome)}) minus Total COGS &amp; Operating Expenses ({formatCurrency(data.totalExpenses)}).
           </span>
         </div>
         <span
-          className={`text-[19px] font-black font-mono ${data.isProfit ? "text-[#2b8a3e]" : "text-[#c92a2a]"}`}
+          className={`text-[19px] font-black font-mono ${data.isProfit ? "text-success" : "text-error"}`}
         >
           {formatCurrency(data.netProfit)}
         </span>
@@ -1201,7 +1217,7 @@ const BalanceSheetView = ({ data, formatCurrency }) => {
                 <td className="py-2 px-3 font-semibold text-text italic">
                   Retained Earnings (Net Profit)
                 </td>
-                <td className="py-2 px-3 text-right font-mono font-bold text-[#2b8a3e]">
+                <td className="py-2 px-3 text-right font-mono font-bold text-success">
                   {formatCurrency(data.retainedEarnings)}
                 </td>
               </tr>
@@ -1222,9 +1238,9 @@ const BalanceSheetView = ({ data, formatCurrency }) => {
       <div className="mt-8 p-4 rounded-lg flex items-center justify-between border no-print bg-surface-hover/5 border-border/80">
         <div className="flex items-center gap-3">
           {data.isBalanced ? (
-            <FiCheckCircle className="text-[20px] text-[#2b8a3e]" />
+            <FiCheckCircle className="text-[20px] text-success" />
           ) : (
-            <FiAlertCircle className="text-[20px] text-[#c92a2a]" />
+            <FiAlertCircle className="text-[20px] text-error" />
           )}
           <div>
             <span className="block text-[12.5px] font-bold text-text">
@@ -1237,7 +1253,7 @@ const BalanceSheetView = ({ data, formatCurrency }) => {
           </div>
         </div>
         <span
-          className={`text-[15px] font-black font-mono ${data.isBalanced ? "text-[#2b8a3e]" : "text-[#c92a2a]"}`}
+          className={`text-[15px] font-black font-mono ${data.isBalanced ? "text-success" : "text-error"}`}
         >
           {formatCurrency(
             Math.abs(data.totalAssets - data.totalLiabilitiesAndEquity),
@@ -1256,7 +1272,7 @@ const GstReportView = ({ data, gstType, formatCurrency }) => {
           <span className="text-[9px] font-bold uppercase text-text-muted block tracking-wider">
             Total Output GST
           </span>
-          <span className="text-[14px] font-extrabold text-[#c92a2a] mt-1 block font-mono">
+          <span className="text-[14px] font-extrabold text-error mt-1 block font-mono">
             {formatCurrency(data.totalOutputGst)}
           </span>
         </div>
@@ -1264,7 +1280,7 @@ const GstReportView = ({ data, gstType, formatCurrency }) => {
           <span className="text-[9px] font-bold uppercase text-text-muted block tracking-wider">
             Total Input GST
           </span>
-          <span className="text-[14px] font-extrabold text-[#2b8a3e] mt-1 block font-mono">
+          <span className="text-[14px] font-extrabold text-success mt-1 block font-mono">
             {formatCurrency(data.totalInputGst)}
           </span>
         </div>
@@ -1273,7 +1289,7 @@ const GstReportView = ({ data, gstType, formatCurrency }) => {
             Net GST {data.netGstPayableType}
           </span>
           <span
-            className={`text-[14px] font-extrabold mt-1 block font-mono ${Number(data.netGstPayable) >= 0 ? "text-[#c92a2a]" : "text-[#2b8a3e]"}`}
+            className={`text-[14px] font-extrabold mt-1 block font-mono ${Number(data.netGstPayable) >= 0 ? "text-error" : "text-success"}`}
           >
             {formatCurrency(Math.abs(data.netGstPayable))}
           </span>
@@ -1319,7 +1335,7 @@ const GstReportView = ({ data, gstType, formatCurrency }) => {
                   <td className="py-2 px-3 text-right font-mono text-text-muted">
                     {formatCurrency(summary.totalCredit)}
                   </td>
-                  <td className="py-2 px-3 text-right font-mono font-bold text-[#c92a2a]">
+                  <td className="py-2 px-3 text-right font-mono font-bold text-error">
                     {formatCurrency(summary.netAmount)}
                   </td>
                 </tr>
@@ -1368,7 +1384,7 @@ const GstReportView = ({ data, gstType, formatCurrency }) => {
                   <td className="py-2 px-3 text-right font-mono text-text-muted">
                     {formatCurrency(summary.totalCredit)}
                   </td>
-                  <td className="py-2 px-3 text-right font-mono font-bold text-[#2b8a3e]">
+                  <td className="py-2 px-3 text-right font-mono font-bold text-success">
                     {formatCurrency(summary.netAmount)}
                   </td>
                 </tr>

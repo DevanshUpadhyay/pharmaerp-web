@@ -53,13 +53,13 @@ export const WorkspaceSubscriptionCard = ({ usageData, compliance, isLoading = f
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3 bg-surface">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-9 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-200/50 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-xl bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <Sparkles className="size-4.5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-text tracking-tight flex items-center gap-2 truncate">
               Subscription Quotas & Governance Health
-              <UIBadge variant="soft" color="purple" size="xs">
+              <UIBadge variant="soft" color="primary" size="xs">
                 {planName}
               </UIBadge>
             </h3>
@@ -131,7 +131,7 @@ export const WorkspaceSubscriptionCard = ({ usageData, compliance, isLoading = f
                   </div>
                   <div className="h-2 w-full bg-surface rounded-full overflow-hidden border border-border/40">
                     <div
-                      className="h-full bg-purple-500 rounded-full transition-all duration-300"
+                      className="h-full bg-primary rounded-full transition-all duration-300"
                       style={{ width: `${Math.min(100, Math.max(0, companies.pct))}%` }}
                     />
                   </div>
@@ -147,7 +147,7 @@ export const WorkspaceSubscriptionCard = ({ usageData, compliance, isLoading = f
                   </div>
                   <div className="h-2 w-full bg-surface rounded-full overflow-hidden border border-border/40">
                     <div
-                      className="h-full bg-teal-500 rounded-full transition-all duration-300"
+                      className="h-full bg-primary/75 rounded-full transition-all duration-300"
                       style={{ width: `${Math.min(100, Math.max(0, branches.pct))}%` }}
                     />
                   </div>
@@ -163,7 +163,7 @@ export const WorkspaceSubscriptionCard = ({ usageData, compliance, isLoading = f
                   </div>
                   <div className="h-2 w-full bg-surface rounded-full overflow-hidden border border-border/40">
                     <div
-                      className="h-full bg-sky-500 rounded-full transition-all duration-300"
+                      className="h-full bg-primary/50 rounded-full transition-all duration-300"
                       style={{ width: `${Math.min(100, Math.max(0, staffSeats.pct))}%` }}
                     />
                   </div>

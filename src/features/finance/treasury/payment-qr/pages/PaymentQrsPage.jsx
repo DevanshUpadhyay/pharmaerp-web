@@ -55,12 +55,12 @@ const PaymentQrsPage = () => {
 
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [totalQrs, setTotalQrs] = useState(0);
@@ -300,8 +300,8 @@ const PaymentQrsPage = () => {
     clearError,
     clearMessage,
     currentBranch,
-    isCompanyLevel,
-    canCreateQr: !isCompanyLevel,
+    isBusinessLevel,
+    canCreateQr: !isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
   };

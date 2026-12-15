@@ -63,10 +63,10 @@ const ModalFooter = ({ onClose, onConfirm, isLoading, confirmLabel, confirmClass
     <button
       onClick={onConfirm}
       disabled={isLoading}
-      className={`px-5 py-2 text-[12px] font-bold rounded-lg text-white cursor-pointer transition disabled:opacity-60 flex items-center justify-center gap-1.5 ${confirmClass}`}
+      className={`px-5 py-2 text-[12px] font-bold rounded-lg cursor-pointer transition disabled:opacity-60 flex items-center justify-center gap-1.5 ${confirmClass}`}
     >
       {isLoading ? (
-        <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+        <span className="w-3.5 h-3.5 border-2 border-current/30 border-t-current rounded-full animate-spin" />
       ) : null}
       {isLoading ? "Processing..." : confirmLabel}
     </button>
@@ -144,7 +144,7 @@ export const ConfirmDepositModal = ({ isOpen, onClose, onConfirm, isLoading, sli
         onConfirm={handleConfirm}
         isLoading={isLoading}
         confirmLabel="Confirm Deposit"
-        confirmClass="bg-success hover:bg-success/90"
+        confirmClass="bg-success hover:bg-success-hover text-success-contrast"
       />
     </ModalBackdrop>
   );
@@ -166,7 +166,7 @@ export const CancelSlipModal = ({ isOpen, onClose, onConfirm, isLoading }) => {
     <ModalBackdrop onClose={onClose}>
       <div className="p-6">
         <div className="flex flex-col items-center text-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-danger-soft flex items-center justify-center text-[#ef4444] shadow-sm">
+          <div className="w-14 h-14 rounded-full bg-error-soft flex items-center justify-center text-error shadow-sm">
             <FiAlertTriangle size={28} />
           </div>
           <div>
@@ -185,7 +185,7 @@ export const CancelSlipModal = ({ isOpen, onClose, onConfirm, isLoading }) => {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             disabled={isLoading}
-            className="w-full text-[13px] bg-surface-alt text-text border border-border rounded-lg p-3 outline-none focus:border-[#ef4444] focus:ring-1 focus:ring-[#ef4444]/20 transition min-h-[80px] resize-none"
+            className="w-full text-[13px] bg-surface-alt text-text border border-border rounded-lg p-3 outline-none focus:border-error focus:ring-1 focus:ring-error/20 transition min-h-[80px] resize-none"
             placeholder="Why is this slip being cancelled?"
           />
         </div>
@@ -201,10 +201,10 @@ export const CancelSlipModal = ({ isOpen, onClose, onConfirm, isLoading }) => {
           <button
             onClick={handleConfirm}
             disabled={isLoading}
-            className="flex-1 py-2.5 text-[13px] font-bold rounded-lg text-white bg-[#ef4444] hover:bg-[#dc2626] shadow-md shadow-red-500/20 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 py-2.5 text-[13px] font-bold rounded-lg text-error-contrast bg-error hover:bg-error-hover shadow-md shadow-error/20 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
           >
             {isLoading ? (
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <span className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
             ) : null}
             {isLoading ? "Cancelling..." : "Yes, Cancel Slip"}
           </button>

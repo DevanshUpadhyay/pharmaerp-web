@@ -78,7 +78,7 @@ export const DoctorFilterModal = ({
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-text flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-emerald-600" /> Practicing Status
+                <CheckCircle2 className="size-3.5 text-primary" /> Practicing Status
               </span>
               {selectedStatus !== "all" && (
                 <span className="text-[11px] text-primary font-bold">Active Filter</span>
@@ -97,7 +97,7 @@ export const DoctorFilterModal = ({
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-text flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <ArrowUpDown className="size-3.5 text-purple-600" /> Sort Sequence
+                <ArrowUpDown className="size-3.5 text-primary" /> Sort Sequence
               </span>
               {sortOption !== "createdAt-desc" && (
                 <span className="text-[11px] text-primary font-bold">Custom Sort</span>

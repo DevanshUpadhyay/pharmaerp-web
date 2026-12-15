@@ -48,25 +48,25 @@ const getStatusBadge = (status) => {
   switch (status) {
     case "ACTIVE":
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-primary-soft text-primary border border-primary/20">
           <CheckCircle2 className="size-3" /> Active
         </span>
       );
     case "PARTIALLY_REDEEMED":
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-warning-soft text-warning border border-warning/20">
           <Clock className="size-3" /> Partially Used
         </span>
       );
     case "FULLY_REDEEMED":
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-primary-soft text-primary border border-primary/20">
           <CheckCircle2 className="size-3" /> Fully Redeemed
         </span>
       );
     case "CANCELLED":
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-error-soft text-error border border-error/20">
           <XCircle className="size-3" /> Cancelled
         </span>
       );
@@ -164,7 +164,7 @@ export const CustomerCreditNotesDialog = ({
         {/* Pinned Header */}
         <div className="p-5 sm:p-6 pb-4 border-b border-border flex items-center justify-between gap-3 shrink-0 pr-14">
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0">
+            <div className="size-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold shrink-0">
               <Receipt className="size-5" />
             </div>
             <div>
@@ -209,34 +209,34 @@ export const CustomerCreditNotesDialog = ({
               <span className="text-[10.5px] text-text-muted">Issued to date</span>
             </div>
 
-            <div className="p-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 shadow-2xs">
-              <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block">
+            <div className="p-3 rounded-xl border border-primary/20 bg-primary-soft shadow-2xs">
+              <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
                 Total Issued
               </span>
-              <span className="text-lg font-bold text-indigo-600 font-mono mt-0.5 block">
+              <span className="text-lg font-bold text-primary font-mono mt-0.5 block">
                 ₹{formatCurrency(summary.totalIssued)}
               </span>
-              <span className="text-[10.5px] text-indigo-600/70">From returns & credits</span>
+              <span className="text-[10.5px] text-primary/70">From returns & credits</span>
             </div>
 
-            <div className="p-3 rounded-xl border border-blue-500/20 bg-blue-500/5 shadow-2xs">
-              <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">
+            <div className="p-3 rounded-xl border border-primary/20 bg-primary-soft shadow-2xs">
+              <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
                 Redeemed
               </span>
-              <span className="text-lg font-bold text-blue-600 font-mono mt-0.5 block">
+              <span className="text-lg font-bold text-primary font-mono mt-0.5 block">
                 ₹{formatCurrency(summary.totalRedeemed)}
               </span>
-              <span className="text-[10.5px] text-blue-600/70">Used in invoices</span>
+              <span className="text-[10.5px] text-primary/70">Used in invoices</span>
             </div>
 
-            <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 shadow-2xs">
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">
+            <div className="p-3 rounded-xl border border-primary/20 bg-primary-soft shadow-2xs">
+              <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
                 Available Balance
               </span>
-              <span className="text-lg font-bold text-emerald-600 font-mono mt-0.5 block">
+              <span className="text-lg font-bold text-primary font-mono mt-0.5 block">
                 ₹{formatCurrency(summary.availableBalance)}
               </span>
-              <span className="text-[10.5px] text-emerald-600/70">Ready to redeem</span>
+              <span className="text-[10.5px] text-primary/70">Ready to redeem</span>
             </div>
           </div>
 
@@ -256,7 +256,7 @@ export const CustomerCreditNotesDialog = ({
                 className={cn(
                   "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border cursor-pointer",
                   statusFilter === f.id
-                    ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
+                    ? "bg-primary text-primary-contrast border-primary/25 shadow-2xs"
                     : "border-border bg-surface text-text-muted hover:text-text hover:bg-surface-alt"
                 )}
               >
@@ -299,7 +299,7 @@ export const CustomerCreditNotesDialog = ({
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
-                        <Receipt className="size-4 text-indigo-600 shrink-0" />
+                        <Receipt className="size-4 text-primary shrink-0" />
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="font-mono font-bold text-xs text-text">
@@ -337,16 +337,16 @@ export const CustomerCreditNotesDialog = ({
                           <span className="text-[9.5px] font-bold text-text-muted uppercase block">
                             Redeemed
                           </span>
-                          <span className="font-mono font-bold text-xs text-blue-600">
+                          <span className="font-mono font-bold text-xs text-primary">
                             ₹{formatCurrency(cnItem.redeemedAmount)}
                           </span>
                         </div>
 
                         <div>
-                          <span className="text-[9.5px] font-bold text-emerald-600 uppercase block">
+                          <span className="text-[9.5px] font-bold text-primary uppercase block">
                             Available
                           </span>
-                          <span className="font-mono font-bold text-xs text-emerald-600">
+                          <span className="font-mono font-bold text-xs text-primary">
                             ₹{formatCurrency(cnItem.balanceAmount)}
                           </span>
                         </div>
@@ -394,7 +394,7 @@ export const CustomerCreditNotesDialog = ({
                                   ({formatDate(red.redeemedAt || red.date || red.createdAt)})
                                 </span>
                               </div>
-                              <span className="font-bold text-emerald-600">
+                              <span className="font-bold text-primary">
                                 -₹{formatCurrency(red.amount)}
                               </span>
                             </div>
@@ -414,7 +414,7 @@ export const CustomerCreditNotesDialog = ({
           <div className="text-xs text-text-muted">
             Showing <span className="font-semibold text-text">{filteredNotes.length}</span> of{" "}
             <span className="font-semibold text-text">{summary.totalCount}</span> notes • Available Balance:{" "}
-            <span className="font-mono font-bold text-emerald-600">₹{formatCurrency(summary.availableBalance)}</span>
+            <span className="font-mono font-bold text-primary">₹{formatCurrency(summary.availableBalance)}</span>
           </div>
           <UIButton variant="outline" size="sm" onClick={onClose}>
             Close

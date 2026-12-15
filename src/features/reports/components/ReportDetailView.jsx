@@ -362,8 +362,8 @@ export const ReportDetailView = ({
       title: rawChart.title || activeConfig.chart.title,
       metric1Label: rawChart.metric1Label || activeConfig.chart.metric1Label,
       metric2Label: rawChart.metric2Label || activeConfig.chart.metric2Label,
-      metric1Color: activeConfig.chart.metric1Color || "#10b981",
-      metric2Color: activeConfig.chart.metric2Color || "#0284c7",
+      metric1Color: activeConfig.chart.metric1Color || "var(--app-color-primary)",
+      metric2Color: activeConfig.chart.metric2Color || "var(--app-color-info)",
       data: chartData,
       maxVal,
     };
@@ -864,12 +864,12 @@ export const ReportDetailView = ({
                                   className={cn(
                                     "size-2 rounded-full",
                                     isSuccess
-                                      ? "bg-[#10b981]"
+                                      ? "bg-success"
                                       : isInfo
-                                      ? "bg-[#0284c7]"
+                                      ? "bg-info"
                                       : isDanger
-                                      ? "bg-rose-500"
-                                      : "bg-amber-500"
+                                      ? "bg-error"
+                                      : "bg-warning"
                                   )}
                                 />
                                 <span>{String(val || "Completed")}</span>

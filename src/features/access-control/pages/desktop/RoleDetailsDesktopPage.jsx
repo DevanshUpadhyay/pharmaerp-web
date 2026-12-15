@@ -287,7 +287,7 @@ export default function RoleDetailsDesktopPage({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {/* Stat 1: Assigned Members */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <Users className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -302,7 +302,7 @@ export default function RoleDetailsDesktopPage({
 
           {/* Stat 2: Module Permissions */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <FileKey className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -317,7 +317,7 @@ export default function RoleDetailsDesktopPage({
 
           {/* Stat 3: Level Hierarchy */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <Layers className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -332,7 +332,7 @@ export default function RoleDetailsDesktopPage({
 
           {/* Stat 4: Operational Modes */}
           <div className="h-[72px] p-3 rounded-xl bg-surface border border-border/80 shadow-2xs flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning border border-warning/20 flex items-center justify-center shrink-0">
               <Sparkles className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -410,7 +410,7 @@ export default function RoleDetailsDesktopPage({
                             key={perm}
                             className="px-2 py-1 rounded-md text-[11px] bg-surface border border-border/60 text-text font-medium flex items-center gap-1.5 shadow-2xs"
                           >
-                            <Check className="size-3 text-emerald-500 stroke-[3]" />
+                            <Check className="size-3 text-primary stroke-[3]" />
                             <span>{perm}</span>
                           </span>
                         ))}

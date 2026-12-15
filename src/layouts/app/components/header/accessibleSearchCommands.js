@@ -1,329 +1,359 @@
 // src/layouts/app/components/header/accessibleSearchCommands.js
-//
-// Extracts all searchable navigation routes and quick actions,
-// and filters them strictly based on current work mode, pipeline level, and user permissions.
+// Unified Global Search Index derived directly from SIDEBAR_NAV_GROUPS so every
+// visible Workspace, Company, and Store sidebar page is guaranteed searchable.
 
-import {
-  Layers,
-  Building2,
-  GitBranch,
-  Users,
-  ShieldAlert,
-  User,
-  Truck,
-  FileText,
-  Palette,
-  Lock,
-  CreditCard,
-  Store,
-  QrCode,
-} from "lucide-react";
-
+import { Settings, User } from "lucide-react";
 import { ROUTES } from "@/constants";
-import { SIDEBAR_NAV_GROUPS } from "../sidebar/sidebarNavConfig";
-import { filterNavByPipeline } from "../sidebar/filterNavByPipeline";
-import { getSafeWorkMode } from "@/contexts/WorkModeContext";
+import { PIPELINE_LEVELS } from "@/contexts/routePipelinePolicy";
 import {
-  PIPELINE_LEVELS,
-  isRouteAllowedForPipeline,
-} from "@/contexts/routePipelinePolicy";
+  SIDEBAR_NAV_GROUPS,
+  filterNavByPipeline,
+} from "@/layouts/app/components/sidebar";
+import { filterNavByPermission } from "@/layouts/app/components/sidebar/filterNavByPermission";
 
-/**
- * Recursively flattens sidebar nav items into searchable commands.
- */
-const flattenNavItems = (items, prefix = "") => {
-  let result = [];
-  if (!Array.isArray(items)) return result;
-
-  items.forEach((item) => {
-    if (item.path) {
-      result.push({
-        id: item.id || item.path,
-        label: item.label,
-        fullLabel: prefix ? `${prefix} › ${item.label}` : item.label,
-        path: item.path,
-        icon: item.icon || Layers,
-        permission: item.permission,
-        permissions: item.permissions,
-        level: item.level || "all",
-        workMode: item.workMode || "both",
-        keywords: item.keywords || [],
-        category: prefix || "Navigation",
-      });
-    }
-
-    if (item.children && Array.isArray(item.children)) {
-      result = result.concat(
-        flattenNavItems(item.children, prefix ? `${prefix} › ${item.label}` : item.label)
-      );
-    }
-  });
-
-  return result;
+// Extra synonyms, descriptions, and keywords keyed by sidebar item id
+const COMMAND_META_BY_ID = {
+  "workspace-dashboard": {
+    description: "Organization overview, companies, staff & plan health",
+    keywords: ["workspace", "home", "dashboard", "overview"],
+  },
+  "company-dashboard": {
+    description: "Company analytics, treasury, stores & GST summary",
+    keywords: ["company", "business", "home", "dashboard", "overview"],
+  },
+  "business-companies": {
+    description: "Legal entity, GSTIN & drug license details",
+    keywords: ["company", "companies", "gstin", "license", "entity"],
+  },
+  "business-members": {
+    description: "Invite staff and manage workspace/store access",
+    keywords: ["member", "members", "staff", "user", "users", "invite", "team"],
+  },
+  "business-roles": {
+    description: "Configure Business vs Store roles & permissions",
+    keywords: ["role", "roles", "permission", "permissions", "rbac", "access"],
+  },
+  "business-subscription": {
+    description: "Active plan limits, seats & billing",
+    keywords: ["subscription", "plan", "upgrade", "billing", "seats"],
+  },
+  "business-catalog-masters": {
+    description: "Global medicines, HSN, salt, categories, UOM & bank masters",
+    keywords: ["catalog", "master", "masters", "hsn", "salt", "manufacturer", "uom", "category", "tax", "bank master"],
+  },
+  "business-reports-hub": {
+    description: "Sales, purchase, expiry & GST business analytics",
+    keywords: ["report", "reports", "analytics", "schedule h", "expiry", "tally"],
+  },
+  "branch-operations-hub": {
+    description: "Inspect bills, purchases, stock & shifts across all store counters",
+    keywords: ["store counters", "branch operations", "all stores", "audit", "counters"],
+  },
+  "business-branches": {
+    description: "Manage pharmacy store outlets & branch settings",
+    keywords: ["branch", "branches", "store", "stores", "outlet", "outlets"],
+  },
+  "business-products": {
+    description: "Company medicine catalog, MRP & batch rules",
+    keywords: ["product", "products", "medicine", "medicines", "catalog", "mrp", "salt"],
+  },
+  "store-products": {
+    description: "Store medicine catalog, MRP & pricing",
+    keywords: ["product", "products", "medicine", "medicines", "mrp"],
+  },
+  "business-purchases": {
+    description: "Record distributor purchase invoices (GRN)",
+    keywords: ["purchase", "purchases", "grn", "supplier bill", "inward"],
+  },
+  "store-purchases": {
+    description: "Record inward distributor bills & stock receipts",
+    keywords: ["purchase", "purchases", "grn", "inward"],
+  },
+  "business-purchase-returns": {
+    description: "Return expired or damaged stock to suppliers",
+    keywords: ["purchase return", "debit note", "supplier return"],
+  },
+  "store-purchase-returns": {
+    description: "Return expired or damaged stock to suppliers",
+    keywords: ["purchase return", "debit note", "supplier return"],
+  },
+  "business-stock-metrics": {
+    description: "Batch-wise stock levels, near expiry & low stock",
+    keywords: ["stock", "inventory", "batch", "matrix", "expiry", "near expiry", "low stock"],
+  },
+  "store-stock-metrics": {
+    description: "Store batch stock levels, near expiry & low stock",
+    keywords: ["stock", "inventory", "batch", "expiry"],
+  },
+  "business-expired-scrap": {
+    description: "Track and write off expired or damaged inventory",
+    keywords: ["expired", "scrap", "expiry", "damaged", "waste"],
+  },
+  "store-expired-scrap": {
+    description: "Expired and damaged counter medicine write-offs",
+    keywords: ["expired", "scrap", "expiry", "damaged"],
+  },
+  "business-transfer-orders": {
+    description: "Move medicine stock across store branches",
+    keywords: ["transfer", "transfer order", "inter-branch", "stock movement"],
+  },
+  "store-transfer-orders": {
+    description: "Send or receive inter-branch stock transfers",
+    keywords: ["transfer", "transfer order", "stock movement"],
+  },
+  "business-general-ledger": {
+    description: "Double-entry accounting hierarchy & group statements",
+    keywords: ["ledger", "general ledger", "accounts", "asset", "liability", "income", "expense"],
+  },
+  "business-all-ledger-accounts": {
+    description: "Searchable directory of all ledger accounts & balances",
+    keywords: ["all ledger", "accounts", "trial balance", "chart of accounts"],
+  },
+  "view-gstr-1": {
+    description: "Outward supplies & B2B/B2C GST sales register",
+    keywords: ["gst", "gstr", "gstr-1", "gstr1", "outward", "tax", "filing"],
+  },
+  "view-gstr-2": {
+    description: "Inward supplies & ITC purchase GST register",
+    keywords: ["gst", "gstr", "gstr-2", "gstr2", "inward", "itc", "tax"],
+  },
+  "view-gstr-3b": {
+    description: "Monthly GST tax liability & summary return",
+    keywords: ["gst", "gstr", "gstr-3b", "gstr3b", "summary", "tax", "return"],
+  },
+  "business-financial-reports": {
+    description: "Profit & Loss, Balance Sheet & Trial Balance",
+    keywords: ["financial statements", "profit loss", "p&l", "balance sheet", "trial balance"],
+  },
+  "business-journal-vouchers": {
+    description: "Manual adjustment & double-entry journal vouchers",
+    keywords: ["journal", "voucher", "jv", "adjustment", "accounting"],
+  },
+  "business-financial-periods": {
+    description: "Fiscal year & accounting period controls",
+    keywords: ["financial period", "fiscal year", "fy", "accounting period"],
+  },
+  "business-bank-accounts": {
+    description: "Company bank accounts, IFSC & live balances",
+    keywords: ["bank", "bank account", "ifsc", "balance"],
+  },
+  "business-bank-deposit-slips": {
+    description: "Bank cash/cheque deposit slips & verification",
+    keywords: ["bank deposit", "deposit slip", "cash deposit"],
+  },
+  "store-bank-deposit-slips": {
+    description: "Submit store cash deposit slips to bank",
+    keywords: ["bank deposit", "deposit slip", "cash deposit"],
+  },
+  "business-customers": {
+    description: "Retail & credit patients directory (Udhar)",
+    keywords: ["customer", "customers", "patient", "udhar", "credit"],
+  },
+  "store-customers": {
+    description: "Counter customers & credit receivables",
+    keywords: ["customer", "customers", "patient", "udhar", "credit"],
+  },
+  "business-suppliers": {
+    description: "Wholesale pharma distributors & payables",
+    keywords: ["supplier", "suppliers", "vendor", "distributor", "stockist"],
+  },
+  "business-doctors": {
+    description: "Prescribing doctors directory",
+    keywords: ["doctor", "doctors", "rx", "prescription"],
+  },
+  "store-doctors": {
+    description: "Prescribing doctors for counter bills",
+    keywords: ["doctor", "doctors", "rx", "prescription"],
+  },
+  "store-dashboard": {
+    description: "Counter billing launchpad, live shift & branch metrics",
+    keywords: ["store", "branch", "home", "dashboard", "counter"],
+  },
+  "store-pos-billing": {
+    description: "Fast medicine retail billing & thermal receipt",
+    keywords: ["pos", "billing", "bill", "sale", "invoice", "checkout", "counter"],
+  },
+  "store-sale-invoices": {
+    description: "All customer bills, pending dues & receipts",
+    keywords: ["invoices", "sale invoices", "bills", "sales history"],
+  },
+  "store-sales-returns": {
+    description: "Customer medicine return & stock restock",
+    keywords: ["return", "refund", "sales return"],
+  },
+  "store-credit-notes": {
+    description: "Customer store credits & return adjustments",
+    keywords: ["credit note", "refund note"],
+  },
+  "store-shifts": {
+    description: "Open, inspect & close counter cashier shifts",
+    keywords: ["shift", "shifts", "cashier", "register"],
+  },
+  "store-business-days": {
+    description: "Open & end daily pharmacy business days",
+    keywords: ["business day", "day open", "eod"],
+  },
+  "store-cash-counter": {
+    description: "Live cash drawer, running/frozen balance & denominations",
+    keywords: ["till", "cash counter", "drawer", "branch cash", "cash"],
+  },
+  "store-payment-qrs": {
+    description: "Store UPI QR codes & digital settlement",
+    keywords: ["upi", "qr", "gpay", "phonepe"],
+  },
+  "store-upi-transactions": {
+    description: "Store digital UPI payment logs & verification",
+    keywords: ["upi", "transactions", "digital", "gpay", "phonepe"],
+  },
+  "store-cash-transactions": {
+    description: "Store drawer cash inflows & outflows ledger",
+    keywords: ["cash transaction", "cash", "petty cash"],
+  },
+  "store-cash-exchanges": {
+    description: "Cash transfers & denomination exchanges at counter",
+    keywords: ["cash exchange", "denomination", "transfer"],
+  },
+  "store-reports-hub": {
+    description: "Daily sales, Schedule H & counter reports",
+    keywords: ["report", "reports", "schedule h", "store reports"],
+  },
+  "store-marketplace": {
+    description: "Online pharmacy store orders & marketplace listing",
+    keywords: ["online store", "marketplace", "orders", "delivery"],
+  },
+  help: {
+    description: "Guides, keyboard shortcuts & support center",
+    keywords: ["help", "support", "docs", "shortcuts"],
+  },
 };
 
-/**
- * Additional direct quick actions with explicit permission, level & workMode requirements.
- */
-const QUICK_ACTIONS = [
+const UNIVERSAL_EXTRA_COMMANDS = [
   {
-    id: "nav-branch-dashboard",
-    label: "Branch Dashboard",
-    fullLabel: "Dashboards › Branch Dashboard",
-    path: ROUTES.BRANCH_DASHBOARD,
-    icon: Store,
-    category: "Dashboards",
-    level: "branch",
-    workMode: "view",
-    keywords: ["branch dashboard", "daily sales", "registers", "shift dashboard"],
+    id: "cmd-settings",
+    label: "Settings",
+    fullLabel: "Account & System Preferences",
+    category: "System",
+    path: ROUTES.SETTINGS,
+    icon: Settings,
+    description: "Account, appearance & system preferences",
+    keywords: ["settings", "preferences", "theme", "appearance", "account"],
   },
   {
-    id: "nav-company-dashboard",
-    label: "Company Dashboard",
-    fullLabel: "Dashboards › Company Dashboard",
-    path: ROUTES.COMPANY_DASHBOARD,
-    icon: Building2,
-    category: "Dashboards",
-    level: "company",
-    workMode: "view",
-    keywords: ["company dashboard", "financials", "multi branch", "gst overview"],
-  },
-  {
-    id: "nav-workspace-dashboard",
-    label: "Workspace Dashboard",
-    fullLabel: "Dashboards › Workspace Dashboard",
-    path: ROUTES.WORKSPACE_DASHBOARD,
-    icon: Layers,
-    category: "Dashboards",
-    level: "workspace",
-    workMode: "view",
-    keywords: ["workspace dashboard", "organization", "plan", "quota", "usage"],
-  },
-  {
-    id: "nav-upi-transactions",
-    label: "UPI Transactions",
-    fullLabel: "Treasury › UPI Transactions",
-    path: ROUTES.UPI_TRANSACTIONS,
-    icon: QrCode,
-    permission: "payment-qr:view",
-    category: "Treasury",
-    level: "branch",
-    workMode: "operation",
-    keywords: [
-      "upi tally",
-      "upi reconciliation",
-      "upi transactions",
-      "google pay",
-      "phonepe",
-      "paytm",
-      "digital collections",
-      "online payments",
-      "qr payments",
-    ],
-  },
-  {
-    id: "action-create-company",
-    label: "Create Company",
-    fullLabel: "Quick Actions › Create Company",
-    path: ROUTES.CREATE_COMPANY,
-    icon: Building2,
-    permission: "company:create",
-    category: "Organization",
-    level: "workspace",
-    workMode: "operation",
-  },
-  {
-    id: "action-create-branch",
-    label: "Create Branch",
-    fullLabel: "Quick Actions › Create Branch",
-    path: ROUTES.CREATE_BRANCH,
-    icon: GitBranch,
-    permission: "branch:create",
-    category: "Organization",
-    level: "company",
-    workMode: "operation",
-  },
-  {
-    id: "action-invite-member",
-    label: "Invite Staff Member",
-    fullLabel: "Quick Actions › Invite Staff",
-    path: ROUTES.INVITE_WORKSPACE_MEMBER,
-    icon: Users,
-    permission: "workspace-member:create",
-    category: "Organization",
-    level: "workspace",
-    workMode: "operation",
-  },
-  {
-    id: "action-create-role",
-    label: "Create Custom Role",
-    fullLabel: "Quick Actions › Create Role",
-    path: ROUTES.CREATE_ROLE,
-    icon: ShieldAlert,
-    permission: "role:create",
-    category: "Access Control",
-    level: "workspace",
-    workMode: "operation",
-  },
-  {
-    id: "action-create-customer",
-    label: "Add New Customer",
-    fullLabel: "Quick Actions › Add Customer",
-    path: ROUTES.CUSTOMERS,
+    id: "cmd-profile",
+    label: "My Profile",
+    fullLabel: "User Profile & Password",
+    category: "System",
+    path: ROUTES.PROFILE,
     icon: User,
-    permission: "customer:create",
-    category: "Parties",
-    level: "company",
-    workMode: "operation",
-  },
-  {
-    id: "action-create-supplier",
-    label: "Add New Supplier",
-    fullLabel: "Quick Actions › Add Supplier",
-    path: ROUTES.SUPPLIERS,
-    icon: Truck,
-    permission: "supplier:create",
-    category: "Parties",
-    level: "company",
-    workMode: "operation",
-  },
-  {
-    id: "action-create-voucher",
-    label: "New Journal Voucher",
-    fullLabel: "Quick Actions › New Journal Voucher",
-    path: ROUTES.CREATE_JOURNAL_VOUCHER,
-    icon: FileText,
-    permission: "journal-voucher:create",
-    category: "Finance",
-    level: "company",
-    workMode: "operation",
-  },
-  {
-    id: "action-settings-profile",
-    label: "My Profile Settings",
-    fullLabel: "Settings › Profile",
-    path: "/settings/profile",
-    icon: User,
-    permission: null,
-    category: "Settings",
-    level: "all",
-    workMode: "both",
-  },
-  {
-    id: "action-settings-appearance",
-    label: "Appearance & Theme",
-    fullLabel: "Settings › Appearance",
-    path: "/settings/appearance",
-    icon: Palette,
-    permission: null,
-    category: "Settings",
-    level: "all",
-    workMode: "both",
-  },
-  {
-    id: "action-settings-security",
-    label: "Security & Passwords",
-    fullLabel: "Settings › Security",
-    path: "/settings/security",
-    icon: Lock,
-    permission: null,
-    category: "Settings",
-    level: "all",
-    workMode: "both",
-  },
-  {
-    id: "action-settings-billing",
-    label: "Billing & Plans",
-    fullLabel: "Settings › Billing",
-    path: "/settings/billing",
-    icon: CreditCard,
-    permission: "subscription:view",
-    category: "Settings",
-    level: "workspace",
-    workMode: "both",
+    description: "Personal profile & security settings",
+    keywords: ["profile", "me", "account", "password"],
   },
 ];
 
-/**
- * Returns all accessible commands and navigation links for the current user, work mode, and pipeline level.
- */
+const buildCommandEntry = ({ item, group, parentItem = null }) => {
+  const meta = COMMAND_META_BY_ID[item.id] || {};
+  const category = parentItem ? `${group.label} · ${parentItem.label}` : group.label;
+  return {
+    id: item.id || `${group.id}-${item.label}`,
+    label: item.label,
+    fullLabel: meta.description || category,
+    description: meta.description || "",
+    category,
+    path: item.path,
+    icon: item.icon || parentItem?.icon || Settings,
+    keywords: meta.keywords || [],
+  };
+};
+
 export const getAccessibleSearchCommands = (
   can,
   canAny,
   isOwner = false,
-  workMode = null,
-  currentLevel = null,
+  activeLevel = PIPELINE_LEVELS.BUSINESS,
   workAccess = null,
+  {
+    hasActiveCompany = true,
+    hasActiveBranch = true,
+    isSetupComplete = true,
+    companyCompleted = true,
+    branchCompleted = true,
+  } = {},
 ) => {
-  const activeMode = getSafeWorkMode(workMode);
-  const allowedWorkLevels = !isOwner ? workAccess?.allowedWorkLevels || null : null;
-  const allowedWorkModes = !isOwner ? workAccess?.allowedWorkModes || null : null;
-
-  const filteredNavGroups = filterNavByPipeline(
-    SIDEBAR_NAV_GROUPS,
-    currentLevel,
-    activeMode,
-  );
-
-  const allNavItems = filteredNavGroups.flatMap((group) =>
-    flattenNavItems(group.items, group.label),
-  );
-
-  const filteredQuickActions = QUICK_ACTIONS.filter((action) => {
-    if (!activeMode) {
-      return action.category === "Settings" || action.workMode === "both";
-    }
-
-    if (
-      currentLevel &&
-      action.level &&
-      action.level !== "all" &&
-      action.level !== currentLevel
-    ) {
-      return false;
-    }
-
-    if (
-      action.workMode &&
-      action.workMode !== "both" &&
-      action.workMode !== activeMode
-    ) {
-      return false;
-    }
-
-    return true;
+  const pipelineFiltered = filterNavByPipeline(SIDEBAR_NAV_GROUPS, activeLevel, {
+    hasActiveCompany,
   });
 
-  const existingPaths = new Set(allNavItems.map((n) => n.path));
-  const uniqueQuickActions = filteredQuickActions.filter(
-    (a) => !existingPaths.has(a.path),
+  const visibleGroups = filterNavByPermission(
+    pipelineFiltered,
+    can,
+    canAny,
+    isOwner,
+    {
+      isSetupComplete,
+      companyCompleted,
+      branchCompleted,
+      hasActiveCompany,
+      hasActiveBranch,
+      workAccess,
+    },
   );
 
-  const allItems = [...allNavItems, ...uniqueQuickActions];
-  const effectiveLevel = currentLevel || PIPELINE_LEVELS.WORKSPACE;
+  const commands = [];
+  const seenKeys = new Set();
 
-  return allItems.filter((item) => {
-    if (activeMode) {
-      const check = isRouteAllowedForPipeline(item.path, {
-        currentLevel: effectiveLevel,
-        workMode: activeMode,
-        isSetupComplete: true,
-        hasActiveCompany: effectiveLevel !== PIPELINE_LEVELS.WORKSPACE,
-        hasActiveBranch: effectiveLevel === PIPELINE_LEVELS.BRANCH,
-        allowedWorkLevels,
-        allowedWorkModes,
-      });
-      if (!check.allowed) return false;
-    }
+  for (const group of visibleGroups) {
+    for (const item of group.items || []) {
+      if (item.children?.length) {
+        for (const child of item.children) {
+          if (!child.path) continue;
+          const entry = buildCommandEntry({ item: child, group, parentItem: item });
+          const dedupKey = `${entry.path}::${entry.label}`;
+          if (!seenKeys.has(dedupKey)) {
+            seenKeys.add(dedupKey);
+            commands.push(entry);
+          }
+        }
+        continue;
+      }
 
-    if (item.requireOwner && !isOwner) return false;
-    if (item.permissions?.length) {
-      return typeof canAny === "function"
-        ? canAny(item.permissions)
-        : item.permissions.some((p) => can(p));
+      if (!item.path) continue;
+      const entry = buildCommandEntry({ item, group });
+      const dedupKey = `${entry.path}::${entry.label}`;
+      if (!seenKeys.has(dedupKey)) {
+        seenKeys.add(dedupKey);
+        commands.push(entry);
+      }
     }
-    if (!item.permission) return true;
-    return typeof can === "function" ? can(item.permission) : true;
+  }
+
+  for (const extra of UNIVERSAL_EXTRA_COMMANDS) {
+    const dedupKey = `${extra.path}::${extra.label}`;
+    if (extra.path && !seenKeys.has(dedupKey)) {
+      seenKeys.add(dedupKey);
+      commands.push(extra);
+    }
+  }
+
+  return commands;
+};
+
+export const filterSearchCommands = (commands = [], rawQuery = "") => {
+  const query = String(rawQuery || "").trim().toLowerCase();
+  if (!query) return commands;
+
+  return commands.filter((cmd) => {
+    if (cmd.label?.toLowerCase().includes(query)) return true;
+    if (cmd.fullLabel?.toLowerCase().includes(query)) return true;
+    if (cmd.category?.toLowerCase().includes(query)) return true;
+    if (cmd.description?.toLowerCase().includes(query)) return true;
+    if (cmd.path?.toLowerCase().includes(query)) return true;
+    if (
+      Array.isArray(cmd.keywords) &&
+      cmd.keywords.some((kw) => String(kw).toLowerCase().includes(query))
+    ) {
+      return true;
+    }
+    return false;
   });
 };
 

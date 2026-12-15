@@ -103,7 +103,7 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
                 </h2>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                   isB2B
-                    ? "bg-purple-500/10 text-purple-600 border border-purple-500/20"
+                    ? "bg-primary-soft text-primary border border-primary/20"
                     : "bg-success-soft text-success border border-success/20"
                 }`}>
                   {isB2B ? "B2B Tax Invoice" : "B2C Retail"}
@@ -142,7 +142,7 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
                 <p className="text-[11px] text-text-muted mt-0.5">Bill Date: {billDate}</p>
                 <p className="text-[10px] text-text-muted">Created: {actualDate}</p>
                 {updatedDate && (
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
+                  <p className="text-[10px] text-warning font-semibold">
                     Updated: {updatedDate}
                   </p>
                 )}
@@ -154,12 +154,12 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1 mb-1">
                   {isB2B
-                    ? <><Building2 className="size-3 text-purple-600" /> B2B Party</>
+                    ? <><Building2 className="size-3 text-primary" /> B2B Party</>
                     : <><User className="size-3 text-primary" /> Customer</>}
                 </span>
                 <p className="font-bold text-text text-sm leading-tight">{customer.name}</p>
                 {customer.gstin && (
-                  <p className="text-purple-600 dark:text-purple-400 font-mono font-bold text-[11px] mt-0.5">
+                  <p className="text-primary font-mono font-bold text-[11px] mt-0.5">
                     GSTIN: {customer.gstin}
                   </p>
                 )}
@@ -182,11 +182,11 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
                   </div>
                 )}
                 {creditDueDate && (
-                  <div className="mt-1.5 px-2 py-1 rounded-md bg-rose-500/10 border border-rose-500/20 text-right">
-                    <span className="text-[9px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block">
+                  <div className="mt-1.5 px-2 py-1 rounded-md bg-error-soft border border-error/20 text-right">
+                    <span className="text-[9px] font-bold text-error uppercase tracking-wider block">
                       Credit Due Date
                     </span>
-                    <span className="font-mono font-bold text-rose-700 dark:text-rose-300 text-xs">
+                    <span className="font-mono font-bold text-error text-xs">
                       {new Date(creditDueDate).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
@@ -258,7 +258,7 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
                 <span>Taxable Amount</span>
                 <span>₹{Number(saleData.taxableAmount || (grandTotal - tax)).toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-purple-600 dark:text-purple-400">
+              <div className="flex justify-between text-primary">
                 <span>GST Tax</span>
                 <span>₹{Number(tax).toFixed(2)}</span>
               </div>
@@ -285,7 +285,7 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
                   <tbody className="divide-y divide-border/40">
                     {saleData.gstSlabs.map((s) => (
                       <tr key={s.gstPct}>
-                        <td className="py-1.5 font-bold text-purple-600 dark:text-purple-400">{s.gstPct}%</td>
+                        <td className="py-1.5 font-bold text-primary">{s.gstPct}%</td>
                         <td className="py-1.5 text-right text-text">₹{s.taxable?.toFixed(2)}</td>
                         <td className="py-1.5 text-right text-text">₹{s.cgst?.toFixed(2)}</td>
                         <td className="py-1.5 text-right text-text">₹{s.sgst?.toFixed(2)}</td>

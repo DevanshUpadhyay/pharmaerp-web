@@ -24,7 +24,7 @@ import { BranchFilterSelect } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 
 export const BillingMobilePage = () => {
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId } = useBranchFilter();
   const [invoices, setInvoices] = useState(INVOICE_RECORDS);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -132,7 +132,7 @@ export const BillingMobilePage = () => {
 
       {/* Search and Status Chips */}
       <div className="space-y-2">
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <BranchFilterSelect
             value={selectedBranchId}
             onChange={setSelectedBranchId}

@@ -1,7 +1,6 @@
 export const ROUTES = {
   HOME: "/",
   UI_SHOWCASE: "/ui-showcase",
-  CHOOSE_MODE: "/choose-mode",
 
   // Auth
   LOGIN: "/login",
@@ -10,6 +9,7 @@ export const ROUTES = {
   RESET_PASSWORD: "/reset-password",
 
   // Subscription
+  SUBSCRIPTION: "/subscription/upgrade-plan",
   UPGRADE_PLAN: "/subscription/upgrade-plan",
   CHECKOUT: "/subscription/checkout",
 
@@ -24,7 +24,6 @@ export const ROUTES = {
 
   // Company
   COMPANIES: "/companies",
-  COMPANY_OPERATIONS_HUB: "/company-operations",
   CREATE_COMPANY: "/companies/create",
   EDIT_COMPANY: "/companies/:companyId/edit",
   COMPANY_DETAILS: "/companies/:companyId",
@@ -78,9 +77,6 @@ export const ROUTES = {
   DOCTOR_DETAILS: (doctorId = ":doctorId") => `/doctors/${doctorId}`,
   EDIT_DOCTOR: (doctorId = ":doctorId") => `/doctors/${doctorId}/edit`,
 
-  // Finance
-  FINANCE: "/finance",
-
   // Finance - Ledger (4-Tier Pyramid Hierarchy + General All-Accounts Directory)
   LEDGER: "/finance/ledger",
   LEDGER_ACCOUNTS: "/finance/ledger/accounts",
@@ -124,6 +120,7 @@ export const ROUTES = {
 
   // Finance - Legacy Reports
   REPORTS: "/finance/reports",
+  FINANCE_REPORTS: "/finance/reports",
   REPORT_VIEWER: "/finance/reports/:reportType",
 
   // Finance - Chart Of Accounts
@@ -171,9 +168,6 @@ export const ROUTES = {
   // Finance - Financial Periods
   FINANCIAL_PERIODS: "/finance/financial-periods",
   CREATE_FINANCIAL_PERIOD: "/finance/financial-periods/create",
-
-  // Treasury
-  TREASURY: "/finance/treasury",
 
   // Finance - Treasury - Bank Accounts
 
@@ -311,14 +305,18 @@ export const ROUTES = {
   // Setup
   SETUP_CENTER: "/setup",
 
-  // Dashboard & Default Starter Landing Pages
+  // Operations - Shifts & Business Days
+  SHIFTS: "/operations/shifts",
+  BUSINESS_DAYS: "/operations/business-days",
+
+  // Unified Dashboards (Option B: Business & Store, Zero Work Modes)
   DASHBOARD: "/dashboard",
-  BRANCH_DASHBOARD: "/dashboard/branch",
-  COMPANY_DASHBOARD: "/dashboard/company",
-  WORKSPACE_DASHBOARD: "/dashboard/workspace",
-  WORKSPACE_OPERATIONS_STARTER: "/workspace-operations",
-  COMPANY_OPERATIONS_STARTER: "/company/operations",
-  BRANCH_OPERATIONS_STARTER: "/branch/operations",
+  BUSINESS_DASHBOARD: "/dashboard/business",
+  STORE_DASHBOARD: "/dashboard/store",
+  // Legacy dashboard URL aliases
+  BRANCH_DASHBOARD: "/dashboard/store",
+  COMPANY_DASHBOARD: "/dashboard/business",
+  WORKSPACE_DASHBOARD: "/dashboard/business",
 
   // User Profile
   PROFILE: "/me",

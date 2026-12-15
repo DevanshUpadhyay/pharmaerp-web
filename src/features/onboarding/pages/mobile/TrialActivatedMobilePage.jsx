@@ -302,9 +302,9 @@ const circleCheckTrackSx = {
   width: 62,
   height: 62,
   borderRadius: "50%",
-  bgcolor: "var(--app-color-success-soft, #e6f4ea)",
+  bgcolor: "var(--app-color-success-soft)",
   border: "2px solid var(--app-color-surface)",
-  boxShadow: "var(--app-shadow-sm, 0 2px 4px rgba(0,0,0,0.05))",
+  boxShadow: "var(--app-shadow-sm)",
 };
 
 const successTitleSx = {
@@ -312,27 +312,27 @@ const successTitleSx = {
   mt: 1,
   fontSize: "17.5px",
   lineHeight: 1.25,
-  color: "var(--app-color-text, #0f172a)",
+  color: "var(--app-color-text)",
 };
 
 const successSubtitleSx = {
   mt: 0.45,
   fontSize: "11.5px",
   lineHeight: "16px",
-  color: "var(--app-color-text-muted, #64748b)",
+  color: "var(--app-color-text-muted)",
 };
 
 const detailsMainCardSx = {
   mt: 1.5,
   p: 1.25,
-  bgcolor: "var(--app-color-surface, #ffffff)",
-  borderColor: "var(--app-color-border, #e2e8f0)",
+  bgcolor: "var(--app-color-surface)",
+  borderColor: "var(--app-color-border)",
 };
 
 const detailsSectionHeaderSx = {
   m: 0,
   fontSize: "12.5px",
-  color: "var(--app-color-text, #0f172a)",
+  color: "var(--app-color-text)",
   letterSpacing: "-0.15px",
 };
 
@@ -348,21 +348,21 @@ const detailIconWrapperSx = {
   width: 30,
   height: 30,
   borderRadius: "50%",
-  bgcolor: "var(--app-color-success-soft, #e6f4ea)",
-  color: "var(--app-color-success, #10b981)",
+  bgcolor: "var(--app-color-success-soft)",
+  color: "var(--app-color-success)",
   fontSize: "14px",
   flexShrink: 0,
 };
 
 const metaLabelSx = {
   fontSize: "10px",
-  color: "var(--app-color-text-muted, #94a3b8)",
+  color: "var(--app-color-text-muted)",
   lineHeight: 1.1,
 };
 
 const metaValueSx = {
   fontSize: "11.5px",
-  color: "var(--app-color-text, #1e293b)",
+  color: "var(--app-color-text)",
   mt: 0.15,
   lineHeight: 1.2,
   whiteSpace: "nowrap",
@@ -372,35 +372,35 @@ const metaValueSx = {
 
 const inlineInteractiveLinkSx = {
   mt: 0.5,
-  color: "var(--app-color-success, #10b981)",
+  color: "var(--app-color-primary)",
   cursor: "pointer",
 };
 
 const linkTextSx = {
   fontSize: "10px",
-  color: "var(--app-color-success, #10b981)",
+  color: "var(--app-color-primary)",
   lineHeight: 1,
 };
 
 const workflowHeaderSx = {
   m: 0,
   fontSize: "13.5px",
-  color: "var(--app-color-text, #0f172a)",
+  color: "var(--app-color-text)",
 };
 
 const workflowSubtitleSx = {
   mt: 0.1,
   fontSize: "11px",
-  color: "var(--app-color-text-muted, #64748b)",
+  color: "var(--app-color-text-muted)",
 };
 
 const actionRowCardSx = {
   p: 1,
-  bgcolor: "var(--app-color-surface, #ffffff)",
-  borderColor: "var(--app-color-border, #e2e8f0)",
+  bgcolor: "var(--app-color-surface)",
+  borderColor: "var(--app-color-border)",
   cursor: "pointer",
   "&:active": {
-    bgcolor: "var(--app-color-surface-alt, #f8fafc)",
+    bgcolor: "var(--app-color-surface-alt)",
   },
 };
 
@@ -411,8 +411,8 @@ const actionIconWrapperSx = {
   width: 32,
   height: 32,
   borderRadius: "6px",
-  bgcolor: "var(--app-color-success-soft, #e6f4ea)",
-  color: "var(--app-color-success, #10b981)",
+  bgcolor: "var(--app-color-primary-soft)",
+  color: "var(--app-color-primary)",
   fontSize: "15px",
   flexShrink: 0,
 };
@@ -420,13 +420,13 @@ const actionIconWrapperSx = {
 const stepRowTitleSx = {
   m: 0,
   fontSize: "12px",
-  color: "var(--app-color-text, #0f172a)",
+  color: "var(--app-color-text)",
 };
 
 const stepRowDescSx = {
   mt: 0.1,
   fontSize: "10.2px",
-  color: "var(--app-color-text-muted, #64748b)",
+  color: "var(--app-color-text-muted)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -434,7 +434,7 @@ const stepRowDescSx = {
 
 const rowActionTriggerSx = {
   flexShrink: 0,
-  color: "var(--app-color-success, #10b981)",
+  color: "var(--app-color-primary)",
 };
 
 const actionLabelSx = {
@@ -456,14 +456,14 @@ const footnoteBannerSx = {
   display: "flex",
   justifyContent: "center",
   gap: 0.75,
-  bgcolor: "var(--app-color-readonly-bg, #f8fafc)",
+  bgcolor: "var(--app-color-readonly-bg)",
   borderRadius: "8px",
   border: "1px dashed var(--app-color-border)",
 };
 
 const footnoteTextSx = {
   fontSize: "10.5px",
-  color: "var(--app-color-text-muted, #64748b)",
+  color: "var(--app-color-text-muted)",
   lineHeight: 1.3,
   textAlign: "center",
 };

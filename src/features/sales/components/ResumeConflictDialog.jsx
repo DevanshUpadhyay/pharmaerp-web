@@ -44,7 +44,7 @@ export const ResumeConflictDialog = ({
         {/* Header */}
         <UIModalHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="size-10 rounded-xl bg-warning-soft border border-warning/30 flex items-center justify-center text-warning shrink-0">
               <AlertTriangle className="size-5" />
             </div>
             <div>
@@ -85,12 +85,12 @@ export const ResumeConflictDialog = ({
             </div>
 
             {/* Target Held Bill Card */}
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
+            <div className="p-3.5 rounded-xl border border-warning/30 bg-warning-soft space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-warning">
                   Resuming Held Bill
                 </span>
-                <span className="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                <span className="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-warning-soft text-warning">
                   {targetToken}
                 </span>
               </div>
@@ -143,7 +143,7 @@ export const ResumeConflictDialog = ({
               size="sm"
               onClick={onHoldCurrentAndResume}
               startIcon={<ArrowLeftRight className="size-3.5" />}
-              className="w-full sm:w-auto text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white border-none shadow-xs"
+              className="w-full sm:w-auto text-xs font-bold bg-warning hover:bg-warning-hover text-warning-contrast border-none shadow-xs"
             >
               Hold Current & Resume
             </UIButton>

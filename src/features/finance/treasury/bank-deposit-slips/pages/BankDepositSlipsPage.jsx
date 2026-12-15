@@ -19,13 +19,13 @@ const BankDepositSlipsPage = () => {
   const [searchParamsUrl, setSearchParamsUrl] = useSearchParams();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
 
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const {
     bankDepositSlips,
@@ -69,9 +69,9 @@ const BankDepositSlipsPage = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedSlipForView, setSelectedSlipForView] = useState(null);
 
-  // Check URL query parameters for action=create or dayClosingId
+  // Check URL query parameters for action=create or businessDayId
   const urlAction = searchParamsUrl.get("action");
-  const prefillDayClosingId = searchParamsUrl.get("dayClosingId");
+  const prefillBusinessDayId = searchParamsUrl.get("businessDayId");
 
   useEffect(() => {
     if (urlAction === "create") {
@@ -156,7 +156,7 @@ const BankDepositSlipsPage = () => {
     if (searchParamsUrl.get("action")) {
       const nextParams = new URLSearchParams(searchParamsUrl);
       nextParams.delete("action");
-      nextParams.delete("dayClosingId");
+      nextParams.delete("businessDayId");
       setSearchParamsUrl(nextParams, { replace: true });
     }
   }, [searchParamsUrl, setSearchParamsUrl]);
@@ -185,8 +185,8 @@ const BankDepositSlipsPage = () => {
     handleViewDetails,
     handleCreateNew,
     handleRefresh,
-    isCompanyLevel,
-    canCreateSlip: !isCompanyLevel,
+    isBusinessLevel,
+    canCreateSlip: !isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
   };
@@ -207,8 +207,8 @@ const BankDepositSlipsPage = () => {
           fetchSlipsData();
           setActionMessage("Bank deposit slip created successfully.");
         }}
-        prefillDayClosingId={prefillDayClosingId}
-        defaultBranchId={isCompanyLevel && selectedBranchId !== "all" ? selectedBranchId : undefined}
+        prefillBusinessDayId={prefillBusinessDayId}
+        defaultBranchId={isBusinessLevel && selectedBranchId !== "all" ? selectedBranchId : undefined}
       />
 
       {/* In-Dialog View Slip Details */}

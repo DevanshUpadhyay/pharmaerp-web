@@ -191,7 +191,7 @@ const HighlightedExpiryBadge = ({ expiryDate }) => {
 
   if (status === "expired" || status === "thisMonth") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-600 dark:text-rose-400 font-mono">
+      <span className="inline-flex items-center gap-1 rounded-md bg-error-soft border border-error/20 px-2 py-0.5 text-[11px] font-bold text-error font-mono">
         <XCircle className="size-3 shrink-0" />
         {formatExpDate(actualExpiryDate)}
       </span>
@@ -200,7 +200,7 @@ const HighlightedExpiryBadge = ({ expiryDate }) => {
 
   if (status === "nearExpiry") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 font-mono">
+      <span className="inline-flex items-center gap-1 rounded-md bg-warning-soft border border-warning/20 px-2 py-0.5 text-[11px] font-bold text-warning font-mono">
         <AlertTriangle className="size-3 shrink-0" />
         {formatExpDate(actualExpiryDate)}
       </span>
@@ -208,7 +208,7 @@ const HighlightedExpiryBadge = ({ expiryDate }) => {
   }
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+    <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft border border-primary/20 px-2 py-0.5 text-[11px] font-semibold text-primary font-mono">
       {formatExpDate(actualExpiryDate)}
     </span>
   );
@@ -219,12 +219,12 @@ const PAGE_LIMIT = 25;
 export const StockMetricsDesktopPage = () => {
   const navigate = useNavigate();
   const tableContainerRef = useRef(null);
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter("all");
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter("all");
   const { activeBranchId: userBranchId, activeCompanyId } = useUser();
   const { currentCompany } = useCompany();
   const { currentBranch } = useBranch();
   const effectiveCompanyId = currentCompany?._id || currentCompany?.id || activeCompanyId;
-  const resolvedFacility = isCompanyLevel
+  const resolvedFacility = isBusinessLevel
     ? queryBranchId
     : (currentBranch?._id || currentBranch?.id || userBranchId);
 
@@ -554,15 +554,15 @@ export const StockMetricsDesktopPage = () => {
   }, [rawBatches, lowStockFilter]);
 
   const EXPIRY_TABS = [
-    { id: "all", label: "All Batches", count: tabCounts.all, activeBadgeClass: "bg-primary text-white" },
+    { id: "all", label: "All Batches", count: tabCounts.all, activeBadgeClass: "bg-primary text-primary-contrast" },
     {
       id: "nearExpiry",
       label: "Near Expiry (≤60d)",
       count: tabCounts.nearExpiry,
-      activeBadgeClass: "bg-amber-600 text-white",
+      activeBadgeClass: "bg-warning text-warning-contrast",
     },
-    { id: "expired", label: "Expired", count: tabCounts.expired, activeBadgeClass: "bg-rose-600 text-white" },
-    { id: "valid", label: "Valid Stock", count: tabCounts.valid, activeBadgeClass: "bg-emerald-600 text-white" },
+    { id: "expired", label: "Expired", count: tabCounts.expired, activeBadgeClass: "bg-error text-error-contrast" },
+    { id: "valid", label: "Valid Stock", count: tabCounts.valid, activeBadgeClass: "bg-primary text-primary-contrast" },
   ];
 
   const hasActiveFilters =
@@ -628,17 +628,17 @@ export const StockMetricsDesktopPage = () => {
 
         {/* Card 3: Near Expiry / Expired */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <Calendar className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+            <div className="text-[11.5px] font-medium text-warning truncate">
               Near Expiry / Expired
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {stats.nearExpiryOrExpiredCount}
             </div>
-            <div className="text-[10px] text-amber-600/80 dark:text-amber-400/80 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-warning/80 font-mono truncate mt-0.5">
               Within 60 days or expired
             </div>
           </div>
@@ -656,7 +656,7 @@ export const StockMetricsDesktopPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               {stats.lowStockCount}
             </div>
-            <div className="text-[10px] text-rose-600 dark:text-rose-400 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-error font-mono truncate mt-0.5">
               QOH below 10 units
             </div>
           </div>
@@ -746,7 +746,7 @@ export const StockMetricsDesktopPage = () => {
             size="md"
             onClick={() => setIsAddExpiredBrokenModalOpen(true)}
             startIcon={<Plus className="size-4" />}
-            className="h-10 px-3.5 text-xs font-semibold rounded-xl shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer bg-primary text-white hover:bg-primary/90"
+            className="h-10 px-3.5 text-xs font-semibold rounded-xl shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer bg-primary text-primary-contrast hover:bg-primary/90"
             title="Mark stock as expired or broken and quarantine to scrap bin"
           >
             <span>Add Expired / Broken Stock</span>
@@ -758,13 +758,13 @@ export const StockMetricsDesktopPage = () => {
             variant="outline"
             size="md"
             onClick={() => navigate(ROUTES.EXPIRED_SCRAP_ITEMS)}
-            startIcon={<Trash2 className="size-4 text-rose-600 dark:text-rose-400" />}
-            className="h-10 px-3.5 text-xs font-semibold rounded-xl border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+            startIcon={<Trash2 className="size-4 text-error" />}
+            className="h-10 px-3.5 text-xs font-semibold rounded-xl border-error/30 bg-error-soft text-error hover:bg-error-soft shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
             title="Open Expired & Scrap Items Register with filters and checkboxes"
           >
             <span>Expired & Scrap Items</span>
             {stats.nearExpiryOrExpiredCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono bg-rose-600 text-white ml-0.5">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono bg-error text-error-contrast ml-0.5">
                 {stats.nearExpiryOrExpiredCount}
               </span>
             )}
@@ -775,7 +775,7 @@ export const StockMetricsDesktopPage = () => {
             className={cn(
               "flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all cursor-pointer select-none",
               lowStockFilter
-                ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400 shadow-2xs"
+                ? "bg-error-soft border-error/30 text-error shadow-2xs"
                 : "bg-surface border-border text-text-muted hover:bg-surface-alt hover:text-text"
             )}
             title="Toggle Low Stock Items Only (< 10 units)"
@@ -787,13 +787,13 @@ export const StockMetricsDesktopPage = () => {
                 onChange={(e) => setLowStockFilter(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-8 h-4.5 bg-zinc-200 peer-focus:outline-hidden rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-3.5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-rose-600"></div>
+              <div className="w-8 h-4.5 bg-surface-alt border border-border peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-3.5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-text-muted/80 peer-checked:after:bg-error-contrast after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-error peer-checked:border-error"></div>
             </div>
             <span className="text-xs font-semibold flex items-center gap-1.5">
               <AlertTriangle
                 className={cn(
                   "size-3.5",
-                  lowStockFilter ? "text-rose-600 dark:text-rose-400" : "text-text-muted"
+                  lowStockFilter ? "text-error" : "text-text-muted"
                 )}
               />
               <span>Low Stock</span>
@@ -802,7 +802,7 @@ export const StockMetricsDesktopPage = () => {
                   className={cn(
                     "px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono ml-0.5",
                     lowStockFilter
-                      ? "bg-rose-600 text-white"
+                      ? "bg-error text-error-contrast"
                       : "bg-surface-alt text-text-muted"
                   )}
                 >
@@ -937,8 +937,8 @@ export const StockMetricsDesktopPage = () => {
                           className={cn(
                             "inline-block px-2 py-0.5 rounded-md text-xs font-bold",
                             isLow
-                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                              : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                              ? "bg-error-soft text-error border border-error/20"
+                              : "bg-primary-soft text-primary border border-primary/20"
                           )}
                         >
                           {qty}
@@ -951,17 +951,17 @@ export const StockMetricsDesktopPage = () => {
                       </UITableCell>
 
                       {/* Rate A */}
-                      <UITableCell align="right" className="py-2 font-mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">
+                      <UITableCell align="right" className="py-2 font-mono font-semibold text-xs text-primary">
                         ₹{formatCurrency(row.rateA)}
                       </UITableCell>
 
                       {/* Rate B */}
-                      <UITableCell align="right" className="py-2 font-mono font-semibold text-xs text-blue-600 dark:text-blue-400">
+                      <UITableCell align="right" className="py-2 font-mono font-semibold text-xs text-primary">
                         ₹{formatCurrency(row.rateB)}
                       </UITableCell>
 
                       {/* Rate C */}
-                      <UITableCell align="right" className="py-2 font-mono font-semibold text-xs text-amber-600 dark:text-amber-400">
+                      <UITableCell align="right" className="py-2 font-mono font-semibold text-xs text-warning">
                         ₹{formatCurrency(row.rateC)}
                       </UITableCell>
                     </UITableRow>

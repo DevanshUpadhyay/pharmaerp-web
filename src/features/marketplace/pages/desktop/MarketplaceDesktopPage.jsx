@@ -20,9 +20,14 @@ const moduleIcons = {
   products: <FiBox className="text-[22px]" />,
 };
 
+const THEME_MARKETPLACE_COLOR = {
+  bg: "var(--app-color-primary-soft)",
+  text: "var(--app-color-primary)",
+};
+
 const overviewColors = {
-  stores: { bg: "#f0fdf4", text: "#16a34a" },
-  products: { bg: "#eff6ff", text: "#2563eb" },
+  stores: THEME_MARKETPLACE_COLOR,
+  products: THEME_MARKETPLACE_COLOR,
 };
 
 const MarketplaceDesktopPage = ({
@@ -72,7 +77,7 @@ const MarketplaceDesktopPage = ({
         {/* Cards Grid */}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {modules.map((item) => {
-            const colors = overviewColors[item.id] || { bg: "#f8fafc", text: "#64748b" };
+            const colors = overviewColors[item.id] || THEME_MARKETPLACE_COLOR;
             return (
               <AppCard
                 key={item.id}

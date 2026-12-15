@@ -1,9 +1,9 @@
 // src/features/dashboard/pages/DashboardPage.jsx
 
-import BranchDashboardPage from "./BranchDashboardPage";
+import MainDashboardPage from "./MainDashboardPage";
 
 export const DashboardPage = () => {
-  return <BranchDashboardPage />;
+  return <MainDashboardPage />;
 };
 
 export default DashboardPage;

@@ -1,885 +1,950 @@
 // src/layouts/app/components/sidebar/SidebarLevelIndicator.jsx
+// Symmetric Two-Way Split Switcher (Business | ▾  and  Store | ▾):
+// - Workspace level: Store tab disabled (must pick a Company first)
+// - Business Major Button: opens /dashboard/business (remembers active branch when leaving Store)
+// - Business Arrow (▾): opens ONLY Companies (+ distinct Workspace top option; Workspace clears remembered branch)
+// - Selecting a Company switches cleanly and opens Store branch options
+// - Store Major Button: jumps directly into the remembered branch without opening the dropdown (if stored), or opens branch list if none is stored
+// - Store Arrow (▾): always opens the Branch selector (branches ONLY, no companies)
 
-import { useState, useRef, useEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
-import { useDispatch } from "react-redux";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef, useEffect, useMemo, useId } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
-  Layers,
   Building2,
   Store,
-  ChevronRight,
   ChevronLeft,
-  ChevronsUpDown,
+  ChevronDown,
   Check,
   X,
-  ArrowUp,
-  ArrowRight,
-  Lock,
+  Layers,
 } from "lucide-react";
-
-import { API_STATUS, TOKEN_KEY } from "@/constants";
-import { storage } from "@/utils";
-import useCompany from "@/features/company/hooks/useCompany";
-import useWorkspace from "@/features/workspace/hooks/useWorkspace";
-import useBranch from "@/features/branch/hooks/useBranch";
-import { usePermission } from "@/hooks";
-import useEscapeOverlay from "@/hooks/useEscapeOverlay";
-import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
-import {
-  useNavigationPipeline,
-  PIPELINE_STORAGE_KEYS,
-} from "@/contexts/NavigationPipelineContext";
-import { UISkeleton } from "@/components/ui";
+import { API_STATUS, ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
+import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
+import useWorkspace from "@/features/workspace/hooks/useWorkspace";
+import useCompany from "@/features/company/hooks/useCompany";
+import useBranch from "@/features/branch/hooks/useBranch";
+import useEscapeOverlay from "@/hooks/useEscapeOverlay";
+import {
+  extractSidebarEntityId as getEntityId,
+  saveSidebarRememberedBranch,
+  readSidebarRememberedBranch,
+  clearSidebarRememberedBranch,
+} from "./sidebarBranchMemory";
 
-/**
- * Clean Company Initial / Logo Badge
- */
-const CompanyAvatar = ({ company, size = "md", className = "", isSetupPending = false }) => {
-  const sizeClasses = {
-    sm: "size-6 text-[11px] rounded-[6px]",
-    md: "size-7 text-xs rounded-[7px]",
-    lg: "size-8 text-[13px] rounded-[8px]",
-  };
-
-  if (isSetupPending) {
-    return (
-      <div
-        className={cn(
-          sizeClasses[size] || sizeClasses.md,
-          "flex shrink-0 items-center justify-center bg-primary/10 text-primary font-bold border border-primary/20 shadow-2xs",
-          className
-        )}
-      >
-        <Building2 className="size-3.5" />
-      </div>
-    );
-  }
-
-  const name = company?.name || "Company";
-  const initial = name.charAt(0).toUpperCase();
-
-  if (company?.logo) {
-    return (
-      <img
-        src={company.logo}
-        alt={name}
-        className={cn(
-          sizeClasses[size] || sizeClasses.md,
-          "shrink-0 object-cover border border-border/60",
-          className
-        )}
-      />
-    );
-  }
-
-  return (
-    <div
-      className={cn(
-        sizeClasses[size] || sizeClasses.md,
-        "flex shrink-0 items-center justify-center bg-primary-soft text-primary font-bold border border-primary/20 shadow-2xs",
-        className
-      )}
-    >
-      {initial}
-    </div>
-  );
+const SPRING_TAB = {
+  type: "spring",
+  stiffness: 380,
+  damping: 30,
+  mass: 0.8,
 };
 
-/**
- * Shimmering Skeleton List
- */
-const SelectorSkeletonList = ({ count = 3, iconType = "avatar" }) => {
-  return (
-    <div className="space-y-1 py-0.5">
-      {Array.from({ length: count }).map((_, index) => (
-        <div
-          key={index}
-          className="flex items-center justify-between gap-2.5 rounded-[8px] px-2.5 py-2 bg-surface-alt/40"
-        >
-          <div className="flex min-w-0 items-center gap-2.5 flex-1">
-            {iconType === "avatar" ? (
-              <UISkeleton className="size-6 rounded-[5px] shrink-0" />
-            ) : (
-              <div className="flex size-6 shrink-0 items-center justify-center rounded-[5px] bg-border/80">
-                <Store className="size-3.5 opacity-30" />
-              </div>
-            )}
-            <UISkeleton className={`h-3.5 ${index % 2 === 0 ? "w-28" : "w-36"} rounded-[4px]`} />
-          </div>
-          <UISkeleton className="size-3.5 rounded-full shrink-0" />
-        </div>
-      ))}
-    </div>
-  );
+const PANEL_EASE = {
+  duration: 0.2,
+  ease: [0.23, 1, 0.32, 1],
 };
+
+const WORKSPACE_ONLY_PREFIXES = [
+  "/companies",
+  "/members",
+  "/roles-permissions",
+  "/access-control",
+  "/subscription",
+  "/catalog",
+];
+
+const isWorkspaceOnlyPath = (pathname = "") =>
+  WORKSPACE_ONLY_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 
 export const SidebarLevelIndicator = ({
   collapsed = false,
   onToggleCollapse,
   onExpand,
+  onOpenChange,
   showClose = false,
   onClose,
-  onOpenChange,
 }) => {
-  const dispatch = useDispatch();
-  const triggerRef = useRef(null);
-  const companyTriggerRef = useRef(null);
-  const branchTriggerRef = useRef(null);
-  const dropdownRef = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const prefersReducedMotion = useReducedMotion();
+  const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const pillLayoutId = `sidebar-level-pill-${instanceId}`;
 
   const {
-    isWorkspaceLevel,
-    isCompanyLevel,
-    isBranchLevel,
-    canAscendToWorkspace,
-    canAscendToCompany,
-    ascendToWorkspace,
-    ascendToCompany,
-    enterCompany,
-    enterBranch,
-    triggerTransition,
+    isBusinessLevel,
+    isStoreLevel,
+    canAscendToBusiness,
+    canEnterStore,
+    switchToBusiness,
+    switchToStore,
+    selectCompany,
   } = useNavigationPipeline();
 
   const { currentWorkspace } = useWorkspace();
-  const { isOwner } = usePermission();
   const {
     companies = [],
     currentCompany,
-    setCurrentCompany,
     getWorkspaceCompanies,
-    getWorkspaceCompaniesStatus,
   } = useCompany();
   const {
     branches = [],
+    workspaceBranches = [],
     currentBranch,
-    setCurrentBranch,
-    clearCurrentBranch,
     getCompanyBranches,
+    getWorkspaceBranches,
     getCompanyBranchesStatus,
+    getWorkspaceBranchesStatus,
   } = useBranch();
-  const { companyCompleted } = useSetupStatus();
 
-  const lastFetchedBranchesCompanyRef = useRef(null);
+  // openPanel: null | "company" | "store"
+  const [openPanel, setOpenPanel] = useState(null);
+  const [scopedCompanyId, setScopedCompanyId] = useState(null);
+  const containerRef = useRef(null);
+  // Prevents Store->Workspace 520ms transition window from re-saving cleared branch
+  const workspaceClearingRef = useRef(false);
 
-  // Proactively fetch companies once if workspace exists and companies have not been fetched yet
+  const activeCompanyId = getEntityId(currentCompany);
+  const activeBranchId = getEntityId(currentBranch);
+  const isWorkspaceScope = isBusinessLevel && !activeCompanyId;
+  const isStoreDisabled = !canEnterStore || isWorkspaceScope;
+
+  const effectiveOpenPanel =
+    openPanel === "store" && isStoreDisabled ? null : openPanel;
+  const isDropdownOpen = effectiveOpenPanel !== null;
+
   useEffect(() => {
+    onOpenChange?.(isDropdownOpen);
+  }, [isDropdownOpen, onOpenChange]);
+
+  useEscapeOverlay({
+    id: "sidebar-level-dropdown",
+    isOpen: isDropdownOpen,
+    onClose: () => setOpenPanel(null),
+  });
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpenPanel(null);
+      }
+    };
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [isDropdownOpen]);
+
+  // Keep sidebar tab's remembered branch synced while in Store level (external localStorage only)
+  useEffect(() => {
+    if (isWorkspaceScope) {
+      workspaceClearingRef.current = false;
+      return;
+    }
     if (
-      currentWorkspace?._id &&
-      getWorkspaceCompaniesStatus === API_STATUS.IDLE &&
-      Boolean(storage.get(TOKEN_KEY))
+      isStoreLevel &&
+      currentBranch &&
+      activeBranchId &&
+      !workspaceClearingRef.current
     ) {
-      getWorkspaceCompanies().catch(() => null);
+      saveSidebarRememberedBranch(
+        currentBranch,
+        activeCompanyId || currentBranch?.companyId,
+      );
     }
   }, [
-    currentWorkspace?._id,
-    getWorkspaceCompaniesStatus,
-    getWorkspaceCompanies,
+    isWorkspaceScope,
+    isStoreLevel,
+    currentBranch,
+    activeBranchId,
+    activeCompanyId,
   ]);
 
-  // Proactively fetch branches once per active company change
-  useEffect(() => {
-    if (!currentCompany?._id) {
-      lastFetchedBranchesCompanyRef.current = null;
+  const effectiveStoreCompanyId =
+    scopedCompanyId ||
+    activeCompanyId ||
+    (companies.length === 1 ? getEntityId(companies[0]) : null);
+
+  const hydrateCompanies = () => {
+    if (!companies || companies.length === 0) {
+      getWorkspaceCompanies?.().catch(() => null);
+    }
+  };
+
+  const hydrateStores = (compId) => {
+    if (compId) {
+      getCompanyBranches?.(compId).catch(() => null);
+    } else {
+      getWorkspaceBranches?.().catch(() => null);
+    }
+  };
+
+  // Deduplicated pool of branches
+  const allBranchesPool = useMemo(() => {
+    const map = new Map();
+    for (const b of workspaceBranches || []) {
+      const id = getEntityId(b);
+      if (id) map.set(id, b);
+    }
+    for (const b of branches || []) {
+      const id = getEntityId(b);
+      if (id) map.set(id, b);
+    }
+    return Array.from(map.values());
+  }, [workspaceBranches, branches]);
+
+  // Company lookup
+  const companyMap = useMemo(() => {
+    const map = new Map();
+    for (const c of companies || []) {
+      const id = getEntityId(c);
+      if (id) map.set(id, c);
+    }
+    return map;
+  }, [companies]);
+
+  // Clean companies list (no sort/search clutter)
+  const companyList = useMemo(() => [...(companies || [])], [companies]);
+
+  // Branches filtered by selected company (strictly branches only, no companies)
+  const storeBranches = useMemo(() => {
+    if (!effectiveStoreCompanyId) return allBranchesPool;
+    return allBranchesPool.filter(
+      (b) => getEntityId(b?.companyId) === String(effectiveStoreCompanyId),
+    );
+  }, [allBranchesPool, effectiveStoreCompanyId]);
+
+  const isLoadingStores =
+    (getCompanyBranchesStatus === API_STATUS.LOADING ||
+      getWorkspaceBranchesStatus === API_STATUS.LOADING) &&
+    storeBranches.length === 0;
+
+  // Resolve remembered branch for the current active company (disabled/null at Workspace scope)
+  const storedRemembered =
+    !isStoreDisabled && activeCompanyId
+      ? readSidebarRememberedBranch(activeCompanyId)
+      : null;
+  const storedRememberedId = getEntityId(storedRemembered);
+
+  const resolvedRememberedBranch = useMemo(() => {
+    if (isStoreDisabled || !activeCompanyId) return null;
+    if (isStoreLevel && currentBranch && activeBranchId) {
+      return currentBranch;
+    }
+    if (!storedRememberedId) return null;
+    const matchedInCompany = storeBranches.find(
+      (b) => getEntityId(b) === storedRememberedId,
+    );
+    if (matchedInCompany) return matchedInCompany;
+    // If branches for this company are already loaded and didn't include storedId, don't force a stale branch
+    if (storeBranches.length > 0) return null;
+    return storedRemembered;
+  }, [
+    isStoreDisabled,
+    activeCompanyId,
+    isStoreLevel,
+    currentBranch,
+    activeBranchId,
+    storedRememberedId,
+    storeBranches,
+    storedRemembered,
+  ]);
+
+  // Business Major Button -> Open Business Dashboard directly (while keeping active branch remembered for quick return)
+  const handleBusinessPrimaryClick = () => {
+    if (collapsed && onExpand) {
+      onExpand();
+      return;
+    }
+    if (!canAscendToBusiness) return;
+
+    setOpenPanel(null);
+    if (isStoreLevel) {
+      workspaceClearingRef.current = false;
+      if (currentBranch && activeBranchId) {
+        saveSidebarRememberedBranch(
+          currentBranch,
+          activeCompanyId || currentBranch?.companyId,
+        );
+      }
+      const targetCompany =
+        scopedCompanyId && scopedCompanyId !== activeCompanyId
+          ? companies.find((c) => getEntityId(c) === scopedCompanyId)
+          : undefined;
+      switchToBusiness({
+        company: targetCompany,
+        targetRoute: ROUTES.BUSINESS_DASHBOARD,
+      });
+    } else if (location.pathname !== ROUTES.BUSINESS_DASHBOARD) {
+      navigate(ROUTES.BUSINESS_DASHBOARD);
+    }
+    onClose?.();
+  };
+
+  // Business Small Arrow (▾) -> Open ONLY Companies (+ Workspace top option)
+  const handleToggleCompanyMenu = (e) => {
+    e?.stopPropagation();
+    if (collapsed && onExpand) {
+      onExpand();
+      return;
+    }
+    if (!canAscendToBusiness && !canEnterStore) return;
+
+    if (effectiveOpenPanel === "company") {
+      setOpenPanel(null);
+      return;
+    }
+    hydrateCompanies();
+    setOpenPanel("company");
+  };
+
+  // Store Major Button -> Jump directly to remembered branch if stored; otherwise open branch dropdown
+  const handleStorePrimaryClick = () => {
+    if (collapsed && onExpand) {
+      onExpand();
+      return;
+    }
+    if (isStoreDisabled) return;
+
+    if (isStoreLevel) {
+      setOpenPanel(null);
+      if (location.pathname !== ROUTES.STORE_DASHBOARD) {
+        navigate(ROUTES.STORE_DASHBOARD);
+      }
+      onClose?.();
       return;
     }
 
-    if (
-      Boolean(storage.get(TOKEN_KEY)) &&
-      lastFetchedBranchesCompanyRef.current !== currentCompany._id &&
-      getCompanyBranchesStatus !== API_STATUS.LOADING
-    ) {
-      lastFetchedBranchesCompanyRef.current = currentCompany._id;
-      getCompanyBranches(currentCompany._id).catch(() => null);
-    }
-  }, [currentCompany?._id, getCompanyBranches, getCompanyBranchesStatus]);
+    if (resolvedRememberedBranch) {
+      const branchCompId = getEntityId(resolvedRememberedBranch?.companyId);
+      const resolvedCompany =
+        (branchCompId && companyMap.get(branchCompId)) ||
+        (activeCompanyId && companyMap.get(activeCompanyId)) ||
+        currentCompany ||
+        companies[0] ||
+        null;
 
-  // "companies" | "branches"
-  const [dropdownType, setDropdownType] = useState("companies");
-  const [isOpen, setIsOpen] = useState(false);
-
-  const dropdownOpen = isOpen && !collapsed;
-
-  useEscapeOverlay({
-    isOpen: Boolean(dropdownOpen),
-    onClose: () => setIsOpen(false),
-  });
-
-  // Notify parent of dropdown open state to prevent unwanted auto-collapse
-  useEffect(() => {
-    onOpenChange?.(dropdownOpen);
-  }, [dropdownOpen, onOpenChange]);
-
-  const [dropdownCoords, setDropdownCoords] = useState({
-    top: 0,
-    left: 0,
-    width: 240,
-  });
-  const [collapsedTooltip, setCollapsedTooltip] = useState(null);
-
-  const isCompanyLoading =
-    getWorkspaceCompaniesStatus === API_STATUS.LOADING ||
-    (getWorkspaceCompaniesStatus === API_STATUS.IDLE && !companies?.length);
-
-  const isBranchLoading =
-    getCompanyBranchesStatus === API_STATUS.LOADING ||
-    (Boolean(currentCompany?._id) &&
-      getCompanyBranchesStatus === API_STATUS.IDLE &&
-      !branches?.length);
-
-  const hasNoCompanyAccess = !isOwner && !isCompanyLoading && companies.length === 0;
-  const hasNoBranchAccess =
-    !isOwner && !isBranchLoading && companies.length > 0 && branches.length === 0;
-
-  // Toggle Dropdown with specific type
-  const handleToggleDropdown = (type) => {
-    if (dropdownOpen && dropdownType === type) {
-      setIsOpen(false);
-    } else {
-      setDropdownType(type);
-      setIsOpen(true);
-
-      if (!storage.get(TOKEN_KEY)) return;
-
-      if (type === "companies") {
-        if (
-          getWorkspaceCompaniesStatus !== API_STATUS.LOADING &&
-          (!companies?.length || getWorkspaceCompaniesStatus === API_STATUS.ERROR)
-        ) {
-          getWorkspaceCompanies().catch(() => null);
-        }
-      } else if (type === "branches") {
-        if (
-          currentCompany?._id &&
-          getCompanyBranchesStatus !== API_STATUS.LOADING &&
-          (!branches?.length || getCompanyBranchesStatus === API_STATUS.ERROR)
-        ) {
-          getCompanyBranches(currentCompany._id).catch(() => null);
-        }
-      }
-    }
-  };
-
-  // Position calculation for floating dropdown portal
-  const updateDropdownPosition = useCallback(() => {
-    const activeEl = collapsed
-      ? triggerRef.current
-      : dropdownType === "branches"
-        ? branchTriggerRef.current || triggerRef.current
-        : companyTriggerRef.current || triggerRef.current;
-
-    if (!activeEl) return;
-    const rect = activeEl.getBoundingClientRect();
-
-    if (collapsed) {
-      setDropdownCoords({
-        top: Math.max(8, Math.min(Math.round(rect.top), window.innerHeight - 340)),
-        left: Math.round(rect.right + 8),
-        width: 250,
-      });
-    } else {
-      const roundedLeft = Math.round(rect.left);
-      const targetWidth = Math.min(250, Math.max(225, Math.round(rect.width)));
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const topPos =
-        spaceBelow < 300
-          ? Math.max(8, Math.round(rect.top - 280))
-          : Math.round(rect.bottom + 6);
-
-      setDropdownCoords({
-        top: topPos,
-        left: roundedLeft,
-        width: targetWidth,
-      });
-    }
-  }, [collapsed, dropdownType]);
-
-  useEffect(() => {
-    if (dropdownOpen) {
-      updateDropdownPosition();
-      const handleResize = () => updateDropdownPosition();
-      window.addEventListener("resize", handleResize, { passive: true });
-      return () => window.removeEventListener("resize", handleResize);
-    }
-  }, [dropdownOpen, updateDropdownPosition]);
-
-  // Click outside handling
-  useEffect(() => {
-    if (!dropdownOpen) return;
-
-    const handleClickOutside = (event) => {
-      const isInsideTrigger =
-        (triggerRef.current && triggerRef.current.contains(event.target)) ||
-        (companyTriggerRef.current && companyTriggerRef.current.contains(event.target)) ||
-        (branchTriggerRef.current && branchTriggerRef.current.contains(event.target));
-
-      if (
-        !isInsideTrigger &&
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [dropdownOpen]);
-
-  // Switch / Enter Company Handler
-  const handleSelectCompany = (company) => {
-    if (!company?._id) return;
-    setIsOpen(false);
-
-    if (isWorkspaceLevel) {
-      // Descending from Workspace -> Company: exactly ONE loader ("Entering Company Level")
-      enterCompany(company);
-      getCompanyBranches(company._id).catch(() => null);
-    } else {
-      // Peer switch at Company level: exactly ONE loader ("Switching Company")
-      if (company._id === currentCompany?._id) return;
-
-      triggerTransition({
-        type: "company",
-        title: "Switching Company",
-        fromName: currentCompany?.name || currentWorkspace?.name || "Company",
-        toName: company.name,
-        duration: 650,
-      });
-
-      dispatch({ type: "APP/RESET_STATE" });
-      setCurrentCompany(company);
-      clearCurrentBranch();
-      try {
-        localStorage.setItem(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID, company._id);
-        localStorage.removeItem(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID);
-      } catch {
-        // ignore storage errors
-      }
-
-      // Pre-fetch branches for newly selected company in background
-      getCompanyBranches(company._id).catch(() => null);
-    }
-  };
-
-  // Switch / Enter Branch Handler
-  const handleSelectBranch = (branch) => {
-    if (!branch?._id) return;
-    setIsOpen(false);
-
-    if (isCompanyLevel) {
-      // Descending from Company -> Branch: exactly ONE loader ("Entering Branch Level")
-      enterBranch(branch);
-    } else {
-      // Peer switch at Branch level: exactly ONE loader ("Switching Branch")
-      if (branch._id === currentBranch?._id) return;
-
-      triggerTransition({
-        type: "branch",
-        title: "Switching Branch",
-        fromName: currentBranch?.name || currentCompany?.name || "Branch",
-        toName: branch.name,
-        duration: 650,
-      });
-
-      dispatch({ type: "APP/RESET_STATE" });
-      setCurrentBranch(branch);
-      try {
-        localStorage.setItem(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID, branch._id);
-      } catch {
-        // ignore storage errors
-      }
-    }
-  };
-
-  // Tooltip for collapsed mode
-  const handleMouseEnter = () => {
-    if (!collapsed || !triggerRef.current || dropdownOpen) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    setCollapsedTooltip({
-      top: rect.top + rect.height / 2,
-      left: rect.right + 10,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setCollapsedTooltip(null);
-  };
-
-  // Common Collapse / Close Button on Right
-  const collapseOrCloseButton = (
-    <div className="flex items-center shrink-0">
-      {onToggleCollapse && !showClose && (
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          aria-label="Collapse sidebar"
-          title="Collapse sidebar"
-          className="flex size-6.5 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-text-muted transition hover:bg-surface-hover hover:text-text active:scale-[0.95]"
-        >
-          <ChevronLeft className="size-4" />
-        </button>
-      )}
-
-      {showClose && onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close sidebar"
-          className="flex size-6.5 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-text-muted transition hover:bg-surface-hover hover:text-text active:scale-[0.95]"
-        >
-          <X className="size-4" />
-        </button>
-      )}
-    </div>
-  );
-
-  // Floating Dropdown Content Renderer
-  const renderDropdownContent = () => {
-    if (dropdownType === "companies") {
-      return (
-        <div>
-          <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-text-muted flex items-center justify-between">
-            <span>{isWorkspaceLevel ? "Select any company" : "Switch Company"}</span>
-            <span className="text-[10px] font-normal lowercase">({companies.length})</span>
-          </div>
-
-          <div className="max-h-[220px] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-0.5 mt-1">
-            {isCompanyLoading ? (
-              <SelectorSkeletonList count={3} iconType="avatar" />
-            ) : companies?.length ? (
-              companies.map((comp) => {
-                const isSelected = comp?._id === currentCompany?._id;
-                return (
-                  <button
-                    key={comp?._id}
-                    type="button"
-                    onClick={() => handleSelectCompany(comp)}
-                    className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[8px] px-2 py-1.5 text-left transition-all active:scale-[0.98] ${
-                      isSelected
-                        ? "bg-primary-soft/60 text-primary font-bold"
-                        : "text-text hover:bg-surface-hover"
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <CompanyAvatar company={comp} size="sm" />
-                      <span className="truncate text-xs font-semibold">{comp?.name}</span>
-                    </div>
-                    {isSelected ? (
-                      <Check className="size-3.5 shrink-0 text-primary stroke-[2.5]" />
-                    ) : (
-                      <ArrowRight className="size-3 shrink-0 text-text-muted" />
-                    )}
-                  </button>
-                );
-              })
-            ) : hasNoCompanyAccess ? (
-              <div className="p-3 text-center text-xs text-text-muted space-y-1 bg-surface-alt/40 rounded-[8px] border border-dashed border-border/70">
-                <p className="font-semibold text-text">No company access</p>
-                <p className="text-[11px]">No companies are assigned to your account.</p>
-              </div>
-            ) : (
-              <div className="p-3 text-center text-xs text-text-muted space-y-1">
-                <p className="font-semibold text-text">No companies created yet</p>
-                <p className="text-[11px]">Set up your legal entity to continue.</p>
-              </div>
-            )}
-          </div>
-        </div>
+      setOpenPanel(null);
+      workspaceClearingRef.current = false;
+      saveSidebarRememberedBranch(
+        resolvedRememberedBranch,
+        getEntityId(resolvedCompany) || activeCompanyId,
       );
+      switchToStore(resolvedRememberedBranch, { company: resolvedCompany });
+      onClose?.();
+      return;
     }
 
-    // Branch Dropdown
-    return (
-      <div>
-        <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-text-muted flex items-center justify-between">
-          <span className="truncate">
-            {isCompanyLevel ? "Select any branch" : "Switch Branch"}
-          </span>
-          <span className="text-[10px] font-normal lowercase">({branches.length})</span>
-        </div>
-
-        <div className="max-h-[220px] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-0.5 mt-1">
-          {isBranchLoading ? (
-            <SelectorSkeletonList count={3} iconType="branch" />
-          ) : branches?.length ? (
-            branches.map((br) => {
-              const isSelected = br?._id === currentBranch?._id;
-              return (
-                <button
-                  key={br?._id}
-                  type="button"
-                  onClick={() => handleSelectBranch(br)}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[8px] px-2 py-1.5 text-left transition-all active:scale-[0.98] ${
-                    isSelected
-                      ? "bg-primary-soft/60 text-primary font-bold"
-                      : "text-text hover:bg-surface-hover"
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <div className="flex size-5.5 shrink-0 items-center justify-center rounded-[5px] bg-primary/10 text-primary">
-                      <Store className="size-3" />
-                    </div>
-                    <span className="truncate text-xs font-semibold">{br?.name}</span>
-                  </div>
-                  {isSelected ? (
-                    <Check className="size-3.5 shrink-0 text-primary stroke-[2.5]" />
-                  ) : (
-                    <ArrowRight className="size-3 shrink-0 text-text-muted" />
-                  )}
-                </button>
-              );
-            })
-          ) : hasNoBranchAccess ? (
-            <div className="p-3 text-center text-xs text-text-muted space-y-1 bg-surface-alt/40 rounded-[8px] border border-dashed border-border/70">
-              <p className="font-semibold text-text">No branch access</p>
-              <p className="text-[11px]">No branches assigned under this company.</p>
-            </div>
-          ) : (
-            <div className="p-3 text-center text-xs text-text-muted space-y-1">
-              <p className="font-semibold text-text">No branch created yet</p>
-              <p className="text-[11px]">Add your primary branch to complete setup.</p>
-            </div>
-          )}
-        </div>
-      </div>
-    );
+    const targetCompId =
+      activeCompanyId ||
+      (companies.length === 1 ? getEntityId(companies[0]) : null);
+    setScopedCompanyId(targetCompId);
+    hydrateStores(targetCompId);
+    setOpenPanel((prev) => (prev === "store" ? null : "store"));
   };
 
-  // ─────────────────────────────────────────────────────────────────────────────
-  // 1. COLLAPSED MINI-RAIL VIEW (68px)
-  // ─────────────────────────────────────────────────────────────────────────────
+  // Store Small Arrow (▾) -> Always toggles Branch selector dropdown (branches ONLY)
+  const handleToggleStoreMenu = (e) => {
+    e?.stopPropagation();
+    if (collapsed && onExpand) {
+      onExpand();
+      return;
+    }
+    if (isStoreDisabled) return;
+
+    if (effectiveOpenPanel === "store") {
+      setOpenPanel(null);
+      return;
+    }
+    const targetCompId =
+      activeCompanyId ||
+      (companies.length === 1 ? getEntityId(companies[0]) : null);
+    setScopedCompanyId(targetCompId);
+    hydrateStores(targetCompId);
+    setOpenPanel("store");
+  };
+
+  // Selecting Top "Workspace" parent option -> clears remembered branch & returns to Workspace
+  const handleSelectWorkspace = () => {
+    workspaceClearingRef.current = true;
+    clearSidebarRememberedBranch();
+    setScopedCompanyId(null);
+    setOpenPanel(null);
+    if (isStoreLevel) {
+      switchToBusiness({ company: null, targetRoute: ROUTES.BUSINESS_DASHBOARD });
+    } else if (activeCompanyId) {
+      selectCompany(null, {
+        targetRoute:
+          location.pathname !== ROUTES.BUSINESS_DASHBOARD
+            ? ROUTES.BUSINESS_DASHBOARD
+            : null,
+      });
+    } else if (location.pathname !== ROUTES.BUSINESS_DASHBOARD) {
+      navigate(ROUTES.BUSINESS_DASHBOARD);
+    }
+    onClose?.();
+  };
+
+  // Selecting a Company -> switch to company (clearing any other company's stale branch) & open Store options
+  const handleSelectCompany = (comp) => {
+    const cid = getEntityId(comp);
+    if (cid !== activeCompanyId) {
+      workspaceClearingRef.current = isStoreLevel;
+      clearSidebarRememberedBranch();
+    } else {
+      workspaceClearingRef.current = false;
+    }
+
+    setScopedCompanyId(cid);
+    hydrateStores(cid);
+
+    const nextRoute = isWorkspaceOnlyPath(location.pathname)
+      ? ROUTES.BUSINESS_DASHBOARD
+      : null;
+
+    if (isStoreLevel) {
+      switchToBusiness({ company: comp, targetRoute: ROUTES.BUSINESS_DASHBOARD });
+    } else if (activeCompanyId !== cid) {
+      selectCompany(comp, { targetRoute: nextRoute });
+    } else if (nextRoute) {
+      navigate(nextRoute);
+    }
+
+    if (canEnterStore) {
+      setOpenPanel("store");
+    } else {
+      setOpenPanel(null);
+      onClose?.();
+    }
+  };
+
+  // Selecting a Branch -> remember in sidebar tab memory & switch to branch
+  const handleSelectStore = (branch) => {
+    const branchCompId = getEntityId(branch?.companyId);
+    const resolvedCompany =
+      (branchCompId && companyMap.get(branchCompId)) ||
+      (effectiveStoreCompanyId && companyMap.get(effectiveStoreCompanyId)) ||
+      currentCompany ||
+      companies[0] ||
+      null;
+
+    workspaceClearingRef.current = false;
+    saveSidebarRememberedBranch(
+      branch,
+      getEntityId(resolvedCompany) || effectiveStoreCompanyId || activeCompanyId,
+    );
+    setOpenPanel(null);
+    switchToStore(branch, { company: resolvedCompany });
+    onClose?.();
+  };
+
+  const titleText = isStoreLevel
+    ? currentBranch?.name || "Store Branch"
+    : activeCompanyId
+      ? currentCompany?.name || "Company"
+      : currentWorkspace?.name || "Workspace";
+
+  const subText = isStoreLevel
+    ? currentCompany?.name || "Branch Scope"
+    : activeCompanyId
+      ? "Company Scope"
+      : "Workspace Level";
+
+  const activeTabVisual =
+    effectiveOpenPanel === "store"
+      ? "store"
+      : effectiveOpenPanel === "company"
+        ? "business"
+        : isStoreLevel
+          ? "store"
+          : "business";
+
+  const storeDisabledTitle = !canEnterStore
+    ? "Your role does not permit Store access"
+    : "Select a company first from Business to open Store";
+
+  const storeMajorTitle = isStoreDisabled
+    ? storeDisabledTitle
+    : isStoreLevel
+      ? "Open Store Dashboard"
+      : resolvedRememberedBranch?.name
+        ? `Open ${resolvedRememberedBranch.name}`
+        : "Choose Store Branch";
+
   if (collapsed) {
-    const collapsedConfig = isWorkspaceLevel
-      ? {
-          title: currentWorkspace?.name || "Workspace",
-          tag: "L1",
-          icon: Layers,
-          color: "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20",
-          tagColor: "bg-purple-500/20 text-purple-700 dark:text-purple-300",
-          defaultType: "companies",
-        }
-      : isCompanyLevel
-      ? {
-          title: currentCompany?.name || "Company",
-          tag: "L2",
-          icon: Building2,
-          color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20",
-          tagColor: "bg-blue-500/20 text-blue-700 dark:text-blue-300",
-          defaultType: "branches",
-        }
-      : {
-          title: currentBranch?.name || "Branch",
-          tag: "L3",
-          icon: Store,
-          color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-          tagColor: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
-          defaultType: "branches",
-        };
-
-    const RailIcon = collapsedConfig.icon;
-    const handleCollapsedExpand = () => {
-      setCollapsedTooltip(null);
-      setIsOpen(false);
-      if (onExpand) {
-        onExpand();
-      } else {
-        onToggleCollapse?.();
-      }
-    };
-
     return (
-      <div className="relative flex flex-col items-center justify-center border-b border-border p-2 gap-1.5">
-          <button
-            ref={triggerRef}
-            type="button"
-            data-sidebar-expand="true"
-            onClick={handleCollapsedExpand}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            aria-label={`${collapsedConfig.title} — Click to expand sidebar`}
-            title="Expand sidebar"
-            className={cn(
-              "relative flex size-9 cursor-pointer items-center justify-center rounded-xl border shadow-2xs transition-all hover:scale-105 active:scale-[0.96]",
-              collapsedConfig.color
-            )}
-          >
-            <RailIcon className="size-4" />
-            <span
-              className={cn(
-                "absolute -top-1 -right-1 px-1 py-0.2 rounded-full text-[8.5px] font-extrabold uppercase leading-none border border-border shadow-2xs",
-                collapsedConfig.tagColor
-              )}
-            >
-              {collapsedConfig.tag}
-            </span>
-          </button>
-
-          {(onExpand || onToggleCollapse) && (
-            <button
-              type="button"
-              data-sidebar-expand="true"
-              onClick={handleCollapsedExpand}
-              aria-label="Expand sidebar"
-              title="Expand sidebar"
-              className="flex size-6 cursor-pointer items-center justify-center rounded-md text-text-muted transition hover:bg-surface-hover hover:text-text active:scale-[0.95]"
-            >
-              <ChevronRight className="size-3.5" />
-            </button>
+      <div className="flex h-13 shrink-0 items-center justify-center border-b border-border px-2">
+        <button
+          type="button"
+          onClick={() => onExpand?.()}
+          title={`${titleText} (${subText}) — Click to expand`}
+          className={cn(
+            "flex size-8.5 items-center justify-center rounded-lg border transition-colors cursor-pointer",
+            isStoreLevel || isWorkspaceScope
+              ? "bg-primary/12 border-primary/30 text-primary"
+              : "bg-primary/10 border-primary/25 text-primary",
           )}
-
-          {/* Floating Tooltip */}
-          {collapsedTooltip &&
-            createPortal(
-              <div
-                style={{
-                  position: "fixed",
-                  top: collapsedTooltip.top,
-                  left: collapsedTooltip.left,
-                  transform: "translateY(-50%)",
-                  zIndex: 9999,
-                }}
-                className="pointer-events-none rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs text-text shadow-[var(--app-shadow-lg)] whitespace-nowrap space-y-0.5"
-              >
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      "px-1 py-0.2 rounded text-[9px] font-extrabold uppercase leading-none",
-                      collapsedConfig.tagColor
-                    )}
-                  >
-                    {collapsedConfig.tag}
-                  </span>
-                  <p className="font-bold text-text">{collapsedConfig.title}</p>
-                </div>
-                <p className="text-[10px] text-text-muted">Click to expand sidebar</p>
-              </div>,
-              document.body
-            )}
-        </div>
+        >
+          {isStoreLevel ? (
+            <Store className="size-4" />
+          ) : isWorkspaceScope ? (
+            <Layers className="size-4" />
+          ) : (
+            <Building2 className="size-4" />
+          )}
+        </button>
+      </div>
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────────
-  // 2. EXPANDED VIEW (Desktop 240px & Mobile Drawer 275px)
-  // ─────────────────────────────────────────────────────────────────────────────
   return (
-    <div className="relative flex flex-col shrink-0 border-b border-border bg-surface/50">
-        {/* ── LEVEL 1: WORKSPACE ─────────────────────────────────────── */}
-        {isWorkspaceLevel && (
-          <div className="flex flex-col gap-1.5 p-2.5">
-            {/* Identity & Collapse */}
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shadow-2xs">
-                  <Layers className="size-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 leading-none">
-                    Workspace
-                  </div>
-                  <div
-                    className="text-[13px] font-bold text-text truncate leading-tight mt-0.5"
-                    title={currentWorkspace?.name}
-                  >
-                    {currentWorkspace?.name || "Global Workspace"}
-                  </div>
-                </div>
-              </div>
-
-              {collapseOrCloseButton}
-            </div>
-
-            {/* Gateway to Company (No Branch Shown) */}
-            <button
-              ref={companyTriggerRef}
-              type="button"
-              onClick={() => handleToggleDropdown("companies")}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border border-border/80 bg-surface-alt/60 hover:bg-surface-hover px-2.5 py-1.5 text-left transition-all active:scale-[0.98] shadow-2xs"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Building2 className="size-3.5 text-primary shrink-0" />
-                <span className="truncate text-xs font-semibold text-text">
-                  {currentCompany?.name ? `Enter: ${currentCompany.name}` : "Select any company"}
-                </span>
-              </div>
-              <div className="flex items-center gap-1 shrink-0 text-text-muted">
-                <span className="text-[10.5px] font-medium text-text-muted/80">{companies.length}</span>
-                <ChevronsUpDown className="size-3" />
-              </div>
-            </button>
-          </div>
-        )}
-
-        {/* ── LEVEL 2: COMPANY ───────────────────────────────────────── */}
-        {isCompanyLevel && (
-          <div className="flex flex-col gap-1.5 p-2.5">
-            {/* Top: Go Up to Workspace (Locked if role lacks workspace level) + Collapse */}
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              {canAscendToWorkspace ? (
-                <button
-                  type="button"
-                  onClick={ascendToWorkspace}
-                  title="Ascend to Workspace"
-                  className="flex items-center gap-1.5 px-1.5 py-0.5 -ml-1 rounded-md text-[11px] font-semibold text-text-muted hover:text-primary hover:bg-surface-hover transition-all cursor-pointer group"
-                >
-                  <ArrowUp className="size-3 text-purple-500 group-hover:-translate-y-0.5 transition-transform" />
-                  <span className="truncate max-w-[155px]">
-                    {currentWorkspace?.name || "Workspace"}
-                  </span>
-                </button>
-              ) : (
-                <span
-                  title="Workspace level restricted by your role"
-                  className="flex items-center gap-1.5 px-1.5 py-0.5 -ml-1 rounded-md text-[11px] font-medium text-text-muted/75"
-                >
-                  <Lock className="size-3 shrink-0" />
-                  <span className="truncate max-w-[155px]">
-                    {currentWorkspace?.name || "Workspace"}
-                  </span>
-                </span>
-              )}
-
-              {collapseOrCloseButton}
-            </div>
-
-            {/* Active Company Selector */}
-            <button
-              ref={companyTriggerRef}
-              type="button"
-              onClick={() => handleToggleDropdown("companies")}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] p-1.5 text-left hover:bg-surface-hover transition-all active:scale-[0.98]"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <CompanyAvatar company={currentCompany} size="sm" isSetupPending={!companyCompleted} />
-                <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 leading-none">
-                    Company
-                  </div>
-                  <div
-                    className="text-[13px] font-bold text-text truncate leading-tight mt-0.5"
-                    title={currentCompany?.name}
-                  >
-                    {currentCompany?.name || "Select Company"}
-                  </div>
-                </div>
-              </div>
-              <ChevronsUpDown className="size-3.5 text-text-muted shrink-0" />
-            </button>
-
-            {/* Gateway to Branch */}
-            <button
-              ref={branchTriggerRef}
-              type="button"
-              onClick={() => handleToggleDropdown("branches")}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border border-border/80 bg-surface-alt/60 hover:bg-surface-hover px-2.5 py-1.5 text-left transition-all active:scale-[0.98] shadow-2xs"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Store className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="truncate text-xs font-semibold text-text">
-                  {currentBranch?.name ? `Enter: ${currentBranch.name}` : "Select any branch"}
-                </span>
-              </div>
-              <div className="flex items-center gap-1 shrink-0 text-text-muted">
-                <span className="text-[10.5px] font-medium text-text-muted/80">{branches.length}</span>
-                <ChevronsUpDown className="size-3" />
-              </div>
-            </button>
-          </div>
-        )}
-
-        {/* ── LEVEL 3: BRANCH ────────────────────────────────────────── */}
-        {isBranchLevel && (
-          <div className="flex flex-col gap-1.5 p-2.5">
-            {/* Top: Go Up to Company (Locked if role is branch-only) + Collapse */}
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              {canAscendToCompany ? (
-                <button
-                  type="button"
-                  onClick={ascendToCompany}
-                  title="Ascend to Company"
-                  className="flex items-center gap-1.5 px-1.5 py-0.5 -ml-1 rounded-md text-[11px] font-semibold text-text-muted hover:text-primary hover:bg-surface-hover transition-all cursor-pointer group"
-                >
-                  <ArrowUp className="size-3 text-blue-500 group-hover:-translate-y-0.5 transition-transform" />
-                  <span className="truncate max-w-[155px]">
-                    {currentCompany?.name || "Company"}
-                  </span>
-                </button>
-              ) : (
-                <span
-                  title="Branch-only access granted by your role"
-                  className="flex items-center gap-1.5 px-1.5 py-0.5 -ml-1 rounded-md text-[11px] font-medium text-text-muted/75"
-                >
-                  <Lock className="size-3 shrink-0" />
-                  <span className="truncate max-w-[155px]">
-                    {currentCompany?.name || "Branch Scope"}
-                  </span>
-                </span>
-              )}
-
-              {collapseOrCloseButton}
-            </div>
-
-            {/* Active Branch Selector */}
-            <button
-              ref={branchTriggerRef}
-              type="button"
-              onClick={() => handleToggleDropdown("branches")}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] p-1.5 text-left hover:bg-surface-hover transition-all active:scale-[0.98]"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs">
-                  <Store className="size-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 leading-none">
-                    Branch
-                  </div>
-                  <div
-                    className="text-[13px] font-bold text-text truncate leading-tight mt-0.5"
-                    title={currentBranch?.name}
-                  >
-                    {currentBranch?.name || "Select Branch"}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 shrink-0 text-text-muted">
-                <span className="text-[10.5px] font-medium text-text-muted/80">{branches.length}</span>
-                <ChevronsUpDown className="size-3.5" />
-              </div>
-            </button>
-          </div>
-        )}
-
-        {/* Floating Portal Dropdown */}
-        {createPortal(
-          <AnimatePresence>
-            {dropdownOpen && (
-              <motion.div
-                ref={dropdownRef}
-                initial={{ opacity: 0, scale: 0.97, y: -4 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97, y: -4 }}
-                transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-                style={{
-                  position: "fixed",
-                  top: dropdownCoords.top,
-                  left: dropdownCoords.left,
-                  width: dropdownCoords.width,
-                  zIndex: 9999,
-                }}
-                className="overflow-hidden rounded-[14px] border border-border bg-surface p-2 shadow-[var(--app-shadow-xl)]"
-              >
-                {renderDropdownContent()}
-              </motion.div>
+    <div
+      ref={containerRef}
+      className="relative z-40 flex flex-col border-b border-border bg-surface/70 px-2.5 py-2.5 shrink-0"
+    >
+      {/* Top Active Context Strip */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={isStoreLevel ? handleToggleStoreMenu : handleToggleCompanyMenu}
+          className="flex items-center gap-2.5 min-w-0 flex-1 rounded-lg px-1.5 py-1 hover:bg-surface-hover/80 transition-colors text-left cursor-pointer"
+        >
+          <div
+            className={cn(
+              "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
+              isStoreLevel || isWorkspaceScope
+                ? "bg-primary/12 border-primary/30 text-primary"
+                : "bg-primary/10 border-primary/25 text-primary",
             )}
-          </AnimatePresence>,
-          document.body
+          >
+            {isStoreLevel ? (
+              <Store className="size-4" />
+            ) : isWorkspaceScope ? (
+              <Layers className="size-4" />
+            ) : (
+              <Building2 className="size-4" />
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-bold text-text truncate leading-tight">
+              {titleText}
+            </div>
+            <div
+              className={cn(
+                "text-[10px] font-semibold truncate mt-0.5",
+                isWorkspaceScope
+                  ? "text-primary"
+                  : "text-text-muted",
+              )}
+            >
+              {subText}
+            </div>
+          </div>
+        </button>
+
+        {showClose && onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sidebar"
+            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-text-muted transition hover:bg-surface-hover hover:text-text"
+          >
+            <X className="size-4" />
+          </button>
+        ) : (
+          onToggleCollapse && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-text-muted transition hover:bg-surface-hover hover:text-text"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+          )
         )}
       </div>
+
+      {/* Symmetric Split Segmented Bar + Floating Overlay Dropdown */}
+      <div className="relative mt-2.5">
+        <div
+          role="tablist"
+          aria-label="Workspace Level Switcher"
+          className="relative grid grid-cols-[1.12fr_1fr] gap-1 rounded-xl bg-surface-alt p-1 border border-border/80 shadow-2xs isolate overflow-hidden select-none"
+        >
+        {/* Tab 1: Split Business Button ([ Building2 Business | ▾ ]) */}
+        <div
+          className={cn(
+            "relative flex items-center rounded-lg transition-colors duration-150 overflow-hidden",
+            activeTabVisual === "business"
+              ? "text-primary-contrast"
+              : "text-text-muted hover:text-text",
+          )}
+        >
+          {activeTabVisual === "business" && (
+            <motion.div
+              layoutId={pillLayoutId}
+              transition={prefersReducedMotion ? { duration: 0.12 } : SPRING_TAB}
+              className="absolute inset-0 bg-primary rounded-lg shadow-xs pointer-events-none z-0"
+            />
+          )}
+
+          {/* Major Button: Opens Business Page Directly */}
+          <motion.button
+            type="button"
+            role="tab"
+            aria-selected={activeTabVisual === "business"}
+            disabled={!canAscendToBusiness}
+            whileTap={canAscendToBusiness ? { scale: 0.97 } : undefined}
+            onClick={handleBusinessPrimaryClick}
+            title="Open Business Dashboard"
+            className={cn(
+              "relative z-10 flex-1 min-w-0 flex items-center justify-center gap-1 py-1.5 pl-1.5 pr-1 text-[11px] font-semibold transition-colors",
+              canAscendToBusiness
+                ? "cursor-pointer"
+                : "opacity-40 cursor-not-allowed",
+            )}
+          >
+            <Building2 className="size-3.5 shrink-0" />
+            <span className="truncate">Business</span>
+          </motion.button>
+
+          <span
+            aria-hidden="true"
+            className={cn(
+              "relative z-10 w-px h-4 shrink-0 transition-colors",
+              activeTabVisual === "business" ? "bg-primary-contrast/25" : "bg-border",
+            )}
+          />
+
+          {/* Minor Arrow Button: Opens ONLY Company Options (+ Workspace) */}
+          <motion.button
+            type="button"
+            disabled={!canAscendToBusiness && !canEnterStore}
+            whileTap={{ scale: 0.92 }}
+            onClick={handleToggleCompanyMenu}
+            aria-label="Open company options"
+            aria-expanded={effectiveOpenPanel === "company"}
+            title="Choose Workspace or Company"
+            className={cn(
+              "relative z-10 flex items-center justify-center w-6 h-full py-1.5 shrink-0 transition-colors",
+              activeTabVisual === "business"
+                ? "hover:bg-primary-contrast/10"
+                : "hover:bg-surface/60",
+              canAscendToBusiness || canEnterStore
+                ? "cursor-pointer"
+                : "opacity-40 cursor-not-allowed",
+            )}
+          >
+            <ChevronDown
+              className={cn(
+                "size-3.5 transition-transform duration-200 ease-out",
+                effectiveOpenPanel === "company" && "rotate-180",
+              )}
+            />
+          </motion.button>
+        </div>
+
+        {/* Tab 2: Split Store Button ([ Store Store | ▾ ]) */}
+        <div
+          title={isStoreDisabled ? storeDisabledTitle : undefined}
+          className={cn(
+            "relative flex items-center rounded-lg transition-colors duration-150 overflow-hidden",
+            isStoreDisabled
+              ? "opacity-40 cursor-not-allowed text-text-muted"
+              : activeTabVisual === "store"
+                ? "text-primary-contrast"
+                : "text-text-muted hover:text-primary",
+          )}
+        >
+          {activeTabVisual === "store" && !isStoreDisabled && (
+            <motion.div
+              layoutId={pillLayoutId}
+              transition={prefersReducedMotion ? { duration: 0.12 } : SPRING_TAB}
+              className="absolute inset-0 bg-primary rounded-lg shadow-xs pointer-events-none z-0"
+            />
+          )}
+
+          {/* Major Button: Directly opens remembered branch if saved, else opens dropdown */}
+          <motion.button
+            type="button"
+            role="tab"
+            aria-selected={activeTabVisual === "store" && !isStoreDisabled}
+            disabled={isStoreDisabled}
+            whileTap={!isStoreDisabled ? { scale: 0.97 } : undefined}
+            onClick={handleStorePrimaryClick}
+            title={storeMajorTitle}
+            className={cn(
+              "relative z-10 flex-1 min-w-0 flex items-center justify-center gap-1 py-1.5 pl-1.5 pr-1 text-[11px] font-semibold transition-colors",
+              isStoreDisabled ? "cursor-not-allowed" : "cursor-pointer",
+            )}
+          >
+            <Store className="size-3.5 shrink-0" />
+            <span className="truncate">Store</span>
+          </motion.button>
+
+          <span
+            aria-hidden="true"
+            className={cn(
+              "relative z-10 w-px h-4 shrink-0 transition-colors",
+              activeTabVisual === "store" && !isStoreDisabled
+                ? "bg-primary-contrast/25"
+                : "bg-border",
+            )}
+          />
+
+          {/* Minor Arrow Button: Opens ONLY Branch List */}
+          <motion.button
+            type="button"
+            disabled={isStoreDisabled}
+            whileTap={!isStoreDisabled ? { scale: 0.92 } : undefined}
+            onClick={handleToggleStoreMenu}
+            aria-label="Choose store branch"
+            aria-expanded={effectiveOpenPanel === "store"}
+            title={isStoreDisabled ? storeDisabledTitle : "Choose Store Branch"}
+            className={cn(
+              "relative z-10 flex items-center justify-center w-6 h-full py-1.5 shrink-0 transition-colors",
+              isStoreDisabled
+                ? "cursor-not-allowed"
+                : activeTabVisual === "store"
+                  ? "hover:bg-primary-contrast/10 cursor-pointer"
+                  : "hover:bg-surface/60 cursor-pointer",
+            )}
+          >
+            <ChevronDown
+              className={cn(
+                "size-3.5 transition-transform duration-200 ease-out",
+                effectiveOpenPanel === "store" && "rotate-180",
+              )}
+            />
+          </motion.button>
+        </div>
+      </div>
+
+      {/* Smooth Fluid Dropdown Panel */}
+      <AnimatePresence>
+        {isDropdownOpen && (
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, transform: "translateY(-6px) scale(0.98)" }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, transform: "translateY(0px) scale(1)" }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, transform: "translateY(-6px) scale(0.98)" }
+            }
+            transition={PANEL_EASE}
+            className="absolute left-0 right-0 top-full z-50 mt-2 rounded-xl border border-border bg-surface p-2 shadow-[var(--app-shadow-xl)] ring-1 ring-border/60 overflow-hidden max-h-[calc(100dvh-136px)] overflow-y-auto"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {/* COMPANY DROPDOWN: Distinct Workspace top card + Companies list ONLY */}
+              {effectiveOpenPanel === "company" ? (
+                <motion.div
+                  key="company-panel"
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, transform: "translateX(-10px)" }
+                  }
+                  animate={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 1, transform: "translateX(0px)" }
+                  }
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, transform: "translateX(-10px)" }
+                  }
+                  transition={PANEL_EASE}
+                  className="space-y-2"
+                >
+                  {/* Distinct Top Parent Option: WORKSPACE */}
+                  <button
+                    type="button"
+                    onClick={handleSelectWorkspace}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer border",
+                      isWorkspaceScope
+                        ? "bg-gradient-to-r from-primary/18 via-primary/10 to-primary/5 border-primary/45 shadow-2xs"
+                        : "bg-primary/[0.06] hover:bg-primary/12 border-primary/25",
+                    )}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={cn(
+                          "flex size-7 shrink-0 items-center justify-center rounded-lg border",
+                          isWorkspaceScope
+                            ? "bg-primary text-primary-contrast border-primary shadow-2xs"
+                            : "bg-primary/12 text-primary border-primary/25",
+                        )}
+                      >
+                        <Layers className="size-3.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-bold text-text truncate">
+                            {currentWorkspace?.name || "Workspace"}
+                          </span>
+                          <span className="shrink-0 rounded px-1 py-0.2 bg-primary/12 border border-primary/25 text-[9px] font-bold uppercase tracking-wider text-primary">
+                            Workspace
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-text-muted truncate">
+                          Top level • All companies
+                        </div>
+                      </div>
+                    </div>
+                    {isWorkspaceScope && (
+                      <Check className="size-3.5 text-primary shrink-0" />
+                    )}
+                  </button>
+
+                  {/* Companies Section (Strictly companies, zero branches) */}
+                  <div className="space-y-1 border-t border-border/60 pt-1.5">
+                    <div className="px-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                      Companies
+                    </div>
+
+                    <div className="ml-1.5 pl-2 border-l border-border/70 space-y-0.5 max-h-48 overflow-y-auto">
+                      {companyList.length === 0 ? (
+                        <p className="px-2 py-2 text-[11px] text-text-muted">
+                          No companies found.
+                        </p>
+                      ) : (
+                        companyList.map((comp) => {
+                          const cid = getEntityId(comp);
+                          const isSelected = activeCompanyId === cid && !isWorkspaceScope;
+                          return (
+                            <button
+                              key={cid}
+                              type="button"
+                              onClick={() => handleSelectCompany(comp)}
+                              className={cn(
+                                "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors cursor-pointer",
+                                isSelected
+                                  ? "bg-primary/12 text-primary font-semibold"
+                                  : "hover:bg-surface-hover text-text",
+                              )}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Building2 className="size-3.5 shrink-0 opacity-80" />
+                                <div className="min-w-0">
+                                  <div className="truncate leading-tight">
+                                    {comp.name}
+                                  </div>
+                                  {comp.code && (
+                                    <div className="text-[10px] font-mono text-text-muted font-normal truncate">
+                                      {comp.code}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              {isSelected && (
+                                <Check className="size-3.5 shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ) : (
+                /* STORE DROPDOWN: Strictly Branches ONLY (No companies inside) */
+                <motion.div
+                  key="store-panel"
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, transform: "translateX(10px)" }
+                  }
+                  animate={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 1, transform: "translateX(0px)" }
+                  }
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, transform: "translateX(10px)" }
+                  }
+                  transition={PANEL_EASE}
+                  className="space-y-1.5"
+                >
+                  <div className="px-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                    Select Branch
+                  </div>
+
+                  {isLoadingStores ? (
+                    <div className="space-y-1 py-1">
+                      <div className="h-8 rounded-lg bg-surface-alt animate-pulse" />
+                      <div className="h-8 rounded-lg bg-surface-alt animate-pulse" />
+                    </div>
+                  ) : storeBranches.length === 0 ? (
+                    <p className="px-2 py-2.5 text-[11px] text-text-muted text-center">
+                      No branches available.
+                    </p>
+                  ) : (
+                    <div className="space-y-0.5 max-h-56 overflow-y-auto">
+                      {storeBranches.map((b) => {
+                        const bid = getEntityId(b);
+                        const isSelected =
+                          (isStoreLevel && activeBranchId === bid) ||
+                          (!isStoreLevel && storedRememberedId === bid);
+
+                        return (
+                          <button
+                            key={bid}
+                            type="button"
+                            onClick={() => handleSelectStore(b)}
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors cursor-pointer",
+                              isSelected
+                                ? "bg-primary/12 text-primary font-semibold"
+                                : "hover:bg-surface-hover text-text",
+                            )}
+                          >
+                            <div className="min-w-0 flex items-center gap-2">
+                              <Store className="size-3.5 text-primary shrink-0" />
+                              <div className="min-w-0">
+                                <div className="truncate leading-tight">
+                                  {b.name}
+                                </div>
+                                {(b.branchCode || b.code) && (
+                                  <div className="text-[10px] font-mono text-text-muted font-normal truncate">
+                                    {b.branchCode || b.code}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            {isSelected && (
+                              <Check className="size-3.5 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      </div>
+    </div>
   );
 };
 

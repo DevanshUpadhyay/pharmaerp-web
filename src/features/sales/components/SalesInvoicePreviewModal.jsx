@@ -267,13 +267,13 @@ export const SalesInvoicePreviewModal = ({
                   className={cn(
                     "text-[9.5px] uppercase font-bold py-0.5",
                     billingMode === "B2B"
-                      ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                      ? "bg-primary-soft text-primary border-primary/20"
                       : "bg-primary/10 text-primary border-primary/20"
                   )}
                 >
                   {billingMode === "B2B" ? "B2B Commercial" : "B2C Retail"}
                 </UIBadge>
-                <span className="text-[9.5px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border flex items-center gap-1 bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/25">
+                <span className="text-[9.5px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border flex items-center gap-1 bg-warning-soft text-warning border-warning/25">
                   <AlertCircle className="size-3" />
                   Draft · Unpaid
                 </span>
@@ -293,7 +293,7 @@ export const SalesInvoicePreviewModal = ({
                   </span>
                 )}
                 {customer?.gstin && (
-                  <span className="font-mono text-[10px] text-purple-600 dark:text-purple-400">
+                  <span className="font-mono text-[10px] text-primary">
                     GSTIN: {customer.gstin}
                   </span>
                 )}
@@ -317,7 +317,7 @@ export const SalesInvoicePreviewModal = ({
             {/* Item & Unit Count Pill */}
             <div className="flex items-center gap-2 shrink-0">
               {totalSchemeDiscount > 0 && (
-                <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 shadow-2xs">
+                <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-primary-soft border border-primary/25 text-primary font-bold flex items-center gap-1.5 shadow-2xs">
                   <Tag className="size-3.5" />
                   Scheme: -₹{totalSchemeDiscount.toFixed(2)}
                 </span>
@@ -331,15 +331,15 @@ export const SalesInvoicePreviewModal = ({
 
         {/* ── Billing Locked Barrier Strip ── */}
         {isBillingBlocked && (
-          <div className="mx-4 sm:mx-5 mt-3 bg-amber-500/15 border border-amber-500/35 rounded-xl px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3 shadow-2xs">
+          <div className="mx-4 sm:mx-5 mt-3 bg-warning-soft border border-warning/35 rounded-xl px-4 py-2.5 text-xs text-warning flex items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-2 min-w-0">
-              <Lock className="size-4 text-amber-600 shrink-0" />
+              <Lock className="size-4 text-warning shrink-0" />
               <div className="font-semibold truncate">
                 <span className="font-bold">Billing Locked: </span>
                 {billingBlockReason}
               </div>
             </div>
-            <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
+            <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded-full bg-warning-soft text-warning shrink-0">
               Checkout Blocked
             </span>
           </div>
@@ -365,7 +365,7 @@ export const SalesInvoicePreviewModal = ({
                       <th className="py-2.5 px-2.5 w-[75px] font-mono text-right">Rate</th>
                       <th className="py-2.5 px-2 w-[58px] font-mono text-center">Disc%</th>
                       {(billingMode === "B2B" || hasAnyScheme) && (
-                        <th className="py-2.5 px-2 w-[72px] font-mono text-center text-emerald-600 dark:text-emerald-400">
+                        <th className="py-2.5 px-2 w-[72px] font-mono text-center text-primary">
                           Scheme
                         </th>
                       )}
@@ -398,7 +398,7 @@ export const SalesInvoicePreviewModal = ({
                                 .join(" · ")}
                             </span>
                             {item.schemeApply && item.appliedSchemePct > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">
+                              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-primary bg-primary-soft px-1.5 py-0.2 rounded border border-primary/20">
                                 <Tag className="size-2.5" />
                                 Scheme {item.appliedSchemePct}% (-₹{item.schemeDiscAmount.toFixed(2)})
                               </span>
@@ -452,20 +452,20 @@ export const SalesInvoicePreviewModal = ({
                             {item.schemeApply && item.appliedSchemePct > 0 ? (
                               <div className="inline-flex flex-col items-center">
                                 <span
-                                  className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20"
+                                  className="font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20"
                                   title={`Scheme discount of ${item.appliedSchemePct}% applied (-₹${item.schemeDiscAmount.toFixed(2)})`}
                                 >
                                   {item.appliedSchemePct}%
                                 </span>
                                 {item.schemeDiscAmount > 0 && (
-                                  <span className="text-[9px] text-emerald-600/80 dark:text-emerald-400/80 tabular-nums font-semibold mt-0.5">
+                                  <span className="text-[9px] text-primary/80 tabular-nums font-semibold mt-0.5">
                                     -₹{item.schemeDiscAmount.toFixed(2)}
                                   </span>
                                 )}
                               </div>
                             ) : item.rawSchemePct > 0 ? (
                               <span
-                                className="text-amber-600 dark:text-amber-400 text-[10px] font-semibold bg-amber-500/10 px-1 py-0.5 rounded border border-amber-500/20"
+                                className="text-warning text-[10px] font-semibold bg-warning-soft px-1 py-0.5 rounded border border-warning/20"
                                 title={`Min qty threshold not met for ${item.rawSchemePct}% scheme`}
                               >
                                 {item.rawSchemePct}%
@@ -477,7 +477,7 @@ export const SalesInvoicePreviewModal = ({
                         )}
 
                         {/* GST % */}
-                        <td className="py-2 px-2 font-mono text-center text-[10.5px] font-bold text-purple-600 dark:text-purple-400">
+                        <td className="py-2 px-2 font-mono text-center text-[10.5px] font-bold text-primary">
                           {item.gstRate}%
                         </td>
 
@@ -501,7 +501,7 @@ export const SalesInvoicePreviewModal = ({
                     {calculatedItems.length} Products Listed
                   </span>
                   {totalSchemeDiscount > 0 && (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                    <span className="text-primary font-bold flex items-center gap-1">
                       <Tag className="size-3" />
                       Total Scheme Disc: -₹{totalSchemeDiscount.toFixed(2)}
                     </span>
@@ -524,7 +524,7 @@ export const SalesInvoicePreviewModal = ({
                 <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
                   Amount & Tax Summary
                 </span>
-                <span className="text-[11px] font-mono font-bold text-purple-600 dark:text-purple-400">
+                <span className="text-[11px] font-mono font-bold text-primary">
                   GST Included
                 </span>
               </div>
@@ -548,7 +548,7 @@ export const SalesInvoicePreviewModal = ({
                 )}
 
                 {totalSchemeDiscount > 0 && (
-                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-2 py-1.5 rounded-lg border border-emerald-500/20 shadow-2xs">
+                  <div className="flex justify-between text-primary font-bold bg-primary-soft px-2 py-1.5 rounded-lg border border-primary/20 shadow-2xs">
                     <span className="font-sans flex items-center gap-1.5">
                       <Tag className="size-3.5" />
                       Scheme Discount:
@@ -569,7 +569,7 @@ export const SalesInvoicePreviewModal = ({
                   <span className="text-text font-bold">₹{totalTaxable.toFixed(2)}</span>
                 </div>
 
-                <div className="flex justify-between text-purple-600 dark:text-purple-400">
+                <div className="flex justify-between text-primary">
                   <span className="font-sans">Total GST Tax:</span>
                   <span className="font-bold">+₹{totalGst.toFixed(2)}</span>
                 </div>
@@ -580,7 +580,7 @@ export const SalesInvoicePreviewModal = ({
                     {gstSlabs.map((s, idx) => (
                       <span
                         key={idx}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded-md border bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20"
+                        className="text-[10px] font-mono px-2 py-0.5 rounded-md border bg-primary-soft text-primary border-primary/20"
                       >
                         {s.rate}% GST: ₹{s.totalTax.toFixed(2)}
                       </span>
@@ -610,8 +610,8 @@ export const SalesInvoicePreviewModal = ({
             {/* Action Buttons: Checkout + Cancel Edit */}
             <div className="space-y-2.5 pt-4">
               {isBillingBlocked ? (
-                <div className="w-full p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 flex items-center justify-center gap-2 text-xs font-bold shadow-xs text-center">
-                  <Lock className="size-4 text-amber-600 shrink-0" />
+                <div className="w-full p-3 rounded-xl border border-warning/40 bg-warning-soft text-warning flex items-center justify-center gap-2 text-xs font-bold shadow-xs text-center">
+                  <Lock className="size-4 text-warning shrink-0" />
                   <span>Checkout Disabled · {billingBlockReason}</span>
                 </div>
               ) : (
@@ -628,10 +628,10 @@ export const SalesInvoicePreviewModal = ({
                     )
                   }
                   className={cn(
-                    "w-full h-11.5 text-white font-bold text-sm shadow-md cursor-pointer rounded-xl flex items-center justify-center gap-2",
+                    "w-full h-11.5 font-bold text-sm shadow-md cursor-pointer rounded-xl flex items-center justify-center gap-2",
                     isReturn
-                      ? "bg-error hover:bg-error-hover"
-                      : "bg-primary hover:bg-primary-hover"
+                      ? "bg-error hover:bg-error-hover text-error-contrast"
+                      : "bg-primary hover:bg-primary-hover text-primary-contrast"
                   )}
                   title={
                     isReturn
@@ -642,7 +642,12 @@ export const SalesInvoicePreviewModal = ({
                   <span>
                     {isReturn ? "Process Return · Refund" : "Checkout"} · ₹{payableTotal.toLocaleString("en-IN")}
                   </span>
-                  <span className="text-[10px] opacity-75 font-mono px-1.5 py-0.5 rounded bg-white/20">
+                  <span
+                    className={cn(
+                      "text-[10px] opacity-80 font-mono px-1.5 py-0.5 rounded",
+                      isReturn ? "bg-error-contrast/20" : "bg-primary-contrast/20"
+                    )}
+                  >
                     Enter ↵
                   </span>
                 </UIButton>

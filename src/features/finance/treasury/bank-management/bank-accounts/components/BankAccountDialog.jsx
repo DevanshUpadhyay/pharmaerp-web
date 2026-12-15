@@ -112,27 +112,27 @@ const VirtualBankCard = ({
   }, [accountType]);
 
   return (
-    <div className="relative w-full rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 p-5 sm:p-6 text-white shadow-xl border border-white/10 overflow-hidden select-none transition-all">
+    <div className="relative w-full rounded-2xl bg-gradient-to-br from-primary via-primary to-primary-hover p-5 sm:p-6 text-primary-contrast shadow-xl border border-primary-contrast/15 overflow-hidden select-none transition-all">
       {/* Decorative Refractive Sheen Gradients */}
-      <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-indigo-500/15 blur-3xl" />
-      <div className="pointer-events-none absolute -left-16 -bottom-16 size-48 rounded-full bg-blue-500/10 blur-3xl" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent opacity-60" />
+      <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary-contrast/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-16 -bottom-16 size-48 rounded-full bg-primary-contrast/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary-contrast/15 via-transparent to-transparent opacity-60" />
 
       {/* Top Row: Bank Info & Primary Badge */}
       <div className="relative z-10 flex items-start justify-between gap-4 mb-5">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
-            <Landmark className="size-5 text-indigo-200" />
+          <div className="size-10 rounded-xl bg-primary-contrast/12 backdrop-blur-md border border-primary-contrast/20 flex items-center justify-center text-primary-contrast shrink-0 shadow-inner">
+            <Landmark className="size-5 text-primary-contrast" />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] tracking-widest uppercase font-semibold text-indigo-200/80">
+            <div className="text-[10px] tracking-widest uppercase font-semibold text-primary-contrast/75">
               Corporate Banking
             </div>
-            <div className="text-base sm:text-lg font-bold text-white truncate drop-shadow-sm tracking-tight">
+            <div className="text-base sm:text-lg font-bold text-primary-contrast truncate drop-shadow-sm tracking-tight">
               {bankName || "Select Bank Institution"}
             </div>
             {accountName && (
-              <div className="text-xs text-white/60 truncate font-medium">
+              <div className="text-xs text-primary-contrast/70 truncate font-medium">
                 {accountName}
               </div>
             )}
@@ -141,12 +141,12 @@ const VirtualBankCard = ({
 
         <div className="flex items-center gap-2 shrink-0">
           {isPrimary && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30 backdrop-blur-md shadow-xs">
-              <Star className="size-3 fill-amber-300" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-warning text-warning-contrast border border-warning-contrast/20 backdrop-blur-md shadow-xs">
+              <Star className="size-3 fill-current" />
               PRIMARY
             </span>
           )}
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider bg-white/10 text-white/90 border border-white/15 backdrop-blur-md">
+          <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider bg-primary-contrast/12 text-primary-contrast/90 border border-primary-contrast/20 backdrop-blur-md">
             {typeLabel}
           </span>
         </div>
@@ -156,46 +156,46 @@ const VirtualBankCard = ({
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
           {/* Metallic EMV Chip */}
-          <div className="w-10 h-7 rounded-md bg-gradient-to-br from-amber-200 via-amber-400 to-amber-500 border border-amber-300/60 shadow-inner flex items-center justify-center relative overflow-hidden">
+          <div className="w-10 h-7 rounded-md bg-gradient-to-br from-warning via-warning to-warning-hover border border-warning-contrast/25 shadow-inner flex items-center justify-center relative overflow-hidden">
             <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-[1px] opacity-40 p-[2px]">
-              <div className="border-r border-b border-amber-900/60" />
-              <div className="border-b border-amber-900/60" />
-              <div className="border-r border-amber-900/60" />
+              <div className="border-r border-b border-warning-contrast/40" />
+              <div className="border-b border-warning-contrast/40" />
+              <div className="border-r border-warning-contrast/40" />
               <div />
             </div>
           </div>
           {/* Contactless symbol */}
           <div className="flex flex-col gap-0.5 opacity-60">
-            <div className="w-3 h-0.5 bg-white/70 rounded-full" />
-            <div className="w-2.5 h-0.5 bg-white/70 rounded-full" />
-            <div className="w-2 h-0.5 bg-white/70 rounded-full" />
+            <div className="w-3 h-0.5 bg-primary-contrast/70 rounded-full" />
+            <div className="w-2.5 h-0.5 bg-primary-contrast/70 rounded-full" />
+            <div className="w-2 h-0.5 bg-primary-contrast/70 rounded-full" />
           </div>
         </div>
 
-        <div className="font-mono text-base sm:text-xl font-bold tracking-[0.18em] text-white/95 drop-shadow-sm">
+        <div className="font-mono text-base sm:text-xl font-bold tracking-[0.18em] text-primary-contrast/95 drop-shadow-sm">
           {formattedNumber}
         </div>
       </div>
 
       {/* Bottom Row: Holder Name & IFSC/Branch */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2 pt-2 border-t border-white/10">
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2 pt-2 border-t border-primary-contrast/15">
         <div className="min-w-0">
-          <div className="text-[9px] uppercase tracking-wider text-white/50 font-medium">
+          <div className="text-[9px] uppercase tracking-wider text-primary-contrast/65 font-medium">
             Account Holder
           </div>
-          <div className="text-xs sm:text-sm font-semibold tracking-wide uppercase text-white/90 truncate">
+          <div className="text-xs sm:text-sm font-semibold tracking-wide uppercase text-primary-contrast/95 truncate">
             {accountHolderName || "COMPANY / HOLDER NAME"}
           </div>
         </div>
 
         <div className="sm:text-right shrink-0">
-          <div className="text-[9px] uppercase tracking-wider text-white/50 font-medium">
+          <div className="text-[9px] uppercase tracking-wider text-primary-contrast/65 font-medium">
             IFSC & Branch
           </div>
-          <div className="text-xs font-mono font-bold text-white/90">
+          <div className="text-xs font-mono font-bold text-primary-contrast/95">
             {ifscCode || "IFSC0000000"}
             {branchName && (
-              <span className="font-sans font-normal text-white/70 text-[11px] ml-1.5">
+              <span className="font-sans font-normal text-primary-contrast/75 text-[11px] ml-1.5">
                 • {branchName}
               </span>
             )}
@@ -463,7 +463,7 @@ export function BankAccountDialog({
       <UIModalHeader className="px-6 sm:px-8 pt-6 pb-4 border-b border-border/70 shrink-0">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="size-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="size-11 rounded-2xl bg-primary-soft border border-primary/25 text-primary flex items-center justify-center shrink-0 shadow-xs">
               <Landmark className="size-5" />
             </div>
             <div className="min-w-0">
@@ -525,14 +525,14 @@ export function BankAccountDialog({
             {/* 2. Top Summary Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-surface rounded-2xl border border-border p-4.5 flex items-center gap-3.5 shadow-2xs">
-                <div className="size-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="size-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Wallet className="size-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
                     Ledger Balance
                   </div>
-                  <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 truncate">
+                  <div className="text-lg font-bold font-mono text-primary truncate">
                     ₹{" "}
                     {(
                       accountDetails.balance ??
@@ -548,7 +548,7 @@ export function BankAccountDialog({
               </div>
 
               <div className="bg-surface rounded-2xl border border-border p-4.5 flex items-center gap-3.5 shadow-2xs">
-                <div className="size-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <div className="size-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <ShieldCheck className="size-5" />
                 </div>
                 <div className="min-w-0">
@@ -558,7 +558,7 @@ export function BankAccountDialog({
                   <div className="flex items-center gap-2 mt-0.5">
                     <span
                       className={`size-2 rounded-full ${
-                        accountDetails.isActive ? "bg-emerald-500" : "bg-neutral-400"
+                        accountDetails.isActive ? "bg-primary" : "bg-neutral-400"
                       }`}
                     />
                     <span className="text-sm font-bold text-text">
@@ -569,7 +569,7 @@ export function BankAccountDialog({
               </div>
 
               <div className="bg-surface rounded-2xl border border-border p-4.5 flex items-center gap-3.5 shadow-2xs">
-                <div className="size-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="size-11 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0">
                   <Star className="size-5" />
                 </div>
                 <div className="min-w-0">
@@ -629,7 +629,7 @@ export function BankAccountDialog({
                         title="Copy Account Number"
                       >
                         {copiedKey === "accNum" ? (
-                          <Check className="size-3.5 text-emerald-500" />
+                          <Check className="size-3.5 text-primary" />
                         ) : (
                           <Copy className="size-3.5" />
                         )}
@@ -648,7 +648,7 @@ export function BankAccountDialog({
                         title="Copy IFSC Code"
                       >
                         {copiedKey === "ifsc" ? (
-                          <Check className="size-3.5 text-emerald-500" />
+                          <Check className="size-3.5 text-primary" />
                         ) : (
                           <Copy className="size-3.5" />
                         )}
@@ -743,7 +743,7 @@ export function BankAccountDialog({
             {/* 2. SECTION 1: Bank Institution & Account Type */}
             <div className="bg-surface-alt/40 dark:bg-surface-alt/20 rounded-2xl border border-border/80 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <Building2 className="size-4" />
                 </div>
                 <div>
@@ -813,7 +813,7 @@ export function BankAccountDialog({
             {/* 3. SECTION 2: Account Credentials & Routing */}
             <div className="bg-surface-alt/40 dark:bg-surface-alt/20 rounded-2xl border border-border/80 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <CreditCard className="size-4" />
                 </div>
                 <div>
@@ -866,7 +866,7 @@ export function BankAccountDialog({
                     }
                     startIcon={
                       isEdit ? (
-                        <Lock className="size-4 text-amber-500" />
+                        <Lock className="size-4 text-warning" />
                       ) : (
                         <Hash className="size-4 text-text-muted" />
                       )
@@ -923,7 +923,7 @@ export function BankAccountDialog({
             {/* 4. SECTION 3: Branch Location & Contact Details */}
             <div className="bg-surface-alt/40 dark:bg-surface-alt/20 rounded-2xl border border-border/80 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                   <MapPin className="size-4" />
                 </div>
                 <div>
@@ -972,7 +972,7 @@ export function BankAccountDialog({
             {/* 5. SECTION 4: Accounting & Settings */}
             <div className="bg-surface-alt/40 dark:bg-surface-alt/20 rounded-2xl border border-border/80 p-5 sm:p-6 space-y-5 shadow-2xs">
               <div className="flex items-center gap-3 pb-3 border-b border-border/80">
-                <div className="size-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
                   <Layers className="size-4" />
                 </div>
                 <div>

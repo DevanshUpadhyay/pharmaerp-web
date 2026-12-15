@@ -12,8 +12,8 @@ const badgeVariants = {
     error: "bg-error-soft text-error border-error/25 font-semibold",
     info: "bg-info-soft text-info border-info/25 font-semibold",
     neutral: "bg-surface-alt text-text-muted border-border font-medium",
-    purple: "bg-purple-500/12 text-purple-600 dark:text-purple-400 border-purple-500/25 font-semibold",
-    teal: "bg-teal-500/12 text-teal-600 dark:text-teal-400 border-teal-500/25 font-semibold",
+    purple: "bg-primary-soft text-primary border-primary/25 font-semibold",
+    teal: "bg-primary-soft text-primary border-primary/25 font-semibold",
   },
   solid: {
     primary: "bg-primary text-primary-contrast border-primary shadow-2xs font-bold",
@@ -21,9 +21,9 @@ const badgeVariants = {
     warning: "bg-warning text-warning-contrast border-warning shadow-2xs font-bold",
     error: "bg-error text-error-contrast border-error shadow-2xs font-bold",
     info: "bg-info text-info-contrast border-info shadow-2xs font-bold",
-    neutral: "bg-neutral-800 dark:bg-neutral-200 text-white dark:text-neutral-900 border-transparent font-semibold",
-    purple: "bg-purple-600 text-white border-purple-600 shadow-2xs font-bold",
-    teal: "bg-teal-600 text-white border-teal-600 shadow-2xs font-bold",
+    neutral: "bg-text text-bg border-transparent font-semibold",
+    purple: "bg-primary text-primary-contrast border-primary shadow-2xs font-bold",
+    teal: "bg-primary text-primary-contrast border-primary shadow-2xs font-bold",
   },
   outline: {
     primary: "bg-transparent text-primary border-primary/40 font-semibold",
@@ -32,8 +32,8 @@ const badgeVariants = {
     error: "bg-transparent text-error border-error/40 font-semibold",
     info: "bg-transparent text-info border-info/40 font-semibold",
     neutral: "bg-transparent text-text-muted border-border font-medium",
-    purple: "bg-transparent text-purple-600 dark:text-purple-400 border-purple-500/40 font-semibold",
-    teal: "bg-transparent text-teal-600 dark:text-teal-400 border-teal-500/40 font-semibold",
+    purple: "bg-transparent text-primary border-primary/40 font-semibold",
+    teal: "bg-transparent text-primary border-primary/40 font-semibold",
   },
   dot: {
     primary: "bg-primary-soft text-primary border-primary/25 font-semibold",
@@ -42,8 +42,8 @@ const badgeVariants = {
     error: "bg-error-soft text-error border-error/25 font-semibold",
     info: "bg-info-soft text-info border-info/25 font-semibold",
     neutral: "bg-surface-alt text-text-muted border-border font-medium",
-    purple: "bg-purple-500/12 text-purple-600 dark:text-purple-400 border-purple-500/25 font-semibold",
-    teal: "bg-teal-500/12 text-teal-600 dark:text-teal-400 border-teal-500/25 font-semibold",
+    purple: "bg-primary-soft text-primary border-primary/25 font-semibold",
+    teal: "bg-primary-soft text-primary border-primary/25 font-semibold",
   },
 };
 
@@ -53,9 +53,9 @@ const dotColors = {
   warning: "bg-warning",
   error: "bg-error",
   info: "bg-info",
-  neutral: "bg-neutral-500",
-  purple: "bg-purple-500",
-  teal: "bg-teal-500",
+  neutral: "bg-text-muted",
+  purple: "bg-primary",
+  teal: "bg-primary",
 };
 
 const badgeSizes = {

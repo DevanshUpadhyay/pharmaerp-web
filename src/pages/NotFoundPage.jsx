@@ -1,61 +1,16 @@
 // src/pages/NotFoundPage.jsx
 //
-// Shown when a user navigates to an invalid, missing, or mistyped route.
-// Provides instant recovery CTAs to the primary operational hubs in PharmaERP.
+// Full-screen, edge-to-edge minimalistic 404 recovery page with balanced padding
+// and clean active-theme typography.
 
-import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  Compass,
-  ArrowLeft,
-  LayoutDashboard,
-  Receipt,
-  Package,
-  Clock,
-  Users,
-  Search,
-  Sparkles,
-  HelpCircle,
-  ChevronRight,
-} from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Compass, LayoutDashboard } from "lucide-react";
 
 import { ROUTES } from "@/constants";
 import useAuth from "@/features/auth/hooks/useAuth";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
-import { cn } from "@/lib/utils";
-
-const QUICK_DESTINATIONS = [
-  {
-    title: "Sales & POS Billing",
-    description: "Dispense medication, create invoices & receipts",
-    path: ROUTES.SALES || "/sales",
-    icon: Receipt,
-    color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-  },
-  {
-    title: "Inventory & Products",
-    description: "Manage medication batches, stocks & pricing",
-    path: "/workspace-products",
-    icon: Package,
-    color: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-  },
-  {
-    title: "Shifts & Cashiers",
-    description: "View active register sessions & reconciliations",
-    path: "/operations/shifts",
-    icon: Clock,
-    color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-  },
-  {
-    title: "Customer Accounts",
-    description: "Patient profiles, credit ledgers & settlements",
-    path: ROUTES.CUSTOMERS || "/parties/customers",
-    icon: Users,
-    color: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-  },
-];
 
 export const NotFoundPage = () => {
   const navigate = useNavigate();
@@ -63,145 +18,164 @@ export const NotFoundPage = () => {
   const { isAuthenticated } = useAuth();
   const { currentCompany } = useCompany();
   const { currentBranch } = useBranch();
+  const prefersReducedMotion = useReducedMotion();
 
-  const requestedPath = location.pathname;
+  const homePath = isAuthenticated
+    ? ROUTES.DASHBOARD || "/dashboard"
+    : ROUTES.LOGIN || "/login";
+
+  const primaryLabel = isAuthenticated ? "Go to Dashboard" : "Back to Sign In";
+  const contextLabel = isAuthenticated
+    ? currentBranch?.name || currentCompany?.name || "Workspace Active"
+    : "PharmaERP";
+
+  const handleGoBack = () => {
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate(homePath, { replace: true });
+    }
+  };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-bg px-4 py-12 select-none">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
+    <main className="relative min-h-[100dvh] w-full flex flex-col justify-between overflow-hidden bg-bg text-text font-sans px-6 py-6 sm:px-12 sm:py-10 lg:px-20 lg:py-12 xl:px-28 select-none">
+      {/* Subtle Full-Screen Architectural Dot Grid & Soft Theme Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(color-mix(in srgb, var(--app-color-text) 9%, transparent) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+          maskImage:
+            "radial-gradient(ellipse 85% 75% at 62% 48%, black 30%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 85% 75% at 62% 48%, black 30%, transparent 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-[10%] size-[420px] rounded-full bg-primary/[0.06] blur-3xl"
+      />
+
+      {/* Top Full-Width Header Strip */}
+      <header className="relative z-10 w-full flex items-center justify-between gap-4 pb-5 sm:pb-6 border-b border-border/70">
+        <button
+          type="button"
+          onClick={() => navigate(homePath, { replace: true })}
+          className="inline-flex items-center gap-2.5 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg"
+        >
+          <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-surface shadow-2xs">
+            <img
+              src="/erp-mini-logo.png"
+              alt="PharmaERP"
+              className="size-5 object-contain"
+            />
+          </span>
+          <span className="text-base font-bold tracking-tight text-text">
+            Pharma<span className="text-primary">ERP</span>
+          </span>
+        </button>
+
+        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono text-text-muted shadow-2xs">
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+          Error 404
+        </span>
+      </header>
+
+      {/* Full-Width Balanced Hero Content */}
+      <motion.section
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-        className="flex flex-col items-center text-center max-w-2xl w-full"
+        transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+        aria-labelledby="not-found-heading"
+        className="relative z-10 w-full my-auto py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-14"
       >
-        {/* Animated Compass & Glow Aura */}
-        <div className="relative mb-6">
-          {/* Ambient Glow */}
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0.6, 0.35] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute inset-0 rounded-full bg-primary/20 blur-3xl pointer-events-none"
-            style={{ width: "180px", height: "180px", left: "-36px", top: "-36px" }}
-          />
-
-          {/* Central 404 Badge */}
-          <div className="relative flex size-26 items-center justify-center rounded-[32px] bg-surface border border-border shadow-lg shadow-black/[0.04] ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
-            <Compass className="size-13 text-primary stroke-[1.6]" />
-            <motion.div
-              animate={{ rotate: [0, 15, -15, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -top-1 -right-1 flex size-8 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-md border-2 border-bg font-mono font-bold text-xs"
-            >
-              404
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Text Heading */}
-        <div className="space-y-2 mb-6">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary border border-primary/20 tracking-wide uppercase">
-            <Sparkles className="size-3" />
+        {/* Left Editorial Recovery Block */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full bg-primary-soft border border-primary/20 px-3 py-1 text-xs font-semibold text-primary">
+            <Compass className="size-3.5" />
             <span>Page Not Found</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
-            Lost in the Pharmacy System?
-          </h1>
+          <div className="space-y-3">
+            <h1
+              id="not-found-heading"
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-text leading-[1.12]"
+            >
+              We couldn&apos;t find this page.
+            </h1>
+            <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-xl">
+              The route you tried to open doesn&apos;t exist, may have been relocated, or the URL is incomplete.
+            </p>
+          </div>
 
-          <p className="text-sm text-text-muted leading-relaxed max-w-md mx-auto">
-            The URL or page you requested does not exist or may have been relocated.
-          </p>
-
-          {/* Path pill */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface-alt border border-border text-[11px] font-mono text-text-muted mt-2">
-            <span>Requested:</span>
-            <span className="font-semibold text-text truncate max-w-[280px]">
-              {requestedPath}
+          {/* Clean Requested Path Indicator */}
+          <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-mono text-text-muted shadow-2xs max-w-full">
+            <span className="text-text-disabled uppercase tracking-wider text-[10px]">
+              Path
+            </span>
+            <span className="text-text font-medium truncate max-w-[240px] sm:max-w-md">
+              {location.pathname}
             </span>
           </div>
+
+          {/* Redirect Action Buttons */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate(homePath, { replace: true })}
+              className="inline-flex items-center justify-center gap-2.5 h-11 px-6 rounded-xl bg-primary hover:bg-primary-hover text-primary-contrast text-sm font-semibold shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.98]"
+            >
+              <LayoutDashboard className="size-4" />
+              <span>{primaryLabel}</span>
+              <ArrowRight className="size-4 opacity-80" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGoBack}
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-strong text-text text-sm font-medium shadow-2xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 active:scale-[0.98]"
+            >
+              <ArrowLeft className="size-4 text-text-muted" />
+              <span>Go Back</span>
+            </button>
+          </div>
         </div>
 
-        {/* Primary Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 w-full max-w-md mb-8">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-bold text-text transition-all hover:bg-surface-hover hover:border-border-strong active:scale-[0.98] cursor-pointer shadow-2xs"
-          >
-            <ArrowLeft className="size-4 text-text-muted" />
-            Go Back
-          </button>
+        {/* Right Architectural 404 Visual */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:flex lg:col-span-5 items-center justify-start lg:justify-end"
+        >
+          <div className="relative flex w-full max-w-[360px] lg:max-w-[400px] aspect-[5/4] items-center justify-center">
+            {/* Subtle Structural Axis Hairlines */}
+            <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+            <div className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-transparent via-border to-transparent" />
+            <div className="size-56 lg:size-64 rounded-full border border-border/60" />
 
-          <button
-            type="button"
-            onClick={() =>
-              navigate(isAuthenticated ? ROUTES.DASHBOARD || "/dashboard" : "/login", {
-                replace: true,
-              })
-            }
-            className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-contrast transition-all hover:bg-primary/90 active:scale-[0.98] cursor-pointer shadow-xs"
-          >
-            <LayoutDashboard className="size-4" />
-            Go to Dashboard
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.SALES || "/sales")}
-            className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary/5 hover:bg-primary/10 text-primary px-4 py-2.5 text-xs font-bold transition-all active:scale-[0.98] cursor-pointer shadow-2xs"
-          >
-            <Receipt className="size-4" />
-            New Sale / POS
-          </button>
-        </div>
-
-        {/* Recommended Core Destinations (Quick Launcher Grid) */}
-        <div className="w-full text-left bg-surface rounded-2xl border border-border p-4 sm:p-5 shadow-2xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-3 flex items-center justify-between">
-            <span>Or jump directly to a core workspace:</span>
-            {currentBranch?.name && (
-              <span className="text-text-muted font-normal text-[10px] font-mono">
-                Active: {currentBranch.name}
+            {/* Crisp Oversized 404 Numeral & Compass Accent */}
+            <div className="relative flex flex-col items-center">
+              <span className="font-mono text-[104px] lg:text-[128px] font-bold leading-none tracking-[-0.06em] text-text tabular-nums">
+                404
               </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {QUICK_DESTINATIONS.map((dest) => {
-              const Icon = dest.icon;
-              return (
-                <div
-                  key={dest.title}
-                  onClick={() => navigate(dest.path)}
-                  className="group p-3 rounded-xl border border-border/70 hover:border-primary/40 bg-surface-alt/40 hover:bg-surface transition-all cursor-pointer flex items-center justify-between gap-3 shadow-2xs hover:shadow-xs"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={cn(
-                        "size-9 rounded-lg flex items-center justify-center shrink-0 border",
-                        dest.color
-                      )}
-                    >
-                      <Icon className="size-4.5 stroke-[1.8]" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-text group-hover:text-primary transition-colors truncate">
-                        {dest.title}
-                      </div>
-                      <div className="text-[10px] text-text-muted truncate mt-0.5">
-                        {dest.description}
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight className="size-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
-                </div>
-              );
-            })}
+              <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-surface border border-border px-3 py-1 shadow-xs">
+                <Compass className="size-3.5 text-primary" />
+                <span className="text-[11px] font-mono font-medium uppercase tracking-widest text-text-muted">
+                  Route Missing
+                </span>
+              </div>
+            </div>
           </div>
         </div>
-      </motion.div>
-    </div>
+      </motion.section>
+
+      {/* Bottom Full-Width Footer Strip */}
+      <footer className="relative z-10 w-full flex flex-wrap items-center justify-between gap-4 pt-5 sm:pt-6 border-t border-border/70 text-xs text-text-muted">
+        <span>{contextLabel}</span>
+        <span className="font-mono">HTTP 404 · Not Found</span>
+      </footer>
+    </main>
   );
 };
 

@@ -243,13 +243,13 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
 
         {/* Notice when today is already closed */}
         {isTodayClosed && (
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-xs">
+          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-warning-soft border border-warning/25 text-warning text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="size-2 rounded-full bg-amber-500 shrink-0" />
+              <span className="size-2 rounded-full bg-warning shrink-0" />
               <span className="font-semibold text-[11.5px]">Today is closed</span>
               <span className="text-text-muted text-[11px] truncate">— opening for tomorrow</span>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 shrink-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-warning-soft border border-warning/30 shrink-0">
               Tomorrow Available
             </span>
           </div>
@@ -280,7 +280,7 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
             {/* Relative Day Badge (TODAY / TOMORROW) */}
             <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-[10.5px] tracking-wider shrink-0 select-none border ${
               isTodayClosed
-                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
+                ? "bg-warning-soft text-warning border-warning/25"
                 : "bg-primary-soft text-primary border-primary/25"
             }`}>
               <Calendar className="size-3" />
@@ -309,7 +309,7 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
         <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-2">
           {/* Column 1: Cashier Shifts */}
           <div className="space-y-0.5">
-            <div className="size-5.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-1">
+            <div className="size-5.5 rounded-full bg-primary-soft text-primary flex items-center justify-center mb-1">
               <Clock className="size-3" />
             </div>
             <h5 className="text-[11px] font-bold text-text leading-tight">
@@ -323,7 +323,7 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
 
           {/* Column 2: Sales & Deposits */}
           <div className="space-y-0.5">
-            <div className="size-5.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-1">
+            <div className="size-5.5 rounded-full bg-primary-soft text-primary flex items-center justify-center mb-1">
               <Stethoscope className="size-3" />
             </div>
             <h5 className="text-[11px] font-bold text-text leading-tight">
@@ -337,7 +337,7 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
 
           {/* Column 3: Day-end Closing */}
           <div className="space-y-0.5">
-            <div className="size-5.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-1">
+            <div className="size-5.5 rounded-full bg-primary-soft text-primary flex items-center justify-center mb-1">
               <ShieldCheck className="size-3" />
             </div>
             <h5 className="text-[11px] font-bold text-text leading-tight">

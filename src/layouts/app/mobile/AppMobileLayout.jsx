@@ -1,42 +1,27 @@
-// src/layouts/app/mobile/AppMobileLayout.jsx
-
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
-import useCompany from "@/features/company/hooks/useCompany";
-import useBranch from "@/features/branch/hooks/useBranch";
-import { useWorkMode } from "@/contexts";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
-import ChooseWorkModeView from "@/features/operations/components/ChooseWorkModeView";
-
 import AppMobileHeader from "./AppMobileHeader";
-import AppMobileBottomNav from "./AppMobileBottomNav";
 import AppMobileSidebar from "./AppMobileSidebar";
+import AppMobileBottomNav from "./AppMobileBottomNav";
 
-const AppMobileLayout = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { currentCompany } = useCompany();
-  const { currentBranch } = useBranch();
-  const { workMode } = useWorkMode();
+const AppMobileLayout = ({ children }) => {
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const { isSetupComplete } = useSetupStatus();
 
   return (
-    <div className="min-h-screen bg-bg pb-16 text-text">
-      <AppMobileHeader onMenuClick={() => setSidebarOpen(true)} />
+    <div className="min-h-screen w-full bg-bg text-text flex flex-col">
+      <AppMobileHeader onMenuClick={() => setDrawerOpen(true)} />
 
       <AppMobileSidebar
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
       />
 
-      <main className="min-h-[calc(100vh-128px)] px-3 py-4">
-        {!workMode && isSetupComplete ? (
-          <ChooseWorkModeView />
-        ) : (
-          <Outlet key={`${currentCompany?._id}-${currentBranch?._id}`} />
-        )}
+      <main className="flex-1 w-full px-3 pt-4 pb-24">
+        <div className="mx-auto w-full max-w-2xl">{children}</div>
       </main>
 
-      {workMode && isSetupComplete && <AppMobileBottomNav />}
+      {isSetupComplete && <AppMobileBottomNav />}
     </div>
   );
 };

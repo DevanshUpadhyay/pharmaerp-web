@@ -86,11 +86,13 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
   const isWalkInReturn = useMemo(() => {
     const cust = originalInvoice?.customerId || selectedCustomer;
     const custType = typeof cust === "object" ? cust?.customerType : null;
-    const isWalk = typeof cust === "object" ? (cust?.isWalkIn || cust?.type === "walk_in") : null;
+    const custCat = typeof cust === "object" ? cust?.customerCategory : null;
+    const isWalk = typeof cust === "object" ? (cust?.isWalkIn || cust?.type === "walk_in" || custCat === "walk_in") : null;
     const name = (typeof cust === "object" ? cust?.name : originalInvoice?.customerName) || "";
     return Boolean(
       isWalk ||
       custType === "walk_in" ||
+      custCat === "walk_in" ||
       name.toLowerCase().includes("walk-in")
     );
   }, [originalInvoice, selectedCustomer]);
@@ -504,7 +506,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
       onClose={onClose}
       title={
         <div className="flex items-center gap-2">
-          <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+          <div className="size-8 rounded-lg bg-error-soft text-error flex items-center justify-center font-bold">
             <RotateCcw className="size-4" />
           </div>
           <div>
@@ -526,7 +528,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
             {grandTotal > 0 && (
               <div className="text-right mr-2">
                 <div className="text-[10px] uppercase font-bold text-text-muted">Total Refund</div>
-                <div className="text-sm font-mono font-extrabold text-rose-600 dark:text-rose-400">
+                <div className="text-sm font-mono font-extrabold text-error">
                   {formatCurrency(grandTotal)}
                 </div>
               </div>
@@ -641,7 +643,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
 
             {/* Error message */}
             {searchError && (
-              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-1.5">
+              <div className="p-2.5 rounded-lg bg-error-soft border border-error/20 text-error text-xs flex items-center gap-1.5">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{searchError}</span>
               </div>
@@ -842,13 +844,13 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
             {Array.isArray(originalInvoice.returnInvoices) && originalInvoice.returnInvoices.length > 0 && (
               <div className="pt-2 border-t border-primary/20 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-1.5 flex-wrap text-text-muted">
-                  <RotateCcw className="size-3 text-rose-500 shrink-0" />
+                  <RotateCcw className="size-3 text-error shrink-0" />
                   <span className="font-bold text-text">Return Memos Issued:</span>
                   <div className="flex items-center gap-1 flex-wrap">
                     {originalInvoice.returnInvoices.map((r, rIdx) => (
                       <span
                         key={rIdx}
-                        className="inline-flex items-center gap-1 font-mono font-bold text-[11px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20"
+                        className="inline-flex items-center gap-1 font-mono font-bold text-[11px] px-1.5 py-0.5 rounded bg-error-soft text-error border border-error/20"
                       >
                         #{r.returnNo || r.invoiceNo}
                         <span className="text-[10px] text-text-muted font-normal">
@@ -858,7 +860,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                     ))}
                   </div>
                 </div>
-                <div className="font-mono text-[11px] text-rose-600 dark:text-rose-400 font-bold shrink-0">
+                <div className="font-mono text-[11px] text-error font-bold shrink-0">
                   Total Refunded: {formatCurrency(originalInvoice.totalReturnedAmount || originalInvoice.returnInvoices.reduce((s, r) => s + (Number(r.returnAmount) || 0), 0))}
                 </div>
               </div>
@@ -866,8 +868,8 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
 
             {/* Banner if entire invoice is fully returned */}
             {isInvoiceFullyReturned && (
-              <div className="p-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2 mt-1">
-                <AlertCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <div className="p-2.5 rounded-lg border border-error/30 bg-error-soft text-error text-xs flex items-center gap-2 mt-1">
+                <AlertCircle className="size-4 shrink-0 text-error" />
                 <span className="font-medium">
                   All items from bill #{originalInvoice.invoiceNo} have already been fully returned. No further returns can be created against this bill.
                 </span>
@@ -898,7 +900,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                     item.isFullyReturned
                       ? "bg-surface-alt/20 opacity-70"
                       : item.isSelected
-                      ? "bg-rose-500/5"
+                      ? "bg-error-soft"
                       : "hover:bg-surface-alt/30"
                   )}
                 >
@@ -912,7 +914,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                         "rounded border-border size-4 transition-colors",
                         item.isFullyReturned
                           ? "opacity-30 cursor-not-allowed"
-                          : "text-rose-600 focus:ring-rose-500 cursor-pointer"
+                          : "text-error focus:ring-error cursor-pointer"
                       )}
                     />
                     <div className="min-w-0">
@@ -936,7 +938,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                         <span>Sold: {item.soldQty}</span>
                         {item.returnedQty > 0 && <span>· Returned: {item.returnedQty}</span>}
                         <span>·</span>
-                        <span className={item.isFullyReturned ? "text-rose-500 font-bold" : "text-emerald-600 dark:text-emerald-400 font-bold"}>
+                        <span className={item.isFullyReturned ? "text-error font-bold" : "text-primary font-bold"}>
                           Avail: {item.availableQty}
                         </span>
                         <span>·</span>
@@ -969,7 +971,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                       </button>
                     </div>
 
-                    <div className="w-20 text-right font-mono font-bold text-rose-600 dark:text-rose-400">
+                    <div className="w-20 text-right font-mono font-bold text-error">
                       {formatCurrency(item.price * item.returnQty)}
                     </div>
                   </div>
@@ -993,11 +995,11 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                 className={cn(
                   "p-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer",
                   refundMode === "Cash"
-                    ? "border-emerald-600 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600 shadow-2xs"
+                    ? "border-primary/25 bg-primary-soft text-primary ring-1 ring-primary/25 shadow-2xs"
                     : "border-border bg-surface text-text-muted hover:border-text-muted"
                 )}
               >
-                <Banknote className="size-4.5 text-emerald-600" />
+                <Banknote className="size-4.5 text-primary" />
                 <span>Cash Drawer Refund</span>
                 <span className="text-[10px] font-normal opacity-80">Dispense cash to customer immediately</span>
               </button>
@@ -1012,11 +1014,11 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                   isWalkInReturn
                     ? "border-border bg-surface-alt/50 text-text-muted/50 cursor-not-allowed opacity-60"
                     : refundMode === "Credit"
-                    ? "border-indigo-600 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-600 shadow-2xs cursor-pointer"
+                    ? "border-primary/25 bg-primary-soft text-primary ring-1 ring-primary/25 shadow-2xs cursor-pointer"
                     : "border-border bg-surface text-text-muted hover:border-text-muted cursor-pointer"
                 )}
               >
-                <Receipt className="size-4.5 text-indigo-600" />
+                <Receipt className="size-4.5 text-primary" />
                 <span>Issue Credit Note</span>
                 <span className="text-[10px] font-normal opacity-80">
                   {isWalkInReturn ? "Requires registered customer" : "Generate return voucher for future bills"}
@@ -1025,15 +1027,15 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
             </div>
 
             {isWalkInReturn && (
-              <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
-                <Banknote className="size-4 text-emerald-600 shrink-0" />
+              <div className="p-2.5 rounded-lg bg-primary-soft border border-primary/20 text-primary text-xs flex items-center gap-2">
+                <Banknote className="size-4 text-primary shrink-0" />
                 <span>Walk-in Customer return: Settled immediately via Cash Drawer refund. Credit notes require a registered phone number.</span>
               </div>
             )}
 
             {refundMode === "Cash" && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between p-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 text-xs text-emerald-700 dark:text-emerald-300">
+                <div className="flex items-center justify-between p-2 rounded-lg border border-primary/20 bg-primary-soft text-xs text-primary">
                   <div className="flex items-center gap-2">
                     <Banknote className="size-4" />
                     <span>Cash will be deducted from drawer:</span>
@@ -1042,7 +1044,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
                   <button
                     type="button"
                     onClick={() => setShowDenomBreakdown((prev) => !prev)}
-                    className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <SlidersHorizontal className="size-3" />
                     {showDenomBreakdown ? "Hide Notes" : "Adjust Notes"}
@@ -1093,7 +1095,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
             )}
 
             {refundMode === "Credit" && (
-              <div className="p-2.5 rounded-lg border border-purple-500/20 bg-purple-500/5 text-xs text-purple-700 dark:text-purple-300 flex items-center gap-2">
+              <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft text-xs text-primary flex items-center gap-2">
                 <Receipt className="size-4 shrink-0" />
                 <span>
                   An official <strong>Credit Note</strong> of{" "}
@@ -1119,7 +1121,7 @@ export const CreateSalesReturnModal = ({ open, isOpen, onClose, onSuccess }) => 
         )}
 
         {submitError && (
-          <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-1.5">
+          <div className="p-2.5 rounded-lg bg-error-soft border border-error/20 text-error text-xs flex items-center gap-1.5">
             <AlertCircle className="size-4 shrink-0" />
             <span>{submitError}</span>
           </div>

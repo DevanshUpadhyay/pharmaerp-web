@@ -1952,7 +1952,7 @@ export const ReturnBoxLabelModal = ({
                           SUB-SUPPLIER RETURN BOX
                         </div>
                       </div>
-                      <div className="bg-blue-900 text-white px-2 py-0.5 rounded text-center shrink-0">
+                      <div className="bg-primary text-primary-contrast px-2 py-0.5 rounded text-center shrink-0">
                         <span className="text-[7px] font-bold tracking-widest block leading-none">SUB-BOX</span>
                         <span className="text-xs font-mono font-black leading-none">
                           {Number(previewTab) + 1} OF {subSupplierBoxes.length}
@@ -1973,8 +1973,8 @@ export const ReturnBoxLabelModal = ({
                     </div>
 
                     {/* Sub-Supplier Highlight Strip */}
-                    <div className="border-2 border-black bg-amber-50/90 p-2 rounded text-[9px]">
-                      <span className="text-[7.5px] font-black text-amber-900 uppercase block tracking-wider">
+                    <div className="border-2 border-black bg-warning-soft p-2 rounded text-[9px]">
+                      <span className="text-[7.5px] font-black text-warning uppercase block tracking-wider">
                         SUB-SUPPLIER (INNER BOX RECIPIENT):
                       </span>
                       <div className="font-black text-sm text-black leading-tight">

@@ -29,20 +29,20 @@ import {
 import useCashExchange from "../hooks/useCashExchange";
 
 const DENOMINATIONS_CONFIG = [
-  { note: 500, label: "₹ 500", color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800" },
-  { note: 200, label: "₹ 200", color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800" },
-  { note: 100, label: "₹ 100", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800" },
-  { note: 50,  label: "₹ 50",  color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" },
-  { note: 20,  label: "₹ 20",  color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800" },
-  { note: 10,  label: "₹ 10",  color: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800" },
-  { note: 5,   label: "₹ 5",   color: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800" },
-  { note: 2,   label: "₹ 2",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700" },
-  { note: 1,   label: "₹ 1",   color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700" },
+  { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 200, label: "₹ 200", color: "bg-warning-soft text-warning border-warning/25" },
+  { note: 100, label: "₹ 100", color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 50,  label: "₹ 50",  color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 20,  label: "₹ 20",  color: "bg-warning-soft text-warning border-warning/25" },
+  { note: 10,  label: "₹ 10",  color: "bg-error-soft text-error border-error/25" },
+  { note: 5,   label: "₹ 5",   color: "bg-primary-soft text-primary border-primary/25" },
+  { note: 2,   label: "₹ 2",   color: "bg-surface-alt text-text border-border" },
+  { note: 1,   label: "₹ 1",   color: "bg-surface-alt text-text border-border" },
 ];
 
 const getDenomColor = (note) => {
   const found = DENOMINATIONS_CONFIG.find((d) => d.note === Number(note));
-  return found ? found.color : "bg-slate-100 text-slate-700 border-slate-200";
+  return found ? found.color : "bg-surface-alt text-text border-border";
 };
 
 const formatCurrency = (val) =>
@@ -134,7 +134,7 @@ export const ViewCashExchangeModal = ({
       {/* ── Modal Header ── */}
       <UIModalHeader className="px-6 py-4 border-b border-border bg-surface shrink-0 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 text-white flex items-center justify-center shadow-xs">
+          <div className="size-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary-hover text-primary-contrast flex items-center justify-center shadow-xs">
             <Repeat className="size-5" />
           </div>
           <div>
@@ -142,7 +142,7 @@ export const ViewCashExchangeModal = ({
               <UIModalTitle className="text-base font-bold text-text">
                 Cash Exchange {exchange?.exchangeNumber ? `#${exchange.exchangeNumber}` : ""}
               </UIModalTitle>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/25 flex items-center gap-1">
                 <CheckCircle2 className="size-3" /> COMPLETED
               </span>
             </div>
@@ -164,7 +164,7 @@ export const ViewCashExchangeModal = ({
       </UIModalHeader>
 
       {/* ── Modal Body (Scrollable) ── */}
-      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#f8fafc] dark:bg-bg">
+      <UIModalBody className="p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-bg">
 
         {isLoading && !exchange ? (
           <div className="space-y-4">
@@ -186,7 +186,7 @@ export const ViewCashExchangeModal = ({
                 <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                   Exchanged Amount
                 </span>
-                <span className="text-base font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+                <span className="text-base font-black font-mono text-primary mt-0.5 block">
                   {formatCurrency(totalReceived)}
                 </span>
                 <span className="text-[10px] text-text-muted">Net Zero Drawer Impact</span>
@@ -197,7 +197,7 @@ export const ViewCashExchangeModal = ({
                   Drawer Source
                 </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <Wallet className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Wallet className="size-3.5 text-primary" />
                   <span className="text-xs font-bold text-text">
                     {exchange?.cashPartition === "frozen" ? "Frozen Reserve" : "Running Cash Drawer"}
                   </span>
@@ -239,10 +239,10 @@ export const ViewCashExchangeModal = ({
             {/* ── Dual Side-by-Side Breakdown ── */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Received from Customer */}
-              <div className="bg-surface border border-emerald-500/20 rounded-2xl p-4 shadow-xs">
+              <div className="bg-surface border border-primary/20 rounded-2xl p-4 shadow-xs">
                 <div className="flex items-center justify-between pb-3 border-b border-border/70 mb-3">
                   <div className="flex items-center gap-2">
-                    <div className="size-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                    <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
                       <ArrowDownToLine className="size-4" />
                     </div>
                     <div>
@@ -250,7 +250,7 @@ export const ViewCashExchangeModal = ({
                       <p className="text-[10px] text-text-muted">Cash taken in</p>
                     </div>
                   </div>
-                  <div className="text-right font-mono font-black text-sm text-emerald-600 dark:text-emerald-400">
+                  <div className="text-right font-mono font-black text-sm text-primary">
                     {formatCurrency(totalReceived)}
                   </div>
                 </div>
@@ -285,10 +285,10 @@ export const ViewCashExchangeModal = ({
               </div>
 
               {/* Given to Customer */}
-              <div className="bg-surface border border-blue-500/20 rounded-2xl p-4 shadow-xs">
+              <div className="bg-surface border border-primary/20 rounded-2xl p-4 shadow-xs">
                 <div className="flex items-center justify-between pb-3 border-b border-border/70 mb-3">
                   <div className="flex items-center gap-2">
-                    <div className="size-7 rounded-lg bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+                    <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
                       <ArrowUpFromLine className="size-4" />
                     </div>
                     <div>
@@ -296,7 +296,7 @@ export const ViewCashExchangeModal = ({
                       <p className="text-[10px] text-text-muted">Change handed back</p>
                     </div>
                   </div>
-                  <div className="text-right font-mono font-black text-sm text-blue-600 dark:text-blue-400">
+                  <div className="text-right font-mono font-black text-sm text-primary">
                     {formatCurrency(totalGiven)}
                   </div>
                 </div>

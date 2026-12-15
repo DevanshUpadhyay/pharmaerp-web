@@ -1,15 +1,14 @@
-import { WORK_LEVELS, WORK_MODES } from "@/utils/workAccess";
+import { WORK_LEVELS } from "@/utils/workAccess";
 
 export const PHARMACY_ROLE_TEMPLATES = {
   ADMIN: {
     key: "ADMIN",
-    defaultCode: "workspace_admin",
-    label: "Workspace Admin",
+    defaultCode: "business_admin",
+    label: "Business Admin",
     description:
-      "Manage workspace settings, companies, branches, roles, financial reports, and operations",
+      "Full Business HQ & Store Counter access across companies, branches, staff, roles, finance, and operations",
     icon: "🛡️",
-    workModes: [WORK_MODES.VIEW, WORK_MODES.OPERATION],
-    workLevel: WORK_LEVELS.WORKSPACE,
+    workLevel: WORK_LEVELS.BUSINESS,
     defaultPermissions: ["*"],
   },
   PHARMACIST: {
@@ -17,10 +16,9 @@ export const PHARMACY_ROLE_TEMPLATES = {
     defaultCode: "senior_pharmacist",
     label: "Senior Pharmacist",
     description:
-      "POS billing, sales, inventory & stock management, products, and customer records at branch level",
+      "POS billing, sales, inventory & stock management, products, and customer records at the Store Counter",
     icon: "💊",
-    workModes: [WORK_MODES.VIEW, WORK_MODES.OPERATION],
-    workLevel: WORK_LEVELS.BRANCH,
+    workLevel: WORK_LEVELS.STORE,
     defaultPermissions: [
       "dashboard:view",
       "branch:view",
@@ -50,10 +48,9 @@ export const PHARMACY_ROLE_TEMPLATES = {
     defaultCode: "finance_accountant",
     label: "Finance Accountant",
     description:
-      "Company-wide financial journal vouchers, ledgers, GST reports, banking, and supplier payments",
+      "Business HQ financial journal vouchers, ledgers, GST reports, banking, and supplier payments",
     icon: "📊",
-    workModes: [WORK_MODES.VIEW, WORK_MODES.OPERATION],
-    workLevel: WORK_LEVELS.COMPANY,
+    workLevel: WORK_LEVELS.BUSINESS,
     defaultPermissions: [
       "dashboard:view",
       "company:view",
@@ -84,11 +81,11 @@ export const PHARMACY_ROLE_TEMPLATES = {
     defaultCode: "counter_assistant",
     label: "Counter / POS Operator",
     description:
-      "Operation-only counter assistant for POS cash billing and branch stock lookup",
+      "Store Counter assistant for POS cash billing, daily shifts, and store stock lookup",
     icon: "🏪",
-    workModes: [WORK_MODES.OPERATION],
-    workLevel: WORK_LEVELS.BRANCH,
+    workLevel: WORK_LEVELS.STORE,
     defaultPermissions: [
+      "dashboard:view",
       "branch:view",
       "product:view",
       "inventory:view",
@@ -106,12 +103,11 @@ export const PHARMACY_ROLE_TEMPLATES = {
   VIEWER: {
     key: "VIEWER",
     defaultCode: "audit_viewer",
-    label: "Audit / Read-Only Viewer",
+    label: "Audit / Compliance Viewer",
     description:
-      "View-only access across company analytics, stock ledgers, and financial reports (no edits)",
+      "Read-only access across Business HQ analytics, stock ledgers, and financial reports",
     icon: "👁️",
-    workModes: [WORK_MODES.VIEW],
-    workLevel: WORK_LEVELS.COMPANY,
+    workLevel: WORK_LEVELS.BUSINESS,
     defaultPermissions: [
       "dashboard:view",
       "company:view",
@@ -131,10 +127,9 @@ export const PHARMACY_ROLE_TEMPLATES = {
     defaultCode: "",
     label: "Custom Role",
     description:
-      "Pick explicit Work Modes, Work Level hierarchy, and individual module permissions manually",
+      "Choose Business + Store or Store Only access and configure exact module permissions manually",
     icon: "⚙️",
-    workModes: [WORK_MODES.VIEW],
-    workLevel: WORK_LEVELS.BRANCH,
+    workLevel: WORK_LEVELS.STORE,
     defaultPermissions: [],
   },
 };

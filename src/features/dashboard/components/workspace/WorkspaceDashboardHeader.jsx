@@ -66,7 +66,7 @@ export const WorkspaceDashboardHeader = ({
         )}
 
         <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-surface text-xs text-text-muted font-medium shadow-2xs shrink-0">
-          <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <span className="size-2 rounded-full bg-success animate-pulse shrink-0" />
           <span className="whitespace-nowrap">Live Workspace Sync</span>
         </div>
 

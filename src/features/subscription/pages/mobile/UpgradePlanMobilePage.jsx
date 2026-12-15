@@ -117,7 +117,7 @@ const UpgradePlanMobilePage = ({
               ].join(" ")}
             >
               {plan.type === "starter" && currentPlanType === "free" && (
-                <span className="absolute top-3 right-3 bg-primary text-surface text-[8px] font-bold px-1.5 py-0.5 rounded">
+                <span className="absolute top-3 right-3 bg-primary text-primary-contrast text-[8px] font-bold px-1.5 py-0.5 rounded">
                   Most Popular
                 </span>
               )}

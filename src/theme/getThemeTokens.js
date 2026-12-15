@@ -1,4 +1,4 @@
-import { colorTokens, DEFAULT_COLOR_THEME, THEME_NAMES } from "./tokens";
+import { colorTokens, DEFAULT_COLOR_THEME, THEME_NAMES } from "./tokens.js";
 
 export const THEME_MODES = {
   LIGHT: "light",

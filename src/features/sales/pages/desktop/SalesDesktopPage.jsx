@@ -86,6 +86,10 @@ import { abortShiftClose } from "@/features/operations/shifts/store/shiftThunk";
 import { QuickCreateDoctorModal } from "@/features/doctors/components/QuickCreateDoctorModal";
 
 import customerService from "@/features/parties/customers/services/customerService";
+import {
+  CUSTOMER_CATEGORY_OPTIONS,
+  isValidGstNumber,
+} from "@/features/parties/customers/constants/customerConstants";
 import invoiceService from "@/features/sales/services/invoiceService";
 import workspaceProductService from "@/features/workspace-products/services/workspaceProductService";
 import { useSelector, useDispatch } from "react-redux";
@@ -105,11 +109,24 @@ import {
   checkInterCompanyHandshakeGate,
 } from "@/features/inter-company/hooks/useInterCompanyLookup";
 
-const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, billingMode = "B2C", onSuccess }) => {
+const QuickCreateCustomerModal = ({
+  open,
+  onClose,
+  defaultName,
+  customerType,
+  customerCategory = "retail",
+  billingMode = "B2C",
+  onSuccess,
+}) => {
+  const isB2B = billingMode === "B2B";
+  const resolvedType = isB2B ? "B2B" : "B2C";
   const [name, setName] = useState(defaultName || "");
   const [mobile, setMobile] = useState("");
   const [address, setAddress] = useState("");
   const [gstNumber, setGstNumber] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(
+    customerCategory || (isB2B ? "wholesale" : "retail")
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [handshakePrompt, setHandshakePrompt] = useState(null);
@@ -133,7 +150,7 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
       const trimmed = (defaultName || "").trim();
       // If the default string contains mostly digits (and optional spaces/pluses), assume it's a phone number
       const isProbablyPhone = /^[\d\s\+\-]{6,}$/.test(trimmed) || /^\d+$/.test(trimmed);
-      
+
       if (isProbablyPhone) {
         setName("");
         setMobile(trimmed);
@@ -143,28 +160,40 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
       }
       setAddress("");
       setGstNumber("");
+      setSelectedCategory(
+        customerCategory || (isB2B ? "wholesale" : "retail")
+      );
       setError(null);
       setHandshakePrompt(null);
     }
-  }, [open, defaultName]);
+  }, [open, defaultName, customerCategory, isB2B]);
+
+  const trimmedGst = gstNumber.trim().toUpperCase();
+  const isGstValid = !isB2B || isValidGstNumber(trimmedGst);
 
   const executeCreateCustomer = async () => {
     if (!name.trim()) return;
+    if (isB2B && !isValidGstNumber(trimmedGst)) {
+      setError("A valid 15-character GST Number is mandatory for B2B customers.");
+      return;
+    }
     setIsSubmitting(true);
     setError(null);
     try {
       const payload = {
         name: name.trim(),
-        customerType: customerType,
+        customerType: resolvedType,
+        customerCategory: selectedCategory || (isB2B ? "wholesale" : "retail"),
       };
       if (mobile.trim()) payload.mobile = mobile.trim();
       if (address.trim()) {
         payload.billingAddress = {
           addressLine1: address.trim(),
         };
-        payload.address = address.trim();
       }
-      if (gstNumber.trim() && billingMode === "B2B") payload.gstNumber = gstNumber.trim().toUpperCase();
+      if (isB2B && trimmedGst) {
+        payload.gstNumber = trimmedGst;
+      }
 
       const res = await customerService.createCustomer(payload);
       const newCustomer = res.data?.data || res.data;
@@ -197,10 +226,12 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
       <form onSubmit={handleSubmit}>
         <UIModalHeader>
           <UIModalTitle>
-            Add {billingMode === "B2C" ? "Retail Customer" : "B2B Party"}
+            Add {isB2B ? "B2B Party" : "B2C Customer"}
           </UIModalTitle>
           <UIModalDescription>
-            Create a quick customer record to proceed with billing.
+            {isB2B
+              ? "Creates a GST-registered B2B party with its own Sundry Debtors - B2B ledger."
+              : "Creates a B2C customer (ledger is only opened later if Credit or Advance is used)."}
           </UIModalDescription>
         </UIModalHeader>
         <UIModalBody className="space-y-4 p-5">
@@ -211,19 +242,41 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
           )}
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
-              {billingMode === "B2C" ? "Patient / Customer Name" : "Party / Business Name"} *
+              {isB2B ? "Party / Business Name" : "Patient / Customer Name"} *
             </label>
             <input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder={billingMode === "B2C" ? "e.g. John Doe" : "e.g. Acme Medical Corp"}
+              placeholder={isB2B ? "e.g. Acme Medical Corp" : "e.g. John Doe"}
               required
               autoFocus
               className="w-full h-9 rounded-lg border border-border px-3 text-sm bg-surface text-text focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all"
             />
           </div>
-          <div className={cn("grid gap-4", billingMode === "B2B" ? "grid-cols-2" : "grid-cols-1")}>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Customer Type</label>
+              <div className="h-9 rounded-lg border border-border px-3 flex items-center text-xs font-bold bg-surface-alt text-text">
+                {resolvedType} ({isB2B ? "GST Party" : "Consumer"})
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Category</label>
+              <select
+                value={selectedCategory}
+                onChange={e => setSelectedCategory(e.target.value)}
+                className="w-full h-9 rounded-lg border border-border px-2.5 text-sm bg-surface text-text focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all"
+              >
+                {CUSTOMER_CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className={cn("grid gap-4", isB2B ? "grid-cols-2" : "grid-cols-1")}>
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">Mobile</label>
               <input
@@ -234,16 +287,30 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
                 className="w-full h-9 rounded-lg border border-border px-3 text-sm bg-surface text-text focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all"
               />
             </div>
-            {billingMode === "B2B" && (
+            {isB2B && (
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">GST Number</label>
+                <label className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
+                  GST Number <span className="text-error">*</span>
+                </label>
                 <input
                   type="text"
                   value={gstNumber}
-                  onChange={e => setGstNumber(e.target.value)}
-                  placeholder="Optional"
-                  className="w-full h-9 rounded-lg border border-border px-3 text-sm bg-surface text-text uppercase focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all"
+                  onChange={e => setGstNumber(e.target.value.toUpperCase())}
+                  placeholder="27ABCDE1234F1Z5"
+                  required
+                  maxLength={15}
+                  className={cn(
+                    "w-full h-9 rounded-lg border px-3 text-sm bg-surface text-text uppercase font-mono focus:ring-1 outline-none transition-all",
+                    trimmedGst && !isGstValid
+                      ? "border-error focus:border-error focus:ring-error/30"
+                      : "border-border focus:border-primary focus:ring-primary/30"
+                  )}
                 />
+                {trimmedGst && !isGstValid && (
+                  <p className="text-[10.5px] font-semibold text-error">
+                    Enter valid 15-char GSTIN
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -265,8 +332,14 @@ const QuickCreateCustomerModal = ({ open, onClose, defaultName, customerType, bi
         </UIModalBody>
         <UIModalFooter>
           <UIButton type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>Cancel</UIButton>
-          <UIButton type="submit" variant="primary" isLoading={isSubmitting} loadingText="Creating..." disabled={isSubmitting || !name.trim()}>
-            Create {billingMode === "B2C" ? "Customer" : "Party"}
+          <UIButton
+            type="submit"
+            variant="primary"
+            isLoading={isSubmitting}
+            loadingText="Creating..."
+            disabled={isSubmitting || !name.trim() || (isB2B && !isGstValid)}
+          >
+            Create {isB2B ? "B2B Party" : "B2C Customer"}
           </UIButton>
         </UIModalFooter>
       </form>
@@ -380,7 +453,8 @@ export const SalesDesktopPage = () => {
 
   const [isQuickCreateCustomerModalOpen, setIsQuickCreateCustomerModalOpen] = useState(false);
   const [quickCreateCustomerName, setQuickCreateCustomerName] = useState("");
-  const [quickCreateCustomerType, setQuickCreateCustomerType] = useState("retail");
+  const [quickCreateCustomerType, setQuickCreateCustomerType] = useState("B2C");
+  const [quickCreateCustomerCategory, setQuickCreateCustomerCategory] = useState("retail");
   const [saleHandshakePrompt, setSaleHandshakePrompt] = useState(null);
 
   const [cart, setCart] = useState(() => {
@@ -1205,12 +1279,15 @@ export const SalesDesktopPage = () => {
   useEffect(() => {
     const fetchB2bParties = async () => {
       try {
-        const types = b2bPartyType === "all" ? "retail,wholesale" : (b2bPartyType === "wholesaler" ? "wholesale" : "retail");
-        const res = await customerService.getCustomers({
+        const params = {
           status: "active",
-          customerType: types,
+          customerType: "B2B",
           limit: 100,
-        });
+        };
+        if (b2bPartyType === "wholesaler") params.customerCategory = "wholesale";
+        else if (b2bPartyType === "retailer") params.customerCategory = "retail";
+
+        const res = await customerService.getCustomers(params);
         const customers = res.data?.data?.customers || res.data?.customers || [];
         const mapped = customers.map((c) => ({
           ...c,
@@ -1218,7 +1295,7 @@ export const SalesDesktopPage = () => {
           name: c.name,
           companyName: c.companyName || c.name,
           gstin: c.gstNumber || "N/A",
-          partyType: c.customerType,
+          partyType: c.customerCategory || "wholesale",
           creditLimit: c.creditLimit || 0,
           creditDays: c.creditDays || 0,
         }));
@@ -1620,8 +1697,15 @@ export const SalesDesktopPage = () => {
       const resolvedOrigInvoiceNo = saleData.originalInvoiceNo || firstOrigItem?.originalInvoiceNo || (targetInvoiceNo?.startsWith("RET-") ? null : targetInvoiceNo);
       const resolvedOrigInvoiceId = saleData.originalInvoiceId || firstOrigItem?.originalInvoiceId || null;
 
-      const b2bPartyGst = (selectedB2bParty?.gstNumber || selectedB2bParty?.gstin || activeCustomer?.gstNumber || activeCustomer?.gstin || "").trim().toUpperCase();
       const effectiveBillingMode = billingMode || (selectedB2bParty ? "B2B" : "B2C");
+      const b2bPartyGst = (selectedB2bParty?.gstNumber || selectedB2bParty?.gstin || activeCustomer?.gstNumber || activeCustomer?.gstin || "").trim().toUpperCase();
+      const hasPartyGst = isValidGstNumber(b2bPartyGst);
+      if (String(effectiveBillingMode).toUpperCase() === "B2B" && !hasPartyGst) {
+        const msg = "Selected B2B party must have a valid 15-character GST Number before billing.";
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(null), 5000);
+        throw new Error(msg);
+      }
 
       const payload = {
         customerId: targetCustomerId,
@@ -1826,7 +1910,7 @@ export const SalesDesktopPage = () => {
               setIsCloseShiftModalOpen(false);
               setIsShiftModalOpen(true);
             }}
-            onCreateDayClosing={() => {
+            onGoToBusinessDay={() => {
               setIsCloseShiftModalOpen(false);
               navigate("/operations/business-days");
             }}
@@ -1891,12 +1975,12 @@ export const SalesDesktopPage = () => {
                 <h2 className="text-sm font-extrabold text-text tracking-tight leading-tight">
                   {isEditMode ? "Edit Sales Invoice" : "POS Billing Terminal"}
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-soft text-primary border border-primary/20">
+                  <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                   Live Register
                 </span>
                 {isEditMode && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-warning-soft text-warning border border-warning/30">
                     {editInvoiceData?.invoiceNo || initialInvoice?.invoiceNo || routeInvoiceId}
                   </span>
                 )}
@@ -1925,7 +2009,7 @@ export const SalesDesktopPage = () => {
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer",
                   billingMode === "B2C"
-                    ? "bg-primary text-white shadow-xs"
+                    ? "bg-primary text-primary-contrast shadow-xs"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
                 )}
               >
@@ -1938,7 +2022,7 @@ export const SalesDesktopPage = () => {
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer",
                   billingMode === "B2B"
-                    ? "bg-purple-600 text-white shadow-xs"
+                    ? "bg-primary text-primary-contrast shadow-xs"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
                 )}
               >
@@ -1957,7 +2041,7 @@ export const SalesDesktopPage = () => {
               className="gap-1.5 font-semibold text-xs text-text hover:text-primary"
               title="Hold Current Bill (F6)"
             >
-              <PauseCircle className="size-3.5 text-amber-500" />
+              <PauseCircle className="size-3.5 text-warning" />
               <span>Hold Bill</span>
               <kbd className="hidden sm:inline-block text-[9px] font-mono px-1 py-0.2 rounded bg-surface-alt border border-border/80 text-text-muted">
                 F6
@@ -1972,14 +2056,14 @@ export const SalesDesktopPage = () => {
               onClick={() => setIsHeldBillsModalOpen(true)}
               className={cn(
                 "gap-1.5 font-semibold text-xs relative",
-                heldBillsCount > 0 && "border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10"
+                heldBillsCount > 0 && "border-warning/40 text-warning bg-warning-soft"
               )}
               title="Recall Held Bills (F7)"
             >
               <History className="size-3.5" />
               <span>Recall Bill</span>
               {heldBillsCount > 0 && (
-                <span className="size-4.5 rounded-full bg-amber-500 text-white font-mono text-[10px] font-bold flex items-center justify-center">
+                <span className="size-4.5 rounded-full bg-warning text-warning-contrast font-mono text-[10px] font-bold flex items-center justify-center">
                   {heldBillsCount}
                 </span>
               )}
@@ -2045,7 +2129,8 @@ export const SalesDesktopPage = () => {
                   onChangeSaleDate={setSaleDate}
                   onAddNewCustomer={(name) => {
                     setQuickCreateCustomerName(name);
-                    setQuickCreateCustomerType("other");
+                    setQuickCreateCustomerType("B2C");
+                    setQuickCreateCustomerCategory("retail");
                     setIsQuickCreateCustomerModalOpen(true);
                   }}
                   onAddNewDoctor={(name) => {
@@ -2059,7 +2144,7 @@ export const SalesDesktopPage = () => {
               <div className="px-4 pt-3.5 pb-2.5 space-y-2">
                 <div className="flex items-end gap-3 flex-wrap">
                   <div className="flex-1 min-w-[220px] space-y-0.5">
-                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
                       Party / Business Name *
                     </span>
                     <B2bCustomerSearchBar
@@ -2073,7 +2158,8 @@ export const SalesDesktopPage = () => {
                       showAddNewAction={true}
                       onAddNewCustomer={(name) => {
                         setQuickCreateCustomerName(name);
-                        setQuickCreateCustomerType(b2bPartyType === "wholesaler" ? "wholesale" : "retail");
+                        setQuickCreateCustomerType("B2B");
+                        setQuickCreateCustomerCategory(b2bPartyType === "retailer" ? "retail" : "wholesale");
                         setIsQuickCreateCustomerModalOpen(true);
                       }}
                       placeholder="Search B2B party by name, GST, or phone..."
@@ -2099,7 +2185,7 @@ export const SalesDesktopPage = () => {
                           className={cn(
                             "flex items-center gap-1 px-2.5 h-full rounded-lg text-[11px] font-bold transition-all cursor-pointer",
                             b2bPartyType === opt.value
-                              ? "bg-purple-600 text-white shadow-xs"
+                              ? "bg-primary text-primary-contrast shadow-xs"
                               : "bg-surface-alt text-text-muted hover:text-text border border-border"
                           )}
                         >
@@ -2203,7 +2289,7 @@ export const SalesDesktopPage = () => {
                     className={cn(
                       "size-4 transition-colors",
                       heldBillsCount > 0
-                        ? "text-warning group-hover:text-white"
+                        ? "text-warning group-hover:text-warning-contrast"
                         : cart.length > 0
                         ? "text-warning"
                         : "text-text-muted"
@@ -2287,7 +2373,7 @@ export const SalesDesktopPage = () => {
                         <td className="py-1.5 px-1.5 font-mono text-[10.5px] text-text-muted">{item.hsn}</td>
 
                         {/* GST % */}
-                        <td className="py-1.5 px-1.5 font-mono text-[10.5px] font-bold text-purple-600 dark:text-purple-400">
+                        <td className="py-1.5 px-1.5 font-mono text-[10.5px] font-bold text-primary">
                           {item.gst !== undefined && item.gst !== null ? `${item.gst}%` : `${getGstRate(item)}%`}
                         </td>
 
@@ -2305,7 +2391,7 @@ export const SalesDesktopPage = () => {
                               if (schemeCheck.schemeApply) {
                                 return (
                                   <span
-                                    className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20"
+                                    className="font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20"
                                     title={`Scheme discount of ${schemeCheck.finalDiscountPercent}% applied`}
                                   >
                                     {schemeCheck.finalDiscountPercent}%
@@ -2314,7 +2400,7 @@ export const SalesDesktopPage = () => {
                               }
                               return (
                                 <span
-                                  className="text-amber-600 dark:text-amber-400 text-[10px] font-semibold"
+                                  className="text-warning text-[10px] font-semibold"
                                   title={`Min qty threshold not met for ${rawScheme}% scheme`}
                                 >
                                   {rawScheme}%
@@ -2451,7 +2537,7 @@ export const SalesDesktopPage = () => {
                       className={cn(
                         "text-[10px] font-bold border",
                         billingMode === "B2B"
-                          ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                          ? "bg-primary-soft text-primary border-primary/20"
                           : "bg-primary/10 text-primary border-primary/20"
                       )}
                     >
@@ -2507,7 +2593,7 @@ export const SalesDesktopPage = () => {
                     )}
 
                     {totalSchemeDiscount > 0 && (
-                      <div className="flex items-center justify-between py-0.5 text-emerald-600 dark:text-emerald-400">
+                      <div className="flex items-center justify-between py-0.5 text-primary">
                         <span className="text-xs">Scheme Disc.</span>
                         <span className="text-xs font-bold font-mono tabular-nums">-₹{totalSchemeDiscount.toFixed(2)}</span>
                       </div>
@@ -2528,7 +2614,7 @@ export const SalesDesktopPage = () => {
                 {billingMode === "B2B" && estTax > 0 && (
                   <div className="flex items-center justify-between py-1">
                     <span className="text-xs text-text-muted">Est. GST</span>
-                    <span className="text-xs font-semibold text-purple-600 dark:text-purple-400 font-mono tabular-nums">+₹{estTax.toFixed(2)}</span>
+                    <span className="text-xs font-semibold text-primary font-mono tabular-nums">+₹{estTax.toFixed(2)}</span>
                   </div>
                 )}
 
@@ -2721,6 +2807,7 @@ export const SalesDesktopPage = () => {
         onClose={() => setIsQuickCreateCustomerModalOpen(false)}
         defaultName={quickCreateCustomerName}
         customerType={quickCreateCustomerType}
+        customerCategory={quickCreateCustomerCategory}
         billingMode={billingMode}
         onSuccess={(newCustomer) => {
           if (billingMode === "B2C") {

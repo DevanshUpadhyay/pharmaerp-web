@@ -17,7 +17,6 @@ import useCompany from "@/features/company/hooks/useCompany";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import { usePermission } from "@/hooks";
-import { useWorkMode } from "@/contexts";
 import { UIConfirmDialog } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +24,6 @@ import {
   SIDEBAR_NAV_GROUPS,
   SidebarItem,
   SidebarLevelIndicator,
-  SidebarWorkModeSwitcher,
   SidebarUserProfile,
   SidebarScrollArea,
   filterNavByPipeline,
@@ -37,6 +35,7 @@ import {
   PIPELINE_STORAGE_KEYS,
 } from "@/contexts/NavigationPipelineContext";
 import { clearAllHeldBillsStorage } from "@/features/sales/services/holdBillStorage";
+import { clearSidebarRememberedBranch } from "../components/sidebar/sidebarBranchMemory";
 import { DESKTOP_SIDEBAR_COLLAPSE_EVENT } from "@/utils/tableKeyboardNavigation";
 
 const SIDEBAR_EXPANDED_WIDTH = 240;
@@ -53,7 +52,6 @@ const AppDesktopSidebar = ({
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
-  const [isModeDialogOpen, setIsModeDialogOpen] = useState(false);
   const autoCloseTimerRef = useRef(null);
   const { currentCompany } = useCompany();
   const { currentBranch } = useBranch();
@@ -61,7 +59,6 @@ const AppDesktopSidebar = ({
   const workspaceName = currentWorkspace?.name || activeWorkspace?.name || "Pahuch ERP";
   const { isSetupComplete, companyCompleted, branchCompleted, completedCount } = useSetupStatus();
   const { can, canAny, isOwner, workAccess } = usePermission();
-  const { workMode } = useWorkMode();
   const { currentLevel } = useNavigationPipeline();
 
   // Clear timer when sidebar collapses or component unmounts
@@ -73,11 +70,11 @@ const AppDesktopSidebar = ({
   }, [collapsed]);
 
   useEffect(() => {
-    if ((isCompanyDropdownOpen || isModeDialogOpen || isLogoutDialogOpen) && autoCloseTimerRef.current) {
+    if ((isCompanyDropdownOpen || isLogoutDialogOpen) && autoCloseTimerRef.current) {
       clearTimeout(autoCloseTimerRef.current);
       autoCloseTimerRef.current = null;
     }
-  }, [isCompanyDropdownOpen, isModeDialogOpen, isLogoutDialogOpen]);
+  }, [isCompanyDropdownOpen, isLogoutDialogOpen]);
 
   useEffect(() => {
     return () => {
@@ -89,7 +86,7 @@ const AppDesktopSidebar = ({
 
   useEffect(() => {
     const handleAutoCollapse = () => {
-      if (collapsed || isLogoutDialogOpen || isCompanyDropdownOpen || isModeDialogOpen) {
+      if (collapsed || isLogoutDialogOpen || isCompanyDropdownOpen) {
         return;
       }
       if (autoCloseTimerRef.current) {
@@ -111,7 +108,6 @@ const AppDesktopSidebar = ({
     collapsed,
     isLogoutDialogOpen,
     isCompanyDropdownOpen,
-    isModeDialogOpen,
     onCollapse,
     onToggleCollapse,
   ]);
@@ -124,12 +120,12 @@ const AppDesktopSidebar = ({
   };
 
   const handleMouseLeave = () => {
-    if (collapsed || isLogoutDialogOpen || isCompanyDropdownOpen || isModeDialogOpen) return;
+    if (collapsed || isLogoutDialogOpen || isCompanyDropdownOpen) return;
     if (autoCloseTimerRef.current) {
       clearTimeout(autoCloseTimerRef.current);
     }
     autoCloseTimerRef.current = setTimeout(() => {
-      if (!isLogoutDialogOpen && !isCompanyDropdownOpen && !isModeDialogOpen) {
+      if (!isLogoutDialogOpen && !isCompanyDropdownOpen) {
         if (onCollapse) {
           onCollapse();
         } else if (onToggleCollapse) {
@@ -153,7 +149,6 @@ const AppDesktopSidebar = ({
               label: "Setup Center",
               path: ROUTES.SETUP_CENTER,
               icon: Sparkles,
-              badge: `${completedCount}/2`,
               collapsedRail: true,
             },
             {
@@ -200,7 +195,10 @@ const AppDesktopSidebar = ({
         : onboardingGroups;
     }
 
-    const pipelineFiltered = filterNavByPipeline(SIDEBAR_NAV_GROUPS, currentLevel, workMode);
+    const hasActiveCompany = Boolean(currentCompany?._id || currentCompany?.id);
+    const pipelineFiltered = filterNavByPipeline(SIDEBAR_NAV_GROUPS, currentLevel, {
+      hasActiveCompany,
+    });
     const permissionFiltered = filterNavByPermission(
       pipelineFiltered,
       can,
@@ -210,7 +208,7 @@ const AppDesktopSidebar = ({
         isSetupComplete,
         companyCompleted,
         branchCompleted,
-        hasActiveCompany: !!currentCompany,
+        hasActiveCompany,
         hasActiveBranch: !!currentBranch,
         workAccess,
       },
@@ -221,7 +219,6 @@ const AppDesktopSidebar = ({
   }, [
     collapsed,
     currentLevel,
-    workMode,
     can,
     canAny,
     isOwner,
@@ -229,7 +226,6 @@ const AppDesktopSidebar = ({
     isSetupComplete,
     companyCompleted,
     branchCompleted,
-    completedCount,
     currentCompany,
     currentBranch,
   ]);
@@ -247,6 +243,7 @@ const AppDesktopSidebar = ({
     } finally {
       clearCredentials();
       clearAllHeldBillsStorage();
+      clearSidebarRememberedBranch();
       try {
         localStorage.removeItem("pahuch_work_mode");
         localStorage.removeItem("pahuch_work_mode_selected");
@@ -347,48 +344,6 @@ const AppDesktopSidebar = ({
               </button>
             )}
           </div>
-        ) : !workMode ? (
-          <div className="relative flex h-13 shrink-0 items-center justify-between border-b border-border px-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex size-7.5 shrink-0 items-center justify-center rounded-[8px] bg-primary/10 border border-primary/20 text-primary shadow-2xs">
-                <svg
-                  className="size-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="6" height="6" x="9" y="3" rx="1.5" />
-                  <rect width="6" height="6" x="9" y="15" rx="1.5" />
-                  <rect width="6" height="6" x="3" y="9" rx="1.5" />
-                  <rect width="6" height="6" x="15" y="9" rx="1.5" />
-                </svg>
-              </div>
-              {!collapsed && (
-                <div className="min-w-0 flex-1">
-                  <div className="text-[13px] font-bold text-text leading-tight truncate">
-                    Pahuch ERP
-                  </div>
-                  <div className="text-[10px] text-text-muted font-medium truncate">
-                    Choose Work Mode
-                  </div>
-                </div>
-              )}
-            </div>
-            {!collapsed && onToggleCollapse && (
-              <button
-                type="button"
-                onClick={onToggleCollapse}
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
-                className="ml-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-text-muted transition hover:bg-surface-hover hover:text-text active:scale-[0.95]"
-              >
-                <ChevronLeft className="size-4" />
-              </button>
-            )}
-          </div>
         ) : (
           <SidebarLevelIndicator
             collapsed={collapsed}
@@ -427,14 +382,8 @@ const AppDesktopSidebar = ({
           </nav>
         </SidebarScrollArea>
 
-        {/* ── BOTTOM: Work Mode Switcher & User Profile ───────────── */}
+        {/* ── BOTTOM: User Profile & Settings ────────────────────────── */}
         <div className="shrink-0">
-          {isSetupComplete && (
-            <SidebarWorkModeSwitcher
-              collapsed={collapsed}
-              onConfirmOpenChange={setIsModeDialogOpen}
-            />
-          )}
           <SidebarUserProfile
             user={user}
             collapsed={collapsed}

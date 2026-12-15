@@ -36,6 +36,12 @@ import {
   AppText,
   PermissionGate,
 } from "@/components";
+import {
+  formatCustomerCategory,
+  isWalkInCustomer,
+  normalizeCustomerCategory,
+  normalizeCustomerType,
+} from "../../constants/customerConstants";
 
 const typeColorMap = {
   walk_in: "teal",
@@ -184,12 +190,14 @@ const CustomersMobilePage = ({
               value={filters.type}
               onChange={handleFilterChange}
               options={[
-                { label: "Customer Type", value: "all" },
+                { label: "All Categories", value: "all" },
                 { label: "Retail", value: "retail" },
                 { label: "Wholesale", value: "wholesale" },
                 { label: "Hospital", value: "hospital" },
                 { label: "Clinic", value: "clinic" },
                 { label: "Corporate", value: "corporate" },
+                { label: "Walk-in", value: "walk_in" },
+                { label: "Other", value: "other" },
               ]}
               size="small"
               variant="bordered"
@@ -261,8 +269,9 @@ const CustomersMobilePage = ({
           ) : (
             <AppStack direction="column" gap={1}>
               {customers.map((cust) => {
-                const normType = String(cust.customerType || cust.type).toLowerCase();
-                const colorVariant = typeColorMap[normType] || "primary";
+                const normType = normalizeCustomerType(cust);
+                const normCategory = normalizeCustomerCategory(cust);
+                const colorVariant = typeColorMap[normCategory] || "primary";
 
                 return (
                   <AppCard
@@ -290,7 +299,7 @@ const CustomersMobilePage = ({
                           color: `var(--app-color-${colorVariant})`,
                         }}
                       >
-                        {getCategoryIcon(cust.customerType || cust.type)}
+                        {getCategoryIcon(normCategory)}
                       </AppBox>
 
                       {/* Middle Grid: Name & Phone (Line 1), Code/Type & Status (Line 2) */}
@@ -346,7 +355,7 @@ const CustomersMobilePage = ({
                             {cust.displayCode || cust.code || "-"}
                           </AppText>
                           <AppTag
-                            label={cust.displayType || "Retail"}
+                            label={`${normType} • ${formatCustomerCategory(normCategory)}`}
                             variant="soft"
                             colorVariant={colorVariant}
                             rounded="sm"
@@ -475,7 +484,7 @@ const CustomersMobilePage = ({
         {/* Bottom Read-Only Info Banner */}
         <AppBox sx={infoBannerSx}>
           <AppStack direction="row" align="center" gap={1.2}>
-            <FiInfo className="text-[18px] text-blue-600 flex-shrink-0" />
+            <FiInfo className="text-[18px] text-primary flex-shrink-0" />
             <AppText variant="body2" sx={infoBannerTextSx}>
               You can view customer details by clicking on the eye icon.
               All actions are read-only in this version.
@@ -495,13 +504,7 @@ const RowActionDropdownTrigger = ({
   onViewCreditNotes,
   onViewHistory,
 }) => {
-  const isWalkIn = Boolean(
-    customer?.isWalkIn ||
-    customer?.customerType === "walk_in" ||
-    customer?.type === "walk_in" ||
-    customer?.displayType?.toLowerCase?.() === "walk_in" ||
-    customer?.displayType?.toLowerCase?.() === "walk-in"
-  );
+  const isWalkIn = isWalkInCustomer(customer);
 
   const menuConfigItems = [
     {
@@ -676,8 +679,8 @@ const inlineAddCustomerBtnSx = {
   height: 35,
   fontSize: "11px",
   fontWeight: 750,
-  bgcolor: "var(--app-color-success, #10b981)",
-  color: "var(--app-color-text-inverse, #ffffff)",
+  bgcolor: "var(--app-color-success)",
+  color: "var(--app-color-text-inverse)",
   px: 1,
   boxShadow: "none",
   textTransform: "none",
@@ -813,13 +816,13 @@ const infoBannerSx = {
   mx: 0.5,
   p: 1.2,
   borderRadius: "8px",
-  bgcolor: "#eff6ff",
-  border: "1px solid #dbeafe",
+  bgcolor: "var(--app-color-primary-soft)",
+  border: "1px solid var(--app-color-border)",
 };
 
 const infoBannerTextSx = {
   fontSize: "11px",
-  color: "#1e40af",
+  color: "var(--app-color-primary)",
   lineHeight: 1.4,
   fontWeight: 500,
 };

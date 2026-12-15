@@ -1,7 +1,6 @@
 // src/features/dashboard/components/company/CompanyDashboardHeader.jsx
 
-import React from "react";
-import { Calendar, RotateCw, Building2, Store } from "lucide-react";
+import { Calendar, RotateCw, Building2, Store, Layers } from "lucide-react";
 import { UIBadge, UIButton, UITabs } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +13,7 @@ const TIMEFRAME_TABS = [
 
 export const CompanyDashboardHeader = ({
   companyInfo,
+  isScopedToCompany = true,
   timeframe = "This Month",
   onTimeframeChange,
   dateRange = "Oct 01, 2026 - Oct 31, 2026",
@@ -21,9 +21,11 @@ export const CompanyDashboardHeader = ({
   isLoading = false,
 }) => {
   const displayDateRange = companyInfo?.dateRangeFormatted || dateRange;
-  const companyName = companyInfo?.companyName || "Company Entity";
-  const gstin = companyInfo?.gstin;
-  const branchesCount = companyInfo?.activeBranchesCount ?? companyInfo?.totalBranchesCount ?? 0;
+  const companyName =
+    companyInfo?.companyName || (isScopedToCompany ? "Company Entity" : "Workspace");
+  const gstin = isScopedToCompany ? companyInfo?.gstin : null;
+  const branchesCount =
+    companyInfo?.activeBranchesCount ?? companyInfo?.totalBranchesCount ?? 0;
 
   return (
     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-1">
@@ -31,14 +33,20 @@ export const CompanyDashboardHeader = ({
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text">
-            Company Dashboard
+            {isScopedToCompany ? "Company Dashboard" : "Workspace Dashboard"}
           </h1>
 
           <UIBadge
             variant="soft"
-            color="primary"
+            color={isScopedToCompany ? "primary" : "warning"}
             size="sm"
-            icon={<Building2 className="size-3" />}
+            icon={
+              isScopedToCompany ? (
+                <Building2 className="size-3" />
+              ) : (
+                <Layers className="size-3" />
+              )
+            }
             label={companyName}
             className="font-semibold shrink-0"
           />
@@ -63,7 +71,9 @@ export const CompanyDashboardHeader = ({
           />
         </div>
         <p className="text-xs sm:text-sm text-text-muted mt-0.5 truncate">
-          Corporate treasury, branch network performance, customer receivables, and supplier ledgers.
+          {isScopedToCompany
+            ? "Corporate treasury, branch network performance, customer receivables, and supplier ledgers."
+            : "Organization-wide governance, registered companies, branch network, staff access, and plan overview."}
         </p>
       </div>
 

@@ -301,10 +301,10 @@ export const AddExpiredBrokenStockModal = ({
             className={cn(
               "size-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors",
               reason === "BROKEN"
-                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                ? "bg-error-soft text-error border-error/20"
                 : reason === "FRESH_RETURN"
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                ? "bg-primary-soft text-primary border-primary/20"
+                : "bg-warning-soft text-warning border-warning/20"
             )}
           >
             <PackageMinus className="size-5" />
@@ -350,7 +350,7 @@ export const AddExpiredBrokenStockModal = ({
         <div className="space-y-2">
           <label className="text-xs font-semibold text-text flex items-center justify-between">
             <span>
-              1. Search & Select Product <span className="text-rose-500">*</span>
+              1. Search & Select Product <span className="text-error">*</span>
             </span>
             {selectedProduct && (
               <button
@@ -429,7 +429,7 @@ export const AddExpiredBrokenStockModal = ({
           <div className="space-y-2 pt-2 border-t border-border">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-text">
-                2. Select Batch <span className="text-rose-500">*</span>
+                2. Select Batch <span className="text-error">*</span>
               </label>
               {batches.length > 0 && (
                 <span className="text-[11px] text-text-muted font-mono">
@@ -445,7 +445,7 @@ export const AddExpiredBrokenStockModal = ({
               </div>
             ) : batches.length === 0 ? (
               <div className="p-4 rounded-xl border border-dashed border-border bg-surface-alt/30 text-center text-xs text-text-muted space-y-1">
-                <AlertTriangle className="size-5 text-amber-500 mx-auto" />
+                <AlertTriangle className="size-5 text-warning mx-auto" />
                 <div className="font-medium text-text">No in-stock shelf batch found</div>
                 <div>There are currently no batches with quantity greater than 0 for this product in {currentBranchName}.</div>
               </div>
@@ -517,7 +517,7 @@ export const AddExpiredBrokenStockModal = ({
             {/* Classification Selector */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-text">
-                3. Stock Classification <span className="text-rose-500">*</span>
+                3. Stock Classification <span className="text-error">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {/* 1. Expired Stock */}
@@ -527,17 +527,17 @@ export const AddExpiredBrokenStockModal = ({
                   className={cn(
                     "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5",
                     reason === "EXPIRED"
-                      ? "border-amber-500/80 bg-amber-500/10 text-amber-900 dark:text-amber-100 ring-2 ring-amber-500/20 shadow-2xs"
+                      ? "border-warning/80 bg-warning-soft text-warning ring-2 ring-warning/20 shadow-2xs"
                       : "border-border bg-surface hover:bg-surface-alt text-text opacity-80"
                   )}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-1.5 font-bold text-xs">
-                      <Calendar className="size-4 text-amber-600 dark:text-amber-400" />
+                      <Calendar className="size-4 text-warning" />
                       <span>Expired Stock</span>
                     </div>
                     {reason === "EXPIRED" && (
-                      <CheckCircle2 className="size-4 text-amber-600 dark:text-amber-400" />
+                      <CheckCircle2 className="size-4 text-warning" />
                     )}
                   </div>
                   <p className="text-[10.5px] text-text-muted leading-tight">
@@ -552,17 +552,17 @@ export const AddExpiredBrokenStockModal = ({
                   className={cn(
                     "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5",
                     reason === "BROKEN"
-                      ? "border-rose-500/80 bg-rose-500/10 text-rose-900 dark:text-rose-100 ring-2 ring-rose-500/20 shadow-2xs"
+                      ? "border-error/80 bg-error-soft text-error ring-2 ring-error/20 shadow-2xs"
                       : "border-border bg-surface hover:bg-surface-alt text-text opacity-80"
                   )}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-1.5 font-bold text-xs">
-                      <AlertTriangle className="size-4 text-rose-600 dark:text-rose-400" />
+                      <AlertTriangle className="size-4 text-error" />
                       <span>Broken / Damaged</span>
                     </div>
                     {reason === "BROKEN" && (
-                      <CheckCircle2 className="size-4 text-rose-600 dark:text-rose-400" />
+                      <CheckCircle2 className="size-4 text-error" />
                     )}
                   </div>
                   <p className="text-[10.5px] text-text-muted leading-tight">
@@ -577,17 +577,17 @@ export const AddExpiredBrokenStockModal = ({
                   className={cn(
                     "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5",
                     reason === "FRESH_RETURN"
-                      ? "border-emerald-500/80 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 shadow-2xs"
+                      ? "border-primary/80 bg-primary-soft text-primary ring-2 ring-primary/20 shadow-2xs"
                       : "border-border bg-surface hover:bg-surface-alt text-text opacity-80"
                   )}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-1.5 font-bold text-xs">
-                      <Sparkles className="size-4 text-emerald-600 dark:text-emerald-400" />
+                      <Sparkles className="size-4 text-primary" />
                       <span>General Fresh Return</span>
                     </div>
                     {reason === "FRESH_RETURN" && (
-                      <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+                      <CheckCircle2 className="size-4 text-primary" />
                     )}
                   </div>
                   <p className="text-[10.5px] text-text-muted leading-tight">
@@ -601,7 +601,7 @@ export const AddExpiredBrokenStockModal = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-text">
-                  4. Quantity to Quarantine into Scrap Bin <span className="text-rose-500">*</span>
+                  4. Quantity to Quarantine into Scrap Bin <span className="text-error">*</span>
                 </label>
                 <span className="text-[11px] text-text-muted">
                   Batch available:{" "}
@@ -621,7 +621,7 @@ export const AddExpiredBrokenStockModal = ({
                   placeholder="Enter quantity to scrap"
                   className={cn(
                     "font-mono text-sm",
-                    isQtyExceeded && "border-rose-500 focus:ring-rose-500"
+                    isQtyExceeded && "border-error/25 focus:ring-error"
                   )}
                 />
                 {availableBatchQty > 0 && (
@@ -637,7 +637,7 @@ export const AddExpiredBrokenStockModal = ({
                 )}
               </div>
               {isQtyExceeded && (
-                <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-error font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="size-3" />
                   Quantity cannot exceed available stock ({availableBatchQty} units).
                 </p>

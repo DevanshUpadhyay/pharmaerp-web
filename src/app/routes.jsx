@@ -19,21 +19,19 @@ import {
   ActiveBranchGuard,
   PipelineLevelGuard,
 } from "@/guards";
-import { PIPELINE_LEVELS, WORK_MODES } from "@/contexts/routePipelinePolicy";
+import { PIPELINE_LEVELS } from "@/contexts/routePipelinePolicy";
 
 import authRoutes from "@/features/auth/routes/authRoutes";
 import userRoutes from "@/features/user/routes/userRoutes";
 
-import { AcceptInvitationPage, WorkspaceOperationsStarterPage } from "@/features/workspace/pages";
+import { AcceptInvitationPage } from "@/features/workspace/pages";
 import { RouteErrorBoundary } from "@/components/shared/RouteErrorBoundary";
 import workspaceRoutes from "@/features/workspace/routes/workspaceRoutes";
 import setupRoutes from "@/features/setup/routes/setupRoutes";
 import dashboardRoutes from "@/features/dashboard/routes/dashboardRoutes";
 
 import { createCompanyRoutes, existingCompanyRoutes } from "@/features/company/routes/companyRoutes";
-import { CompanyOperationsStarterPage } from "@/features/company/pages";
 import { createBranchRoutes, existingBranchRoutes } from "@/features/branch/routes/branchRoutes";
-import { BranchOperationsStarterPage } from "@/features/branch/pages";
 import accessControlRoutes from "@/features/access-control/routes/accessControlRoutes";
 import catalogRoutes from "@/features/catalog/routes/catalogRoutes";
 import subscriptionRoutes from "@/features/subscription/routes/subscriptionRoutes";
@@ -62,9 +60,7 @@ import marketplaceProductRoutes from "@/features/marketplace/products/routes/mar
 import customerRoutes from "@/features/parties/customers/routes/customerRoutes";
 import supplierRoutes from "@/features/parties/suppliers/routes/supplierRoutes";
 import doctorRoutes from "@/features/doctors/routes/doctorRoutes";
-import financeRoutes from "@/features/finance/routes/financeRoutes";
 import journalVoucherRoutes from "@/features/finance/journal-vouchers/routes/journalVoucherRoutes";
-import treasuryRoutes from "@/features/finance/treasury/routes/treasuryRoutes";
 import fundTransferRoutes from "@/features/finance/treasury/fund-transfers/routes/fundTransferRoutes";
 import cashExchangeRoutes from "@/features/finance/treasury/cash-management/exchange-cash/routes/cashExchangeRoutes";
 import chequeRoutes from "@/features/finance/treasury/cheque-management/routes/chequeRoutes";
@@ -87,9 +83,7 @@ import salesReturnRoutes from "@/features/sales-returns/routes/salesReturnRoutes
 import purchasesRoutes from "@/features/purchases/routes/purchasesRoutes";
 import helpCenterRoutes from "@/features/help-center/routes/helpCenterRoutes";
 import operationsRoutes from "@/features/operations/routes/operationsRoutes";
-import ChooseWorkModePage from "@/features/operations/pages/ChooseWorkModePage";
 import { BranchOperationsHubPage } from "@/features/branch-operations";
-import { CompanyOperationsHubPage } from "@/features/company-operations";
 import NotFoundPage from "@/pages/NotFoundPage";
 
 /**
@@ -222,10 +216,10 @@ export const router = createBrowserRouter([
     ),
     errorElement: <RouteErrorBoundary />,
     children: [
-      // ── Choose Work Mode ──
+      // ── Legacy /choose-mode redirect ──
       {
-        path: ROUTES.CHOOSE_MODE,
-        element: <ChooseWorkModePage />,
+        path: "/choose-mode",
+        element: <Navigate to={ROUTES.DASHBOARD} replace />,
       },
       // ── Step 1 & Core Essentials (Always accessible once workspace exists) ──
       ...setupRoutes,
@@ -236,8 +230,7 @@ export const router = createBrowserRouter([
         ...route,
         element: (
           <PipelineLevelGuard
-            allowedLevels={[PIPELINE_LEVELS.WORKSPACE]}
-            allowedModes={[WORK_MODES.OPERATION]}
+            allowedLevels={[PIPELINE_LEVELS.BUSINESS]}
             allowDuringOnboarding
           >
             {route.element}
@@ -253,8 +246,7 @@ export const router = createBrowserRouter([
             ...route,
             element: (
               <PipelineLevelGuard
-                allowedLevels={[PIPELINE_LEVELS.COMPANY]}
-                allowedModes={[WORK_MODES.OPERATION]}
+                allowedLevels={[PIPELINE_LEVELS.BUSINESS]}
                 allowDuringOnboarding
               >
                 {route.element}
@@ -271,23 +263,14 @@ export const router = createBrowserRouter([
           {
             element: (
               <PipelineLevelGuard
-                allowedLevels={[PIPELINE_LEVELS.WORKSPACE]}
+                allowedLevels={[PIPELINE_LEVELS.BUSINESS]}
                 allowDuringOnboarding
               />
             ),
-            children: guardRouteList(existingCompanyRoutes, "company"),
-          },
-          {
-            element: (
-              <PipelineLevelGuard
-                allowedLevels={[
-                  PIPELINE_LEVELS.WORKSPACE,
-                  PIPELINE_LEVELS.COMPANY,
-                ]}
-                allowDuringOnboarding
-              />
-            ),
-            children: guardRouteList(existingBranchRoutes, "branch"),
+            children: [
+              ...guardRouteList(existingCompanyRoutes, "company"),
+              ...guardRouteList(existingBranchRoutes, "branch"),
+            ],
           },
         ],
       },
@@ -297,44 +280,23 @@ export const router = createBrowserRouter([
         element: <SetupCenterGuard />,
         children: [
           ...dashboardRoutes.map((route) => {
-            if (route.path === ROUTES.WORKSPACE_DASHBOARD) {
+            if (route.path === ROUTES.BUSINESS_DASHBOARD) {
               return {
                 ...route,
                 element: (
-                  <PipelineLevelGuard
-                    allowedLevels={[PIPELINE_LEVELS.WORKSPACE]}
-                    allowedModes={[WORK_MODES.VIEW]}
-                  >
+                  <PipelineLevelGuard allowedLevels={[PIPELINE_LEVELS.BUSINESS]}>
                     {route.element}
                   </PipelineLevelGuard>
                 ),
               };
             }
-            if (route.path === ROUTES.COMPANY_DASHBOARD) {
-              return {
-                ...route,
-                element: (
-                  <ActiveCompanyGuard>
-                    <PipelineLevelGuard
-                      allowedLevels={[PIPELINE_LEVELS.COMPANY]}
-                      allowedModes={[WORK_MODES.VIEW]}
-                    >
-                      {route.element}
-                    </PipelineLevelGuard>
-                  </ActiveCompanyGuard>
-                ),
-              };
-            }
-            if (route.path === ROUTES.BRANCH_DASHBOARD) {
+            if (route.path === ROUTES.STORE_DASHBOARD) {
               return {
                 ...route,
                 element: (
                   <ActiveCompanyGuard>
                     <ActiveBranchGuard>
-                      <PipelineLevelGuard
-                        allowedLevels={[PIPELINE_LEVELS.BRANCH]}
-                        allowedModes={[WORK_MODES.VIEW]}
-                      >
+                      <PipelineLevelGuard allowedLevels={[PIPELINE_LEVELS.STORE]}>
                         {route.element}
                       </PipelineLevelGuard>
                     </ActiveBranchGuard>
@@ -345,41 +307,24 @@ export const router = createBrowserRouter([
             return route;
           }),
 
-          // ── Workspace Level Routes (Floor 1) ──
+          // ── Business Level Routes (Head Office & Org Governance) ──
           {
             element: (
-              <PipelineLevelGuard allowedLevels={[PIPELINE_LEVELS.WORKSPACE]} />
+              <PipelineLevelGuard allowedLevels={[PIPELINE_LEVELS.BUSINESS]} />
             ),
             children: [
-              // Workspace Operations Starter (Default Landing in Operation Mode)
+              // Legacy starter & multi-company hub redirects
               {
-                path: ROUTES.WORKSPACE_OPERATIONS_STARTER,
-                element: (
-                  <PipelineLevelGuard
-                    allowedLevels={[PIPELINE_LEVELS.WORKSPACE]}
-                    allowedModes={[WORK_MODES.OPERATION]}
-                  >
-                    <WorkspaceOperationsStarterPage />
-                  </PipelineLevelGuard>
-                ),
+                path: "/workspace-operations",
+                element: <Navigate to={ROUTES.BUSINESS_DASHBOARD} replace />,
               },
-
-              // Company Operations Hub (Workspace Multi-Company Portal)
               {
-                path: ROUTES.COMPANY_OPERATIONS_HUB,
-                element: (
-                  <PermissionGuard
-                    permissions={[
-                      "company:view",
-                      "branch:view",
-                      "customer:view",
-                      "supplier:view",
-                      "account:view",
-                    ]}
-                  >
-                    <CompanyOperationsHubPage />
-                  </PermissionGuard>
-                ),
+                path: "/company-operations",
+                element: <Navigate to={ROUTES.BUSINESS_DASHBOARD} replace />,
+              },
+              {
+                path: "/company/operations",
+                element: <Navigate to={ROUTES.BUSINESS_DASHBOARD} replace />,
               },
 
               // Organization & Members
@@ -402,43 +347,23 @@ export const router = createBrowserRouter([
                   </PermissionGuard>
                 ),
               })),
-
-              // Custom Products (Workspace Product Master)
-              ...guardRouteList(workspaceProductRoutes, "product"),
             ],
           },
 
-          // ── Guarded by ActiveCompanyGuard (Requires active company selection) ──
+          // ── Guarded by ActiveCompanyGuard (Auto-hydrated on single company; All Companies supported) ──
           {
             element: <ActiveCompanyGuard />,
             children: [
-              // ── Company Level Routes (Floor 2) ──
+              // ── Business Level Accounting, Suppliers & Catalog Masters ──
               {
                 element: (
                   <PipelineLevelGuard
-                    allowedLevels={[
-                      PIPELINE_LEVELS.WORKSPACE,
-                      PIPELINE_LEVELS.COMPANY,
-                    ]}
+                    allowedLevels={[PIPELINE_LEVELS.BUSINESS]}
                     allowDuringOnboarding
                   />
                 ),
                 children: [
-                  // Company Operations Starter (Default Landing in Operation Mode)
-                  {
-                    path: ROUTES.COMPANY_OPERATIONS_STARTER,
-                    element: (
-                      <PipelineLevelGuard
-                        allowedLevels={[PIPELINE_LEVELS.COMPANY]}
-                        allowedModes={[WORK_MODES.OPERATION]}
-                        allowDuringOnboarding
-                      >
-                        <CompanyOperationsStarterPage />
-                      </PipelineLevelGuard>
-                    ),
-                  },
-
-                  // Branch Operations Hub (Company Multi-Branch Portal)
+                  // Branch Operations Hub (Company Multi-Store Portal)
                   {
                     path: ROUTES.BRANCH_OPERATIONS_HUB,
                     element: (
@@ -448,7 +373,7 @@ export const router = createBrowserRouter([
                           "sale:view",
                           "purchase:view",
                           "branch:view",
-                          "cash-account:view",
+                          "branch-cash:view",
                         ]}
                       >
                         <BranchOperationsHubPage />
@@ -456,31 +381,10 @@ export const router = createBrowserRouter([
                     ),
                   },
 
-                  // Parties
-                  ...guardRouteList(customerRoutes, "customer"),
+                  // Suppliers (Business HQ)
                   ...guardRouteList(supplierRoutes, "supplier"),
 
-                  // Clinical References
-                  ...guardRouteList(doctorRoutes, "doctor"),
-
                   // Finance & Chart of Accounts
-                  ...financeRoutes.map((route) => ({
-                    ...route,
-                    element: (
-                      <PermissionGuard
-                        permissions={[
-                          "account:view",
-                          "account-group:view",
-                          "account-balance:view",
-                          "journal-voucher:view",
-                          "ledger:view",
-                          "report:view",
-                        ]}
-                      >
-                        {route.element}
-                      </PermissionGuard>
-                    ),
-                  })),
                   ...guardRouteList(financialPeriodRoutes, "financial-period"),
                   ...guardRouteList(journalVoucherRoutes, "journal-voucher"),
                   ...ledgerRoutes.map((route) => ({
@@ -531,21 +435,6 @@ export const router = createBrowserRouter([
                   })),
 
                   // Corporate Treasury & Bank Management
-                  ...treasuryRoutes.map((route) => ({
-                    ...route,
-                    element: (
-                      <PermissionGuard
-                        permissions={[
-                          "bank-account:view",
-                          "fund-transfer:view",
-                          "cheque:view",
-                          "bank-deposit-slip:view",
-                        ]}
-                      >
-                        {route.element}
-                      </PermissionGuard>
-                    ),
-                  })),
                   ...guardRouteList(bankAccountRoutes, "bank-account"),
                   ...guardRouteList(fundTransferRoutes, "fund-transfer"),
                   ...guardRouteList(chequeRoutes, "cheque"),
@@ -560,14 +449,11 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              // ── Shared Company & Branch Global Catalog Masters ──
+              // ── Business Level Global Catalog Masters ──
               {
                 element: (
                   <PipelineLevelGuard
-                    allowedLevels={[
-                      PIPELINE_LEVELS.COMPANY,
-                      PIPELINE_LEVELS.BRANCH,
-                    ]}
+                    allowedLevels={[PIPELINE_LEVELS.BUSINESS]}
                   />
                 ),
                 children: [
@@ -609,19 +495,23 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              // ── Shared Company & Branch Operational & Analytics Modules ──
+              // ── Shared Business & Store Operational & Analytics Modules ──
               {
                 element: (
                   <PipelineLevelGuard
                     allowedLevels={[
-                      PIPELINE_LEVELS.WORKSPACE,
-                      PIPELINE_LEVELS.COMPANY,
-                      PIPELINE_LEVELS.BRANCH,
+                      PIPELINE_LEVELS.BUSINESS,
+                      PIPELINE_LEVELS.STORE,
                     ]}
                   />
                 ),
                 children: [
-                  // Reports Hub (Company & Branch View)
+                  // Products, Customers & Clinical References
+                  ...guardRouteList(workspaceProductRoutes, "product"),
+                  ...guardRouteList(customerRoutes, "customer"),
+                  ...guardRouteList(doctorRoutes, "doctor"),
+
+                  // Reports Hub (Business & Store View)
                   {
                     path: ROUTES.REPORTS_HUB,
                     element: (
@@ -648,7 +538,7 @@ export const router = createBrowserRouter([
                   },
 
                   // Branch Cash & Counter Payments
-                  ...guardRouteList(branchCashRoutes, "cash-account"),
+                  ...guardRouteList(branchCashRoutes, "branch-cash"),
                   ...guardRouteList(bankDepositSlipRoutes, "bank-deposit-slip"),
                   ...guardRouteList(cashExchangeRoutes, "cash-exchange"),
                   ...guardRouteList(paymentQrRoutes, "payment-qr"),
@@ -725,26 +615,16 @@ export const router = createBrowserRouter([
                     element: <CreateTransferOrderPage />,
                   },
 
-                  // Marketplace
-                  ...guardRouteList(
-                    marketplaceStoreRoutes,
-                    "marketplace-store"
-                  ),
-                  ...guardRouteList(
-                    marketplaceProductRoutes,
-                    "marketplace-product"
-                  ),
-
                   // Invoicing, Returns, Credit Notes & Purchases
                   ...guardRouteList(billingRoutes, "bill"),
-                  ...guardRouteList(salesReturnRoutes, "bill"),
+                  ...guardRouteList(salesReturnRoutes, "sales-return"),
                   ...guardRouteList(
                     salesRoutes.filter(
                       (r) =>
                         r.path === ROUTES.CREDIT_NOTES ||
                         r.path === "/sales/credit-notes"
                     ),
-                    "bill"
+                    "credit-note"
                   ),
                   ...guardRouteList(purchasesRoutes, "purchase"),
 
@@ -753,29 +633,32 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              // ── Branch Level Only Routes (Floor 3 — Requires active branch selection) ──
+              // ── Store Level Only Routes (Daily Counter — Requires active branch selection) ──
               {
                 element: <ActiveBranchGuard />,
                 children: [
                   {
                     element: (
                       <PipelineLevelGuard
-                        allowedLevels={[PIPELINE_LEVELS.BRANCH]}
+                        allowedLevels={[PIPELINE_LEVELS.STORE]}
                       />
                     ),
                     children: [
-                      // Branch Operations Starter (Default Landing in Operation Mode)
+                      // Legacy Branch Operations Starter redirect
                       {
-                        path: ROUTES.BRANCH_OPERATIONS_STARTER,
-                        element: (
-                          <PipelineLevelGuard
-                            allowedLevels={[PIPELINE_LEVELS.BRANCH]}
-                            allowedModes={[WORK_MODES.OPERATION]}
-                          >
-                            <BranchOperationsStarterPage />
-                          </PipelineLevelGuard>
-                        ),
+                        path: "/branch/operations",
+                        element: <Navigate to={ROUTES.STORE_DASHBOARD} replace />,
                       },
+
+                      // Marketplace Orders & Catalog
+                      ...guardRouteList(
+                        marketplaceStoreRoutes,
+                        "marketplace-store"
+                      ),
+                      ...guardRouteList(
+                        marketplaceProductRoutes,
+                        "marketplace-product"
+                      ),
 
                       // Sales POS Counter (Strictly requires active branch till/session)
                       ...guardRouteList(

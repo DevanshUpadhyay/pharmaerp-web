@@ -242,7 +242,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
       <UIModalHeader className="border-b border-border/80 px-6 py-4 bg-surface shrink-0">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="size-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-600/20 shrink-0">
+            <div className="size-11 rounded-2xl bg-error text-error-contrast flex items-center justify-center shadow-md shadow-error/20 shrink-0">
               <ArrowUpFromLine className="size-5.5 stroke-[2.2]" />
             </div>
             <div>
@@ -283,7 +283,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
         <div className="rounded-2xl border border-border bg-surface p-4 shadow-2xs space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <label className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5">
-              <Landmark className="size-4 text-rose-600 dark:text-rose-400" />
+              <Landmark className="size-4 text-error" />
               Source Corporate Bank Account
             </label>
             {selectedBankAccount && (
@@ -339,11 +339,11 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
                   className={cn(
                     "flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-all duration-150 cursor-pointer",
                     isSelected
-                      ? "border-rose-600 bg-rose-50/70 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-500 shadow-xs scale-[1.02] ring-1 ring-rose-500/30"
+                      ? "border-error/25 bg-error-soft text-error shadow-xs scale-[1.02] ring-1 ring-error/30"
                       : "border-border bg-surface text-text hover:bg-surface-alt hover:border-border/90"
                   )}
                 >
-                  <Icon className={cn("size-5 mb-1 stroke-[2]", isSelected ? "text-rose-600 dark:text-rose-400" : "text-text-muted")} />
+                  <Icon className={cn("size-5 mb-1 stroke-[2]", isSelected ? "text-error" : "text-text-muted")} />
                   <span className="text-xs font-bold tracking-tight">{mode.label}</span>
                   <span className="text-[9px] text-text-muted truncate max-w-full mt-0.5">{mode.desc}</span>
                 </button>
@@ -357,7 +357,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
           {/* Amount Input */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-text uppercase tracking-wider">
-              Withdrawal Amount (₹) <span className="text-rose-500">*</span>
+              Withdrawal Amount (₹) <span className="text-error">*</span>
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-bold text-text-muted">
@@ -370,7 +370,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
                 onChange={handleAmountChange}
                 placeholder="0.00"
                 autoFocus
-                className="w-full h-12 pl-8 pr-4 rounded-xl border border-border bg-surface text-xl font-bold font-mono tabular-nums text-text placeholder:text-text-muted/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all shadow-2xs"
+                className="w-full h-12 pl-8 pr-4 rounded-xl border border-border bg-surface text-xl font-bold font-mono tabular-nums text-text placeholder:text-text-muted/40 focus:outline-none focus:ring-2 focus:ring-error focus:border-error/25 transition-all shadow-2xs"
               />
             </div>
             <p className="text-[11px] text-text-muted">
@@ -383,16 +383,16 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
             className={cn(
               "rounded-2xl border p-4 flex flex-col justify-between shadow-2xs transition-colors",
               isOverdrawn
-                ? "border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200"
-                : "border-rose-500/20 bg-rose-500/5"
+                ? "border-warning/40 bg-warning-soft text-warning"
+                : "border-error/20 bg-error-soft"
             )}
           >
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span className="font-medium flex items-center gap-1.5">
-                <TrendingDown className="size-4 text-rose-600 dark:text-rose-400" />
+                <TrendingDown className="size-4 text-error" />
                 Projected Remaining Balance
               </span>
-              <span className="font-mono text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
+              <span className="font-mono text-[11px] text-error font-semibold">
                 -{formatCurrency(numericAmount)}
               </span>
             </div>
@@ -400,8 +400,8 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
               className={cn(
                 "text-2xl font-black font-mono tabular-nums my-1",
                 isOverdrawn
-                  ? "text-amber-600 dark:text-amber-400"
-                  : "text-rose-700 dark:text-rose-300"
+                  ? "text-warning"
+                  : "text-error"
               )}
             >
               {formatCurrency(projectedRemainingBalance)}
@@ -409,7 +409,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
             <div className="text-[10px] text-text-muted flex items-center justify-between">
               <span>Current: {formatCurrency(currentBankBalance)} - Withdrawal: {formatCurrency(numericAmount)}</span>
               {isOverdrawn && (
-                <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
+                <span className="text-warning font-bold flex items-center gap-1">
                   <AlertTriangle className="size-3" />
                   Overdraw Warning
                 </span>
@@ -433,13 +433,13 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
                   className={cn(
                     "p-3 rounded-xl border cursor-pointer transition-all flex flex-col justify-between select-none",
                     isSelected
-                      ? "border-rose-600 bg-rose-500/10 dark:bg-rose-950/30 text-text ring-1 ring-rose-500/30"
+                      ? "border-error/25 bg-error-soft text-text ring-1 ring-error/30"
                       : "border-border bg-surface text-text hover:bg-surface-alt"
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold">{cat.label}</span>
-                    {isSelected && <CheckCircle2 className="size-4 text-rose-600 dark:text-rose-400 shrink-0" />}
+                    {isSelected && <CheckCircle2 className="size-4 text-error shrink-0" />}
                   </div>
                   <span className="text-[10px] text-text-muted mt-1 leading-tight">{cat.subtext}</span>
                 </div>
@@ -451,7 +451,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
           {category === "OTHER" && (
             <div className="mt-2.5 p-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 space-y-1.5 animate-in fade-in-50 duration-200">
               <label className="text-xs font-semibold text-text">
-                Select Chart of Accounts Ledger to Debit: <span className="text-rose-500">*</span>
+                Select Chart of Accounts Ledger to Debit: <span className="text-error">*</span>
               </label>
               <UISelect
                 value={counterpartyAccountId}
@@ -527,7 +527,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
       {/* ── Modal Footer: Cancel & Post Direct Withdrawal ── */}
       <UIModalFooter className="border-t border-border/80 px-6 py-3.5 bg-surface flex items-center justify-between shrink-0">
         <div className="text-[11px] text-text-muted hidden sm:flex items-center gap-1.5">
-          <ShieldCheck className="size-4 text-rose-600 dark:text-rose-400" />
+          <ShieldCheck className="size-4 text-error" />
           <span>Creates a posted Payment Voucher · Updates ledger immediately</span>
         </div>
 
@@ -548,7 +548,7 @@ export const BankWithdrawModal = ({ isOpen, onClose, onSuccess }) => {
             onClick={handleSubmit}
             isLoading={isSubmitting}
             disabled={isSubmitting || numericAmount <= 0}
-            className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 shadow-sm shadow-rose-600/20"
+            className="bg-error hover:bg-error-hover text-error-contrast font-bold px-5 shadow-sm shadow-error/20"
           >
             Post Direct Withdrawal
           </UIButton>

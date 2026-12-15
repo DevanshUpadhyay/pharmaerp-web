@@ -1044,7 +1044,7 @@ export const ExpiredScrapItemsMobilePage = () => {
             variant="default"
             size="sm"
             onClick={() => setIsAddStockModalOpen(true)}
-            className="size-9 p-0 bg-primary text-white hover:bg-primary/90 border border-primary/30 rounded-lg flex items-center justify-center cursor-pointer shadow-2xs"
+            className="size-9 p-0 bg-primary text-primary-contrast hover:bg-primary/90 border border-primary/30 rounded-lg flex items-center justify-center cursor-pointer shadow-2xs"
             title="Add Expired / Broken Stock"
           >
             <Plus className="size-4" />
@@ -1215,7 +1215,7 @@ export const ExpiredScrapItemsMobilePage = () => {
                 className={cn(
                   "flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-all min-h-[36px]",
                   isSelected
-                    ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400"
+                    ? "bg-error-soft border-error/30 text-error"
                     : "bg-surface-alt border-border text-text-muted"
                 )}
               >
@@ -1262,7 +1262,7 @@ export const ExpiredScrapItemsMobilePage = () => {
                   className={cn(
                     "p-3 rounded-xl border transition-all cursor-pointer flex flex-col gap-2",
                     isSelected
-                      ? "bg-rose-500/10 border-rose-500/30 shadow-xs"
+                      ? "bg-error-soft border-error/30 shadow-xs"
                       : "bg-surface border-border hover:bg-surface-alt/60 shadow-2xs"
                   )}
                 >
@@ -1296,7 +1296,7 @@ export const ExpiredScrapItemsMobilePage = () => {
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-bold text-rose-600 dark:text-rose-400 font-mono">
+                      <span className="text-xs font-bold text-error font-mono">
                         {item.affectedQty} units
                       </span>
                       <div className="text-[10px] text-text-muted font-mono mt-0.5">
@@ -1328,8 +1328,8 @@ export const ExpiredScrapItemsMobilePage = () => {
                         className={cn(
                           "font-bold",
                           isExpiredDate(item.expiryDate)
-                            ? "text-rose-600 dark:text-rose-400"
-                            : "text-emerald-600 dark:text-emerald-400"
+                            ? "text-error"
+                            : "text-primary"
                         )}
                       >
                         {formatExpDate(item.expiryDate)}
@@ -1338,20 +1338,20 @@ export const ExpiredScrapItemsMobilePage = () => {
 
                     <div>
                       {item.category === "fresh_return" ? (
-                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1">
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-primary-soft text-primary border border-primary/20 inline-flex items-center gap-1">
                           <Sparkles className="size-2.5" />
                           Fresh Return
                         </span>
                       ) : item.category === "broken" ? (
-                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-700 border border-rose-500/20">
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-error-soft text-error border border-error/20">
                           Broken
                         </span>
                       ) : item.category === "scrap_expired" ? (
-                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 border border-amber-500/20">
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-warning-soft text-warning border border-warning/20">
                           Scrap Expired
                         </span>
                       ) : (
-                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-700 border border-purple-500/20">
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-primary-soft text-primary border border-primary/20">
                           Shelf Expired
                         </span>
                       )}
@@ -1444,7 +1444,7 @@ export const ExpiredScrapItemsMobilePage = () => {
           className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-surface/95 backdrop-blur-md border-t border-border shadow-lg flex items-center justify-between gap-2"
         >
           <div className="text-xs">
-            <span className="font-bold text-rose-600 font-mono">{selectedIds.length}</span>{" "}
+            <span className="font-bold text-error font-mono">{selectedIds.length}</span>{" "}
             <span className="text-text-muted">selected</span>
           </div>
 
@@ -1522,7 +1522,7 @@ export const ExpiredScrapItemsMobilePage = () => {
                 className={cn(
                   "h-8.5 text-xs font-bold",
                   selectedIncomingItems.length > 0
-                    ? "bg-amber-600 hover:bg-amber-700 text-white border-amber-600 shadow-xs"
+                    ? "bg-warning hover:bg-warning-hover text-warning-contrast border-warning/25 shadow-xs"
                     : "opacity-50 cursor-not-allowed"
                 )}
                 title="Create Inter-Branch Credit Note for incoming items"
@@ -1571,7 +1571,7 @@ export const ExpiredScrapItemsMobilePage = () => {
             </div>
             <div className="flex justify-between">
               <span className="text-text-muted">Units to Quarantine:</span>
-              <span className="font-bold text-rose-600 font-mono">
+              <span className="font-bold text-error font-mono">
                 {selectedShelfItems.reduce((acc, i) => acc + (i.shelfStock || i.affectedQty || 0), 0)} units
               </span>
             </div>

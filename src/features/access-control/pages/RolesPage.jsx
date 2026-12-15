@@ -6,7 +6,6 @@ import { useIsMobile } from "@/hooks";
 import { UIConfirmDialog, UI_TOOLBAR_VIEWS } from "@/components/ui";
 import {
   WORK_LEVELS,
-  WORK_MODES,
   isWorkAccessPermissionKey,
   resolveRoleWorkAccess,
 } from "@/utils/workAccess";
@@ -29,24 +28,16 @@ const typeOptions = [
   { label: "Custom", value: "custom" },
 ];
 
-const workModeOptions = [
-  { label: "Work Mode: All", value: "all" },
-  { label: "View Mode", value: WORK_MODES.VIEW },
-  { label: "Operation Mode", value: WORK_MODES.OPERATION },
-];
-
 const workLevelOptions = [
-  { label: "Work Level: All", value: "all" },
-  { label: "Workspace Level", value: WORK_LEVELS.WORKSPACE },
-  { label: "Company Level", value: WORK_LEVELS.COMPANY },
-  { label: "Branch Level", value: WORK_LEVELS.BRANCH },
+  { label: "Access Scope: All", value: "all" },
+  { label: "Business + Store", value: WORK_LEVELS.BUSINESS },
+  { label: "Store Only", value: WORK_LEVELS.STORE },
 ];
 
 const initialFilters = {
   search: "",
   status: "all",
   type: "all",
-  workMode: "all",
   workLevel: "all",
 };
 
@@ -55,13 +46,12 @@ const dummyRoles = [
     _id: "dummy-pharmacist",
     name: "Pharmacist",
     code: "pharmacist",
-    description: "Full access to pharmacy operations and inventory",
+    description: "Full access to store operations and inventory",
     subtitle: "Manage medicines, prescriptions and inventory",
     status: "active",
     isSystem: true,
     isEditable: true,
-    workModes: [WORK_MODES.VIEW, WORK_MODES.OPERATION],
-    workLevel: WORK_LEVELS.BRANCH,
+    workLevel: WORK_LEVELS.STORE,
     membersCount: 4,
     permissions: ["inventory:view", "sale:create", "purchase:view"],
   },
@@ -69,13 +59,12 @@ const dummyRoles = [
     _id: "dummy-manager",
     name: "Manager",
     code: "manager",
-    description: "Access to reports, billing, users and settings",
-    subtitle: "Manage overall operations and reports",
+    description: "Access to Business HQ reports, billing, users and settings",
+    subtitle: "Manage overall Business HQ and Store operations",
     status: "active",
     isSystem: true,
     isEditable: true,
-    workModes: [WORK_MODES.VIEW, WORK_MODES.OPERATION],
-    workLevel: WORK_LEVELS.COMPANY,
+    workLevel: WORK_LEVELS.BUSINESS,
     membersCount: 2,
     permissions: ["report:view", "bill:create", "workspace-member:view"],
   },
@@ -83,13 +72,12 @@ const dummyRoles = [
     _id: "dummy-cashier",
     name: "Cashier",
     code: "cashier",
-    description: "Process sales, returns and payments",
+    description: "Process sales, returns and payments at Store Counter",
     subtitle: "Handle sales and billing",
     status: "active",
     isSystem: true,
     isEditable: true,
-    workModes: [WORK_MODES.OPERATION],
-    workLevel: WORK_LEVELS.BRANCH,
+    workLevel: WORK_LEVELS.STORE,
     membersCount: 5,
     permissions: ["sale:create", "sales-return:create", "pos:create"],
   },
@@ -97,13 +85,12 @@ const dummyRoles = [
     _id: "dummy-staff",
     name: "Staff",
     code: "staff",
-    description: "View-only access to assigned branch operations",
-    subtitle: "Read-only branch visibility",
+    description: "Store Counter stock and sales visibility",
+    subtitle: "Store Counter staff access",
     status: "active",
     isSystem: true,
     isEditable: true,
-    workModes: [WORK_MODES.VIEW],
-    workLevel: WORK_LEVELS.BRANCH,
+    workLevel: WORK_LEVELS.STORE,
     membersCount: 3,
     permissions: ["product:view", "inventory:view", "sale:view"],
   },
@@ -268,9 +255,6 @@ const RolesPage = () => {
         normalizeText(role.displayStatus).includes(search) ||
         normalizeText(role.displayType).includes(search) ||
         normalizeText(role.workAccess?.highestWorkLevel).includes(search) ||
-        (role.workAccess?.allowedWorkModes || []).some((m) =>
-          normalizeText(m).includes(search),
-        ) ||
         role.permissions.some((permission) =>
           normalizeText(permission).includes(search),
         );
@@ -283,10 +267,6 @@ const RolesPage = () => {
         (filters.type === "system" && role.isSystem) ||
         (filters.type === "custom" && !role.isSystem);
 
-      const matchesWorkMode =
-        filters.workMode === "all" ||
-        (role.workAccess?.allowedWorkModes || []).includes(filters.workMode);
-
       const matchesWorkLevel =
         filters.workLevel === "all" ||
         role.workAccess?.highestWorkLevel === filters.workLevel;
@@ -295,7 +275,6 @@ const RolesPage = () => {
         matchesSearch &&
         matchesStatus &&
         matchesType &&
-        matchesWorkMode &&
         matchesWorkLevel
       );
     });
@@ -362,15 +341,6 @@ const RolesPage = () => {
       });
     }
 
-    if (filters.workMode !== "all") {
-      chips.push({
-        key: "workMode",
-        label:
-          workModeOptions.find((option) => option.value === filters.workMode)
-            ?.label || filters.workMode,
-      });
-    }
-
     if (filters.workLevel !== "all") {
       chips.push({
         key: "workLevel",
@@ -386,10 +356,10 @@ const RolesPage = () => {
   const roleHelp = useMemo(
     () => ({
       aboutPoints: [
-        "Create custom roles for your team",
-        "Configure explicit Work Modes (View / Operation) & Work Level tiers",
+        "Create custom roles for your pharmacy team",
+        "Assign Business + Store or Store Only access scope",
         "Add members and assign roles",
-        "Manage access across workspace, company & branch",
+        "Control module permissions across Business HQ & Store Counters",
       ],
       systemDescription:
         "Default roles created by the system. Non-Owner default roles can be tuned while deletion remains protected.",
@@ -509,7 +479,6 @@ const RolesPage = () => {
     activeFilterChips,
     statusOptions,
     typeOptions,
-    workModeOptions,
     workLevelOptions,
 
     viewMode,

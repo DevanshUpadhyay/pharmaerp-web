@@ -179,7 +179,7 @@ const LoginDesktopPage = ({
             className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[14px] p-5 lg:p-6"
             style={{
               background:
-                "linear-gradient(135deg, var(--app-color-primary, #00994a) 0%, var(--app-color-info-hover, #1d4ed8) 100%)",
+                "linear-gradient(135deg, var(--app-color-primary) 0%, var(--app-color-primary-hover) 100%)",
             }}
           >
             {/* Ambient geometric background glow */}

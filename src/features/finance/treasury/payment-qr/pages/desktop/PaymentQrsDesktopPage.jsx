@@ -84,7 +84,7 @@ export const PaymentQrsDesktopPage = ({
   handleSetPrimary,
   clearError,
   clearMessage,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -108,12 +108,12 @@ export const PaymentQrsDesktopPage = ({
   const getProviderBadge = (provider) => {
     const raw = String(provider || "").toUpperCase();
     let bg = "bg-surface-alt text-text-muted border-border";
-    if (raw === "GPAY") bg = "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30";
-    else if (raw === "PHONEPE") bg = "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30";
-    else if (raw === "PAYTM") bg = "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30";
-    else if (raw === "BHIM") bg = "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30";
-    else if (raw === "RAZORPAY") bg = "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30";
-    else if (raw === "CASHFREE") bg = "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30";
+    if (raw === "GPAY") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "PHONEPE") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "PAYTM") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "BHIM") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "RAZORPAY") bg = "bg-primary-soft text-primary border-primary/30";
+    else if (raw === "CASHFREE") bg = "bg-warning-soft text-warning border-warning/30";
 
     return (
       <span className={cn("px-2 py-0.5 rounded text-[10px] font-black uppercase border tracking-wider", bg)}>
@@ -195,7 +195,7 @@ export const PaymentQrsDesktopPage = ({
             <div className="text-[11.5px] font-medium text-success truncate">
               Active Counter QRs
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               {stats.activeCount}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -206,11 +206,11 @@ export const PaymentQrsDesktopPage = ({
 
         {/* Card 3: Primary Counter QR */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <Star className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+            <div className="text-[11.5px] font-medium text-warning truncate">
               Primary Standee QR
             </div>
             <div className="text-sm sm:text-base font-bold text-text leading-tight truncate">
@@ -244,7 +244,7 @@ export const PaymentQrsDesktopPage = ({
       {/* ── 2. Streamlined Single-Row Filter Toolbar ─────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[190px] sm:w-[210px] shrink-0">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -359,7 +359,7 @@ export const PaymentQrsDesktopPage = ({
             >
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text-muted uppercase tracking-wider bg-surface-alt/70 h-10">
                 <UITableHead sticky className="min-w-[220px]">Standee & Label</UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[210px]">UPI Address</UITableHead>
@@ -373,10 +373,10 @@ export const PaymentQrsDesktopPage = ({
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={8} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={8} />
               ) : displayedQrs.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No payment QR codes found"
                   description={
                     isFiltered
@@ -431,7 +431,7 @@ export const PaymentQrsDesktopPage = ({
                                 {qr.label || qr.upiId}
                               </span>
                               {isPrimary && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9.5px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9.5px] font-bold bg-warning-soft text-warning border border-warning/20">
                                   <Star className="size-2.5 fill-current" />
                                   Primary
                                 </span>
@@ -445,7 +445,7 @@ export const PaymentQrsDesktopPage = ({
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="py-2.5">
                           <BranchBadge branch={qr.branchId} />
                         </UITableCell>
@@ -464,7 +464,7 @@ export const PaymentQrsDesktopPage = ({
                             title="Copy UPI ID"
                           >
                             {copiedId === qr._id ? (
-                              <Check className="size-3 text-emerald-600" />
+                              <Check className="size-3 text-primary" />
                             ) : (
                               <Copy className="size-3" />
                             )}
@@ -492,7 +492,7 @@ export const PaymentQrsDesktopPage = ({
                       {/* 5. Stand Type */}
                       <UITableCell align="center" className="whitespace-nowrap py-2">
                         {isPrimary ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-warning-soft text-warning border border-warning/20">
                             <Star className="size-3 fill-current" />
                             Default
                           </span>
@@ -509,15 +509,15 @@ export const PaymentQrsDesktopPage = ({
                           <span
                             className={cn(
                               "size-2 rounded-full",
-                              isActive ? "bg-emerald-500" : "bg-rose-500"
+                              isActive ? "bg-primary" : "bg-error"
                             )}
                           />
                           <span
                             className={cn(
                               "text-xs font-semibold capitalize",
                               isActive
-                                ? "text-emerald-700 dark:text-emerald-400"
-                                : "text-rose-700 dark:text-rose-400"
+                                ? "text-primary"
+                                : "text-error"
                             )}
                           >
                             {isActive ? "Active" : "Inactive"}
@@ -557,7 +557,7 @@ export const PaymentQrsDesktopPage = ({
 
                             {!isPrimary && can("payment-qr:update") && (
                               <UIDropdownItem
-                                icon={<Star className="size-4 text-amber-500 shrink-0" />}
+                                icon={<Star className="size-4 text-warning shrink-0" />}
                                 onClick={() => handleSetPrimary(qr._id)}
                               >
                                 Set as Primary

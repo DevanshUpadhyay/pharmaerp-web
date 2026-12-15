@@ -112,7 +112,7 @@ const HeaderNotifications = ({ className = "" }) => {
         </UIIconButton>
 
         {unreadCount > 0 && (
-          <span className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-surface">
+          <span className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-error text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-surface">
             {unreadCount}
           </span>
         )}

@@ -637,7 +637,7 @@ export const CreateSalesReturnMobilePage = () => {
                             className={cn(
                               "px-1.5 py-0.5 rounded font-semibold transition-all",
                               (item.motive || "general") === "general"
-                                ? "bg-emerald-600 text-white"
+                                ? "bg-primary text-primary-contrast"
                                 : "text-text-muted hover:text-text"
                             )}
                           >
@@ -649,7 +649,7 @@ export const CreateSalesReturnMobilePage = () => {
                             className={cn(
                               "px-1.5 py-0.5 rounded font-semibold transition-all",
                               item.motive === "expired"
-                                ? "bg-amber-600 text-white"
+                                ? "bg-warning text-warning-contrast"
                                 : "text-text-muted hover:text-text"
                             )}
                           >
@@ -661,7 +661,7 @@ export const CreateSalesReturnMobilePage = () => {
                             className={cn(
                               "px-1.5 py-0.5 rounded font-semibold transition-all",
                               item.motive === "broken"
-                                ? "bg-rose-600 text-white"
+                                ? "bg-error text-error-contrast"
                                 : "text-text-muted hover:text-text"
                             )}
                           >
@@ -669,7 +669,7 @@ export const CreateSalesReturnMobilePage = () => {
                           </button>
                         </div>
 
-                        <div className="font-mono font-bold text-xs text-rose-600">
+                        <div className="font-mono font-bold text-xs text-error">
                           {formatCurrency(item.returnQty * item.rate)}
                         </div>
                       </div>
@@ -679,12 +679,12 @@ export const CreateSalesReturnMobilePage = () => {
 
                 {/* Scrap Store Auto-Transfer Notice */}
                 {hasScrapItems && (
-                  <div className="p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs space-y-1">
+                  <div className="p-2.5 rounded-xl border border-warning/30 bg-warning-soft text-warning text-xs space-y-1">
                     <div className="flex items-center gap-1.5 font-bold">
-                      <Archive className="size-3.5 text-amber-600 shrink-0" />
+                      <Archive className="size-3.5 text-warning shrink-0" />
                       <span>Scrap Store Transfer ({scrapItemsCount} items)</span>
                     </div>
-                    <p className="text-[10.5px] leading-snug text-amber-800/90 dark:text-amber-300/90">
+                    <p className="text-[10.5px] leading-snug text-warning/90">
                       Expired/broken medicines will be transferred to <strong>Scrap Store</strong> branch.
                     </p>
                   </div>
@@ -712,7 +712,7 @@ export const CreateSalesReturnMobilePage = () => {
                     className={cn(
                       "p-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1",
                       refundMode === "Cash"
-                        ? "border-emerald-600 bg-emerald-500/10 text-emerald-700"
+                        ? "border-primary/25 bg-primary-soft text-primary"
                         : "border-border text-text-muted"
                     )}
                   >
@@ -726,7 +726,7 @@ export const CreateSalesReturnMobilePage = () => {
                     className={cn(
                       "p-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1",
                       refundMode === "Advance"
-                        ? "border-blue-600 bg-blue-500/10 text-blue-700"
+                        ? "border-primary/25 bg-primary-soft text-primary"
                         : "border-border text-text-muted"
                     )}
                   >
@@ -740,7 +740,7 @@ export const CreateSalesReturnMobilePage = () => {
                     className={cn(
                       "p-2 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-1",
                       refundMode === "Credit"
-                        ? "border-purple-600 bg-purple-500/10 text-purple-700"
+                        ? "border-primary/25 bg-primary-soft text-primary"
                         : "border-border text-text-muted"
                     )}
                   >
@@ -776,7 +776,7 @@ export const CreateSalesReturnMobilePage = () => {
         )}
 
         {submitError && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-error-soft border border-error/20 text-error text-xs flex items-center gap-2">
             <AlertCircle className="size-4 shrink-0" />
             <span>{submitError}</span>
           </div>
@@ -787,7 +787,7 @@ export const CreateSalesReturnMobilePage = () => {
       <div className="fixed bottom-0 left-0 right-0 z-30 p-3 bg-surface border-t border-border flex items-center justify-between gap-3 shadow-lg">
         <div>
           <div className="text-[10px] uppercase font-bold text-text-muted">Total Refund</div>
-          <div className="text-base font-mono font-extrabold text-rose-600">
+          <div className="text-base font-mono font-extrabold text-error">
             {formatCurrency(grandTotal)}
           </div>
         </div>

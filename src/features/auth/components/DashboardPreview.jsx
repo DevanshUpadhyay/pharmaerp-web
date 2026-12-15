@@ -9,12 +9,12 @@ const DashboardPreview = () => {
   return (
     <div className="relative flex w-full flex-col items-center justify-center select-none">
       {/* Decorative ambient background glows */}
-      <div className="pointer-events-none absolute -top-10 -left-10 size-40 rounded-full bg-white/10 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-12 -right-12 size-48 rounded-full bg-white/15 blur-3xl" />
+      <div className="pointer-events-none absolute -top-10 -left-10 size-40 rounded-full bg-primary-contrast/10 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-12 -right-12 size-48 rounded-full bg-primary-contrast/15 blur-3xl" />
 
       {/* Decorative geometric accent badges */}
-      <div className="pointer-events-none absolute top-2 left-4 size-14 rotate-12 rounded-[14px] border border-white/20 bg-white/5 backdrop-blur-xs" />
-      <div className="pointer-events-none absolute -bottom-4 right-4 size-20 rotate-45 rounded-[16px] border border-white/15 bg-white/5 backdrop-blur-xs" />
+      <div className="pointer-events-none absolute top-2 left-4 size-14 rotate-12 rounded-[14px] border border-primary-contrast/20 bg-primary-contrast/5 backdrop-blur-xs" />
+      <div className="pointer-events-none absolute -bottom-4 right-4 size-20 rotate-45 rounded-[16px] border border-primary-contrast/15 bg-primary-contrast/5 backdrop-blur-xs" />
 
       {/* Main Preview Container */}
       <div className="relative z-10 w-full max-w-[420px]">
@@ -104,14 +104,14 @@ const DashboardPreview = () => {
               <svg viewBox="0 0 320 65" className="h-full w-full overflow-visible">
                 <defs>
                   <linearGradient id="dashboardChartGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--app-color-primary, #00994a)" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="var(--app-color-primary, #00994a)" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="var(--app-color-primary)" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="var(--app-color-primary)" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
                 <path
                   d="M0 48 Q 40 14, 80 34 T 160 22 T 240 12 T 320 28"
                   fill="none"
-                  stroke="var(--app-color-primary, #00994a)"
+                  stroke="var(--app-color-primary)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -120,8 +120,8 @@ const DashboardPreview = () => {
                   d="M0 48 Q 40 14, 80 34 T 160 22 T 240 12 T 320 28 L 320 65 L 0 65 Z"
                   fill="url(#dashboardChartGrad)"
                 />
-                <circle cx="240" cy="12" r="3.5" fill="var(--app-color-primary, #00994a)" />
-                <circle cx="240" cy="12" r="7" fill="var(--app-color-primary, #00994a)" fillOpacity="0.2" />
+                <circle cx="240" cy="12" r="3.5" fill="var(--app-color-primary)" />
+                <circle cx="240" cy="12" r="7" fill="var(--app-color-primary)" fillOpacity="0.2" />
               </svg>
             </div>
           </div>
@@ -190,7 +190,7 @@ const DashboardPreview = () => {
               <path
                 d="M0 16 Q 25 20, 50 8 T 100 4"
                 fill="none"
-                stroke="var(--app-color-success, #16a34a)"
+                stroke="var(--app-color-success)"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
@@ -205,13 +205,13 @@ const DashboardPreview = () => {
       </div>
 
       {/* ── Bottom Hero Text ─────────────────────────────────────────── */}
-      <div className="relative z-10 mt-6 text-center text-white">
-        <h2 className="text-xl font-bold tracking-tight text-white leading-[1.3]">
+      <div className="relative z-10 mt-6 text-center text-primary-contrast">
+        <h2 className="text-xl font-bold tracking-tight text-primary-contrast leading-[1.3]">
           The easiest way to manage
           <br />
           your pharmacy.
         </h2>
-        <p className="mt-1 text-xs text-white/80 font-normal leading-[1.5]">
+        <p className="mt-1 text-xs text-primary-contrast/80 font-normal leading-[1.5]">
           Join the PharmaERP community now!
         </p>
       </div>

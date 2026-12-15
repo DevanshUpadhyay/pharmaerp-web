@@ -53,12 +53,10 @@ export default function RolesDesktopPage({
     search: "",
     status: "all",
     type: "all",
-    workMode: "all",
     workLevel: "all",
   },
   statusOptions = [],
   typeOptions = [],
-  workModeOptions = [],
   workLevelOptions = [],
   isLoading = false,
   message = null,
@@ -91,7 +89,6 @@ export default function RolesDesktopPage({
     filters.search,
     filters.status,
     filters.type,
-    filters.workMode,
     filters.workLevel,
   ]);
 
@@ -127,9 +124,9 @@ export default function RolesDesktopPage({
         title: "Total Roles",
         value: totalRolesCount,
         subtitle: "Active workspace roles",
-        color: "text-indigo-600 dark:text-indigo-400",
-        bg: "bg-indigo-500/10",
-        border: "border-indigo-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
         icon: Shield,
       },
       {
@@ -137,9 +134,9 @@ export default function RolesDesktopPage({
         title: "Custom Roles",
         value: customRolesCount,
         subtitle: "Configured permissions",
-        color: "text-emerald-600 dark:text-emerald-400",
-        bg: "bg-emerald-500/10",
-        border: "border-emerald-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
         icon: Sliders,
       },
       {
@@ -147,9 +144,9 @@ export default function RolesDesktopPage({
         title: "System Defaults",
         value: systemRolesCount,
         subtitle: "Protected baseline roles",
-        color: "text-amber-600 dark:text-amber-400",
-        bg: "bg-amber-500/10",
-        border: "border-amber-500/20",
+        color: "text-warning",
+        bg: "bg-warning-soft",
+        border: "border-warning/20",
         icon: Lock,
       },
       {
@@ -157,9 +154,9 @@ export default function RolesDesktopPage({
         title: "Assigned Staff",
         value: totalAssignedMembers,
         subtitle: "Members holding roles",
-        color: "text-sky-600 dark:text-sky-400",
-        bg: "bg-sky-500/10",
-        border: "border-sky-500/20",
+        color: "text-primary",
+        bg: "bg-primary-soft",
+        border: "border-primary/20",
         icon: Users,
       },
     ],
@@ -170,7 +167,6 @@ export default function RolesDesktopPage({
     filters.search ||
       (filters.status && filters.status !== "all") ||
       (filters.type && filters.type !== "all") ||
-      (filters.workMode && filters.workMode !== "all") ||
       (filters.workLevel && filters.workLevel !== "all")
   );
 
@@ -254,24 +250,13 @@ export default function RolesDesktopPage({
           />
         </div>
 
-        {/* Work Mode Select */}
-        <div className="w-[135px] sm:w-[155px]">
-          <UISelect
-            value={filters.workMode || "all"}
-            onChange={(val) => handleFilterChange?.({ workMode: val })}
-            options={workModeOptions}
-            placeholder="Work Mode"
-            size="md"
-          />
-        </div>
-
-        {/* Work Level Select */}
-        <div className="w-[135px] sm:w-[155px]">
+        {/* Access Scope Select */}
+        <div className="w-[155px] sm:w-[175px]">
           <UISelect
             value={filters.workLevel || "all"}
             onChange={(val) => handleFilterChange?.({ workLevel: val })}
             options={workLevelOptions}
-            placeholder="Work Level"
+            placeholder="Access Scope"
             size="md"
           />
         </div>

@@ -149,7 +149,7 @@ const Gstr1DesktopPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 dark:bg-bg overflow-y-auto transition-colors">
+    <div className="flex flex-col h-full bg-surface-alt dark:bg-bg overflow-y-auto transition-colors">
       <AppDesktopHeader
         title="GSTR-1 (Outward Supplies)"
         description="View your outward supplies, sales transactions, tax breakdowns, and GSTR-1 filing records."
@@ -157,24 +157,24 @@ const Gstr1DesktopPage = () => {
 
       <div className="p-6 space-y-6">
         {/* GST Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-border pb-3">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
           <Link
             to={ROUTES.GSTR1}
-            className="px-4 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2 bg-indigo-600 text-white shadow-xs"
+            className="px-4 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2 bg-primary text-primary-contrast shadow-xs"
           >
             <FiFileText className="w-4 h-4" />
             GSTR-1 (Sales)
           </Link>
           <Link
             to={ROUTES.GSTR2}
-            className="px-4 py-2 text-xs font-semibold rounded-lg transition flex items-center gap-2 bg-white dark:bg-surface text-slate-700 dark:text-text-muted hover:bg-slate-100 dark:hover:bg-surface-hover border border-slate-200 dark:border-border"
+            className="px-4 py-2 text-xs font-semibold rounded-lg transition flex items-center gap-2 bg-surface text-text-muted hover:bg-surface-alt dark:hover:bg-surface-hover border border-border"
           >
             <FiFileText className="w-4 h-4" />
             GSTR-2 (Purchases)
           </Link>
           <Link
             to={ROUTES.GSTR3B}
-            className="px-4 py-2 text-xs font-semibold rounded-lg transition flex items-center gap-2 bg-white dark:bg-surface text-slate-700 dark:text-text-muted hover:bg-slate-100 dark:hover:bg-surface-hover border border-slate-200 dark:border-border"
+            className="px-4 py-2 text-xs font-semibold rounded-lg transition flex items-center gap-2 bg-surface text-text-muted hover:bg-surface-alt dark:hover:bg-surface-hover border border-border"
           >
             <FiLayers className="w-4 h-4" />
             GSTR-3B (Summary Return)
@@ -183,131 +183,131 @@ const Gstr1DesktopPage = () => {
 
         {/* KPI Metrics Dashboard */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="bg-white dark:bg-surface px-3 py-2 rounded-lg border border-slate-200 dark:border-border shadow-xs flex flex-col justify-between transition-colors">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-text-muted uppercase tracking-wider">
+          <div className="bg-surface px-3 py-2 rounded-lg border border-border shadow-xs flex flex-col justify-between transition-colors">
+            <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
               Total Invoices
             </span>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold text-slate-900 dark:text-text">{stats.count}</span>
-              <span className="p-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded">
+              <span className="text-lg font-bold text-text">{stats.count}</span>
+              <span className="p-1 bg-primary-soft text-primary rounded">
                 <FiFileText className="w-3.5 h-3.5" />
               </span>
             </div>
             {stats.creditNoteCount > 0 && (
-              <span className="text-[10px] text-slate-500 dark:text-text-muted mt-0.5 truncate">
-                {stats.invoiceCount || (stats.count - stats.creditNoteCount)} Inv &middot; <span className="text-rose-600 dark:text-rose-400 font-medium">{stats.creditNoteCount} Return{stats.creditNoteCount > 1 ? "s" : ""}</span>
+              <span className="text-[10px] text-text-muted mt-0.5 truncate">
+                {stats.invoiceCount || (stats.count - stats.creditNoteCount)} Inv &middot; <span className="text-error font-medium">{stats.creditNoteCount} Return{stats.creditNoteCount > 1 ? "s" : ""}</span>
               </span>
             )}
           </div>
 
-          <div className="bg-white dark:bg-surface px-3 py-2 rounded-lg border border-slate-200 dark:border-border shadow-xs flex flex-col justify-between transition-colors">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-text-muted uppercase tracking-wider">
+          <div className="bg-surface px-3 py-2 rounded-lg border border-border shadow-xs flex flex-col justify-between transition-colors">
+            <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
               Net Taxable Amount
             </span>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-base font-bold text-slate-900 dark:text-text">
+              <span className="text-base font-bold text-text">
                 {formatCurrency(stats.totalTaxable)}
               </span>
-              <span className="p-1 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded">
+              <span className="p-1 bg-primary-soft text-primary rounded">
                 <FaRupeeSign className="w-3.5 h-3.5" />
               </span>
             </div>
             {stats.creditTaxable > 0 && (
-              <span className="text-[10px] text-slate-500 dark:text-text-muted mt-0.5 truncate">
-                Gross {formatCurrency(stats.grossTaxable)} &middot; <span className="text-rose-600 dark:text-rose-400 font-medium">-{formatCurrency(stats.creditTaxable)}</span>
+              <span className="text-[10px] text-text-muted mt-0.5 truncate">
+                Gross {formatCurrency(stats.grossTaxable)} &middot; <span className="text-error font-medium">-{formatCurrency(stats.creditTaxable)}</span>
               </span>
             )}
           </div>
 
-          <div className="bg-white dark:bg-surface px-3 py-2 rounded-lg border border-slate-200 dark:border-border shadow-xs flex flex-col justify-between transition-colors">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-text-muted uppercase tracking-wider">
+          <div className="bg-surface px-3 py-2 rounded-lg border border-border shadow-xs flex flex-col justify-between transition-colors">
+            <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
               Net CGST
             </span>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-base font-bold text-primary">
                 {formatCurrency(stats.totalCgst)}
               </span>
-              <span className="p-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded">
+              <span className="p-1 bg-primary-soft text-primary rounded">
                 <FaRupeeSign className="w-3.5 h-3.5" />
               </span>
             </div>
             {stats.creditCgst > 0 && (
-              <span className="text-[10px] text-slate-500 dark:text-text-muted mt-0.5 truncate">
-                Gross {formatCurrency(stats.grossCgst)} &middot; <span className="text-rose-600 dark:text-rose-400 font-medium">-{formatCurrency(stats.creditCgst)}</span>
+              <span className="text-[10px] text-text-muted mt-0.5 truncate">
+                Gross {formatCurrency(stats.grossCgst)} &middot; <span className="text-error font-medium">-{formatCurrency(stats.creditCgst)}</span>
               </span>
             )}
           </div>
 
-          <div className="bg-white dark:bg-surface px-3 py-2 rounded-lg border border-slate-200 dark:border-border shadow-xs flex flex-col justify-between transition-colors">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-text-muted uppercase tracking-wider">
+          <div className="bg-surface px-3 py-2 rounded-lg border border-border shadow-xs flex flex-col justify-between transition-colors">
+            <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
               Net SGST
             </span>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-base font-bold text-teal-600 dark:text-teal-400">
+              <span className="text-base font-bold text-primary">
                 {formatCurrency(stats.totalSgst)}
               </span>
-              <span className="p-1 bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400 rounded">
+              <span className="p-1 bg-primary-soft text-primary rounded">
                 <FaRupeeSign className="w-3.5 h-3.5" />
               </span>
             </div>
             {stats.creditSgst > 0 && (
-              <span className="text-[10px] text-slate-500 dark:text-text-muted mt-0.5 truncate">
-                Gross {formatCurrency(stats.grossSgst)} &middot; <span className="text-rose-600 dark:text-rose-400 font-medium">-{formatCurrency(stats.creditSgst)}</span>
+              <span className="text-[10px] text-text-muted mt-0.5 truncate">
+                Gross {formatCurrency(stats.grossSgst)} &middot; <span className="text-error font-medium">-{formatCurrency(stats.creditSgst)}</span>
               </span>
             )}
           </div>
 
-          <div className="bg-white dark:bg-surface px-3 py-2 rounded-lg border border-slate-200 dark:border-border shadow-xs flex flex-col justify-between transition-colors">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-text-muted uppercase tracking-wider">
+          <div className="bg-surface px-3 py-2 rounded-lg border border-border shadow-xs flex flex-col justify-between transition-colors">
+            <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">
               Net IGST
             </span>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-base font-bold text-violet-600 dark:text-violet-400">
+              <span className="text-base font-bold text-primary">
                 {formatCurrency(stats.totalIgst)}
               </span>
-              <span className="p-1 bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 rounded">
+              <span className="p-1 bg-primary-soft text-primary rounded">
                 <FaRupeeSign className="w-3.5 h-3.5" />
               </span>
             </div>
             {stats.creditIgst > 0 && (
-              <span className="text-[10px] text-slate-500 dark:text-text-muted mt-0.5 truncate">
-                Gross {formatCurrency(stats.grossIgst)} &middot; <span className="text-rose-600 dark:text-rose-400 font-medium">-{formatCurrency(stats.creditIgst)}</span>
+              <span className="text-[10px] text-text-muted mt-0.5 truncate">
+                Gross {formatCurrency(stats.grossIgst)} &middot; <span className="text-error font-medium">-{formatCurrency(stats.creditIgst)}</span>
               </span>
             )}
           </div>
 
-          <div className="bg-white dark:bg-surface px-3 py-2 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/10 shadow-xs flex flex-col justify-between transition-colors">
-            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+          <div className="px-3 py-2 rounded-lg border border-warning/25 bg-warning-soft shadow-xs flex flex-col justify-between transition-colors">
+            <span className="text-[11px] font-semibold text-warning uppercase tracking-wider">
               Net GST Liability
             </span>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-base font-bold text-amber-600 dark:text-amber-400">
+              <span className="text-base font-bold text-warning">
                 {formatCurrency(stats.totalGst)}
               </span>
-              <span className="p-1 bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded">
+              <span className="p-1 bg-warning-soft text-warning rounded">
                 <FaRupeeSign className="w-3.5 h-3.5" />
               </span>
             </div>
             {stats.creditGst > 0 && (
-              <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 mt-0.5 truncate">
-                Gross {formatCurrency(stats.grossGst)} &middot; <span className="text-rose-600 dark:text-rose-400 font-semibold">-{formatCurrency(stats.creditGst)}</span>
+              <span className="text-[10px] text-warning/80 mt-0.5 truncate">
+                Gross {formatCurrency(stats.grossGst)} &middot; <span className="text-error font-semibold">-{formatCurrency(stats.creditGst)}</span>
               </span>
             )}
           </div>
         </div>
 
         {/* Filter and Controls Toolbar */}
-        <div className="bg-white dark:bg-surface p-4 rounded-xl border border-slate-200 dark:border-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors">
+        <div className="bg-surface p-4 rounded-xl border border-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors">
           <div className="flex flex-wrap items-center gap-3 flex-1">
             <div className="relative flex-1 min-w-[220px]">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-4 h-4" />
               <input
                 type="text"
                 data-table-search="true"
                 placeholder="Search voucher # or narration..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange("search", e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-800 dark:text-text placeholder-slate-400 dark:placeholder-text-muted/60 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                className="w-full pl-9 pr-4 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
               />
             </div>
 
@@ -316,14 +316,14 @@ const Gstr1DesktopPage = () => {
                 type="date"
                 value={filters.startDate}
                 onChange={(e) => handleFilterChange("startDate", e.target.value)}
-                className="pl-3 pr-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-800 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pl-3 pr-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <span className="text-slate-400 dark:text-text-muted text-xs font-medium">to</span>
+              <span className="text-text-muted text-xs font-medium">to</span>
               <input
                 type="date"
                 value={filters.endDate}
                 onChange={(e) => handleFilterChange("endDate", e.target.value)}
-                className="pl-3 pr-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-800 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="pl-3 pr-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
@@ -343,7 +343,7 @@ const Gstr1DesktopPage = () => {
               <select
                 value={filters.branchId || "all"}
                 onChange={(e) => handleFilterChange("branchId", e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-800 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
               >
                 <option value="all">All Branches</option>
                 {branches.map((b) => (
@@ -357,7 +357,7 @@ const Gstr1DesktopPage = () => {
             {(filters.search || filters.startDate || filters.endDate || (filters.branchId && filters.branchId !== currentBranch?._id)) && (
               <button
                 onClick={handleResetFilters}
-                className="px-3 py-2 text-xs font-medium text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-text bg-slate-100 dark:bg-surface-alt hover:bg-slate-200 dark:hover:bg-surface-hover rounded-lg transition"
+                className="px-3 py-2 text-xs font-medium text-text-muted hover:text-text bg-surface-alt hover:bg-surface-hover rounded-lg transition"
               >
                 Reset Filters
               </button>
@@ -367,7 +367,7 @@ const Gstr1DesktopPage = () => {
           <div className="flex items-center gap-3">
             <Link
               to={ROUTES.GSTR3B}
-              className="px-3.5 py-2 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-500/10 hover:bg-purple-100 dark:hover:bg-purple-500/20 border border-purple-200 dark:border-purple-500/30 rounded-lg transition flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-2 text-xs font-semibold text-primary bg-primary-soft hover:bg-primary-soft border border-primary/25 rounded-lg transition flex items-center gap-1.5 shadow-xs"
             >
               <FiLayers className="w-4 h-4" />
               GSTR-3B Return
@@ -378,7 +378,7 @@ const Gstr1DesktopPage = () => {
                 fetchSummary();
                 setIsSummaryModalOpen(true);
               }}
-              className="px-3.5 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-500/30 rounded-lg transition flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-2 text-xs font-semibold text-primary bg-primary-soft hover:bg-primary-soft border border-primary/25 rounded-lg transition flex items-center gap-1.5 shadow-xs"
             >
               <FiEye className="w-4 h-4" />
               GSTR-1 Summary
@@ -386,7 +386,7 @@ const Gstr1DesktopPage = () => {
 
             <button
               onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition flex items-center gap-1.5 shadow-xs"
+              className="px-4 py-2 text-xs font-semibold text-primary-contrast bg-primary hover:bg-primary-hover rounded-lg transition flex items-center gap-1.5 shadow-xs"
             >
               <FiPlus className="w-4 h-4" />
               New GSTR-1 Record
@@ -395,7 +395,7 @@ const Gstr1DesktopPage = () => {
             <button
               onClick={refetch}
               disabled={loading}
-              className="px-3 py-2 text-xs font-medium text-slate-700 dark:text-text-muted bg-white dark:bg-surface border border-slate-200 dark:border-border rounded-lg hover:bg-slate-50 dark:hover:bg-surface-hover transition flex items-center gap-1.5 shadow-xs disabled:opacity-50"
+              className="px-3 py-2 text-xs font-medium text-text-muted bg-surface border border-border rounded-lg hover:bg-surface-alt dark:hover:bg-surface-hover transition flex items-center gap-1.5 shadow-xs disabled:opacity-50"
             >
               <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
@@ -404,7 +404,7 @@ const Gstr1DesktopPage = () => {
             <button
               onClick={exportToCsv}
               disabled={!entries.length}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-text-muted bg-white dark:bg-surface border border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-surface-hover rounded-lg transition flex items-center gap-1.5 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-xs font-semibold text-text-muted bg-surface border border-border hover:bg-surface-alt dark:hover:bg-surface-hover rounded-lg transition flex items-center gap-1.5 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FiDownload className="w-3.5 h-3.5" />
               Export CSV
@@ -414,25 +414,25 @@ const Gstr1DesktopPage = () => {
 
         {/* Error Alert */}
         {error && (
-          <div className="p-4 bg-red-50 dark:bg-error-soft border border-red-200 dark:border-error/30 rounded-xl text-sm text-red-700 dark:text-error flex items-center justify-between">
+          <div className="p-4 bg-error-soft dark:bg-error-soft border border-error/25 dark:border-error/30 rounded-xl text-sm text-error dark:text-error flex items-center justify-between">
             <span>{error}</span>
-            <button onClick={refetch} className="underline font-semibold hover:text-red-900 dark:hover:text-error-hover">
+            <button onClick={refetch} className="underline font-semibold hover:text-error dark:hover:text-error-hover">
               Retry
             </button>
           </div>
         )}
 
         {/* Main Data Table */}
-        <div className="bg-white dark:bg-surface rounded-xl border border-slate-200 dark:border-border shadow-sm overflow-hidden flex flex-col transition-colors relative">
+        <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden flex flex-col transition-colors relative">
           {/* Constrained-Height Scroll Container: limited to ~5 visible records */}
           <UITableScrollArea
             containerRef={tableContainerRef}
             onScroll={handleTableScroll}
-            className="max-h-[280px] divide-y divide-slate-100 dark:divide-border/60"
+            className="max-h-[280px] divide-y divide-border dark:divide-border/60"
           >
             <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-surface-alt shadow-xs">
-                <tr className="border-b border-slate-200 dark:border-border text-xs font-semibold text-slate-600 dark:text-text-muted uppercase tracking-wider bg-slate-50 dark:bg-surface-alt">
+              <thead className="sticky top-0 z-20 bg-surface-alt shadow-xs">
+                <tr className="border-b border-border text-xs font-semibold text-text-muted uppercase tracking-wider bg-surface-alt">
                   <th className="py-3.5 px-4">Date</th>
                   <th className="py-3.5 px-4">Voucher No</th>
                   <th className="py-3.5 px-4">Branch</th>
@@ -444,19 +444,19 @@ const Gstr1DesktopPage = () => {
                   <th className="py-3.5 px-4">Narration</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-border/60 text-sm">
+              <tbody className="divide-y divide-border dark:divide-border/60 text-sm">
                 {loading ? (
                   Array.from({ length: 5 }).map((_, idx) => (
                     <tr key={idx} className="animate-pulse">
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-20"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-28"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-20"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-20 ml-auto"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-16 ml-auto"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-16 ml-auto"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-16 ml-auto"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-24 ml-auto"></div></td>
-                      <td className="py-4 px-4"><div className="h-4 bg-slate-200 dark:bg-surface-alt rounded w-36"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-20"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-28"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-20"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-20 ml-auto"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-16 ml-auto"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-16 ml-auto"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-16 ml-auto"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-24 ml-auto"></div></td>
+                      <td className="py-4 px-4"><div className="h-4 bg-surface-alt rounded w-36"></div></td>
                     </tr>
                   ))
                 ) : entries.length > 0 ? (
@@ -467,20 +467,20 @@ const Gstr1DesktopPage = () => {
                         key={entry._id}
                         className={
                           isCredit
-                            ? "bg-rose-50/25 hover:bg-rose-50/45 dark:bg-rose-500/[0.04] dark:hover:bg-rose-500/[0.08] transition-colors"
-                            : "hover:bg-slate-50/80 dark:hover:bg-surface-hover/70 transition-colors"
+                            ? "bg-error-soft/60 hover:bg-error-soft transition-colors"
+                            : "hover:bg-surface-hover/70 transition-colors"
                         }
                       >
-                        <td className="py-3.5 px-4 text-slate-700 dark:text-text-muted font-medium whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-text-muted font-medium whitespace-nowrap">
                           {formatDate(entry.voucherDate)}
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-text whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-semibold text-text whitespace-nowrap">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
                               className={
                                 isCredit
-                                  ? "inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20"
-                                  : "inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-500/20"
+                                  ? "inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-error-soft text-error border border-error/25"
+                                  : "inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-primary-soft text-primary border border-primary/25"
                               }
                             >
                               {entry.voucherNumber}
@@ -489,8 +489,8 @@ const Gstr1DesktopPage = () => {
                               <span
                                 className={
                                   isCredit
-                                    ? "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-100/70 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30"
-                                    : "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-surface-alt text-slate-700 dark:text-text-muted border border-slate-200/80 dark:border-border"
+                                    ? "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-error-soft text-error border border-error/80"
+                                    : "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-alt text-text-muted border border-border/80 dark:border-border"
                                 }
                               >
                                 {entry.groupDescription || deduceGstrGroup(entry)}
@@ -498,16 +498,16 @@ const Gstr1DesktopPage = () => {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 dark:text-text-muted font-medium whitespace-nowrap">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-slate-100 dark:bg-surface-alt text-slate-700 dark:text-text-muted border border-slate-200/60 dark:border-border/60">
+                        <td className="py-3.5 px-4 text-text-muted font-medium whitespace-nowrap">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-surface-alt text-text-muted border border-border/60 dark:border-border/60">
                             {entry.branchId?.name || "-"}
                           </span>
                         </td>
                         <td
                           className={`py-3.5 px-4 text-right font-medium whitespace-nowrap ${
                             isCredit
-                              ? "text-rose-600 dark:text-rose-400 font-semibold"
-                              : "text-slate-800 dark:text-text"
+                              ? "text-error font-semibold"
+                              : "text-text"
                           }`}
                         >
                           {isCredit ? `-${formatCurrency(entry.taxableAmount)}` : formatCurrency(entry.taxableAmount)}
@@ -515,8 +515,8 @@ const Gstr1DesktopPage = () => {
                         <td
                           className={`py-3.5 px-4 text-right font-medium whitespace-nowrap ${
                             isCredit
-                              ? "text-rose-600 dark:text-rose-400 font-semibold"
-                              : "text-emerald-600 dark:text-emerald-400"
+                              ? "text-error font-semibold"
+                              : "text-primary"
                           }`}
                         >
                           {isCredit ? `-${formatCurrency(entry.cgst)}` : formatCurrency(entry.cgst)}
@@ -524,8 +524,8 @@ const Gstr1DesktopPage = () => {
                         <td
                           className={`py-3.5 px-4 text-right font-medium whitespace-nowrap ${
                             isCredit
-                              ? "text-rose-600 dark:text-rose-400 font-semibold"
-                              : "text-teal-600 dark:text-teal-400"
+                              ? "text-error font-semibold"
+                              : "text-primary"
                           }`}
                         >
                           {isCredit ? `-${formatCurrency(entry.sgst)}` : formatCurrency(entry.sgst)}
@@ -533,8 +533,8 @@ const Gstr1DesktopPage = () => {
                         <td
                           className={`py-3.5 px-4 text-right font-medium whitespace-nowrap ${
                             isCredit
-                              ? "text-rose-600 dark:text-rose-400 font-semibold"
-                              : "text-violet-600 dark:text-violet-400"
+                              ? "text-error font-semibold"
+                              : "text-primary"
                           }`}
                         >
                           {entry.igst > 0
@@ -546,13 +546,13 @@ const Gstr1DesktopPage = () => {
                         <td
                           className={`py-3.5 px-4 text-right font-bold whitespace-nowrap ${
                             isCredit
-                              ? "text-rose-600 dark:text-rose-400"
-                              : "text-slate-900 dark:text-text"
+                              ? "text-error"
+                              : "text-text"
                           }`}
                         >
                           {isCredit ? `-${formatCurrency(entry.totalAmount)}` : formatCurrency(entry.totalAmount)}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500 dark:text-text-muted max-w-xs truncate">
+                        <td className="py-3.5 px-4 text-text-muted max-w-xs truncate">
                           {entry.narration || "-"}
                         </td>
                       </tr>
@@ -560,13 +560,13 @@ const Gstr1DesktopPage = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="9" className="py-12 text-center text-slate-400 dark:text-text-muted">
+                    <td colSpan="9" className="py-12 text-center text-text-muted">
                       <div className="flex flex-col items-center justify-center space-y-2">
-                        <FiFileText className="w-10 h-10 text-slate-300 dark:text-text-muted/40" />
-                        <p className="text-base font-medium text-slate-600 dark:text-text">
+                        <FiFileText className="w-10 h-10 text-text-muted/40" />
+                        <p className="text-base font-medium text-text-muted dark:text-text">
                           No GSTR-1 records found
                         </p>
-                        <p className="text-xs text-slate-400 dark:text-text-muted">
+                        <p className="text-xs text-text-muted">
                           Click "+ New GSTR-1 Record" to record outward sales transactions.
                         </p>
                       </div>
@@ -586,7 +586,7 @@ const Gstr1DesktopPage = () => {
                 rootMargin="40px"
                 endMessage={
                   !hasMore && entries.length > 0 ? (
-                    <span className="font-mono text-[11px] text-slate-400 dark:text-text-muted select-none">
+                    <span className="font-mono text-[11px] text-text-muted select-none">
                       ✓ All {total} matching GSTR-1 records loaded
                     </span>
                   ) : null
@@ -596,14 +596,14 @@ const Gstr1DesktopPage = () => {
           </UITableScrollArea>
 
           {/* Records Summary Footer */}
-          <div className="px-4 py-3 bg-slate-50 dark:bg-surface-alt border-t border-slate-200 dark:border-border flex items-center justify-between transition-colors">
-            <span className="text-xs text-slate-500 dark:text-text-muted">
-              Loaded <span className="font-semibold text-slate-700 dark:text-text">{entries.length}</span> of{" "}
-              <span className="font-semibold text-slate-700 dark:text-text">{total}</span> records
+          <div className="px-4 py-3 bg-surface-alt border-t border-border flex items-center justify-between transition-colors">
+            <span className="text-xs text-text-muted">
+              Loaded <span className="font-semibold text-text">{entries.length}</span> of{" "}
+              <span className="font-semibold text-text">{total}</span> records
             </span>
-            <span className="text-xs font-medium text-slate-500 dark:text-text-muted">
+            <span className="text-xs font-medium text-text-muted">
               Total Outward Value:{" "}
-              <span className="font-semibold text-slate-800 dark:text-text">{formatCurrency(stats.totalAmount)}</span>
+              <span className="font-semibold text-text">{formatCurrency(stats.totalAmount)}</span>
             </span>
           </div>
         </div>
@@ -614,14 +614,14 @@ const Gstr1DesktopPage = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white dark:bg-surface rounded-2xl shadow-xl border border-slate-200 dark:border-border w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-5 border-b border-slate-100 dark:border-border flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-text">Create New GSTR-1 Entry</h3>
+          <div className="bg-surface rounded-2xl shadow-xl border border-border w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-5 border-b border-border flex items-center justify-between">
+              <h3 className="text-base font-bold text-text">Create New GSTR-1 Entry</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 dark:text-text-muted hover:text-slate-600 dark:hover:text-text p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-hover transition"
+                className="text-text-muted hover:text-text-muted dark:hover:text-text p-1 rounded-lg hover:bg-surface-alt dark:hover:bg-surface-hover transition"
               >
                 <FiX className="w-5 h-5" />
               </button>
@@ -629,14 +629,14 @@ const Gstr1DesktopPage = () => {
 
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               {formError && (
-                <div className="p-3 bg-red-50 dark:bg-error-soft border border-red-200 dark:border-error/30 rounded-lg text-xs text-red-700 dark:text-error">
+                <div className="p-3 bg-error-soft dark:bg-error-soft border border-error/25 dark:border-error/30 rounded-lg text-xs text-error dark:text-error">
                   {formError}
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                  <label className="text-xs font-semibold text-text-muted block mb-1">
                     Voucher Number *
                   </label>
                   <input
@@ -646,12 +646,12 @@ const Gstr1DesktopPage = () => {
                     placeholder="e.g. INV-2026-001"
                     value={formData.voucherNumber}
                     onChange={handleFormChange}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                    className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                  <label className="text-xs font-semibold text-text-muted block mb-1">
                     Voucher Date *
                   </label>
                   <input
@@ -660,13 +660,13 @@ const Gstr1DesktopPage = () => {
                     required
                     value={formData.voucherDate}
                     onChange={handleFormChange}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                    className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                <label className="text-xs font-semibold text-text-muted block mb-1">
                   Group Description *
                 </label>
                 <select
@@ -674,7 +674,7 @@ const Gstr1DesktopPage = () => {
                   required
                   value={formData.groupDescription}
                   onChange={handleFormChange}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                  className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                 >
                   <option value="B2B">1. B2B (Registered Recipient)</option>
                   <option value="B2C (Large) Invoice">2. B2C (Large) Invoice</option>
@@ -693,14 +693,14 @@ const Gstr1DesktopPage = () => {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                <label className="text-xs font-semibold text-text-muted block mb-1">
                   Branch
                 </label>
                 <select
                   name="branchId"
                   value={formData.branchId}
                   onChange={handleFormChange}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                  className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                 >
                   <option value="">No Branch / Global</option>
                   {branches.map((b) => (
@@ -712,7 +712,7 @@ const Gstr1DesktopPage = () => {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                <label className="text-xs font-semibold text-text-muted block mb-1">
                   Taxable Amount (₹)
                 </label>
                 <input
@@ -722,13 +722,13 @@ const Gstr1DesktopPage = () => {
                   placeholder="0.00"
                   value={formData.taxableAmount}
                   onChange={handleFormChange}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                  className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                  <label className="text-xs font-semibold text-text-muted block mb-1">
                     CGST (₹)
                   </label>
                   <input
@@ -738,12 +738,12 @@ const Gstr1DesktopPage = () => {
                     placeholder="0.00"
                     value={formData.cgst}
                     onChange={handleFormChange}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                    className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                  <label className="text-xs font-semibold text-text-muted block mb-1">
                     SGST (₹)
                   </label>
                   <input
@@ -753,12 +753,12 @@ const Gstr1DesktopPage = () => {
                     placeholder="0.00"
                     value={formData.sgst}
                     onChange={handleFormChange}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                    className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                  <label className="text-xs font-semibold text-text-muted block mb-1">
                     IGST (₹)
                   </label>
                   <input
@@ -768,13 +768,13 @@ const Gstr1DesktopPage = () => {
                     placeholder="0.00"
                     value={formData.igst}
                     onChange={handleFormChange}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                    className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-text-muted block mb-1">
+                <label className="text-xs font-semibold text-text-muted block mb-1">
                   Narration / Notes
                 </label>
                 <input
@@ -783,22 +783,22 @@ const Gstr1DesktopPage = () => {
                   placeholder="Optional details or customer info..."
                   value={formData.narration}
                   onChange={handleFormChange}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-alt border border-slate-200 dark:border-border rounded-lg text-sm text-slate-900 dark:text-text focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-surface transition"
+                  className="w-full px-3 py-2 bg-surface-alt border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface transition"
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-border flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-border flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-text bg-slate-100 dark:bg-surface-alt hover:bg-slate-200 dark:hover:bg-surface-hover rounded-lg transition"
+                  className="px-4 py-2 text-xs font-semibold text-text-muted hover:text-text bg-surface-alt hover:bg-surface-hover rounded-lg transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-primary-contrast bg-primary hover:bg-primary-hover rounded-lg transition disabled:opacity-50"
                 >
                   {submitting ? "Saving..." : "Save GSTR-1 Entry"}
                 </button>
@@ -813,32 +813,32 @@ const Gstr1DesktopPage = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white dark:bg-surface rounded-2xl shadow-2xl border border-slate-200 dark:border-border w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-4 px-6 border-b border-slate-100 dark:border-border flex items-center justify-between shrink-0">
+          <div className="bg-surface rounded-2xl shadow-2xl border border-border w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-4 px-6 border-b border-border flex items-center justify-between shrink-0">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-text">
+                  <h3 className="text-base font-bold text-text">
                     GSTR-1 Statutory Summary
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-500/20">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-soft text-primary border border-primary/25">
                     Statutory Grouping
                   </span>
                   {summaryLoading && (
-                    <span className="text-xs text-indigo-500 animate-pulse font-medium">Calculating database records...</span>
+                    <span className="text-xs text-primary animate-pulse font-medium">Calculating database records...</span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 dark:text-text-muted mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   Return Period:{" "}
-                  <span className="font-medium text-slate-700 dark:text-text">
+                  <span className="font-medium text-text">
                     {filters.startDate || filters.endDate
                       ? `${filters.startDate || "Beginning"} to ${filters.endDate || "Latest"}`
                       : "All Recorded Periods"}
                   </span>
                   {" • "}
                   Branch:{" "}
-                  <span className="font-medium text-slate-700 dark:text-text">
+                  <span className="font-medium text-text">
                     {filters.branchId && filters.branchId !== "all"
                       ? branches.find((b) => b._id === filters.branchId)?.name || "Selected Branch"
                       : "All Branches"}
@@ -847,7 +847,7 @@ const Gstr1DesktopPage = () => {
                     <>
                       {" • "}
                       GSTIN:{" "}
-                      <span className="font-medium text-slate-700 dark:text-text">
+                      <span className="font-medium text-text">
                         {currentCompany.gstin}
                       </span>
                     </>
@@ -856,7 +856,7 @@ const Gstr1DesktopPage = () => {
               </div>
               <button
                 onClick={() => setIsSummaryModalOpen(false)}
-                className="text-slate-400 dark:text-text-muted hover:text-slate-600 dark:hover:text-text p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-hover transition"
+                className="text-text-muted hover:text-text-muted dark:hover:text-text p-1.5 rounded-lg hover:bg-surface-alt dark:hover:bg-surface-hover transition"
                 title="Close modal"
               >
                 <FiX className="w-5 h-5" />
@@ -864,9 +864,9 @@ const Gstr1DesktopPage = () => {
             </div>
 
             <div className="p-6 overflow-y-auto overflow-x-auto flex-1">
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-border shadow-xs">
+              <div className="overflow-x-auto rounded-xl border border-border shadow-xs">
                 <table className="w-full text-xs text-left border-collapse">
-                  <thead className="bg-slate-100 dark:bg-surface-alt text-slate-700 dark:text-text-muted font-semibold sticky top-0 z-10 border-b border-slate-200 dark:border-border">
+                  <thead className="bg-surface-alt text-text-muted font-semibold sticky top-0 z-10 border-b border-border">
                     <tr>
                       <th className="px-4 py-3 text-left min-w-[240px]">Description</th>
                       <th className="px-3 py-3 text-right w-16">Count</th>
@@ -879,7 +879,7 @@ const Gstr1DesktopPage = () => {
                       <th className="px-4 py-3 text-right min-w-[115px]">Invoice Value (₹)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-border/40">
+                  <tbody className="divide-y divide-border dark:divide-border/40">
                     {(activeSummary.groups || []).map((group, idx) => {
                       const isTotal = group.isTotal;
                       const isSummaryBox = group.isSummaryBox;
@@ -887,13 +887,13 @@ const Gstr1DesktopPage = () => {
 
                       let rowClasses = "transition-colors ";
                       if (isTotal) {
-                        rowClasses += "bg-slate-100/90 dark:bg-surface-alt font-bold text-slate-900 dark:text-text border-t-2 border-b-2 border-slate-300 dark:border-border";
+                        rowClasses += "bg-surface-alt font-bold text-text border-t-2 border-b-2 border-border";
                       } else if (isSummaryBox) {
-                        rowClasses += "bg-indigo-50/40 dark:bg-indigo-500/5 font-semibold text-slate-800 dark:text-text";
+                        rowClasses += "bg-primary-soft font-semibold text-text";
                       } else if (isSub) {
-                        rowClasses += "hover:bg-slate-50 dark:hover:bg-surface-hover/50 text-slate-600 dark:text-text-muted text-[11px]";
+                        rowClasses += "hover:bg-surface-alt dark:hover:bg-surface-hover/50 text-text-muted text-[11px]";
                       } else {
-                        rowClasses += "hover:bg-slate-50 dark:hover:bg-surface-hover/50 text-slate-800 dark:text-text font-medium";
+                        rowClasses += "hover:bg-surface-alt dark:hover:bg-surface-hover/50 text-text font-medium";
                       }
 
                       return (
@@ -901,13 +901,13 @@ const Gstr1DesktopPage = () => {
                           <td className="px-4 py-2.5">
                             {isSub ? (
                               <div className="pl-6 flex items-center gap-1.5">
-                                <span className="text-slate-400 dark:text-text-muted/60">-</span>
+                                <span className="text-text-muted/60">-</span>
                                 <span>{group.description}</span>
                               </div>
                             ) : isTotal ? (
                               <span className="font-bold uppercase tracking-wider">{group.description}</span>
                             ) : isSummaryBox ? (
-                              <span className="font-semibold text-indigo-700 dark:text-indigo-400">{group.description}</span>
+                              <span className="font-semibold text-primary">{group.description}</span>
                             ) : (
                               <span>{group.description}</span>
                             )}
@@ -918,10 +918,10 @@ const Gstr1DesktopPage = () => {
                           <td className="px-3 py-2.5 text-right font-mono">{formatCurrency(group.cgst)}</td>
                           <td className="px-3 py-2.5 text-right font-mono">{formatCurrency(group.igst)}</td>
                           <td className="px-3 py-2.5 text-right font-mono">{formatCurrency(group.cess)}</td>
-                          <td className={`px-3 py-2.5 text-right font-mono ${isTotal ? "text-indigo-700 dark:text-indigo-400 font-bold" : "font-semibold text-slate-900 dark:text-text"}`}>
+                          <td className={`px-3 py-2.5 text-right font-mono ${isTotal ? "text-primary font-bold" : "font-semibold text-text"}`}>
                             {formatCurrency(group.totalTax)}
                           </td>
-                          <td className={`px-4 py-2.5 text-right font-mono ${isTotal ? "text-slate-900 dark:text-text font-bold" : "font-semibold text-slate-900 dark:text-text"}`}>
+                          <td className={`px-4 py-2.5 text-right font-mono ${isTotal ? "text-text font-bold" : "font-semibold text-text"}`}>
                             {formatCurrency(group.invoiceValue)}
                           </td>
                         </tr>
@@ -932,15 +932,15 @@ const Gstr1DesktopPage = () => {
               </div>
             </div>
 
-            <div className="p-4 px-6 border-t border-slate-100 dark:border-border bg-slate-50 dark:bg-surface-alt flex items-center justify-between shrink-0">
-              <span className="text-xs text-slate-500 dark:text-text-muted">
+            <div className="p-4 px-6 border-t border-border bg-surface-alt flex items-center justify-between shrink-0">
+              <span className="text-xs text-text-muted">
                 Statutory summary computed across{" "}
-                <span className="font-semibold text-slate-700 dark:text-text">{total}</span> total database outward records
+                <span className="font-semibold text-text">{total}</span> total database outward records
               </span>
               <button
                 type="button"
                 onClick={() => setIsSummaryModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-xs"
+                className="px-4 py-2 text-xs font-semibold text-primary-contrast bg-primary hover:bg-primary-hover rounded-lg transition shadow-xs"
               >
                 Close
               </button>

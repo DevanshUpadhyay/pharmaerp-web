@@ -118,9 +118,9 @@ const PAGE_LIMIT = 20;
 
 export const CreditNotesMobilePage = () => {
   const { currentBranch } = useBranch();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const branchId = currentBranch?._id || currentBranch?.id;
-  const activeBranchId = isCompanyLevel ? queryBranchId : (branchId || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (branchId || undefined);
   const scrollContainerRef = useRef(null);
 
   const [creditNotes, setCreditNotes] = useState([]);
@@ -255,16 +255,16 @@ export const CreditNotesMobilePage = () => {
             {formatCurrency(stats?.totalIssuedAmount ?? 0)}
           </span>
         </div>
-        <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
-          <span className="text-[10px] font-bold text-emerald-600 uppercase block">Active Balance</span>
-          <span className="text-base font-bold text-emerald-600 font-mono mt-0.5 block">
+        <div className="p-3 rounded-xl border border-primary/20 bg-primary-soft">
+          <span className="text-[10px] font-bold text-primary uppercase block">Active Balance</span>
+          <span className="text-base font-bold text-primary font-mono mt-0.5 block">
             {formatCurrency(stats?.totalActiveBalance ?? 0)}
           </span>
         </div>
       </div>
 
       {/* Branch Filter (Company Level Only) */}
-      {isCompanyLevel && (
+      {isBusinessLevel && (
         <BranchFilterSelect
           value={selectedBranchId}
           onChange={setSelectedBranchId}
@@ -302,7 +302,7 @@ export const CreditNotesMobilePage = () => {
             className={cn(
               "px-3 py-1 rounded-lg font-bold border shrink-0 cursor-pointer text-xs",
               statusFilter === st.id
-                ? "bg-primary text-white border-primary"
+                ? "bg-primary text-primary-contrast border-primary"
                 : "border-border bg-surface text-text-muted"
             )}
           >
@@ -363,13 +363,13 @@ export const CreditNotesMobilePage = () => {
                   <div className="flex items-center gap-1.5 truncate max-w-[200px]">
                     <span className="font-medium text-text truncate">{partyName}</span>
                     {isSupplier && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-warning-soft text-warning">
                         Supplier
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {isCompanyLevel && cnItem.branchId && (
+                    {isBusinessLevel && cnItem.branchId && (
                       <BranchBadge branch={cnItem.branchId} />
                     )}
                     <span className="font-mono text-text-muted text-[11px]">{formatDate(issueTimestamp)}</span>
@@ -381,7 +381,7 @@ export const CreditNotesMobilePage = () => {
                     <span className="text-[10px] text-text-muted block">Total: ₹{Number(cnItem.totalAmount || 0).toFixed(2)}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-bold text-emerald-600 block">
+                    <span className="text-[10px] font-bold text-primary block">
                       Bal: ₹{Number(cnItem.balanceAmount || 0).toFixed(2)}
                     </span>
                   </div>

@@ -63,7 +63,7 @@ export const BranchLowStockCard = ({ items = [], className, isLoading = false })
         {displayItems.length === 0 ? (
           <div className="py-6">
             <UIEmptyState
-              icon={<PackageCheck className="size-8 text-emerald-500" />}
+              icon={<PackageCheck className="size-8 text-success" />}
               title="All Products In Stock"
               description="No inventory items are below their reorder threshold in this branch."
             />
@@ -90,7 +90,7 @@ export const BranchLowStockCard = ({ items = [], className, isLoading = false })
                     <td className="py-2 px-2 text-text-muted font-mono text-[10px] truncate max-w-[90px]">
                       {item.sku || item.batch}
                     </td>
-                    <td className="py-2 px-2 text-right font-bold font-mono text-rose-600 dark:text-rose-400 tabular-nums">
+                    <td className="py-2 px-2 text-right font-bold font-mono text-error tabular-nums">
                       {item.stock}
                     </td>
                     <td className="py-2 px-2 text-right text-text-muted font-mono tabular-nums">

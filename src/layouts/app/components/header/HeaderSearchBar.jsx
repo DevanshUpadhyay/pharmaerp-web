@@ -1,25 +1,34 @@
 // src/layouts/app/components/header/HeaderSearchBar.jsx
 
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Search, ChevronRight, X, Lock } from "lucide-react";
 
 import { usePermission, FOCUS_SEARCH_EVENT } from "@/hooks";
 import { ROUTES } from "@/constants";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
-import { useWorkMode } from "@/contexts";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
+import useCompany from "@/features/company/hooks/useCompany";
+import useBranch from "@/features/branch/hooks/useBranch";
 import { uiToast } from "@/components/ui";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
-import { getAccessibleSearchCommands } from "./accessibleSearchCommands";
+import {
+  getAccessibleSearchCommands,
+  filterSearchCommands,
+} from "./accessibleSearchCommands";
 
 const HeaderSearchBar = ({ className = "" }) => {
   const navigate = useNavigate();
+  const prefersReducedMotion = useReducedMotion();
   const { can, canAny, isOwner, workAccess } = usePermission();
-  const { isSetupComplete, companyCompleted } = useSetupStatus();
-  const { workMode } = useWorkMode();
+  const { isSetupComplete, companyCompleted, branchCompleted } = useSetupStatus();
   const { currentLevel } = useNavigationPipeline();
+  const { currentCompany } = useCompany();
+  const { currentBranch } = useBranch();
+
+  const hasActiveCompany = Boolean(currentCompany?._id || currentCompany?.id);
+  const hasActiveBranch = Boolean(currentBranch?._id || currentBranch?.id);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -43,10 +52,34 @@ const HeaderSearchBar = ({ className = "" }) => {
   });
 
 
-  // Compute all commands the current user is permitted to see, scoped by currentLevel
+  // Compute all commands the current user is permitted to see, scoped by level & active company/branch
   const accessibleCommands = useMemo(() => {
-    return getAccessibleSearchCommands(can, canAny, isOwner, workMode, currentLevel, workAccess);
-  }, [can, canAny, isOwner, workMode, currentLevel, workAccess]);
+    return getAccessibleSearchCommands(
+      can,
+      canAny,
+      isOwner,
+      currentLevel,
+      workAccess,
+      {
+        hasActiveCompany,
+        hasActiveBranch,
+        isSetupComplete,
+        companyCompleted,
+        branchCompleted,
+      },
+    );
+  }, [
+    can,
+    canAny,
+    isOwner,
+    currentLevel,
+    workAccess,
+    hasActiveCompany,
+    hasActiveBranch,
+    isSetupComplete,
+    companyCompleted,
+    branchCompleted,
+  ]);
 
   // Tag commands with setup locked status
   const commandsWithLockStatus = useMemo(() => {
@@ -82,25 +115,14 @@ const HeaderSearchBar = ({ className = "" }) => {
     });
   }, [accessibleCommands, isSetupComplete, companyCompleted]);
 
-  // Filter commands by user query
+  // Filter commands by user query (matches label, category, description, path & keywords)
   const filteredCommands = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = searchQuery.trim();
     if (!query) {
-      // Show default top accessible navigation & quick actions
       return commandsWithLockStatus.slice(0, 8);
     }
-    return commandsWithLockStatus.filter(
-      (cmd) =>
-        cmd.label.toLowerCase().includes(query) ||
-        (cmd.fullLabel && cmd.fullLabel.toLowerCase().includes(query)) ||
-        (cmd.category && cmd.category.toLowerCase().includes(query))
-    );
+    return filterSearchCommands(commandsWithLockStatus, query);
   }, [commandsWithLockStatus, searchQuery]);
-
-  // Reset selectedIndex whenever filtered items change or popover opens
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [searchQuery, searchFocused]);
 
   // Global Keyboard Shortcut (Cmd+K / Ctrl+K / Alt+/) and Custom Focus Event
   useEffect(() => {
@@ -113,12 +135,14 @@ const HeaderSearchBar = ({ className = "" }) => {
         e.preventDefault();
         searchInputRef.current?.focus();
         setSearchFocused(true);
+        setSelectedIndex(0);
       }
     };
 
     const handleFocusSearchEvent = () => {
       searchInputRef.current?.focus();
       setSearchFocused(true);
+      setSelectedIndex(0);
     };
 
     window.addEventListener("keydown", handleGlobalKeyDown);
@@ -212,8 +236,15 @@ const HeaderSearchBar = ({ className = "" }) => {
           ref={searchInputRef}
           type="text"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          onFocus={() => setSearchFocused(true)}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setSearchFocused(true);
+            setSelectedIndex(0);
+          }}
+          onFocus={() => {
+            setSearchFocused(true);
+            setSelectedIndex(0);
+          }}
           onKeyDown={handleInputKeyDown}
           placeholder="Search or type a command"
           className="h-10 w-full rounded-[12px] border border-border bg-surface pl-9.5 pr-14 text-sm text-text placeholder:text-text-muted/60 outline-none transition-all duration-150 ease-out hover:border-border-strong focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20 shadow-2xs"
@@ -244,9 +275,21 @@ const HeaderSearchBar = ({ className = "" }) => {
       <AnimatePresence>
         {searchFocused && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 4 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 4 }}
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, transform: "translateY(4px) scale(0.98)" }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, transform: "translateY(0px) scale(1)" }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, transform: "translateY(4px) scale(0.98)" }
+            }
             transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
             className="absolute right-0 w-full sm:min-w-[420px] max-w-[calc(100vw-2rem)] top-[110%] z-[60] overflow-hidden rounded-[14px] border border-border bg-surface p-2 shadow-[var(--app-shadow-xl)]"
           >
@@ -281,7 +324,7 @@ const HeaderSearchBar = ({ className = "" }) => {
                         <div
                           className={`flex size-6 shrink-0 items-center justify-center rounded-[5px] transition ${
                             isSelected
-                              ? "bg-primary text-white shadow-2xs"
+                              ? "bg-primary text-primary-contrast shadow-2xs"
                               : "bg-primary/10 text-primary"
                           }`}
                         >

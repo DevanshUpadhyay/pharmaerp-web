@@ -22,7 +22,6 @@ import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency, formatDate } from "@/utils";
 import { cn } from "@/lib/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
 import useAccountGroup from "@/features/finance/chart-of-accounts/account-groups/hooks/useAccountGroup";
@@ -74,7 +73,6 @@ const LedgerGroupAccountsDesktopPage = () => {
   const companyFilter = useCompanyFilter();
   const { currentBranch } = useBranch();
   const { can } = usePermission();
-  const { workMode } = useWorkMode();
 
   const {
     pyramidGroupAccounts = [],
@@ -95,7 +93,7 @@ const LedgerGroupAccountsDesktopPage = () => {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [balanceTypeFilter, setBalanceTypeFilter] = useState("all");
-  const [includeSubgroups, setIncludeSubgroups] = useState(false);
+  const [includeSubgroups, setIncludeSubgroups] = useState(true);
   const [sortBy, setSortBy] = useState("accountName");
   const [sortOrder, setSortOrder] = useState("asc");
 
@@ -120,14 +118,13 @@ const LedgerGroupAccountsDesktopPage = () => {
   });
 
   const queryCompanyId = companyFilter.queryCompanyId;
-  const isWorkspaceLevel = companyFilter.isWorkspaceLevel;
+  const hasCompanyContext = companyFilter.hasCompanyContext;
+  const showCompanyBadges = companyFilter.showCompanyBadges;
   const branchId = currentBranch?._id;
 
-  const isCompanyOperating =
-    !isWorkspaceLevel && workMode === WORK_MODES.OPERATION;
-  const canCreateAccount = isCompanyOperating && can("account:create");
-  const canUpdateAccount = isCompanyOperating && can("account:update");
-  const canDeleteAccount = isCompanyOperating && can("account:delete");
+  const canCreateAccount = hasCompanyContext && can("account:create");
+  const canUpdateAccount = hasCompanyContext && can("account:update");
+  const canDeleteAccount = hasCompanyContext && can("account:delete");
 
   const fetchGroupAccountsPage = useCallback(
     async (pageNum = 1, append = false) => {
@@ -178,9 +175,9 @@ const LedgerGroupAccountsDesktopPage = () => {
   }, [pyramidAccountsHasMore, pyramidAccountsIsLoadingMore, pyramidAccountsPage, fetchGroupAccountsPage]);
 
   const ensureDialogGroupsLoaded = useCallback(() => {
-    if (!normalizedNature || isWorkspaceLevel) return;
+    if (!normalizedNature || !hasCompanyContext) return;
     getAccountGroups({ all: true, nature: normalizedNature }).catch(() => {});
-  }, [normalizedNature, isWorkspaceLevel, getAccountGroups]);
+  }, [normalizedNature, hasCompanyContext, getAccountGroups]);
 
   const isLoading = getPyramidGroupAccountsStatus === API_STATUS.LOADING;
   const isInitialError =
@@ -623,7 +620,7 @@ const LedgerGroupAccountsDesktopPage = () => {
                           {accGroupName}
                         </UIBadge>
                       )}
-                      {isWorkspaceLevel && !queryCompanyId && (
+                      {showCompanyBadges && (
                         <CompanyBadge company={acc.companyId} />
                       )}
                     </div>
@@ -671,13 +668,13 @@ const LedgerGroupAccountsDesktopPage = () => {
                           "inline-flex items-center gap-1.5 text-xs font-semibold",
                           acc.status === "inactive"
                             ? "text-error"
-                            : "text-emerald-600 dark:text-emerald-400",
+                            : "text-success",
                         )}
                       >
                         <span
                           className={cn(
                             "size-1.5 rounded-full",
-                            acc.status === "inactive" ? "bg-error" : "bg-emerald-500",
+                            acc.status === "inactive" ? "bg-error" : "bg-success",
                           )}
                         />
                         {acc.status === "inactive" ? "Inactive" : "Active"}

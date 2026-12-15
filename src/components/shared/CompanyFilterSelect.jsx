@@ -8,9 +8,9 @@ import useCompany from "@/features/company/hooks/useCompany";
 import { cn } from "@/lib/utils";
 
 /**
- * CompanyFilterSelect - Appears strictly at Workspace level to allow filtering table
- * modules across all companies or by a specific company.
- * Returns null at Company or Branch level so company/branch pages remain 100% untouched.
+ * CompanyFilterSelect - Appears at Business level ONLY when multiple companies exist
+ * (companies.length > 1), allowing filtering across entities.
+ * Returns null at Store level or for single-company pharmacies.
  */
 export const CompanyFilterSelect = ({
   value = "all",
@@ -27,15 +27,15 @@ export const CompanyFilterSelect = ({
   const { currentLevel } = useNavigationPipeline();
   const { companies = [] } = useCompany();
 
-  const isWorkspaceLevel =
-    currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
+  const isBusinessLevel =
+    currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
 
   const options = useMemo(() => {
     const list = [
       {
         value: "all",
         label: "All Companies",
-        description: "Workspace-wide (All Entities)",
+        description: "Business-wide (All Entities)",
         icon: Building2,
       },
       ...(companies || []).map((c) => ({
@@ -48,8 +48,8 @@ export const CompanyFilterSelect = ({
     return list;
   }, [companies]);
 
-  // If user is at company or branch level, render NOTHING to preserve UI completely
-  if (!isWorkspaceLevel) {
+  // Hide at Store level OR for single-company pharmacies so toolbars stay clean
+  if (!isBusinessLevel || companies.length <= 1) {
     return null;
   }
 

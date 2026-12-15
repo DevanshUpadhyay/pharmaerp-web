@@ -99,19 +99,19 @@ export const SetupCenterDesktopPage = ({
               <button
                 type="button"
                 onClick={() => navigate(ROUTES.DASHBOARD)}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-contrast shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span>Launch Dashboard</span>
-                <ArrowRight className="size-4 text-white" />
+                <ArrowRight className="size-4 text-primary-contrast" />
               </button>
             ) : nextStep ? (
               <button
                 type="button"
                 onClick={nextStep.onClick}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-contrast shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span>Continue: {nextStep.title}</span>
-                <ArrowRight className="size-4 text-white" />
+                <ArrowRight className="size-4 text-primary-contrast" />
               </button>
             ) : null}
           </div>
@@ -186,10 +186,10 @@ export const SetupCenterDesktopPage = ({
             </div>
 
             <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs">
-              <span className="text-text-muted font-medium">Tenant Hierarchy</span>
+              <span className="text-text-muted font-medium">Operating Levels</span>
               <span className="font-semibold text-text flex items-center gap-1">
                 <Layers className="size-3.5 text-primary" />
-                Workspace ➔ Company ➔ Branch
+                Business HQ ➔ Store Counter
               </span>
             </div>
           </div>
@@ -234,10 +234,10 @@ export const SetupCenterDesktopPage = ({
                         <span
                           className={`flex size-8 items-center justify-center rounded-xl text-xs font-black ${
                             step.completed
-                              ? "bg-success text-white"
+                              ? "bg-success text-success-contrast"
                               : step.locked
                                 ? "bg-surface-alt border border-border text-text-muted"
-                                : "bg-primary text-white"
+                                : "bg-primary text-primary-contrast"
                           }`}
                         >
                           {step.stepNumber}
@@ -352,10 +352,10 @@ export const SetupCenterDesktopPage = ({
                           e.stopPropagation();
                           step.onClick();
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4.5 py-2 text-xs font-bold text-white shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4.5 py-2 text-xs font-bold text-primary-contrast shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
                       >
                         <span>{step.actionText}</span>
-                        <ArrowRight className="size-3.5 text-white" />
+                        <ArrowRight className="size-3.5 text-primary-contrast" />
                       </button>
                     )}
                   </div>
@@ -390,10 +390,10 @@ export const SetupCenterDesktopPage = ({
                 <button
                   type="button"
                   onClick={() => navigate(ROUTES.DASHBOARD)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4.5 py-2.5 text-xs font-bold text-white shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4.5 py-2.5 text-xs font-bold text-primary-contrast shadow-md hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <span>Go to Dashboard</span>
-                  <ArrowRight className="size-3.5 text-white" />
+                  <ArrowRight className="size-3.5 text-primary-contrast" />
                 </button>
 
                 <button

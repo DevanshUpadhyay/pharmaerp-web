@@ -340,7 +340,7 @@ const FundTransfersMobilePage = ({
                               p: 0.5,
                               minWidth: 0,
                               "&:hover": {
-                                backgroundColor: "var(--app-color-surface-hover, #f1f5f9)",
+                                backgroundColor: "var(--app-color-surface-hover)",
                               },
                             },
                           }}

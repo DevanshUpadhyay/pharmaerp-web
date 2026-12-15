@@ -60,11 +60,11 @@ const getInitials = (name) => {
 
 const getAvatarColorClass = (name = "") => {
   const colors = [
-    "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800",
-    "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800",
-    "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
-    "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800",
-    "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 border-teal-200 dark:border-teal-800",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
+    "bg-primary-soft text-primary border-primary/25",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -87,7 +87,7 @@ export const ShiftTableView = ({
   onView,
   onCloseShift,
 }) => {
-  const { isCompanyLevel } = useBranchFilter();
+  const { isBusinessLevel } = useBranchFilter();
   const [activeMenuRowId, setActiveMenuRowId] = useState(null);
 
   // Close actions dropdown on click outside
@@ -109,7 +109,7 @@ export const ShiftTableView = ({
             <th className="py-3.5 px-4 font-semibold whitespace-nowrap">
               Shift Name
             </th>
-            {isCompanyLevel && (
+            {isBusinessLevel && (
               <th className="py-3.5 px-4 font-semibold whitespace-nowrap">
                 Branch
               </th>
@@ -209,9 +209,9 @@ export const ShiftTableView = ({
                 onClick={() => onView?.(shift)}
                 className={`transition-colors cursor-pointer text-text ${
                   isShiftOpen
-                    ? "bg-emerald-500/[0.08] hover:bg-emerald-500/[0.14] dark:bg-emerald-500/[0.12] dark:hover:bg-emerald-500/[0.18] border-l-4 border-l-emerald-500 font-medium"
+                    ? "bg-primary-soft/50 hover:bg-primary-soft border-l-4 border-l-primary font-medium"
                     : isShiftClosing
-                    ? "bg-amber-500/[0.08] hover:bg-amber-500/[0.14] dark:bg-amber-500/[0.12] dark:hover:bg-amber-500/[0.18] border-l-4 border-l-amber-500 font-medium"
+                    ? "bg-warning-soft/50 hover:bg-warning-soft border-l-4 border-l-warning font-medium"
                     : "hover:bg-surface-hover/70"
                 }`}
               >
@@ -222,14 +222,14 @@ export const ShiftTableView = ({
                       {shiftName}
                     </span>
                     {isShiftOpen && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                        <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-soft text-primary border border-primary/30">
+                        <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                         OPEN
                       </span>
                     )}
                     {isShiftClosing && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                        <span className="size-1.5 rounded-full bg-amber-500 animate-ping" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-soft text-warning border border-warning/30">
+                        <span className="size-1.5 rounded-full bg-warning animate-ping" />
                         CLOSING
                       </span>
                     )}
@@ -241,12 +241,12 @@ export const ShiftTableView = ({
                       </span>
                     )}
                     {totalAdvanceIn > 0 && (
-                      <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.2 rounded">
+                      <span className="text-[10px] font-medium text-warning bg-warning-soft px-1.5 py-0.2 rounded">
                         Adv In: {formatCurrency(totalAdvanceIn)}
                       </span>
                     )}
                     {advanceBillsCount > 0 && (
-                      <span className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-1.5 py-0.2 rounded">
+                      <span className="text-[10px] font-medium text-primary bg-primary-soft px-1.5 py-0.2 rounded">
                         Adv Used: {advanceBillsCount} bills ({formatCurrency(advanceSalesAmount)})
                       </span>
                     )}
@@ -254,7 +254,7 @@ export const ShiftTableView = ({
                 </td>
 
                 {/* Branch Badge (Company Level Only) */}
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <BranchBadge branch={shift.branchId} />
                   </td>
@@ -341,7 +341,7 @@ export const ShiftTableView = ({
                         }}
                         className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                           isShiftClosing
-                            ? "text-amber-600 hover:text-amber-700 bg-amber-500/15"
+                            ? "text-warning hover:text-warning bg-warning-soft"
                             : "text-warning hover:text-warning-hover hover:bg-warning-soft"
                         }`}
                         title={isShiftClosing ? "Resume Closing" : "Start Closing"}

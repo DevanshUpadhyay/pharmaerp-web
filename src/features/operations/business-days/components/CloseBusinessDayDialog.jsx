@@ -111,10 +111,10 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
       if (companyId) headers["x-company-id"] = companyId;
       const branchId = localStorage.getItem("pahuch_active_branch_id");
       if (branchId) headers["x-branch-id"] = branchId;
-      const workMode = localStorage.getItem("pahuch_work_mode");
-      if (workMode) headers["x-work-mode"] = workMode;
-      const pipelineLevel = localStorage.getItem("pahuch_pipeline_level");
-      if (pipelineLevel) headers["x-pipeline-level"] = pipelineLevel;
+      const workLevel =
+        localStorage.getItem("pahuch_work_level") ||
+        localStorage.getItem("pahuch_pipeline_level");
+      if (workLevel) headers["x-work-level"] = workLevel;
 
       const url = `${env.API_BASE_URL}/operations/business-days/${businessDay._id}/abort-close`;
 
@@ -346,7 +346,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
         {/* ── 1. Dialog Header (Fixed, shrink-0) ────────────────────────────── */}
         <div className="flex items-center justify-between w-full shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="size-9 sm:size-9.5 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs ring-1 ring-amber-500/20">
+            <div className="size-9 sm:size-9.5 rounded-xl bg-warning text-warning-contrast flex items-center justify-center shrink-0 shadow-xs ring-1 ring-warning/20">
               <Lock className="size-4.5 stroke-[2.2]" />
             </div>
 
@@ -355,11 +355,11 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                 <h3 className="text-base sm:text-[17px] font-bold text-text tracking-tight leading-none">
                   You are closing Business Day
                 </h3>
-                <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/30">
+                <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-warning-soft text-warning font-bold border border-warning/30">
                   {bd.businessDayNo || "BD-000"}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30">
-                  <span className="size-1.5 rounded-full bg-amber-500 animate-ping" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-warning uppercase tracking-wider px-2 py-0.5 rounded-full bg-warning-soft border border-warning/30">
+                  <span className="size-1.5 rounded-full bg-warning animate-ping" />
                   Closing in Progress
                 </span>
               </div>
@@ -386,7 +386,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {/* Card 1: Business Day No. */}
             <div className="bg-surface border border-border rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
-              <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Calendar className="size-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -405,7 +405,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                       title="Copy session number"
                     >
                       {copied ? (
-                        <Check className="size-3 text-emerald-600" />
+                        <Check className="size-3 text-primary" />
                       ) : (
                         <Copy className="size-3" />
                       )}
@@ -417,7 +417,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
 
             {/* Card 2: Business Date */}
             <div className="bg-surface border border-border rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
-              <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
                 <Calendar className="size-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -428,7 +428,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                   <span className="font-bold text-xs text-text truncate">
                     {formatFullDate(bd.businessDate)}
                   </span>
-                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-primary-soft text-primary border border-primary/20 shrink-0">
                     Today
                   </span>
                 </div>
@@ -437,7 +437,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
 
             {/* Card 3: Branch */}
             <div className="bg-surface border border-border rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
-              <div className="size-8 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Building2 className="size-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -455,23 +455,23 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
           <div
             className={`rounded-xl p-2.5 sm:p-3 flex items-start gap-2.5 border transition-all ${
               hasOpenShifts
-                ? "bg-rose-500/[0.08] dark:bg-rose-500/10 border-rose-500/25"
-                : "bg-amber-500/[0.08] dark:bg-amber-500/10 border-amber-500/25"
+                ? "bg-error-soft/50 border-error/25"
+                : "bg-warning-soft/50 border-warning/25"
             }`}
           >
             <AlertTriangle
               className={`size-4.5 shrink-0 mt-0.5 ${
                 hasOpenShifts
-                  ? "text-rose-600 dark:text-rose-400"
-                  : "text-amber-600 dark:text-amber-400"
+                  ? "text-error"
+                  : "text-warning"
               }`}
             />
             <div className="min-w-0">
               <h4
                 className={`text-xs font-bold leading-tight ${
                   hasOpenShifts
-                    ? "text-rose-900 dark:text-rose-200"
-                    : "text-amber-900 dark:text-amber-200"
+                    ? "text-error"
+                    : "text-warning"
                 }`}
               >
                 {hasOpenShifts
@@ -481,8 +481,8 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
               <p
                 className={`text-[11px] leading-tight mt-0.5 ${
                   hasOpenShifts
-                    ? "text-rose-800/90 dark:text-rose-300/90"
-                    : "text-amber-800/90 dark:text-amber-300/90"
+                    ? "text-error/90"
+                    : "text-warning/90"
                 }`}
               >
                 {hasOpenShifts
@@ -496,7 +496,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {/* Card 1: Total Sales */}
             <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-              <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <Banknote className="size-4" />
               </div>
               <div className="min-w-0">
@@ -514,7 +514,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
 
             {/* Card 2: Total Cash */}
             <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-              <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-info-soft text-info flex items-center justify-center shrink-0">
                 <Wallet className="size-4" />
               </div>
               <div className="min-w-0">
@@ -532,7 +532,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
 
             {/* Card 3: Total Deposits */}
             <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-              <div className="size-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
                 <ArrowDownToLine className="size-4" />
               </div>
               <div className="min-w-0">
@@ -550,7 +550,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
 
             {/* Card 4: Total Withdrawals */}
             <div className="bg-surface border border-border/80 rounded-xl p-2.5 flex items-center gap-2.5 shadow-2xs">
-              <div className="size-8 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0">
                 <ArrowUpFromLine className="size-4" />
               </div>
               <div className="min-w-0">
@@ -621,7 +621,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                           <tr
                             key={row._id || idx}
                             className={`transition-colors ${
-                              isRowOpen ? "bg-rose-500/[0.04]" : "hover:bg-surface-alt/30"
+                              isRowOpen ? "bg-error-soft/40" : "hover:bg-surface-alt/30"
                             }`}
                           >
                             <td className="py-2.5 px-3 font-semibold text-text whitespace-nowrap">
@@ -629,7 +629,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                             </td>
                             <td className="py-2.5 px-3 whitespace-nowrap">
                               <div className="flex items-center gap-1.5">
-                                <div className="size-5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[9px] font-bold flex items-center justify-center shrink-0">
+                                <div className="size-5 rounded-full bg-primary-soft text-primary text-[9px] font-bold flex items-center justify-center shrink-0">
                                   {row.cashierInitials}
                                 </div>
                                 <span className="text-text font-medium text-[10.5px] truncate max-w-[120px]">
@@ -641,8 +641,8 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold capitalize ${
                                   isRowOpen
-                                    ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                                    : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                                    ? "bg-error-soft text-error border border-error/20"
+                                    : "bg-primary-soft text-primary border border-primary/20"
                                 }`}
                               >
                                 {isRowOpen ? "Open" : "Closed"}
@@ -656,12 +656,12 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono whitespace-nowrap">
                               {netTransfer > 0 ? (
-                                <span className="inline-flex items-center justify-end gap-0.5 text-emerald-600 dark:text-emerald-400 font-bold">
+                                <span className="inline-flex items-center justify-end gap-0.5 text-primary font-bold">
                                   <Plus className="size-3 stroke-[2.5]" />
                                   ₱ {fmt(netTransfer)}
                                 </span>
                               ) : netTransfer < 0 ? (
-                                <span className="inline-flex items-center justify-end gap-0.5 text-rose-600 dark:text-rose-400 font-bold">
+                                <span className="inline-flex items-center justify-end gap-0.5 text-error font-bold">
                                   <Minus className="size-3 stroke-[2.5]" />
                                   ₱ {fmt(Math.abs(netTransfer))}
                                 </span>
@@ -697,17 +697,17 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-text">
-                <Sparkles className="size-3.5 text-purple-600 dark:text-purple-400" />
+                <Sparkles className="size-3.5 text-primary" />
                 <span>Consolidated UPI Bank Settlement ({upiBankSummary.length} {upiBankSummary.length === 1 ? "Bank" : "Banks"})</span>
               </div>
               {totalSettlementUpiAmount > 0 && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 font-mono">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary border border-primary/20 font-mono">
                   Total: ₹ {fmt(totalSettlementUpiAmount)} ({totalSettlementUpiCount} payments)
                 </span>
               )}
             </div>
 
-            <div className="p-3 rounded-xl border border-purple-500/20 bg-purple-500/[0.03] space-y-2">
+            <div className="p-3 rounded-xl border border-primary/20 bg-primary-soft/30 space-y-2">
               <p className="text-[11px] text-text-muted leading-relaxed">
                 Upon closing this Business Day, all intra-day UPI collections across all shifts will be consolidated into <strong className="text-text font-semibold">exactly 1 clean Bank Transaction per bank</strong> in Treasury.
               </p>
@@ -724,7 +724,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                       className="bg-surface border border-border/80 rounded-lg p-2.5 flex items-center justify-between shadow-2xs"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="size-7 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                        <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                           <Landmark className="size-3.5" />
                         </div>
                         <div className="min-w-0">
@@ -736,7 +736,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                           </div>
                         </div>
                       </div>
-                      <div className="text-right shrink-0 font-mono font-bold text-xs text-purple-700 dark:text-purple-300">
+                      <div className="text-right shrink-0 font-mono font-bold text-xs text-primary">
                         ₹ {fmt(bank.totalAmount)}
                       </div>
                     </div>
@@ -759,7 +759,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                 onChange={(e) => setNote(e.target.value.slice(0, 500))}
                 placeholder="e.g., Day closed successfully. All deposits done. No pending transactions..."
                 rows={2}
-                className="w-full bg-surface border border-border/80 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all resize-none outline-none text-text placeholder:text-text-muted/60"
+                className="w-full bg-surface border border-border/80 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary/25 transition-all resize-none outline-none text-text placeholder:text-text-muted/60"
               />
               <span className="absolute bottom-2 right-2.5 text-[9.5px] font-mono text-text-muted pointer-events-none">
                 {note.length}/500
@@ -772,14 +772,14 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
             onClick={() => setConfirmed(!confirmed)}
             className={`border rounded-xl p-3 flex items-start gap-3 cursor-pointer select-none transition-all ${
               confirmed
-                ? "bg-emerald-500/[0.05] border-emerald-500/30"
+                ? "bg-primary-soft/40 border-primary/30"
                 : "bg-surface border-border/80 hover:bg-surface-alt/40"
             }`}
           >
             <div
               className={`size-5 rounded-md flex items-center justify-center transition-colors shrink-0 mt-0.5 ${
                 confirmed
-                  ? "bg-emerald-600 text-white shadow-2xs"
+                  ? "bg-primary text-primary-contrast shadow-2xs"
                   : "border border-border bg-surface"
               }`}
             >
@@ -792,25 +792,25 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
               </span>
               <ul className="space-y-1 text-[10.5px] text-text-muted mt-1 leading-tight">
                 <li className="flex items-start gap-1.5">
-                  <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
+                  <span className="size-1 rounded-full bg-primary shrink-0 mt-1.5" />
                   <span>All cashier shifts have been closed</span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
+                  <span className="size-1 rounded-full bg-primary shrink-0 mt-1.5" />
                   <span>All deposits and withdrawals are recorded</span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
+                  <span className="size-1 rounded-full bg-primary shrink-0 mt-1.5" />
                   <span>All transactions for this business day are complete</span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="size-1 rounded-full bg-purple-600 shrink-0 mt-1.5" />
+                  <span className="size-1 rounded-full bg-primary shrink-0 mt-1.5" />
                   <span>
                     Consolidated UPI bank transactions will be posted to Treasury for each receiving bank.
                   </span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="size-1 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
+                  <span className="size-1 rounded-full bg-primary shrink-0 mt-1.5" />
                   <span>
                     I understand that once closed, no new shifts, sales, or transactions can be linked to this business day.
                   </span>
@@ -821,12 +821,12 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
 
           {/* Error Message if any */}
           {error && (
-            <div className="bg-rose-500/10 border border-rose-500/20 text-rose-600 text-xs rounded-xl p-2.5 flex items-center justify-between">
+            <div className="bg-error-soft border border-error/20 text-error text-xs rounded-xl p-2.5 flex items-center justify-between">
               <span>{error}</span>
               <button
                 type="button"
                 onClick={() => dispatch(clearBusinessDayError())}
-                className="text-rose-600 hover:text-rose-700 font-bold ml-2"
+                className="text-error hover:text-error font-bold ml-2"
               >
                 Dismiss
               </button>
@@ -853,7 +853,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
             disabled={!confirmed || hasOpenShifts || isLoading}
             isLoading={isLoading}
             startIcon={<LockKeyhole className="size-3.5" />}
-            className="h-8.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium border-none shadow-xs text-xs rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
+            className="h-8.5 px-4 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-contrast font-medium border-none shadow-xs text-xs rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
           >
             Close Business Day
           </UIButton>

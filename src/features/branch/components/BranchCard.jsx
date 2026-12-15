@@ -28,43 +28,51 @@ import {
 
 const BRAND_PALETTES = [
   {
-    bg: "from-emerald-500 to-teal-600",
-    shadow: "shadow-emerald-500/20",
+    bg: "from-primary to-primary-hover",
+    shadow: "shadow-primary/20",
+    contrast: "text-primary-contrast",
     icon: GitBranch,
   },
   {
-    bg: "from-blue-600 to-cyan-600",
-    shadow: "shadow-blue-500/20",
+    bg: "from-primary to-primary-hover",
+    shadow: "shadow-primary/20",
+    contrast: "text-primary-contrast",
     icon: TrendingUp,
   },
   {
-    bg: "from-purple-600 to-indigo-600",
-    shadow: "shadow-purple-500/20",
+    bg: "from-primary to-primary-hover",
+    shadow: "shadow-primary/20",
+    contrast: "text-primary-contrast",
     icon: Layers,
   },
   {
-    bg: "from-amber-500 to-orange-600",
-    shadow: "shadow-orange-500/20",
+    bg: "from-warning to-warning-hover",
+    shadow: "shadow-warning/20",
+    contrast: "text-warning-contrast",
     icon: Sparkles,
   },
   {
-    bg: "from-teal-500 to-emerald-700",
-    shadow: "shadow-teal-500/20",
+    bg: "from-primary to-primary-hover",
+    shadow: "shadow-primary/20",
+    contrast: "text-primary-contrast",
     icon: HeartPulse,
   },
   {
-    bg: "from-violet-600 to-fuchsia-600",
-    shadow: "shadow-violet-500/20",
+    bg: "from-primary to-primary-hover",
+    shadow: "shadow-primary/20",
+    contrast: "text-primary-contrast",
     icon: Cpu,
   },
   {
-    bg: "from-slate-800 to-zinc-900",
-    shadow: "shadow-slate-500/20",
+    bg: "from-primary to-primary-hover",
+    shadow: "shadow-primary/20",
+    contrast: "text-primary-contrast",
     icon: ShieldCheck,
   },
   {
-    bg: "from-blue-700 to-indigo-900",
-    shadow: "shadow-indigo-500/20",
+    bg: "from-primary to-primary-hover",
+    shadow: "shadow-primary/20",
+    contrast: "text-primary-contrast",
     icon: Database,
   },
 ];
@@ -142,7 +150,7 @@ export const BranchCard = ({
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           <div
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-gradient-to-br ${brand.bg} text-white shadow-md ${brand.shadow} transition-transform duration-200 group-hover:scale-105`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-gradient-to-br ${brand.bg} ${brand.contrast || "text-primary-contrast"} shadow-md ${brand.shadow} transition-transform duration-200 group-hover:scale-105`}
           >
             <BrandIcon className="h-5 w-5 stroke-[2.2]" />
           </div>

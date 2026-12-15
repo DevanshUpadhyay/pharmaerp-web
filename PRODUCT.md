@@ -30,7 +30,7 @@ A unified, modular ERP client designed for end-to-end multi-branch enterprise wo
 - **Design System & Styling**: Custom design system tokens (`colorTokens`, CSS variables), Tailwind CSS v4, and shadcn/ui primitives.
 - **Dual Layout Hierarchy**: Distinct desktop and mobile layouts per feature module with shared business logic and state hooks.
 - **Role-Based Access Control (RBAC)**: Route guards and action-level permission checks (`can()`, `hasRole()`).
-- **Theme System**: Dynamic multi-theme support (emerald, classicBlue, slate, warm, indigo) with dark mode toggle.
+- **Theme System**: Dynamic multi-theme support (emerald, classicBlue, slate, warm, indigo, classicBw) with dark mode toggle.
 
 ## Brand Commitments
 

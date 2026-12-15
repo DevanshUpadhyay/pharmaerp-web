@@ -296,7 +296,7 @@ const BankAccountsMobilePage = ({
                             {account.displayName}
                           </AppHeading>
                           {account.isPrimary && (
-                            <span className="inline-flex items-center rounded bg-[#e6fcf5] px-1.5 py-0.2 text-[8px] font-bold text-[#0ca678] uppercase tracking-wide">
+                            <span className="inline-flex items-center rounded bg-primary-soft px-1.5 py-0.2 text-[8px] font-bold text-primary uppercase tracking-wide">
                               Primary
                             </span>
                           )}
@@ -368,7 +368,7 @@ const BankAccountsMobilePage = ({
                             p: 0.5,
                             minWidth: 0,
                             "&:hover": {
-                              backgroundColor: "var(--app-color-surface-hover, #f1f5f9)",
+                              backgroundColor: "var(--app-color-surface-hover)",
                             },
                           },
                         }}

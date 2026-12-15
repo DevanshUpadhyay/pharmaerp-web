@@ -19,12 +19,9 @@ import {
 import { usePermission } from "@/hooks";
 import {
   WORK_LEVELS,
-  WORK_MODES,
   clampWorkLevelToAllowed,
-  clampWorkModeToAllowed,
   isWorkAccessPermissionKey,
   normalizeWorkLevel,
-  normalizeWorkModes,
   resolveRoleWorkAccess,
   syncPermissionsWithWorkAccess,
 } from "@/utils/workAccess";
@@ -53,8 +50,7 @@ const INITIAL_FORM = {
   code: "",
   description: "",
   status: "active",
-  workModes: [WORK_MODES.VIEW],
-  workLevel: WORK_LEVELS.BRANCH,
+  workLevel: WORK_LEVELS.STORE,
   permissions: [],
 };
 
@@ -70,7 +66,6 @@ export function RoleDialog({
 }) {
   const {
     isOwner: isOwnerActor,
-    allowedWorkModes: actorAllowedWorkModes,
     allowedWorkLevels: actorAllowedWorkLevels,
     highestWorkLevel: actorHighestWorkLevel,
   } = usePermission();
@@ -118,24 +113,19 @@ export function RoleDialog({
           code: roleData.code || roleData.roleCode || "",
           description: roleData.description || "",
           status: roleData.status || "active",
-          workModes: resolvedAccess.allowedWorkModes,
           workLevel: resolvedAccess.highestWorkLevel,
           permissions: permList,
         });
       } else {
         setCurrentStep(1);
         setSelectedTemplateKey("CUSTOM");
-        const defaultModes = isOwnerActor
-          ? [WORK_MODES.VIEW]
-          : [clampWorkModeToAllowed(WORK_MODES.VIEW, actorAllowedWorkModes)];
         const defaultLevel = isOwnerActor
-          ? WORK_LEVELS.BRANCH
-          : clampWorkLevelToAllowed(WORK_LEVELS.BRANCH, actorAllowedWorkLevels);
+          ? WORK_LEVELS.STORE
+          : clampWorkLevelToAllowed(WORK_LEVELS.STORE, actorAllowedWorkLevels);
 
         setFormData({
           ...INITIAL_FORM,
-          workModes: defaultModes,
-          workLevel: normalizeWorkLevel(defaultLevel) || WORK_LEVELS.BRANCH,
+          workLevel: normalizeWorkLevel(defaultLevel) || WORK_LEVELS.STORE,
         });
       }
       setFormErrors({});
@@ -146,7 +136,7 @@ export function RoleDialog({
       setFormErrors({});
       setServerError(null);
     }
-  }, [actorAllowedWorkLevels, actorAllowedWorkModes, isOpen, isOwnerActor, mode, roleData]);
+  }, [actorAllowedWorkLevels, isOpen, isOwnerActor, mode, roleData]);
 
   const handleSelectTemplate = (templateKey) => {
     setSelectedTemplateKey(templateKey);
@@ -168,16 +158,7 @@ export function RoleDialog({
       );
     }
 
-    const templateModes = normalizeWorkModes(tmpl.workModes || [WORK_MODES.VIEW]);
-    const cappedModes = isOwnerActor
-      ? templateModes
-      : templateModes.filter((m) => actorAllowedWorkModes.includes(m));
-    const nextModes =
-      cappedModes.length > 0
-        ? cappedModes
-        : [clampWorkModeToAllowed(WORK_MODES.VIEW, actorAllowedWorkModes)];
-
-    const templateLevel = normalizeWorkLevel(tmpl.workLevel) || WORK_LEVELS.BRANCH;
+    const templateLevel = normalizeWorkLevel(tmpl.workLevel) || WORK_LEVELS.STORE;
     const nextLevel = isOwnerActor
       ? templateLevel
       : clampWorkLevelToAllowed(templateLevel, actorAllowedWorkLevels);
@@ -187,7 +168,6 @@ export function RoleDialog({
       name: tmpl.key !== "CUSTOM" ? tmpl.label : prev.name,
       code: tmpl.key !== "CUSTOM" ? tmpl.defaultCode || tmpl.key.toLowerCase() : prev.code,
       description: tmpl.description,
-      workModes: nextModes,
       workLevel: nextLevel,
       permissions: initialPerms,
     }));
@@ -203,11 +183,6 @@ export function RoleDialog({
     }
     setFormData((prev) => ({ ...prev, [name]: val }));
     setFormErrors((prev) => ({ ...prev, [name]: "", submit: "" }));
-  };
-
-  const handleWorkModesChange = (nextModes) => {
-    setFormData((prev) => ({ ...prev, workModes: nextModes }));
-    setFormErrors((prev) => ({ ...prev, workAccess: "", submit: "" }));
   };
 
   const handleWorkLevelChange = (nextLevel) => {
@@ -252,10 +227,8 @@ export function RoleDialog({
     if (!formData.code.trim()) errors.code = "Role code is required";
 
     const workAccessError = validateWorkAccessSelection({
-      workModes: formData.workModes,
       workLevel: formData.workLevel,
       isOwnerActor,
-      actorAllowedWorkModes,
       actorHighestWorkLevel,
     });
     if (workAccessError) errors.workAccess = workAccessError;
@@ -276,7 +249,6 @@ export function RoleDialog({
 
     const synced = syncPermissionsWithWorkAccess({
       permissions: formData.permissions,
-      workModes: formData.workModes,
       workLevel: formData.workLevel,
     });
 
@@ -285,7 +257,6 @@ export function RoleDialog({
       code: formData.code.trim().toLowerCase(),
       description: formData.description.trim(),
       status: formData.status || "active",
-      workModes: synced.workModes,
       workLevel: synced.workLevel,
       permissions: synced.permissions,
     };
@@ -371,7 +342,7 @@ export function RoleDialog({
                     <div className="flex items-center justify-between">
                       <span className="text-2xl">{tmpl.icon}</span>
                       {isSelected && (
-                        <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-xs">
+                        <span className="w-5 h-5 rounded-full bg-primary text-primary-contrast flex items-center justify-center text-xs">
                           <FiCheck size={12} />
                         </span>
                       )}
@@ -381,7 +352,6 @@ export function RoleDialog({
                       <p className="text-xs text-text-muted line-clamp-2">{tmpl.description}</p>
                     </div>
                     <RoleWorkAccessBadges
-                      workModes={tmpl.workModes}
                       workLevel={tmpl.workLevel}
                       compact
                     />
@@ -416,7 +386,6 @@ export function RoleDialog({
             />
 
             <RoleWorkAccessFields
-              workModes={formData.workModes}
               workLevel={formData.workLevel}
               viewOnly
               compact
@@ -493,13 +462,10 @@ export function RoleDialog({
               </div>
             </UIFormSection>
 
-            <UIFormSection title="Work Mode & Level Hierarchy">
+            <UIFormSection title="Operating Access Scope">
               <RoleWorkAccessFields
-                workModes={formData.workModes}
                 workLevel={formData.workLevel}
-                onChangeWorkModes={handleWorkModesChange}
                 onChangeWorkLevel={handleWorkLevelChange}
-                allowedActorWorkModes={isOwnerActor ? null : actorAllowedWorkModes}
                 maxActorWorkLevel={isOwnerActor ? null : actorHighestWorkLevel}
                 error={formErrors.workAccess}
                 compact

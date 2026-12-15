@@ -345,10 +345,10 @@ export const CompanyEmployeesDrawer = ({
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="relative shrink-0">
                       <div
-                        className={`flex size-9 items-center justify-center rounded-lg font-bold text-xs text-white ${
+                        className={`flex size-9 items-center justify-center rounded-lg font-bold text-xs ${
                           isOwner
-                            ? "bg-gradient-to-br from-amber-500 to-orange-600"
-                            : "bg-gradient-to-br from-primary to-primary-hover"
+                            ? "bg-gradient-to-br from-warning to-warning-hover text-warning-contrast"
+                            : "bg-gradient-to-br from-primary to-primary-hover text-primary-contrast"
                         }`}
                       >
                         {initials}
@@ -356,7 +356,7 @@ export const CompanyEmployeesDrawer = ({
                       {/* Active indicator dot */}
                       <span
                         className={`absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-surface ${
-                          status === "active" ? "bg-emerald-500" : "bg-neutral-400"
+                          status === "active" ? "bg-success" : "bg-neutral-400"
                         }`}
                       />
                     </div>
@@ -367,7 +367,7 @@ export const CompanyEmployeesDrawer = ({
                           {name}
                         </span>
                         {isOwner && (
-                          <Crown className="size-3 text-amber-500 shrink-0 fill-amber-500/20" />
+                          <Crown className="size-3 text-warning shrink-0 fill-warning/20" />
                         )}
                       </div>
 

@@ -240,7 +240,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
       <UIModalHeader className="border-b border-border/80 px-6 py-4 bg-surface shrink-0">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="size-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+            <div className="size-11 rounded-2xl bg-primary text-primary-contrast flex items-center justify-center shadow-md shadow-primary/20 shrink-0">
               <ArrowDownToLine className="size-5.5 stroke-[2.2]" />
             </div>
             <div>
@@ -281,7 +281,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
         <div className="rounded-2xl border border-border bg-surface p-4 shadow-2xs space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <label className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5">
-              <Landmark className="size-4 text-emerald-600 dark:text-emerald-400" />
+              <Landmark className="size-4 text-primary" />
               Target Corporate Bank Account
             </label>
             {selectedBankAccount && (
@@ -309,7 +309,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
               <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider">
                 Current Ledger Balance
               </span>
-              <span className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <span className="text-base font-bold font-mono text-primary tabular-nums">
                 {formatCurrency(currentBankBalance)}
               </span>
             </div>
@@ -337,11 +337,11 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
                   className={cn(
                     "flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-all duration-150 cursor-pointer",
                     isSelected
-                      ? "border-emerald-600 bg-emerald-50/70 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-500 shadow-xs scale-[1.02] ring-1 ring-emerald-500/30"
+                      ? "border-primary/25 bg-primary-soft text-primary shadow-xs scale-[1.02] ring-1 ring-primary/30"
                       : "border-border bg-surface text-text hover:bg-surface-alt hover:border-border/90"
                   )}
                 >
-                  <Icon className={cn("size-5 mb-1 stroke-[2]", isSelected ? "text-emerald-600 dark:text-emerald-400" : "text-text-muted")} />
+                  <Icon className={cn("size-5 mb-1 stroke-[2]", isSelected ? "text-primary" : "text-text-muted")} />
                   <span className="text-xs font-bold tracking-tight">{mode.label}</span>
                   <span className="text-[9px] text-text-muted truncate max-w-full mt-0.5">{mode.desc}</span>
                 </button>
@@ -355,7 +355,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
           {/* Amount Input */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-text uppercase tracking-wider">
-              Deposit Amount (₹) <span className="text-rose-500">*</span>
+              Deposit Amount (₹) <span className="text-error">*</span>
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-bold text-text-muted">
@@ -368,7 +368,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
                 onChange={handleAmountChange}
                 placeholder="0.00"
                 autoFocus
-                className="w-full h-12 pl-8 pr-4 rounded-xl border border-border bg-surface text-xl font-bold font-mono tabular-nums text-text placeholder:text-text-muted/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-2xs"
+                className="w-full h-12 pl-8 pr-4 rounded-xl border border-border bg-surface text-xl font-bold font-mono tabular-nums text-text placeholder:text-text-muted/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary/25 transition-all shadow-2xs"
               />
             </div>
             <p className="text-[11px] text-text-muted">
@@ -377,17 +377,17 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
           </div>
 
           {/* Live Projected Balance Calculation Card */}
-          <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 flex flex-col justify-between shadow-2xs">
+          <div className="rounded-2xl border border-primary/20 bg-primary-soft p-4 flex flex-col justify-between shadow-2xs">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span className="font-medium flex items-center gap-1.5">
-                <TrendingUp className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <TrendingUp className="size-4 text-primary" />
                 Projected New Balance
               </span>
-              <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span className="font-mono text-[11px] text-primary font-semibold">
                 +{formatCurrency(numericAmount)}
               </span>
             </div>
-            <div className="text-2xl font-black font-mono text-emerald-700 dark:text-emerald-300 tabular-nums my-1">
+            <div className="text-2xl font-black font-mono text-primary tabular-nums my-1">
               {formatCurrency(projectedNewBalance)}
             </div>
             <div className="text-[10px] text-text-muted">
@@ -411,13 +411,13 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
                   className={cn(
                     "p-3 rounded-xl border cursor-pointer transition-all flex flex-col justify-between select-none",
                     isSelected
-                      ? "border-emerald-600 bg-emerald-500/10 dark:bg-emerald-950/30 text-text ring-1 ring-emerald-500/30"
+                      ? "border-primary/25 bg-primary-soft text-text ring-1 ring-primary/30"
                       : "border-border bg-surface text-text hover:bg-surface-alt"
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold">{cat.label}</span>
-                    {isSelected && <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+                    {isSelected && <CheckCircle2 className="size-4 text-primary shrink-0" />}
                   </div>
                   <span className="text-[10px] text-text-muted mt-1 leading-tight">{cat.subtext}</span>
                 </div>
@@ -429,7 +429,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
           {category === "OTHER" && (
             <div className="mt-2.5 p-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 space-y-1.5 animate-in fade-in-50 duration-200">
               <label className="text-xs font-semibold text-text">
-                Select Chart of Accounts Ledger to Credit: <span className="text-rose-500">*</span>
+                Select Chart of Accounts Ledger to Credit: <span className="text-error">*</span>
               </label>
               <UISelect
                 value={counterpartyAccountId}
@@ -505,7 +505,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
       {/* ── Modal Footer: Cancel & Post Direct Deposit ── */}
       <UIModalFooter className="border-t border-border/80 px-6 py-3.5 bg-surface flex items-center justify-between shrink-0">
         <div className="text-[11px] text-text-muted hidden sm:flex items-center gap-1.5">
-          <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
+          <ShieldCheck className="size-4 text-success" />
           <span>Creates a posted Receipt Voucher · Updates ledger immediately</span>
         </div>
 
@@ -526,7 +526,7 @@ export const BankDepositModal = ({ isOpen, onClose, onSuccess }) => {
             onClick={handleSubmit}
             isLoading={isSubmitting}
             disabled={isSubmitting || numericAmount <= 0}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 shadow-sm shadow-emerald-600/20"
+            className="bg-primary hover:bg-primary-hover text-primary-contrast font-bold px-5 shadow-sm shadow-primary/20"
           >
             Post Direct Deposit
           </UIButton>

@@ -89,11 +89,11 @@ const rebalancePaymentsOnUpdate = (currentPayments, targetIndex, desiredAmount, 
 };
 
 const PAYMENT_TYPE_OPTIONS = [
-  { value: "Cash", label: "Cash", icon: <Banknote className="size-4 text-emerald-600" /> },
-  { value: "UPI", label: "UPI / QR", icon: <QrCode className="size-4 text-purple-600" /> },
-  { value: "Credit", label: "Credit (Pay Later)", icon: <Receipt className="size-4 text-rose-600" /> },
-  { value: "Advance", label: "Advance Deposit", icon: <Wallet className="size-4 text-amber-600" /> },
-  { value: "CreditNote", label: "Credit Note", icon: <Receipt className="size-4 text-indigo-600" /> },
+  { value: "Cash", label: "Cash", icon: <Banknote className="size-4 text-primary" /> },
+  { value: "UPI", label: "UPI / QR", icon: <QrCode className="size-4 text-primary" /> },
+  { value: "Credit", label: "Credit (Pay Later)", icon: <Receipt className="size-4 text-error" /> },
+  { value: "Advance", label: "Advance Deposit", icon: <Wallet className="size-4 text-warning" /> },
+  { value: "CreditNote", label: "Credit Note", icon: <Receipt className="size-4 text-primary" /> },
 ];
 
 export const SalesCheckoutModal = ({
@@ -233,7 +233,7 @@ export const SalesCheckoutModal = ({
     return activeList.map((qr) => ({
       value: String(qr._id),
       label: qr.label ? `${qr.label} (${qr.upiId})${qr.isPrimary ? " ★" : ""}` : qr.upiId,
-      icon: <QrCode className="size-3.5 text-purple-600" />,
+      icon: <QrCode className="size-3.5 text-primary" />,
     }));
   }, [branchQrs]);
 
@@ -288,8 +288,10 @@ export const SalesCheckoutModal = ({
   const effectiveCustomer = customerDetails || customer;
   const isWalkIn = Boolean(
     effectiveCustomer?.isWalkIn ||
+    effectiveCustomer?.customerCategory === "walk_in" ||
     effectiveCustomer?.customerType === "walk_in" ||
     customer?.isWalkIn ||
+    customer?.customerCategory === "walk_in" ||
     customer?.customerType === "walk_in" ||
     (customer?.name && customer.name.toLowerCase().includes("walk-in"))
   );
@@ -460,12 +462,12 @@ export const SalesCheckoutModal = ({
     if (isReturn) {
       if (isWalkIn) {
         return [
-          { value: "Cash", label: "Cash Refund", icon: <Banknote className="size-4 text-emerald-600" /> },
+          { value: "Cash", label: "Cash Refund", icon: <Banknote className="size-4 text-primary" /> },
         ];
       }
       return [
-        { value: "Cash", label: "Cash Refund", icon: <Banknote className="size-4 text-emerald-600" /> },
-        { value: "CreditNote", label: "Issue Credit Note", icon: <Receipt className="size-4 text-indigo-600" /> },
+        { value: "Cash", label: "Cash Refund", icon: <Banknote className="size-4 text-primary" /> },
+        { value: "CreditNote", label: "Issue Credit Note", icon: <Receipt className="size-4 text-primary" /> },
       ];
     }
     if (isWalkIn) {
@@ -823,15 +825,37 @@ export const SalesCheckoutModal = ({
             {/* Receipt Paper */}
             <div className="w-full max-w-sm bg-surface shadow-md border border-border rounded-xl overflow-hidden">
               {/* Receipt Header Band */}
-              <div className={cn("px-5 py-3 text-white text-center", isReturn ? "bg-error" : "bg-primary")}>
-                <h2 className="text-[12.5px] font-black uppercase tracking-widest">
+              <div
+                className={cn(
+                  "px-5 py-3 text-center",
+                  isReturn
+                    ? "bg-error text-error-contrast"
+                    : "bg-primary text-primary-contrast"
+                )}
+              >
+                <h2
+                  className={cn(
+                    "text-[12.5px] font-black uppercase tracking-widest",
+                    isReturn ? "text-error-contrast" : "text-primary-contrast"
+                  )}
+                >
                   {isReturn ? "Sales Return Memo" : (isB2B ? "Tax Invoice" : "Retail Receipt")}
                 </h2>
-                <div className="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-mono font-bold tracking-wider">
+                <div
+                  className={cn(
+                    "inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wider",
+                    isReturn ? "bg-error-contrast/20" : "bg-primary-contrast/15"
+                  )}
+                >
                   <span>{isReturn ? "Ret:" : "Inv:"}</span>
                   <span>{displayInvoiceNo}</span>
                 </div>
-                <p className="text-[10px] opacity-75 mt-1">
+                <p
+                  className={cn(
+                    "text-[10px] opacity-80 mt-1",
+                    isReturn ? "text-error-contrast" : "text-primary-contrast"
+                  )}
+                >
                   {new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                 </p>
               </div>
@@ -842,7 +866,7 @@ export const SalesCheckoutModal = ({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <p className="font-bold text-xs text-text leading-tight">{customer?.name || "Walk-in Customer"}</p>
                   {isWalkIn && (
-                    <span className="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    <span className="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-primary-soft text-primary border border-primary/30">
                       Walk-in
                     </span>
                   )}
@@ -850,7 +874,7 @@ export const SalesCheckoutModal = ({
                 {customer?.mobile && <p className="text-[10.5px] text-text-muted font-mono mt-0.5">{customer.mobile}</p>}
                 {customer?.gstin && <p className="text-[10px] text-text-muted font-mono">GSTIN: {customer.gstin}</p>}
                 {!isWalkIn && creditNoteBalance > 0 && (
-                  <div className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                  <div className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary-soft border border-primary/20 text-[10px] font-bold text-primary">
                     <Receipt className="size-3" />
                     <span>Credit Note: ₹{creditNoteBalance.toFixed(2)}</span>
                   </div>
@@ -909,7 +933,7 @@ export const SalesCheckoutModal = ({
                   <span className="text-text">₹{totalTaxable.toFixed(2)}</span>
                 </div>
                 {gstSlabs.map((slab) => (
-                  <div key={slab.gstPct} className="flex justify-between text-purple-600 dark:text-purple-400 text-[10px]">
+                  <div key={slab.gstPct} className="flex justify-between text-primary text-[10px]">
                     <span>GST {slab.gstPct}%</span>
                     <span className="font-bold">₹{slab.total.toFixed(2)}</span>
                   </div>
@@ -936,7 +960,7 @@ export const SalesCheckoutModal = ({
                 const cnAmt = Number(cnRow?.amount || 0);
                 if (cnAmt > 0) {
                   return (
-                    <div className="px-4 py-1.5 bg-indigo-500/10 border-t border-indigo-500/20 text-[10.5px] font-mono flex justify-between items-center text-indigo-700 dark:text-indigo-300">
+                    <div className="px-4 py-1.5 bg-primary-soft border-t border-primary/20 text-[10.5px] font-mono flex justify-between items-center text-primary">
                       <span className="font-bold flex items-center gap-1">
                         <Receipt className="size-3" />
                         {isReturn ? "Credit Note to Issue:" : "Credit Note Applied:"}
@@ -990,7 +1014,7 @@ export const SalesCheckoutModal = ({
           {/* Amount to Collect / Return Header Bar */}
           <div className={cn(
             "px-5 py-3 border-b border-border shrink-0 flex items-center justify-between",
-            isReturn ? "bg-rose-500/5" : "bg-surface-alt/40"
+            isReturn ? "bg-error-soft" : "bg-surface-alt/40"
           )}>
             <div>
               <p className={cn(
@@ -1043,7 +1067,7 @@ export const SalesCheckoutModal = ({
                   setPayments(rebalanced);
                   setErrorMessage(null);
                 }}
-                className="px-3 py-1 rounded-lg bg-error text-white text-[11px] font-bold hover:bg-error/90 cursor-pointer shadow-xs whitespace-nowrap shrink-0 transition-colors"
+                className="px-3 py-1 rounded-lg bg-error text-error-contrast text-[11px] font-bold hover:bg-error/90 cursor-pointer shadow-xs whitespace-nowrap shrink-0 transition-colors"
               >
                 Auto-Balance Split
               </button>
@@ -1052,8 +1076,8 @@ export const SalesCheckoutModal = ({
 
           {/* Session Blocked Banner (Closing or Closed) */}
           {isSessionBlocked && (
-            <div className="mx-5 mt-3 p-3 rounded-xl bg-amber-500/15 border-2 border-amber-500/40 text-amber-900 dark:text-amber-200 flex items-start gap-2.5 animate-in fade-in shrink-0">
-              <Lock className="size-4.5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="mx-5 mt-3 p-3 rounded-xl bg-warning-soft border-2 border-warning/40 text-warning flex items-start gap-2.5 animate-in fade-in shrink-0">
+              <Lock className="size-4.5 text-warning shrink-0 mt-0.5" />
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider block">
                   Billing Locked
@@ -1102,10 +1126,10 @@ export const SalesCheckoutModal = ({
                 <span className={cn(
                   "text-[10px] font-bold px-2 py-0.5 rounded-full border",
                   isExactBalance
-                    ? "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20"
+                    ? "text-primary bg-primary-soft border-primary/20"
                     : overpayment > 0
                     ? "text-error bg-error/10 border-error/30"
-                    : "text-amber-600 bg-amber-500/10 border-amber-500/30"
+                    : "text-warning bg-warning-soft border-warning/30"
                 )}>
                   Paid: ₹{totalPaid.toFixed(2)} / ₹{grandTotal.toFixed(2)}
                 </span>
@@ -1233,7 +1257,7 @@ export const SalesCheckoutModal = ({
                         startIcon={<Calculator className="size-3" />}
                         className={cn(
                           "h-8 text-[11px] font-bold flex-1",
-                          !row.cashDetails ? "border-amber-400/60 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20" : ""
+                          !row.cashDetails ? "border-warning/60 text-warning bg-warning-soft hover:bg-warning-soft" : ""
                         )}
                       >
                         {row.cashDetails
@@ -1276,8 +1300,8 @@ export const SalesCheckoutModal = ({
 
                 {/* Cash: warning if denominations missing */}
                 {row.paymentType === "Cash" && !row.cashDetails && (
-                  <div className="p-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 flex items-center gap-1.5 text-[10.5px] text-amber-700 dark:text-amber-300 font-medium">
-                    <AlertCircle className="size-3.5 text-amber-600 shrink-0" />
+                  <div className="p-1.5 rounded-lg border border-warning/30 bg-warning-soft flex items-center gap-1.5 text-[10.5px] text-warning font-medium">
+                    <AlertCircle className="size-3.5 text-warning shrink-0" />
                     <span>
                       {isReturn
                         ? "Open cash drawer and select currency notes to dispense for this refund."
@@ -1288,32 +1312,32 @@ export const SalesCheckoutModal = ({
 
                 {/* Cash: warning in return mode if drawer cash is low */}
                 {row.paymentType === "Cash" && isReturn && availableCash < Number(row.amount || 0) && (
-                  <div className="p-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 flex items-center gap-1.5 text-[10.5px] text-amber-700 dark:text-amber-300 font-medium">
-                    <AlertCircle className="size-3.5 text-amber-600 shrink-0" />
+                  <div className="p-1.5 rounded-lg border border-warning/30 bg-warning-soft flex items-center gap-1.5 text-[10.5px] text-warning font-medium">
+                    <AlertCircle className="size-3.5 text-warning shrink-0" />
                     <span>Current drawer cash (₹{availableCash.toFixed(2)}) is less than refund amount (₹{Number(row.amount || 0).toFixed(2)}). Consider 'Issue Credit Note'.</span>
                   </div>
                 )}
 
                 {/* If Credit: Customer Credit Balance & Due Date Selector */}
                 {row.paymentType === "Credit" && (
-                  <div className="pt-2 border-t border-rose-500/20 space-y-2 animate-in fade-in">
+                  <div className="pt-2 border-t border-error/20 space-y-2 animate-in fade-in">
                     {!effectiveCustomer?._id && !effectiveCustomer?.id ? (
-                      <div className="p-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-2">
+                      <div className="p-2 rounded-lg border border-error/30 bg-error-soft text-xs text-error font-medium flex items-center gap-2">
                         <AlertCircle className="size-4 shrink-0" />
                         <span>Credit billing requires selecting a registered customer profile first.</span>
                       </div>
                     ) : isReturn ? (
-                      <div className="p-2.5 rounded-lg border border-rose-500/20 bg-rose-500/5 space-y-1.5">
+                      <div className="p-2.5 rounded-lg border border-error/20 bg-error-soft space-y-1.5">
                         <div className="flex items-center justify-between">
                           <div>
                             <span className="text-[9px] font-bold text-text-muted uppercase block">Current Outstanding</span>
-                            <span className="text-xs font-mono font-bold text-rose-600">
+                            <span className="text-xs font-mono font-bold text-error">
                               ₹{creditOutstanding.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                             </span>
                           </div>
                           <div className="text-right">
                             <span className="text-[9px] font-bold text-text-muted uppercase block">Outstanding After Credit Note</span>
-                            <span className="text-xs font-mono font-bold text-emerald-600">
+                            <span className="text-xs font-mono font-bold text-primary">
                               ₹{Math.max(0, creditOutstanding - Number(row.amount || 0)).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                             </span>
                           </div>
@@ -1324,7 +1348,7 @@ export const SalesCheckoutModal = ({
                       </div>
                     ) : (
                       <>
-                        <div className="grid grid-cols-3 gap-2 p-2 rounded-lg border border-rose-500/20 bg-rose-500/5 text-center">
+                        <div className="grid grid-cols-3 gap-2 p-2 rounded-lg border border-error/20 bg-error-soft text-center">
                           <div>
                             <span className="text-[9px] font-bold text-text-muted uppercase block">Credit Limit</span>
                             <span className="text-[11px] font-mono font-bold text-text">
@@ -1333,7 +1357,7 @@ export const SalesCheckoutModal = ({
                           </div>
                           <div>
                             <span className="text-[9px] font-bold text-text-muted uppercase block">Outstanding</span>
-                            <span className="text-[11px] font-mono font-bold text-rose-600">
+                            <span className="text-[11px] font-mono font-bold text-error">
                               ₹{creditOutstanding.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1341,7 +1365,7 @@ export const SalesCheckoutModal = ({
                             <span className="text-[9px] font-bold text-text-muted uppercase block">Available</span>
                             <span className={cn(
                               "text-[11px] font-mono font-bold",
-                              availableCredit >= Number(row.amount || 0) ? "text-emerald-600" : "text-rose-600"
+                              availableCredit >= Number(row.amount || 0) ? "text-primary" : "text-error"
                             )}>
                               ₹{availableCredit.toLocaleString("en-IN")}
                             </span>
@@ -1358,7 +1382,7 @@ export const SalesCheckoutModal = ({
                                 setPayments(rebalanced);
                                 setErrorMessage(null);
                               }}
-                              className="px-2.5 py-1 rounded bg-rose-600 text-white text-[10.5px] font-bold hover:bg-rose-700 cursor-pointer transition-all shadow-2xs"
+                              className="px-2.5 py-1 rounded bg-error text-error-contrast text-[10.5px] font-bold hover:bg-error-hover cursor-pointer transition-all shadow-2xs"
                             >
                               Max Credit (₹{Math.min(grandTotal, availableCredit).toFixed(2)})
                             </button>
@@ -1366,7 +1390,7 @@ export const SalesCheckoutModal = ({
                         )}
 
                         {Number(row.amount || 0) > availableCredit && (
-                          <div className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-[11px] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5">
+                          <div className="p-1.5 rounded-lg border border-error/30 bg-error-soft text-[11px] text-error font-medium flex items-center gap-1.5">
                             <AlertCircle className="size-3.5 shrink-0" />
                             <span>Requested amount exceeds available credit limit by ₹{(Number(row.amount || 0) - availableCredit).toFixed(2)}</span>
                           </div>
@@ -1441,17 +1465,17 @@ export const SalesCheckoutModal = ({
 
                 {/* If Credit Note: Customer Credit Note Balance & Auto-Apply */}
                 {row.paymentType === "CreditNote" && (
-                  <div className="pt-2 border-t border-indigo-500/20 space-y-2 animate-in fade-in">
+                  <div className="pt-2 border-t border-primary/20 space-y-2 animate-in fade-in">
                     {!effectiveCustomer?._id && !effectiveCustomer?.id ? (
-                      <div className="p-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-xs text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-2">
+                      <div className="p-2 rounded-lg border border-primary/30 bg-primary-soft text-xs text-primary font-medium flex items-center gap-2">
                         <AlertCircle className="size-4 shrink-0" />
                         <span>Credit Note requires selecting a registered customer profile first.</span>
                       </div>
                     ) : isReturn ? (
-                      <div className="p-3 rounded-xl border border-indigo-500/25 bg-indigo-500/10 space-y-1.5">
+                      <div className="p-3 rounded-xl border border-primary/25 bg-primary-soft space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <Receipt className="size-4 text-indigo-600 shrink-0" />
-                          <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                          <Receipt className="size-4 text-primary shrink-0" />
+                          <span className="text-xs font-bold text-primary">
                             Issue Credit Note Voucher of ₹{Number(row.amount || 0).toFixed(2)}
                           </span>
                         </div>
@@ -1463,15 +1487,15 @@ export const SalesCheckoutModal = ({
                       </div>
                     ) : (
                       <>
-                        <div className="p-2.5 rounded-lg border border-indigo-500/20 bg-indigo-500/5 space-y-2">
+                        <div className="p-2.5 rounded-lg border border-primary/20 bg-primary-soft space-y-2">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <Receipt className="size-4 text-indigo-600" />
+                              <Receipt className="size-4 text-primary" />
                               <div>
                                 <span className="text-[9.5px] font-bold text-text-muted uppercase block leading-none">
                                   Available Credit Note Balance
                                 </span>
-                                <span className="text-xs font-mono font-bold text-indigo-600">
+                                <span className="text-xs font-mono font-bold text-primary">
                                   ₹{creditNoteBalance.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                                 </span>
                               </div>
@@ -1486,7 +1510,7 @@ export const SalesCheckoutModal = ({
                                     setPayments(rebalanced);
                                     setErrorMessage(null);
                                   }}
-                                  className="px-2.5 py-1 rounded bg-indigo-600 text-white text-[10.5px] font-bold hover:bg-indigo-700 cursor-pointer transition-all shadow-2xs"
+                                  className="px-2.5 py-1 rounded bg-primary text-primary-contrast text-[10.5px] font-bold hover:bg-primary-hover cursor-pointer transition-all shadow-2xs"
                                 >
                                   Max Apply (₹{Math.min(grandTotal, creditNoteBalance).toFixed(2)})
                                 </button>
@@ -1497,7 +1521,7 @@ export const SalesCheckoutModal = ({
                                 </span>
                                 <span className={cn(
                                   "text-xs font-mono font-bold",
-                                  creditNoteBalance >= Number(row.amount || 0) ? "text-emerald-600" : "text-rose-600"
+                                  creditNoteBalance >= Number(row.amount || 0) ? "text-primary" : "text-error"
                                 )}>
                                   ₹{Math.max(0, creditNoteBalance - Number(row.amount || 0)).toFixed(2)}
                                 </span>
@@ -1507,7 +1531,7 @@ export const SalesCheckoutModal = ({
                         </div>
 
                         {Number(row.amount || 0) > creditNoteBalance && (
-                          <div className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-[11px] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5">
+                          <div className="p-1.5 rounded-lg border border-error/30 bg-error-soft text-[11px] text-error font-medium flex items-center gap-1.5">
                             <AlertCircle className="size-3.5 shrink-0" />
                             <span>Requested amount exceeds available credit note balance by ₹{(Number(row.amount || 0) - creditNoteBalance).toFixed(2)}</span>
                           </div>
@@ -1530,7 +1554,7 @@ export const SalesCheckoutModal = ({
                                     className="flex items-center justify-between text-[11px] p-1.5 rounded-lg border border-border/70 bg-surface text-text hover:border-primary/40 transition-colors"
                                   >
                                     <div className="flex items-center gap-2 min-w-0">
-                                      <Receipt className="size-3 text-indigo-600 shrink-0" />
+                                      <Receipt className="size-3 text-primary shrink-0" />
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-1.5">
                                           <span className="font-mono font-bold text-primary truncate">{cn.creditNoteNo}</span>
@@ -1544,7 +1568,7 @@ export const SalesCheckoutModal = ({
                                       </div>
                                     </div>
                                     <div className="text-right shrink-0">
-                                      <span className="font-mono font-bold text-emerald-600 text-xs block">
+                                      <span className="font-mono font-bold text-primary text-xs block">
                                         ₹{noteBal.toFixed(2)}
                                       </span>
                                       <span className="text-[9px] text-text-muted">Available</span>
@@ -1562,22 +1586,22 @@ export const SalesCheckoutModal = ({
 
                 {/* If Advance: Prepaid Deposit Balance Info */}
                 {row.paymentType === "Advance" && (
-                  <div className="pt-2 border-t border-amber-500/20 space-y-2 animate-in fade-in">
+                  <div className="pt-2 border-t border-warning/20 space-y-2 animate-in fade-in">
                     {!effectiveCustomer?._id && !effectiveCustomer?.id ? (
-                      <div className="p-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-2">
+                      <div className="p-2 rounded-lg border border-warning/30 bg-warning-soft text-xs text-warning font-medium flex items-center gap-2">
                         <AlertCircle className="size-4 shrink-0" />
                         <span>Advance billing requires selecting a registered customer profile.</span>
                       </div>
                     ) : (
                       <>
-                        <div className="p-2 rounded-lg border border-amber-500/20 bg-amber-500/5 flex items-center justify-between">
+                        <div className="p-2 rounded-lg border border-warning/20 bg-warning-soft flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Wallet className="size-4 text-amber-600" />
+                            <Wallet className="size-4 text-warning" />
                             <div>
                               <span className="text-[9.5px] font-bold text-text-muted uppercase block leading-none">
                                 Prepaid Advance Held
                               </span>
-                              <span className="text-xs font-mono font-bold text-amber-600">
+                              <span className="text-xs font-mono font-bold text-warning">
                                 ₹{advanceBalance.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                               </span>
                             </div>
@@ -1592,7 +1616,7 @@ export const SalesCheckoutModal = ({
                                   setPayments(rebalanced);
                                   setErrorMessage(null);
                                 }}
-                                className="px-2.5 py-1 rounded bg-amber-600 text-white text-[10.5px] font-bold hover:bg-amber-700 cursor-pointer transition-all shadow-2xs"
+                                className="px-2.5 py-1 rounded bg-warning text-warning-contrast text-[10.5px] font-bold hover:bg-warning-hover cursor-pointer transition-all shadow-2xs"
                               >
                                 Max Apply (₹{Math.min(grandTotal, advanceBalance).toFixed(2)})
                               </button>
@@ -1603,7 +1627,7 @@ export const SalesCheckoutModal = ({
                               </span>
                               <span className={cn(
                                 "text-xs font-mono font-bold",
-                                advanceBalance >= Number(row.amount || 0) ? "text-emerald-600" : "text-rose-600"
+                                advanceBalance >= Number(row.amount || 0) ? "text-primary" : "text-error"
                               )}>
                                 ₹{Math.max(0, advanceBalance - Number(row.amount || 0)).toFixed(2)}
                               </span>
@@ -1612,7 +1636,7 @@ export const SalesCheckoutModal = ({
                         </div>
 
                         {Number(row.amount || 0) > advanceBalance && (
-                          <div className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-[11px] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5">
+                          <div className="p-1.5 rounded-lg border border-error/30 bg-error-soft text-[11px] text-error font-medium flex items-center gap-1.5">
                             <AlertCircle className="size-3.5 shrink-0" />
                             <span>Amount exceeds available advance deposit by ₹{(Number(row.amount || 0) - advanceBalance).toFixed(2)}. Consider Split mode.</span>
                           </div>
@@ -1636,7 +1660,7 @@ export const SalesCheckoutModal = ({
                     <button
                       type="button"
                       onClick={() => handleAddOrFillPayment("Credit", Math.min(shortfall, availableCredit))}
-                      className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 border border-rose-500/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
+                      className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-error-soft hover:bg-error-soft text-error border border-error/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
                     >
                       <Receipt className="size-3" />
                       + Put ₹{Math.min(shortfall, availableCredit).toFixed(2)} on Credit (Udhar)
@@ -1646,7 +1670,7 @@ export const SalesCheckoutModal = ({
                     <button
                       type="button"
                       onClick={() => handleAddOrFillPayment("CreditNote", Math.min(shortfall, creditNoteBalance))}
-                      className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 border border-indigo-500/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
+                      className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-primary-soft hover:bg-primary-soft text-primary border border-primary/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
                     >
                       <Receipt className="size-3" />
                       + Pay ₹{Math.min(shortfall, creditNoteBalance).toFixed(2)} from Credit Note
@@ -1656,7 +1680,7 @@ export const SalesCheckoutModal = ({
                     <button
                       type="button"
                       onClick={() => handleAddOrFillPayment("Advance", Math.min(shortfall, advanceBalance))}
-                      className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 border border-amber-500/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
+                      className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-warning-soft hover:bg-warning-soft text-warning border border-warning/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
                     >
                       <Wallet className="size-3" />
                       + Pay ₹{Math.min(shortfall, advanceBalance).toFixed(2)} from Advance
@@ -1665,7 +1689,7 @@ export const SalesCheckoutModal = ({
                   <button
                     type="button"
                     onClick={() => handleAddOrFillPayment("UPI", shortfall)}
-                    className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-purple-500/15 hover:bg-purple-500/25 text-purple-600 border border-purple-500/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
+                    className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-primary-soft hover:bg-primary-soft text-primary border border-primary/30 flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
                   >
                     <QrCode className="size-3" />
                     + Add ₹{shortfall.toFixed(2)} UPI
@@ -1727,11 +1751,11 @@ export const SalesCheckoutModal = ({
                   ⚠️ Overpaid by ₹{overpayment.toFixed(2)}. Payments must equal ₹{grandTotal.toFixed(2)}
                 </span>
               ) : shortfall > 0 ? (
-                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 truncate block">
+                <span className="text-[11px] font-bold text-warning truncate block">
                   ⚠️ Short by ₹{shortfall.toFixed(2)}. Settle remaining shortfall to continue
                 </span>
               ) : hasUncapturedCash ? (
-                <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 truncate block">
+                <span className="text-[11px] font-semibold text-warning truncate block">
                   ⚠️ Select cash denominations to continue
                 </span>
               ) : (

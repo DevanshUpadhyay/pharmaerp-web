@@ -5,14 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { UICard, UIEmptyState, UISkeleton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/constants";
-import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
-import usePermission from "@/hooks/usePermission";
 
 export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoading = false }) => {
   const navigate = useNavigate();
-  const { enterBranch } = useNavigationPipeline();
-  const { canWorkLevel } = usePermission();
-  const canEnterBranch = canWorkLevel("branch");
 
   if (isLoading) {
     return (
@@ -79,7 +74,6 @@ export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoadi
                   <th className="py-2 px-2 text-right">Sales</th>
                   <th className="py-2 px-2 text-right">Est. Profit</th>
                   <th className="py-2 px-2 text-right">Growth</th>
-                  <th className="py-2 px-2 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">
@@ -91,14 +85,13 @@ export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoadi
                   return (
                     <tr
                       key={item.id || item.name}
-                      onClick={() => canEnterBranch && enterBranch({ _id: item.id, name: item.name })}
-                      className={`hover:bg-surface-alt/40 transition-colors group ${canEnterBranch ? "cursor-pointer" : "cursor-default"}`}
+                      className="hover:bg-surface-alt/40 transition-colors"
                     >
                       <td className="py-2 px-1.5 text-center font-mono text-text-muted">
                         {idx + 1}
                       </td>
                       <td className="py-2 px-2 font-semibold text-text truncate max-w-[130px]">
-                        <span className="block truncate group-hover:text-primary transition-colors">{item.name}</span>
+                        <span className="block truncate">{item.name}</span>
                         {item.code && (
                           <span className="block text-[10px] font-mono text-text-muted font-normal">
                             {item.code}
@@ -113,12 +106,12 @@ export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoadi
                       </td>
                       <td className="py-2 px-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
                         {isPositive ? (
-                          <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-0.5 text-success">
                             <ArrowUpRight className="size-3" />
                             {growth}%
                           </span>
                         ) : isNegative ? (
-                          <span className="inline-flex items-center gap-0.5 text-rose-600 dark:text-rose-400">
+                          <span className="inline-flex items-center gap-0.5 text-error">
                             <ArrowDownRight className="size-3" />
                             {Math.abs(growth)}%
                           </span>
@@ -127,23 +120,6 @@ export const CompanyBranchPerformanceCard = ({ branches = [], className, isLoadi
                             <Minus className="size-3" />
                             0%
                           </span>
-                        )}
-                      </td>
-                      <td className="py-2 px-2 text-right">
-                        {canEnterBranch ? (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              enterBranch({ _id: item.id, name: item.name });
-                            }}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold text-[10px] transition-colors"
-                          >
-                            <span>Enter</span>
-                            <ArrowRight className="size-2.5" />
-                          </button>
-                        ) : (
-                          <span className="text-[10px] text-text-muted">—</span>
                         )}
                       </td>
                     </tr>

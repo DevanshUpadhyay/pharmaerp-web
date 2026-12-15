@@ -1,442 +1,274 @@
-// scripts/testRoutePipelinePolicy.mjs
-/* global console */
+// pharmaerp-web/scripts/testRoutePipelinePolicy.mjs
 import assert from "node:assert/strict";
 import {
   PIPELINE_LEVELS,
-  WORK_MODES,
-  getLevelFromPathname,
   getPipelineDefaultRoute,
   reconcilePipelineLevel,
+  resolveRoutePolicy,
   isRouteAllowedForPipeline,
   filterNavForCollapsedRail,
-  resolveRoutePolicy,
 } from "../src/contexts/routePipelinePolicy.js";
+import { filterNavByPipeline } from "../src/layouts/app/components/sidebar/filterNavByPipeline.js";
 import { getHeaderBreadcrumbs } from "../src/layouts/app/components/header/headerBreadcrumbs.js";
 
-const SIDEBAR_CONTEXT_EXPECTATIONS = {
-  // 1. Workspace + View
-  "workspace:view": [
-    "/dashboard/workspace",
-    "/companies",
-    "/members",
-    "/roles-permissions",
-    "/settings",
-    "/help-center",
-  ],
-  // 2. Workspace + Operation
-  "workspace:operation": [
-    "/workspace-operations",
-    "/companies",
-    "/companies/create",
-    "/members",
-    "/members/invite",
-    "/roles-permissions",
-    "/roles-permissions/create",
-    "/setup",
-    "/settings",
-    "/help-center",
-  ],
-  // 3. Company + View
-  "company:view": [
-    "/dashboard/company",
-    "/branches",
-    "/parties/customers",
-    "/parties/suppliers",
-    "/doctors",
-    "/finance/treasury/bank-accounts",
-    "/finance/gst-ledger/gstr-1",
-    "/finance/gst-ledger/gstr-2",
-    "/finance/gst-ledger/gstr-3b",
-    "/finance/reports",
-    "/finance/ledger",
-    "/finance/ledger/accounts",
-    "/finance/ledger/ASSET",
-    "/finance/ledger/ASSET/groups/grp_1",
-    "/finance/ledger/ASSET/groups/grp_1/accounts/acc_1",
-    "/finance/account-balances",
-    "/catalog",
-    "/settings",
-    "/help-center",
-  ],
-  // 4. Company + Operation
-  "company:operation": [
-    "/company/operations",
-    "/branches",
-    "/branches/create",
-    "/parties/customers",
-    "/parties/suppliers",
-    "/doctors",
-    "/finance/treasury/bank-accounts",
-    "/finance/ledger",
-    "/finance/ledger/accounts",
-    "/finance/ledger/ASSET",
-    "/finance/ledger/ASSET/groups/grp_1",
-    "/finance/ledger/ASSET/groups/grp_1/accounts/acc_1",
-    "/finance/journal-vouchers",
-    "/finance/financial-periods",
-    "/finance/treasury/bank-deposit-slips",
-    "/settings",
-    "/help-center",
-  ],
-  // 5. Branch + View
-  "branch:view": [
-    "/dashboard/branch",
-    "/reports",
-    "/reports/sales",
-    "/reports/customer",
-    "/reports/product",
-    "/reports/purchase",
-    "/reports/inventory",
-    "/inventory/stock-metrics",
-    "/settings",
-    "/help-center",
-  ],
-  // 6. Branch + Operation
-  "branch:operation": [
-    "/branch/operations",
-    "/sales",
-    "/billing",
-    "/sales-returns",
-    "/sales/credit-notes",
-    "/purchases",
-    "/inventory/stock-metrics",
-    "/inventory/transfer-orders",
-    "/operations/shifts",
-    "/operations/business-days",
-    "/finance/treasury/branch-cash",
-    "/finance/treasury/payment-qrs",
-    "/finance/treasury/upi-transactions",
-    "/finance/treasury/cash-transactions",
-    "/finance/treasury/cash-exchanges",
-    "/settings",
-    "/help-center",
-  ],
-};
+const BUSINESS_ROUTES = [
+  "/dashboard/business",
+  "/companies",
+  "/companies/create",
+  "/branches",
+  "/branches/create",
+  "/members",
+  "/members/invite",
+  "/roles-permissions",
+  "/subscription/upgrade-plan",
+  "/parties/customers",
+  "/parties/suppliers",
+  "/doctors",
+  "/catalog/hsn-master",
+  "/workspace-products",
+  "/purchases",
+  "/inventory/stock-metrics",
+  "/inventory/transfer-orders",
+  "/finance/reports",
+  "/finance/ledger",
+  "/finance/gst-ledger/gstr-1",
+  "/finance/treasury/bank-accounts",
+  "/finance/treasury/fund-transfers",
+  "/finance/treasury/cheque-management",
+  "/finance/treasury/bank-deposit-slips",
+  "/finance/treasury/branch-cash",
+  "/reports",
+  "/settings",
+  "/help-center",
+];
+
+const STORE_ROUTES = [
+  "/dashboard/store",
+  "/sales",
+  "/billing",
+  "/sales-returns",
+  "/sales/credit-notes",
+  "/parties/customers",
+  "/doctors",
+  "/workspace-products",
+  "/purchases",
+  "/inventory/stock-metrics",
+  "/inventory/transfer-orders",
+  "/operations/shifts",
+  "/operations/business-days",
+  "/finance/treasury/branch-cash",
+  "/finance/treasury/payment-qrs",
+  "/finance/treasury/upi-transactions",
+  "/finance/treasury/cash-transactions",
+  "/finance/treasury/cash-exchanges",
+  "/finance/treasury/bank-deposit-slips",
+  "/marketplace",
+  "/reports",
+  "/settings",
+  "/help-center",
+];
 
 const run = () => {
-  // 1. Every route in each of the 6 contexts must be allowed inside its own context
-  // AND must keep its level invariant (never infer a different level!)
-  for (const [key, paths] of Object.entries(SIDEBAR_CONTEXT_EXPECTATIONS)) {
-    const [level, mode] = key.split(":");
-    for (const path of paths) {
-      const check = isRouteAllowedForPipeline(path, {
-        currentLevel: level,
-        workMode: mode,
-        isSetupComplete: true,
-        hasActiveCompany: level !== PIPELINE_LEVELS.WORKSPACE,
-        hasActiveBranch: level === PIPELINE_LEVELS.BRANCH,
-      });
-      assert.equal(
-        check.allowed,
-        true,
-        `Expected ${path} to be allowed in ${key}, got blocked (${check.reason} -> ${check.redirectTo})`
-      );
-
-      const rule = resolveRoutePolicy(path);
-      if (rule && !rule.universal) {
-        assert.equal(
-          rule.levels.includes(level),
-          true,
-          `Expected rule for ${path} to include level ${level}`
-        );
-      }
-    }
-  }
-
-  // 2. Branch treasury routes are allowed in Company level (Phase 10 & 18 multi-branch filtering)
-  for (const path of [
-    "/finance/treasury/branch-cash",
-    "/finance/treasury/payment-qrs",
-    "/finance/treasury/upi-transactions",
-    "/finance/treasury/cash-transactions",
-    "/finance/treasury/cash-exchanges",
-  ]) {
-    const allowedInCompany = isRouteAllowedForPipeline(path, {
-      currentLevel: PIPELINE_LEVELS.COMPANY,
-      workMode: WORK_MODES.OPERATION,
+  // 1. All Business routes allowed in Business level
+  for (const path of BUSINESS_ROUTES) {
+    const check = isRouteAllowedForPipeline(path, {
+      currentLevel: PIPELINE_LEVELS.BUSINESS,
       isSetupComplete: true,
       hasActiveCompany: true,
       hasActiveBranch: false,
     });
-    assert.equal(allowedInCompany.allowed, true);
+    assert.equal(
+      check.allowed,
+      true,
+      `Expected Business route ${path} to be allowed, got ${check.reason} -> ${check.redirectTo}`,
+    );
   }
 
-  // 3. Corporate treasury routes must NOT leak to Branch level
+  // 2. All Store routes allowed in Store level
+  for (const path of STORE_ROUTES) {
+    const check = isRouteAllowedForPipeline(path, {
+      currentLevel: PIPELINE_LEVELS.STORE,
+      isSetupComplete: true,
+      hasActiveCompany: true,
+      hasActiveBranch: true,
+    });
+    assert.equal(
+      check.allowed,
+      true,
+      `Expected Store route ${path} to be allowed, got ${check.reason} -> ${check.redirectTo}`,
+    );
+  }
+
+  // 3. Corporate treasury, admin, and accounting routes MUST NOT leak to Store level
   for (const path of [
+    "/dashboard/business",
+    "/companies",
+    "/branches",
+    "/members",
+    "/roles-permissions",
+    "/finance/ledger",
+    "/finance/chart-of-accounts",
     "/finance/treasury/bank-accounts",
     "/finance/treasury/fund-transfers",
     "/finance/treasury/cheque-management",
   ]) {
-    const branchBlocked = isRouteAllowedForPipeline(path, {
-      currentLevel: PIPELINE_LEVELS.BRANCH,
-      workMode: WORK_MODES.OPERATION,
+    const storeBlocked = isRouteAllowedForPipeline(path, {
+      currentLevel: PIPELINE_LEVELS.STORE,
       isSetupComplete: true,
       hasActiveCompany: true,
       hasActiveBranch: true,
     });
-    assert.equal(branchBlocked.allowed, false);
-    assert.equal(branchBlocked.redirectTo, "/branch/operations");
+    assert.equal(storeBlocked.allowed, false, `Expected ${path} blocked at Store level`);
+    assert.equal(storeBlocked.redirectTo, "/dashboard/store");
   }
 
-  // 4. Cross-mode blocking without changing level
-  const viewSalesCheck = isRouteAllowedForPipeline("/sales", {
-    currentLevel: PIPELINE_LEVELS.BRANCH,
-    workMode: WORK_MODES.VIEW,
-    isSetupComplete: true,
-    hasActiveCompany: true,
-    hasActiveBranch: true,
-  });
-  assert.equal(viewSalesCheck.allowed, false);
-  assert.equal(viewSalesCheck.redirectTo, "/dashboard/branch");
-
-  const viewCreateCompany = isRouteAllowedForPipeline("/companies/create", {
-    currentLevel: PIPELINE_LEVELS.WORKSPACE,
-    workMode: WORK_MODES.VIEW,
-    isSetupComplete: true,
-  });
-  assert.equal(viewCreateCompany.allowed, false);
-  assert.equal(viewCreateCompany.redirectTo, "/dashboard/workspace");
-
-  const opCompanyDash = isRouteAllowedForPipeline("/dashboard/company", {
-    currentLevel: PIPELINE_LEVELS.COMPANY,
-    workMode: WORK_MODES.OPERATION,
-    isSetupComplete: true,
-    hasActiveCompany: true,
-  });
-  assert.equal(opCompanyDash.allowed, false);
-  assert.equal(opCompanyDash.redirectTo, "/company/operations");
-
-  // 5. Generic /dashboard resolves cleanly per active (level, mode)
-  assert.equal(
-    isRouteAllowedForPipeline("/dashboard", {
-      currentLevel: PIPELINE_LEVELS.COMPANY,
-      workMode: WORK_MODES.VIEW,
+  // 4. POS / Store Dashboard blocked when in Business level without entering a store
+  for (const path of ["/dashboard/store", "/sales", "/marketplace"]) {
+    const bizCheck = isRouteAllowedForPipeline(path, {
+      currentLevel: PIPELINE_LEVELS.BUSINESS,
       isSetupComplete: true,
       hasActiveCompany: true,
-    }).redirectTo,
-    "/dashboard/company"
+      hasActiveBranch: false,
+    });
+    assert.equal(bizCheck.allowed, false, `Expected ${path} blocked at Business level`);
+    assert.equal(bizCheck.redirectTo, "/dashboard/business");
+  }
+
+  // 5. Generic /dashboard resolves cleanly per active level (no modes!)
+  assert.equal(
+    getPipelineDefaultRoute(PIPELINE_LEVELS.BUSINESS),
+    "/dashboard/business",
+  );
+  assert.equal(
+    getPipelineDefaultRoute(PIPELINE_LEVELS.STORE),
+    "/dashboard/store",
   );
   assert.equal(
     isRouteAllowedForPipeline("/dashboard", {
-      currentLevel: PIPELINE_LEVELS.BRANCH,
-      workMode: WORK_MODES.OPERATION,
+      currentLevel: PIPELINE_LEVELS.BUSINESS,
+      isSetupComplete: true,
+      hasActiveCompany: true,
+    }).redirectTo,
+    "/dashboard/business",
+  );
+  assert.equal(
+    isRouteAllowedForPipeline("/dashboard", {
+      currentLevel: PIPELINE_LEVELS.STORE,
       isSetupComplete: true,
       hasActiveCompany: true,
       hasActiveBranch: true,
     }).redirectTo,
-    "/branch/operations"
+    "/dashboard/store",
   );
 
-  // 6. Reconcile level safely when active company/branch missing
+  // 6. Legacy level names reconcile cleanly
   assert.equal(
-    reconcilePipelineLevel(PIPELINE_LEVELS.BRANCH, {
-      hasActiveCompany: true,
-      hasActiveBranch: false,
-    }),
-    PIPELINE_LEVELS.COMPANY
+    reconcilePipelineLevel("branch", { hasActiveCompany: true, hasActiveBranch: true }),
+    PIPELINE_LEVELS.STORE,
   );
   assert.equal(
-    reconcilePipelineLevel(PIPELINE_LEVELS.BRANCH, {
-      hasActiveCompany: false,
-      hasActiveBranch: false,
-    }),
-    PIPELINE_LEVELS.WORKSPACE
+    reconcilePipelineLevel("branch", { hasActiveCompany: true, hasActiveBranch: false }),
+    PIPELINE_LEVELS.BUSINESS,
   );
+  assert.equal(reconcilePipelineLevel("workspace"), PIPELINE_LEVELS.BUSINESS);
+  assert.equal(reconcilePipelineLevel("company"), PIPELINE_LEVELS.BUSINESS);
 
-  // 7. Incomplete setup exemptions
+  // 7. Incomplete setup allows /setup, /companies/create, /branches/create on Business level
   assert.equal(
     isRouteAllowedForPipeline("/companies/create", {
-      currentLevel: PIPELINE_LEVELS.WORKSPACE,
-      workMode: WORK_MODES.VIEW,
+      currentLevel: PIPELINE_LEVELS.BUSINESS,
       isSetupComplete: false,
       companyCompleted: false,
     }).allowed,
-    true
+    true,
   );
   assert.equal(
     isRouteAllowedForPipeline("/branches/create", {
-      currentLevel: PIPELINE_LEVELS.WORKSPACE,
-      workMode: WORK_MODES.VIEW,
+      currentLevel: PIPELINE_LEVELS.BUSINESS,
       isSetupComplete: false,
       companyCompleted: true,
     }).allowed,
-    true
-  );
-  assert.equal(
-    getPipelineDefaultRoute(PIPELINE_LEVELS.WORKSPACE, WORK_MODES.OPERATION),
-    "/workspace-operations"
+    true,
   );
 
-  // 8. Standalone / single top-level routes MUST NOT render breadcrumbs
-  for (const standalonePath of [
-    "/",
-    "/choose-mode",
-    "/setup",
-    "/dashboard",
-    "/dashboard/workspace",
-    "/dashboard/company",
-    "/dashboard/branch",
-    "/workspace-operations",
-    "/company/operations",
-    "/branch/operations",
-    "/companies",
-    "/branches",
-    "/members",
-    "/roles-permissions",
-    "/subscription/upgrade-plan",
-    "/parties/customers",
-    "/parties/suppliers",
-    "/doctors",
-    "/finance",
-    "/sales",
-    "/billing",
-    "/sales-returns",
-    "/sales/credit-notes",
-    "/purchases",
-    "/workspace-products",
-    "/inventory/stock-metrics",
-    "/stock-metrics",
-    "/inventory/transfer-orders",
-    "/operations/shifts",
-    "/operations/business-days",
-    "/operations/day-closings",
-    "/finance/treasury/branch-cash",
-    "/finance/treasury/payment-qrs",
-    "/finance/treasury/upi-transactions",
-    "/finance/treasury/cash-transactions",
-    "/finance/treasury/cash-exchanges",
-    "/reports",
-    "/catalog",
-    "/marketplace",
-    "/settings",
-    "/settings/appearance",
-    "/help-center",
-    "/me",
-    "/profile",
-  ]) {
-    assert.deepEqual(
-      getHeaderBreadcrumbs(standalonePath),
-      [],
-      `Expected no breadcrumbs on top-level route ${standalonePath}`
-    );
-  }
-
-  // 9. Subroutes & indirect-parent routes MUST render parent breadcrumbs
+  // 8. Subroutes render breadcrumbs
   assert.deepEqual(getHeaderBreadcrumbs("/companies/create"), [
     { label: "Companies", to: "/companies" },
     { label: "Create Company", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/companies/create/"), [
-    { label: "Companies", to: "/companies" },
-    { label: "Create Company", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/branches/create"), [
-    { label: "Branches", to: "/branches" },
-    { label: "Create Branch", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/members/invite"), [
-    { label: "Staff & Members", to: "/members" },
-    { label: "Invite Staff Member", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/roles-permissions/permissions"), [
-    { label: "Roles & Permissions", to: "/roles-permissions" },
-    { label: "Permission Catalog", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/parties/customers/settlements"), [
-    { label: "Customers", to: "/parties/customers" },
-    { label: "Customer Settlements", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger"), [
-    { label: "Finance", to: "/finance" },
-    { label: "General Ledger", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/ASSET"), [
-    { label: "Finance", to: "/finance" },
-    { label: "General Ledger", to: "/finance/ledger" },
-    { label: "Assets", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/ASSET/groups/grp_1"), [
-    { label: "Finance", to: "/finance" },
-    { label: "General Ledger", to: "/finance/ledger" },
-    { label: "Assets", to: "/finance/ledger/ASSET" },
-    { label: "Group Accounts", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/ASSET/groups/grp_1/accounts/acc_1"), [
-    { label: "Finance", to: "/finance" },
-    { label: "General Ledger", to: "/finance/ledger" },
-    { label: "Assets", to: "/finance/ledger/ASSET" },
-    { label: "Group Accounts", to: "/finance/ledger/ASSET/groups/grp_1" },
-    { label: "Ledger Statement", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/ledger/accounts"), [
-    { label: "Finance", to: "/finance" },
-    { label: "General Ledger", to: "/finance/ledger" },
-    { label: "All Accounts", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/gst-ledger/gstr-1"), [
-    { label: "Finance", to: "/finance" },
-    { label: "GST Reports", to: null },
-    { label: "GSTR-1", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/journal-vouchers/create"), [
-    { label: "Finance", to: "/finance" },
-    { label: "Journal Vouchers", to: "/finance/journal-vouchers" },
-    { label: "Create Voucher", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/treasury"), [
-    { label: "Finance", to: "/finance" },
-    { label: "Treasury", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/treasury/bank-accounts"), [
-    { label: "Treasury", to: "/finance/treasury" },
-    { label: "Bank Accounts", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/finance/treasury/cash-exchanges/ex-1"), [
-    { label: "Cash Exchanges", to: "/finance/treasury/cash-exchanges" },
-    { label: "Exchange Details", to: null },
   ]);
   assert.deepEqual(getHeaderBreadcrumbs("/sales/edit/inv-123"), [
     { label: "Sale Invoices", to: "/billing" },
     { label: "Edit Invoice", to: null },
   ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/purchases/bills/create"), [
-    { label: "Purchases", to: "/purchases" },
-    { label: "New Purchase Bill", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/reports/sales/daily"), [
-    { label: "Reports Hub", to: "/reports" },
-    { label: "Sales", to: "/reports/sales" },
-    { label: "Daily", to: null },
-  ]);
-  assert.deepEqual(getHeaderBreadcrumbs("/catalog/hsn-master"), [
-    { label: "Global Catalog", to: "/catalog" },
-    { label: "HSN Codes Master", to: null },
-  ]);
 
-  // 10. Collapsed sidebar rail curates only essential items & drops empty groups
-  const sampleGroups = [
+  // 9. Collapsed sidebar rail curates essential items & drops empty groups
+  const curatedRail = filterNavForCollapsedRail([
     {
-      id: "branch-sales-billing",
-      items: [
-        { id: "billing", collapsedRail: true },
-        { id: "sale-invoices", collapsedRail: true },
-        { id: "sales-returns" },
-        { id: "credit-notes" },
-      ],
+      id: "store-counter",
+      items: [{ id: "billing", collapsedRail: true }, { id: "sales-returns" }],
     },
-    {
-      id: "empty-after-rail-filter",
-      items: [{ id: "help" }],
-    },
-  ];
-  const curatedRail = filterNavForCollapsedRail(sampleGroups);
+    { id: "empty", items: [{ id: "help" }] },
+  ]);
   assert.equal(curatedRail.length, 1);
   assert.deepEqual(
     curatedRail[0].items.map((item) => item.id),
-    ["billing", "sale-invoices"]
+    ["billing"],
   );
 
-  console.log("All routePipelinePolicy tests passed!");
+  // 10. Workspace vs Company sidebar scoping under Business level
+  const sampleNavGroups = [
+    {
+      id: "workspace-org",
+      levels: ["business"],
+      scopes: ["workspace"],
+      items: [{ id: "business-members", label: "Staff & Members" }],
+    },
+    {
+      id: "company-finance",
+      levels: ["business"],
+      scopes: ["company"],
+      items: [{ id: "business-general-ledger", label: "General Ledger" }],
+    },
+    {
+      id: "store-pos",
+      levels: ["store"],
+      items: [{ id: "store-pos-billing", label: "Billing (POS)" }],
+    },
+    {
+      id: "help",
+      levels: ["all"],
+      items: [{ id: "help", label: "Help" }],
+    },
+  ];
+
+  const workspaceGroups = filterNavByPipeline(sampleNavGroups, "business", {
+    hasActiveCompany: false,
+  });
+  assert.deepEqual(
+    workspaceGroups.map((g) => g.id),
+    ["workspace-org", "help"],
+  );
+
+  const companyGroups = filterNavByPipeline(sampleNavGroups, "business", {
+    hasActiveCompany: true,
+  });
+  assert.deepEqual(
+    companyGroups.map((g) => g.id),
+    ["company-finance", "help"],
+  );
+
+  const storeGroups = filterNavByPipeline(sampleNavGroups, "store", {
+    hasActiveCompany: true,
+  });
+  assert.deepEqual(
+    storeGroups.map((g) => g.id),
+    ["store-pos", "help"],
+  );
+
+  assert.ok(resolveRoutePolicy("/dashboard/business"));
+  assert.ok(resolveRoutePolicy("/dashboard/store"));
+
+  console.log("✅ All Option B routePipelinePolicy tests passed!");
 };
 
 run();

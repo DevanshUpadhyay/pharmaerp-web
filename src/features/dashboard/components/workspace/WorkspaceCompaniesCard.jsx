@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import {
   Building2,
   ArrowRight,
-  ExternalLink,
   GitBranch,
   MapPin,
   Mail,
@@ -20,14 +19,9 @@ import {
   UISkeleton,
 } from "@/components/ui";
 import { ROUTES } from "@/constants";
-import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
-import usePermission from "@/hooks/usePermission";
 
-export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, className }) => {
+export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false }) => {
   const navigate = useNavigate();
-  const { enterCompany } = useNavigationPipeline();
-  const { canWorkLevel } = usePermission();
-  const canEnterCompany = canWorkLevel("company");
 
   return (
     <UICard
@@ -38,7 +32,7 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, clas
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3 bg-surface">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-9 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-200/50 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-xl bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <Building2 className="size-4.5" />
           </div>
           <div className="min-w-0">
@@ -82,7 +76,7 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, clas
           <UIEmptyState
             title="No Companies Registered"
             description="Add your first legal company entity to begin setting up your pharmacy branches."
-            icon={<Building2 className="size-6 text-purple-600 dark:text-purple-400" />}
+            icon={<Building2 className="size-6 text-primary" />}
             actionText="Add Company"
             onAction={() => navigate(ROUTES.CREATE_COMPANY)}
             className="py-8"
@@ -107,7 +101,7 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, clas
                       <span className="text-sm font-bold text-text truncate">
                         {comp.name}
                       </span>
-                      <UIBadge variant="soft" color="purple" size="xs" label={comp.code} className="shrink-0" />
+                      <UIBadge variant="soft" color="primary" size="xs" label={comp.code} className="shrink-0" />
                       <UIBadge
                         variant="soft"
                         color={comp.status === "ACTIVE" ? "success" : "neutral"}
@@ -162,44 +156,20 @@ export const WorkspaceCompaniesCard = ({ companies = [], isLoading = false, clas
                     {/* Drug Licenses info */}
                     {activeLicenses.length > 0 && (
                       <div className="flex items-center gap-1.5 text-[11px] text-text-muted/90 pt-0.5">
-                        <FileText className="size-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                        <FileText className="size-3 text-primary shrink-0" />
                         <span className="font-medium text-text-secondary">Licenses:</span>
                         <span className="truncate">{activeLicenses.join(" • ")}</span>
                       </div>
                     )}
                   </div>
 
-                  {/* Right: Branch Count & Direct Link */}
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 self-stretch sm:self-auto border-t sm:border-t-0 pt-2 sm:pt-0 border-border/50">
+                  {/* Right: Branch Count */}
+                  <div className="flex items-center sm:items-end justify-end shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-border/50">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-text">
                       <GitBranch className="size-3.5 text-primary" />
                       <span>
                         <strong className="font-bold text-text">{comp.branchCount}</strong> {comp.branchCount === 1 ? "Branch" : "Branches"}
                       </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {canEnterCompany && (
-                        <UIButton
-                          variant="primary"
-                          size="xs"
-                          onClick={() => enterCompany({ _id: comp.id, name: comp.name })}
-                          className="gap-1 text-xs font-semibold shadow-2xs"
-                        >
-                          <span>Enter Company</span>
-                          <ArrowRight className="size-3" />
-                        </UIButton>
-                      )}
-
-                      <UIButton
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => navigate(`/companies/${comp.id}`)}
-                        className="gap-1 text-xs text-text-muted hover:text-text"
-                        title="Company Settings"
-                      >
-                        <ExternalLink className="size-3" />
-                      </UIButton>
                     </div>
                   </div>
                 </div>

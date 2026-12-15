@@ -12,29 +12,29 @@ const RegisterIllustration = ({ className }) => {
         initial={{ y: -4, opacity: 0 }}
         animate={{ y: [0, -3, 0], opacity: 1 }}
         transition={{ y: { repeat: Infinity, duration: 3.8, ease: "easeInOut" }, opacity: { duration: 0.3 } }}
-        className="absolute top-0 right-14 z-20 flex items-center justify-center rounded-[6px] bg-blue-600 px-1.5 py-0.5 shadow-xs"
+        className="absolute top-0 right-14 z-20 flex items-center justify-center rounded-[6px] bg-primary px-1.5 py-0.5 shadow-xs"
       >
-        <span className="text-[9px] font-black tracking-wider text-white">SALE</span>
+        <span className="text-[9px] font-black tracking-wider text-primary-contrast">SALE</span>
       </motion.div>
 
-      {/* 2. Middle Green Badge '%' */}
+      {/* 2. Middle Badge '%' */}
       <motion.div
         initial={{ x: -4, opacity: 0 }}
         animate={{ x: [0, -3, 0], opacity: 1 }}
         transition={{ x: { repeat: Infinity, duration: 4.2, ease: "easeInOut" }, opacity: { duration: 0.3, delay: 0.1 } }}
-        className="absolute top-6 left-12 z-20 flex size-5 items-center justify-center rounded-[5px] bg-emerald-500 shadow-xs"
+        className="absolute top-6 left-12 z-20 flex size-5 items-center justify-center rounded-[5px] bg-success shadow-xs"
       >
-        <span className="text-[10px] font-black text-white">%</span>
+        <span className="text-[10px] font-black text-success-contrast">%</span>
       </motion.div>
 
-      {/* 3. Red Accent Sparkle Badge '*' */}
+      {/* 3. Accent Sparkle Badge '*' */}
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: [1, 1.1, 1], opacity: 1 }}
         transition={{ scale: { repeat: Infinity, duration: 3.5, ease: "easeInOut" }, opacity: { duration: 0.3, delay: 0.2 } }}
-        className="absolute top-12 left-14 z-20 flex size-4 items-center justify-center rounded-[4px] bg-rose-500 shadow-xs"
+        className="absolute top-12 left-14 z-20 flex size-4 items-center justify-center rounded-[4px] bg-error shadow-xs"
       >
-        <span className="text-[9px] font-black text-white">★</span>
+        <span className="text-[9px] font-black text-error-contrast">★</span>
       </motion.div>
 
       {/* Main Character SVG (Pharmacist / Operations Manager with Order Sheet) */}
@@ -47,7 +47,7 @@ const RegisterIllustration = ({ className }) => {
         className="relative z-10"
       >
         {/* Soft circle background */}
-        <circle cx="80" cy="70" r="56" fill="var(--app-color-surface-alt, #f1f5f9)" />
+        <circle cx="80" cy="70" r="56" fill="var(--app-color-surface-alt)" />
 
         {/* Character Hair (Blue wavy hair matching reference image) */}
         <path
@@ -106,7 +106,7 @@ const RegisterIllustration = ({ className }) => {
           <line x1="73" y1="84" x2="87" y2="84" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
           <line x1="73" y1="89" x2="85" y2="89" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
           <line x1="73" y1="94" x2="82" y2="94" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="85" cy="99" r="2" fill="var(--app-color-primary, #00994a)" />
+          <circle cx="85" cy="99" r="2" fill="var(--app-color-primary)" />
         </motion.g>
 
         {/* Thumbs holding sheet */}

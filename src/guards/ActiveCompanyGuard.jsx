@@ -1,8 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useCompany from "@/features/company/hooks/useCompany";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import {
   useNavigationPipeline,
   PIPELINE_LEVELS,
@@ -14,45 +13,48 @@ import { AnimatePresence } from "framer-motion";
 
 export const ActiveCompanyGuard = ({ children }) => {
   const location = useLocation();
-  const { currentCompany, companies, setCurrentCompany, isLoading } = useCompany();
+  const { companies, currentCompany, isLoading, setCurrentCompany } = useCompany();
   const { isSetupComplete } = useSetupStatus();
   const { currentLevel } = useNavigationPipeline();
-  const { workMode } = useWorkMode();
+  const hydratedRef = useRef(false);
 
-  // Auto-hydrate company if companies list is available but currentCompany not set
+  // Auto-hydrate single company cleanly
   useEffect(() => {
-    if (!currentCompany && Array.isArray(companies) && companies.length > 0) {
+    if (!currentCompany && companies.length === 1 && !hydratedRef.current) {
+      hydratedRef.current = true;
       setCurrentCompany(companies[0]);
     }
   }, [currentCompany, companies, setCurrentCompany]);
 
-  if (isLoading) {
+  if (isLoading && !currentCompany && companies.length === 0) {
     return (
       <AnimatePresence mode="wait">
-        <PremiumAppLoader key="loader" message="Verifying company access..." />
+        <PremiumAppLoader key="loader" message="Verifying company context..." />
       </AnimatePresence>
     );
   }
 
-  // During onboarding, pass through without forcing single active company
-  if (!isSetupComplete) {
+  // On Business level with multi-company, "All Companies" (null currentCompany) is valid
+  if (currentLevel === PIPELINE_LEVELS.BUSINESS) {
     return children || <Outlet />;
   }
 
-  // If active pipeline level is workspace, pass through without forcing single active company
-  if (currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace") {
-    return children || <Outlet />;
+  if (!currentCompany && companies.length === 1) {
+    return (
+      <AnimatePresence mode="wait">
+        <PremiumAppLoader key="loader" message="Selecting active company..." />
+      </AnimatePresence>
+    );
   }
 
-  if (!currentCompany && (!companies || companies.length === 0)) {
+  if (!currentCompany) {
     const safeLevel = reconcilePipelineLevel(currentLevel, {
       hasActiveCompany: false,
       hasActiveBranch: false,
     });
-    const fallbackRoute = getPipelineDefaultRoute(
-      safeLevel,
-      workMode || WORK_MODES.VIEW
-    );
+    const fallbackRoute = isSetupComplete
+      ? getPipelineDefaultRoute(safeLevel)
+      : "/setup";
     return (
       <Navigate
         to={fallbackRoute}

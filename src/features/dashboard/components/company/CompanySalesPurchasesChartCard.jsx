@@ -85,11 +85,11 @@ export const CompanySalesPurchasesChartCard = ({ chartData, className, isLoading
           </div>
           <div className="flex items-center gap-4 mt-1 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-emerald-500" />
+              <span className="size-2.5 rounded-full bg-primary" />
               <span className="text-text-muted text-[11px] font-medium">Sales</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-sky-400" />
+              <span className="size-2.5 rounded-full bg-primary/40" />
               <span className="text-text-muted text-[11px] font-medium">Purchases</span>
             </div>
           </div>
@@ -123,7 +123,7 @@ export const CompanySalesPurchasesChartCard = ({ chartData, className, isLoading
                     y1={y}
                     x2={width - paddingRight}
                     y2={y}
-                    stroke="var(--app-color-border, #e2e8f0)"
+                    stroke="var(--app-color-border)"
                     strokeDasharray="3 3"
                     strokeOpacity="0.6"
                   />
@@ -171,7 +171,7 @@ export const CompanySalesPurchasesChartCard = ({ chartData, className, isLoading
                     fill="transparent"
                   />
 
-                  {/* Sales Bar (Emerald) */}
+                  {/* Sales Bar */}
                   <rect
                     x={salesBarX}
                     y={salesY}
@@ -179,12 +179,12 @@ export const CompanySalesPurchasesChartCard = ({ chartData, className, isLoading
                     height={Math.max(salesHeight, 0)}
                     rx="3"
                     className={cn(
-                      "fill-emerald-500 transition-all duration-150",
+                      "fill-primary transition-all duration-150",
                       isHovered ? "opacity-100" : "opacity-90 hover:opacity-100"
                     )}
                   />
 
-                  {/* Purchases Bar (Sky Blue) */}
+                  {/* Purchases Bar */}
                   <rect
                     x={purchBarX}
                     y={purchY}
@@ -192,7 +192,7 @@ export const CompanySalesPurchasesChartCard = ({ chartData, className, isLoading
                     height={Math.max(purchHeight, 0)}
                     rx="3"
                     className={cn(
-                      "fill-sky-400 transition-all duration-150",
+                      "fill-primary/40 transition-all duration-150",
                       isHovered ? "opacity-100" : "opacity-90 hover:opacity-100"
                     )}
                   />
@@ -224,8 +224,8 @@ export const CompanySalesPurchasesChartCard = ({ chartData, className, isLoading
               {activeItem.month} {activeItem.year || ""}
             </div>
             <div className="flex items-center justify-between gap-3 text-[10px]">
-              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                <span className="size-1.5 rounded-full bg-emerald-500" />
+              <span className="flex items-center gap-1 text-primary font-medium">
+                <span className="size-1.5 rounded-full bg-primary" />
                 Sales:
               </span>
               <span className="font-mono font-semibold text-text tabular-nums">
@@ -233,8 +233,8 @@ export const CompanySalesPurchasesChartCard = ({ chartData, className, isLoading
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 text-[10px]">
-              <span className="flex items-center gap-1 text-sky-500 font-medium">
-                <span className="size-1.5 rounded-full bg-sky-400" />
+              <span className="flex items-center gap-1 text-text-muted font-medium">
+                <span className="size-1.5 rounded-full bg-primary/40" />
                 Purchases:
               </span>
               <span className="font-mono font-semibold text-text tabular-nums">

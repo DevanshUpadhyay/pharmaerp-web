@@ -98,7 +98,7 @@ const BranchDetailsSkeleton = () => (
           </div>
           <div className="p-2.5 rounded-xl bg-surface-alt/40 border border-border/40 space-y-1.5">
             <div className="h-2.5 w-20 bg-surface-alt/70 rounded" />
-            <div className="h-4 w-28 bg-emerald-500/10 rounded" />
+            <div className="h-4 w-28 bg-primary-soft rounded" />
           </div>
           <div className="p-2.5 rounded-xl bg-surface-alt/40 border border-border/40 space-y-1.5">
             <div className="h-2.5 w-20 bg-surface-alt/70 rounded" />
@@ -195,7 +195,7 @@ const BranchDetailsSkeleton = () => (
                   <div className="h-2.5 w-56 bg-surface-alt/60 rounded" />
                 </div>
               </div>
-              <div className="h-5 w-16 bg-emerald-500/10 rounded-full border border-emerald-500/20" />
+              <div className="h-5 w-16 bg-primary-soft rounded-full border border-primary/20" />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -371,7 +371,7 @@ const BranchDetailsDesktopPage = memo(
                       >
                         <span>{branchCode}</span>
                         {copiedField === "code" ? (
-                          <Check className="size-3 text-emerald-500" />
+                          <Check className="size-3 text-primary" />
                         ) : (
                           <Copy className="size-2.5 opacity-60" />
                         )}
@@ -472,7 +472,7 @@ const BranchDetailsDesktopPage = memo(
                   Drug License
                 </span>
                 <span className="font-mono text-xs font-bold text-text mt-0.5 block truncate flex items-center gap-1">
-                  <ShieldCheck className="size-3.5 text-emerald-500" />
+                  <ShieldCheck className="size-3.5 text-success" />
                   <span>{license.drugLicenseNumber || "Active & Compliant"}</span>
                 </span>
               </div>
@@ -550,7 +550,7 @@ const BranchDetailsDesktopPage = memo(
                         >
                           <span>{pharmacist.registrationNumber}</span>
                           {copiedField === "rphReg" ? (
-                            <Check className="size-3 text-emerald-500" />
+                            <Check className="size-3 text-primary" />
                           ) : (
                             <Copy className="size-2.5 opacity-50" />
                           )}

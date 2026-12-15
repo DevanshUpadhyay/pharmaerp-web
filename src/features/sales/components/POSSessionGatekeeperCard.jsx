@@ -68,22 +68,22 @@ export const POSSessionGatekeeperCard = ({
           <div className="relative w-36 h-28 mx-auto flex items-center justify-center">
             <svg
               viewBox="0 0 150 100"
-              className="absolute inset-0 w-full h-full text-amber-500/10 dark:text-amber-400/15"
+              className="absolute inset-0 w-full h-full text-warning/10"
               fill="currentColor"
             >
               <path d="M 35 70 C 18 70 12 56 18 44 C 24 32 36 30 44 34 C 50 18 68 12 84 18 C 100 24 104 38 102 48 C 114 46 128 54 130 66 C 132 78 122 86 110 86 L 40 86 C 26 86 24 70 35 70 Z" />
             </svg>
             <div className="relative z-10">
-              <div className="w-16 h-14 rounded-xl border-2 border-amber-500/40 dark:border-amber-400/50 bg-surface shadow-xs overflow-hidden flex flex-col items-center justify-center">
-                <div className="bg-amber-500 h-4 w-full flex items-center justify-around px-2.5 relative shrink-0">
+              <div className="w-16 h-14 rounded-xl border-2 border-warning/40 bg-surface shadow-xs overflow-hidden flex flex-col items-center justify-center">
+                <div className="bg-warning h-4 w-full flex items-center justify-around px-2.5 relative shrink-0">
                   <div className="w-1.5 h-2 bg-surface rounded-full -mt-1 shadow-2xs" />
                   <div className="w-1.5 h-2 bg-surface rounded-full -mt-1 shadow-2xs" />
                 </div>
                 <div className="flex-1 flex items-center justify-center">
-                  <Lock className="size-5 text-amber-500" />
+                  <Lock className="size-5 text-warning" />
                 </div>
               </div>
-              <div className="absolute -bottom-1.5 -right-1.5 size-6 rounded-full bg-amber-500 text-white flex items-center justify-center ring-2 ring-surface shadow-xs">
+              <div className="absolute -bottom-1.5 -right-1.5 size-6 rounded-full bg-warning text-warning-contrast flex items-center justify-center ring-2 ring-surface shadow-xs">
                 <Clock className="size-3.5 stroke-[2.5] animate-spin" />
               </div>
             </div>
@@ -98,8 +98,8 @@ export const POSSessionGatekeeperCard = ({
             </p>
           </div>
 
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3.5 flex items-start gap-3 text-left">
-            <div className="size-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-2xs border border-amber-500/30 mt-0.5">
+          <div className="bg-warning-soft border border-warning/20 rounded-2xl p-3.5 flex items-start gap-3 text-left">
+            <div className="size-8 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0 shadow-2xs border border-warning/30 mt-0.5">
               <AlertTriangle className="size-4 stroke-[2]" />
             </div>
             <div className="min-w-0">
@@ -107,7 +107,7 @@ export const POSSessionGatekeeperCard = ({
                 <span className="font-bold text-[12.5px] text-text">
                   Business Date: {businessDateFormatted}
                 </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-warning-soft text-warning border border-warning/30">
                   Closing
                 </span>
               </div>
@@ -122,7 +122,7 @@ export const POSSessionGatekeeperCard = ({
               <button
                 type="button"
                 onClick={onResumeBusinessDayClosing}
-                className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                className="w-full py-3.5 px-4 rounded-xl bg-warning hover:bg-warning-hover active:scale-[0.99] text-warning-contrast font-bold text-sm shadow-md shadow-warning/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
               >
                 <Lock className="size-4 stroke-[2]" />
                 <span>Resume Closing</span>
@@ -134,7 +134,7 @@ export const POSSessionGatekeeperCard = ({
                 onClick={onAbortBusinessDayClosing}
                 className="w-full py-3 px-4 rounded-xl bg-surface-alt hover:bg-surface-hover active:scale-[0.99] text-text font-bold text-sm border border-border shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all"
               >
-                <Unlock className="size-4 stroke-[2] text-amber-600 dark:text-amber-400" />
+                <Unlock className="size-4 stroke-[2] text-warning" />
                 <span>Unlock Session (Abort Closing)</span>
               </button>
             )}
@@ -154,29 +154,29 @@ export const POSSessionGatekeeperCard = ({
           <div className="relative w-36 h-28 mx-auto flex items-center justify-center">
             <svg
               viewBox="0 0 150 100"
-              className="absolute inset-0 w-full h-full text-rose-500/10 dark:text-rose-400/15"
+              className="absolute inset-0 w-full h-full text-error/10"
               fill="currentColor"
             >
               <path d="M 35 70 C 18 70 12 56 18 44 C 24 32 36 30 44 34 C 50 18 68 12 84 18 C 100 24 104 38 102 48 C 114 46 128 54 130 66 C 132 78 122 86 110 86 L 40 86 C 26 86 24 70 35 70 Z" />
             </svg>
 
             <div className="relative z-10">
-              <div className="w-16 h-14 rounded-xl border-2 border-rose-500/40 dark:border-rose-400/50 bg-surface shadow-xs overflow-hidden flex flex-col">
-                <div className="bg-rose-500 h-4 w-full flex items-center justify-around px-2.5 relative shrink-0">
+              <div className="w-16 h-14 rounded-xl border-2 border-error/40 bg-surface shadow-xs overflow-hidden flex flex-col">
+                <div className="bg-error h-4 w-full flex items-center justify-around px-2.5 relative shrink-0">
                   <div className="w-1.5 h-2 bg-surface rounded-full -mt-1 shadow-2xs" />
                   <div className="w-1.5 h-2 bg-surface rounded-full -mt-1 shadow-2xs" />
                 </div>
                 <div className="flex-1 p-1.5 grid grid-cols-3 gap-1.5 items-center justify-center">
-                  <div className="size-2 rounded-xs bg-rose-500/25 dark:bg-rose-400/30" />
-                  <div className="size-2 rounded-xs bg-rose-500/25 dark:bg-rose-400/30" />
-                  <div className="size-2 rounded-xs bg-rose-500/25 dark:bg-rose-400/30" />
-                  <div className="size-2 rounded-xs bg-rose-500/25 dark:bg-rose-400/30" />
-                  <div className="size-2 rounded-xs bg-rose-500/25 dark:bg-rose-400/30" />
-                  <div className="size-2 rounded-xs bg-rose-500/25 dark:bg-rose-400/30" />
+                  <div className="size-2 rounded-xs bg-error-soft" />
+                  <div className="size-2 rounded-xs bg-error-soft" />
+                  <div className="size-2 rounded-xs bg-error-soft" />
+                  <div className="size-2 rounded-xs bg-error-soft" />
+                  <div className="size-2 rounded-xs bg-error-soft" />
+                  <div className="size-2 rounded-xs bg-error-soft" />
                 </div>
               </div>
 
-              <div className="absolute -bottom-1.5 -right-1.5 size-6 rounded-full bg-rose-500 text-white flex items-center justify-center ring-2 ring-surface shadow-xs">
+              <div className="absolute -bottom-1.5 -right-1.5 size-6 rounded-full bg-error text-error-contrast flex items-center justify-center ring-2 ring-surface shadow-xs">
                 <X className="size-3.5 stroke-[3]" />
               </div>
             </div>
@@ -215,17 +215,17 @@ export const POSSessionGatekeeperCard = ({
           <div className="relative w-36 h-28 mx-auto flex items-center justify-center">
             <svg
               viewBox="0 0 150 100"
-              className="absolute inset-0 w-full h-full text-amber-500/10 dark:text-amber-400/15"
+              className="absolute inset-0 w-full h-full text-warning/10"
               fill="currentColor"
             >
               <path d="M 35 70 C 18 70 12 56 18 44 C 24 32 36 30 44 34 C 50 18 68 12 84 18 C 100 24 104 38 102 48 C 114 46 128 54 130 66 C 132 78 122 86 110 86 L 40 86 C 26 86 24 70 35 70 Z" />
             </svg>
 
             <div className="relative z-10">
-              <div className="size-14 rounded-full border-3 border-amber-500/50 dark:border-amber-400/60 bg-surface shadow-xs flex items-center justify-center relative">
-                <Lock className="size-6 text-amber-500 stroke-[2.2]" />
+              <div className="size-14 rounded-full border-3 border-warning/50 bg-surface shadow-xs flex items-center justify-center relative">
+                <Lock className="size-6 text-warning stroke-[2.2]" />
               </div>
-              <div className="absolute -bottom-1 -right-1 size-6 rounded-full bg-amber-500 text-white flex items-center justify-center ring-2 ring-surface shadow-xs">
+              <div className="absolute -bottom-1 -right-1 size-6 rounded-full bg-warning text-warning-contrast flex items-center justify-center ring-2 ring-surface shadow-xs">
                 <Clock className="size-3.5 stroke-[2.5]" />
               </div>
             </div>
@@ -240,8 +240,8 @@ export const POSSessionGatekeeperCard = ({
             </p>
           </div>
 
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3.5 flex items-start gap-3 text-left">
-            <div className="size-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-2xs border border-amber-500/30 mt-0.5">
+          <div className="bg-warning-soft border border-warning/20 rounded-2xl p-3.5 flex items-start gap-3 text-left">
+            <div className="size-8 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0 shadow-2xs border border-warning/30 mt-0.5">
               <Clock className="size-4 stroke-[2]" />
             </div>
             <div className="min-w-0">
@@ -249,7 +249,7 @@ export const POSSessionGatekeeperCard = ({
                 <span className="font-bold text-[12.5px] text-text">
                   Shift #{activeShift?.shiftNo || activeShift?.shiftNumber || "1"}
                 </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-warning-soft text-warning border border-warning/30">
                   Closing Initiated {closingTimeFormatted ? `at ${closingTimeFormatted}` : ""}
                 </span>
               </div>
@@ -264,7 +264,7 @@ export const POSSessionGatekeeperCard = ({
               <button
                 type="button"
                 onClick={onResumeClosing}
-                className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                className="w-full py-3.5 px-4 rounded-xl bg-warning hover:bg-warning-hover active:scale-[0.99] text-warning-contrast font-bold text-sm shadow-md shadow-warning/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
               >
                 <Lock className="size-4 stroke-[2]" />
                 <span>Resume Closing</span>
@@ -276,7 +276,7 @@ export const POSSessionGatekeeperCard = ({
                 onClick={onAbortClosing}
                 className="w-full py-3 px-4 rounded-xl bg-surface-alt hover:bg-surface-hover active:scale-[0.99] text-text font-bold text-sm border border-border shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all"
               >
-                <Unlock className="size-4 stroke-[2] text-amber-600 dark:text-amber-400" />
+                <Unlock className="size-4 stroke-[2] text-warning" />
                 <span>Unlock Session (Abort Closing)</span>
               </button>
             )}
@@ -296,20 +296,20 @@ export const POSSessionGatekeeperCard = ({
           <div className="relative w-36 h-28 mx-auto flex items-center justify-center">
             <svg
               viewBox="0 0 150 100"
-              className="absolute inset-0 w-full h-full text-amber-500/10 dark:text-amber-400/15"
+              className="absolute inset-0 w-full h-full text-warning/10"
               fill="currentColor"
             >
               <path d="M 35 70 C 18 70 12 56 18 44 C 24 32 36 30 44 34 C 50 18 68 12 84 18 C 100 24 104 38 102 48 C 114 46 128 54 130 66 C 132 78 122 86 110 86 L 40 86 C 26 86 24 70 35 70 Z" />
             </svg>
 
             <div className="relative z-10">
-              <div className="size-14 rounded-full border-3 border-amber-500/50 dark:border-amber-400/60 bg-surface shadow-xs flex items-center justify-center relative">
-                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-0.5 h-3.5 bg-amber-500 rounded-full origin-bottom" />
-                <div className="absolute top-1/2 left-1/2 w-2.5 h-0.5 bg-amber-500 rounded-full origin-left rotate-45" />
-                <div className="size-1.5 rounded-full bg-amber-500 z-10" />
+              <div className="size-14 rounded-full border-3 border-warning/50 bg-surface shadow-xs flex items-center justify-center relative">
+                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-0.5 h-3.5 bg-warning rounded-full origin-bottom" />
+                <div className="absolute top-1/2 left-1/2 w-2.5 h-0.5 bg-warning rounded-full origin-left rotate-45" />
+                <div className="size-1.5 rounded-full bg-warning z-10" />
               </div>
 
-              <div className="absolute -bottom-1 -right-1 size-6 rounded-full bg-amber-500 text-white flex items-center justify-center ring-2 ring-surface shadow-xs font-bold text-xs leading-none">
+              <div className="absolute -bottom-1 -right-1 size-6 rounded-full bg-warning text-warning-contrast flex items-center justify-center ring-2 ring-surface shadow-xs font-bold text-xs leading-none">
                 !
               </div>
             </div>

@@ -425,7 +425,7 @@ const PricingTabSection = ({ product }) => {
 const PriceRateCell = ({ label, value, isPrimary }) => (
   <div
     className={`p-3 rounded-xl border ${isPrimary
-      ? "bg-purple-soft/20 border-purple-soft text-purple"
+      ? "bg-primary-soft border-primary/25 text-primary"
       : "bg-surface-alt/40 border-border"
       }`}
   >
@@ -433,7 +433,7 @@ const PriceRateCell = ({ label, value, isPrimary }) => (
       {label}
     </span>
     <span
-      className={`block mt-1 text-[15px] font-extrabold ${isPrimary ? "text-purple" : "text-text"
+      className={`block mt-1 text-[15px] font-extrabold ${isPrimary ? "text-primary" : "text-text"
         }`}
     >
       {value}
@@ -464,7 +464,7 @@ const OverviewTabSection = ({ product }) => {
                 `${product?.displayName || "Calcium Tablet"} ${product?.displayStrength || "500mg"} is a local custom workspace product mapped securely inside inventory parameters when no matching entry exists in the platform global catalog.`}
             </p>
 
-            <div className="flex items-center gap-2.5 rounded-lg border border-purple-soft bg-purple-soft/20 p-3 text-[12px] font-semibold text-purple">
+            <div className="flex items-center gap-2.5 rounded-lg border border-primary/25 bg-primary-soft p-3 text-[12px] font-semibold text-primary">
               <FiInfo className="text-[14px] shrink-0" />
               <span>
                 This is a workspace custom product. Only members of this
@@ -651,7 +651,7 @@ const OverviewTabSection = ({ product }) => {
               </div>
 
               {/* Blueprint Vector Line Illustration Object */}
-              <div className="flex h-28 w-full items-center justify-center rounded-xl bg-purple-soft/10 text-purple border border-purple-soft/20 p-2">
+              <div className="flex h-28 w-full items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary/20 p-2">
                 <svg
                   viewBox="0 0 120 80"
                   className="h-full w-full opacity-75"
@@ -679,7 +679,7 @@ const OverviewTabSection = ({ product }) => {
                     width="22"
                     height="12"
                     rx="1"
-                    fill="var(--app-color-purple-soft)"
+                    fill="var(--app-color-primary-soft)"
                     strokeWidth="0"
                   />
                   <line x1="53" y1="44" x2="67" y2="44" strokeWidth="1" />

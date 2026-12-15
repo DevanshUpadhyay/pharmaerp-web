@@ -48,15 +48,15 @@ const formatCurrency = (val) => {
 const INITIAL_BATCH = 20;
 
 const DENOM_BADGE_COLORS = {
-  500: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800",
-  200: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800",
-  100: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800",
-  50:  "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
-  20:  "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800",
-  10:  "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800",
-  5:   "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300 border-pink-200 dark:border-pink-800",
-  2:   "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700",
-  1:   "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+  500: "bg-primary-soft text-primary border-primary/25",
+  200: "bg-warning-soft text-warning border-warning/25",
+  100: "bg-primary-soft text-primary border-primary/25",
+  50:  "bg-primary-soft text-primary border-primary/25",
+  20:  "bg-warning-soft text-warning border-warning/25",
+  10:  "bg-error-soft text-error border-error/25",
+  5:   "bg-primary-soft text-primary border-primary/25",
+  2:   "bg-surface-alt text-text border-border",
+  1:   "bg-surface-alt text-text border-border",
 };
 
 export const CashExchangesDesktopPage = ({
@@ -68,7 +68,7 @@ export const CashExchangesDesktopPage = ({
   handleCreateNew,
   canCreateExchange = true,
   handleRefresh,
-  isCompanyLevel = false,
+  isBusinessLevel = false,
   selectedBranchId = "all",
   setSelectedBranchId,
 }) => {
@@ -206,11 +206,11 @@ export const CashExchangesDesktopPage = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         {/* Card 1: Total Exchanges */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
             <Repeat className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-blue-600 dark:text-blue-400 truncate flex items-center gap-1">
+            <div className="text-[11.5px] font-medium text-primary truncate flex items-center gap-1">
               <ShieldCheck className="size-3" />
               Total Exchanges
             </div>
@@ -225,14 +225,14 @@ export const CashExchangesDesktopPage = ({
 
         {/* Card 2: Total Volume Swapped */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Banknote className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Volume Swapped
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.totalVolume)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -243,11 +243,11 @@ export const CashExchangesDesktopPage = ({
 
         {/* Card 3: Today's Exchanges */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Calendar className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-indigo-600 dark:text-indigo-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               Today's Exchanges
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -261,14 +261,14 @@ export const CashExchangesDesktopPage = ({
 
         {/* Card 4: Average Swap Value */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <Sparkles className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+            <div className="text-[11.5px] font-medium text-warning truncate">
               Average Swap Value
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-amber-600 dark:text-amber-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-warning">
               ₹{formatCurrency(stats.avgAmount)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -281,7 +281,7 @@ export const CashExchangesDesktopPage = ({
       {/* ── 2. Table Filter Toolbar ── */}
       <div className="flex flex-wrap items-center gap-2 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[180px] sm:w-[200px]">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -374,7 +374,7 @@ export const CashExchangesDesktopPage = ({
                 <UITableHead className="w-[190px] font-bold text-xs">
                   Exchange # & Date
                 </UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead className="w-[140px] font-bold text-xs">
                     Branch
                   </UITableHead>
@@ -399,10 +399,10 @@ export const CashExchangesDesktopPage = ({
 
             <UITableBody>
               {isLoading && displayedExchanges.length === 0 ? (
-                <UITableLoading rows={7} columns={isCompanyLevel ? 7 : 6} />
+                <UITableLoading rows={7} columns={isBusinessLevel ? 7 : 6} />
               ) : displayedExchanges.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 7 : 6}
+                  colSpan={isBusinessLevel ? 7 : 6}
                   title="No Cash Exchanges Found"
                   description={
                     hasActiveFilters
@@ -461,7 +461,7 @@ export const CashExchangesDesktopPage = ({
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="py-2.5">
                           <BranchBadge branch={exchange.branchId} />
                         </UITableCell>
@@ -485,7 +485,7 @@ export const CashExchangesDesktopPage = ({
                       <UITableCell className="py-2">
                         <div className="flex flex-col min-w-0">
                           {renderDenomPills(exchange.denominationsReceived)}
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold mt-0.5">
+                          <span className="text-[10px] text-primary font-mono font-semibold mt-0.5">
                             ₹{formatCurrency(exchange.totalReceived)}
                           </span>
                         </div>
@@ -495,7 +495,7 @@ export const CashExchangesDesktopPage = ({
                       <UITableCell className="py-2">
                         <div className="flex flex-col min-w-0">
                           {renderDenomPills(exchange.denominationsGiven)}
-                          <span className="text-[10px] text-blue-600 dark:text-blue-400 font-mono font-semibold mt-0.5">
+                          <span className="text-[10px] text-primary font-mono font-semibold mt-0.5">
                             ₹{formatCurrency(exchange.totalGiven)}
                           </span>
                         </div>
@@ -506,7 +506,7 @@ export const CashExchangesDesktopPage = ({
                         align="right"
                         className="whitespace-nowrap font-mono tabular-nums text-xs py-2"
                       >
-                        <span className="font-bold text-text text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">
+                        <span className="font-bold text-text text-xs sm:text-sm text-primary">
                           ₹{formatCurrency(exchange.totalReceived)}
                         </span>
                         <div className="text-[10px] text-text-muted">

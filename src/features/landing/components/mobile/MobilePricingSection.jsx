@@ -107,7 +107,7 @@ const MobilePricingSection = () => {
               >
                 <span
                   className={[
-                    "absolute top-1 h-5 w-5 rounded-full bg-surface shadow-sm transition",
+                    "absolute top-1 h-5 w-5 rounded-full bg-primary-contrast shadow-sm transition",
                     yearly ? "left-6" : "left-1",
                   ].join(" ")}
                 />

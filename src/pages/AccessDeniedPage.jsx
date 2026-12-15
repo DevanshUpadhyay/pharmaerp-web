@@ -11,7 +11,6 @@ import {
   Building,
   KeyRound,
   Layers,
-  Eye,
 } from "lucide-react";
 
 import { ROUTES } from "@/constants";
@@ -23,7 +22,6 @@ import { getPipelineDefaultRoute } from "@/contexts/routePipelinePolicy";
 const AccessDeniedPage = ({
   requiredPermission,
   requiredLevels = null,
-  requiredModes = null,
   denialType = "permission",
   message = null,
   title = "You don't have access to this page",
@@ -37,7 +35,6 @@ const AccessDeniedPage = ({
     isOwner,
     workAccess,
     allowedWorkLevels,
-    allowedWorkModes,
   } = usePermission();
 
   const userRoleName = isOwner
@@ -53,25 +50,20 @@ const AccessDeniedPage = ({
   const resolvedTitle =
     denialType === "level"
       ? "Work Level Restricted"
-      : denialType === "mode"
-        ? "Work Mode Restricted"
-        : denialType === "context"
-          ? "No Active Branch / Company Selected"
-          : title;
+      : denialType === "context"
+        ? "No Active Store Selected"
+        : title;
 
   const resolvedDescription =
     message ||
     (denialType === "level"
       ? `Your role only allows ${allowedWorkLevels?.join(", ") || "assigned"} level access.`
-      : denialType === "mode"
-        ? `Your role only allows ${allowedWorkModes?.join(" / ") || "assigned"} work mode access.`
-        : description);
+      : description);
 
   const safeHomeRoute = isOwner
     ? ROUTES.SETUP_CENTER
     : getPipelineDefaultRoute(
-        workAccess?.defaultWorkLevel || "branch",
-        workAccess?.defaultWorkMode || "view",
+        workAccess?.defaultWorkLevel || "store",
         workAccess,
       ) || ROUTES.DASHBOARD;
 
@@ -102,7 +94,7 @@ const AccessDeniedPage = ({
           <motion.div
             animate={{ scale: [1, 1.2, 1] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-error text-white shadow-md border-2 border-bg"
+            className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-error text-error-contrast shadow-md border-2 border-bg"
           >
             <Lock className="size-3.5" />
           </motion.div>
@@ -158,8 +150,8 @@ const AccessDeniedPage = ({
             </div>
 
             {Array.isArray(allowedWorkLevels) && (
-              <div className="flex items-center gap-2 rounded-xl bg-bg/80 p-2.5 border border-border/40">
-                <Layers className="size-4 text-emerald-600 shrink-0" />
+              <div className="flex items-center gap-2 rounded-xl bg-bg/80 p-2.5 border border-border/40 sm:col-span-2">
+                <Layers className="size-4 text-primary shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-text-muted text-[11px]">Allowed Levels</p>
                   <p className="font-semibold text-text capitalize truncate">
@@ -168,25 +160,11 @@ const AccessDeniedPage = ({
                 </div>
               </div>
             )}
-
-            {Array.isArray(allowedWorkModes) && (
-              <div className="flex items-center gap-2 rounded-xl bg-bg/80 p-2.5 border border-border/40">
-                <Eye className="size-4 text-purple-600 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-text-muted text-[11px]">Allowed Work Modes</p>
-                  <p className="font-semibold text-text capitalize truncate">
-                    {allowedWorkModes.join(", ")}
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
 
-          {(requiredLevels?.length || requiredModes?.length) && (
+          {Boolean(requiredLevels?.length) && (
             <div className="rounded-xl bg-error/5 p-2.5 border border-error/15 text-[11px] text-error">
-              Required scope:{" "}
-              {requiredLevels?.length ? `Level (${requiredLevels.join(" / ")}) ` : ""}
-              {requiredModes?.length ? `Mode (${requiredModes.join(" / ")})` : ""}
+              Required scope: Level ({requiredLevels.join(" / ")})
             </div>
           )}
 
@@ -231,7 +209,7 @@ const AccessDeniedPage = ({
             className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-contrast transition-all hover:bg-primary-hover active:scale-[0.98] cursor-pointer shadow-sm shadow-primary/20"
           >
             <LayoutDashboard className="size-4" />
-            Go to Permitted Workspace
+            Go to Dashboard
           </button>
         </motion.div>
       </motion.div>

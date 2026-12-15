@@ -136,10 +136,10 @@ export const SetupCenterMobilePage = ({
                     <span
                       className={`flex size-6 items-center justify-center rounded-lg text-[10px] font-black ${
                         step.completed
-                          ? "bg-success text-white"
+                          ? "bg-success text-success-contrast"
                           : step.locked
                             ? "bg-surface-alt border border-border text-text-muted"
-                            : "bg-primary text-white"
+                            : "bg-primary text-primary-contrast"
                       }`}
                     >
                       {step.stepNumber}
@@ -227,10 +227,10 @@ export const SetupCenterMobilePage = ({
                     <button
                       type="button"
                       onClick={step.onClick}
-                      className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-white shadow-md active:scale-[0.98] transition-all cursor-pointer"
+                      className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-contrast shadow-md active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <span>{step.actionText}</span>
-                      <ArrowRight className="size-3.5 text-white" />
+                      <ArrowRight className="size-3.5 text-primary-contrast" />
                     </button>
                   )}
                 </div>
@@ -259,10 +259,10 @@ export const SetupCenterMobilePage = ({
             <button
               type="button"
               onClick={() => navigate(ROUTES.DASHBOARD)}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-white shadow-md active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-contrast shadow-md active:scale-[0.98] transition-all cursor-pointer"
             >
               <span>Go to Dashboard</span>
-              <ArrowRight className="size-3.5 text-white" />
+              <ArrowRight className="size-3.5 text-primary-contrast" />
             </button>
           </motion.div>
         )}

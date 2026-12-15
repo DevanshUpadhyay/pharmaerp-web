@@ -118,7 +118,7 @@ export const BillingDesktopPage = () => {
   const navigate = useNavigate();
   const { currentWorkspace } = useWorkspace();
   const { currentBranch } = useBranch();
-  const { isCompanyLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
+  const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
 
   // ── Hold Bill System ──
   const {
@@ -771,13 +771,13 @@ export const BillingDesktopPage = () => {
             color="warning"
             className={cn(
               "font-semibold text-xs transition-all",
-              isSplitHighlighted && "ring-1 ring-amber-500/50 bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold"
+              isSplitHighlighted && "ring-1 ring-warning/50 bg-warning-soft text-warning font-bold"
             )}
           >
             Split
           </UIBadge>
           {isSplitHighlighted && (
-            <span className="text-[9.5px] font-medium text-amber-600 dark:text-amber-400">
+            <span className="text-[9.5px] font-medium text-warning">
               Allocated
             </span>
           )}
@@ -786,7 +786,7 @@ export const BillingDesktopPage = () => {
     }
         if (modeUpper === "CREDITNOTE" || modeUpper === "CREDIT_NOTE" || modeUpper === "CREDIT NOTE") {
       return (
-        <UIBadge variant="soft" color="info" className="font-semibold text-xs border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 bg-indigo-500/10">
+        <UIBadge variant="soft" color="info" className="font-semibold text-xs border border-primary/30 text-primary bg-primary-soft">
           Credit Note
         </UIBadge>
       );
@@ -794,11 +794,11 @@ export const BillingDesktopPage = () => {
     if (modeUpper === "CREDIT") {
       return (
         <div className="inline-flex flex-col items-center gap-0.5">
-          <UIBadge variant="soft" color="warning" className="font-semibold text-xs border border-amber-500/30">
+          <UIBadge variant="soft" color="warning" className="font-semibold text-xs border border-warning/30">
             Credit
           </UIBadge>
           {creditDueDate && (
-            <span className="text-[9.5px] font-bold text-amber-600 dark:text-amber-400 font-mono tracking-tight">
+            <span className="text-[9.5px] font-bold text-warning font-mono tracking-tight">
               Due: {formatDate(creditDueDate)}
             </span>
           )}
@@ -901,7 +901,7 @@ export const BillingDesktopPage = () => {
                 ₹{formatCurrency(stats.cashAmount)}
               </div>
               {stats.splitCashAmount > 0 && (
-                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+                <div className="text-[10px] text-warning font-mono truncate mt-0.5">
                   ₹{formatCurrency(stats.splitCashAmount)} from Split
                 </div>
               )}
@@ -928,11 +928,11 @@ export const BillingDesktopPage = () => {
 
           {/* Card 4: Split Cash Portion */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
               <Banknote className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+              <div className="text-[11.5px] font-medium text-warning truncate">
                 Split Cash
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -952,11 +952,11 @@ export const BillingDesktopPage = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Card 1: Pure UPI Bills */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Receipt className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-indigo-500 dark:text-indigo-400 truncate">
+              <div className="text-[11.5px] font-medium text-primary truncate">
                 UPI Bills
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -972,7 +972,7 @@ export const BillingDesktopPage = () => {
 
           {/* Card 2: UPI Amount (Pure + Split) */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <QrCode className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
@@ -983,7 +983,7 @@ export const BillingDesktopPage = () => {
                 ₹{formatCurrency(stats.upiAmount)}
               </div>
               {stats.splitUpiAmount > 0 && (
-                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+                <div className="text-[10px] text-warning font-mono truncate mt-0.5">
                   ₹{formatCurrency(stats.splitUpiAmount)} from Split
                 </div>
               )}
@@ -1010,11 +1010,11 @@ export const BillingDesktopPage = () => {
 
           {/* Card 4: Split UPI Portion */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
               <QrCode className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+              <div className="text-[11.5px] font-medium text-warning truncate">
                 Split UPI
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1034,11 +1034,11 @@ export const BillingDesktopPage = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Card 1: Pure Credit Bills */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
               <Receipt className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-rose-600 dark:text-rose-400 truncate">
+              <div className="text-[11.5px] font-medium text-error truncate">
                 Credit Bills
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1054,7 +1054,7 @@ export const BillingDesktopPage = () => {
 
           {/* Card 2: Total Credit Amount (Pure + Split) */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
               <Banknote className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
@@ -1065,7 +1065,7 @@ export const BillingDesktopPage = () => {
                 ₹{formatCurrency(stats.creditAmount)}
               </div>
               {stats.splitCreditAmount > 0 && (
-                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+                <div className="text-[10px] text-warning font-mono truncate mt-0.5">
                   ₹{formatCurrency(stats.splitCreditAmount)} from Split
                 </div>
               )}
@@ -1092,11 +1092,11 @@ export const BillingDesktopPage = () => {
 
           {/* Card 4: Split Credit Portion */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
               <Banknote className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+              <div className="text-[11.5px] font-medium text-warning truncate">
                 Split Credit
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1116,11 +1116,11 @@ export const BillingDesktopPage = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Card 1: Pure Advance Bills */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
               <Receipt className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+              <div className="text-[11.5px] font-medium text-warning truncate">
                 Advance Bills
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1136,7 +1136,7 @@ export const BillingDesktopPage = () => {
 
           {/* Card 2: Total Advance Amount (Pure + Split) */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
               <Wallet className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
@@ -1147,7 +1147,7 @@ export const BillingDesktopPage = () => {
                 ₹{formatCurrency(stats.advanceAmount)}
               </div>
               {stats.splitAdvanceAmount > 0 && (
-                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+                <div className="text-[10px] text-warning font-mono truncate mt-0.5">
                   ₹{formatCurrency(stats.splitAdvanceAmount)} from Split
                 </div>
               )}
@@ -1174,11 +1174,11 @@ export const BillingDesktopPage = () => {
 
           {/* Card 4: Split Advance Portion */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
               <Wallet className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+              <div className="text-[11.5px] font-medium text-warning truncate">
                 Split Advance
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1198,11 +1198,11 @@ export const BillingDesktopPage = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Card 1: Pure Credit Note Bills */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Receipt className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-indigo-600 dark:text-indigo-400 truncate">
+              <div className="text-[11.5px] font-medium text-primary truncate">
                 Credit Note Bills
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1218,7 +1218,7 @@ export const BillingDesktopPage = () => {
 
           {/* Card 2: Total Credit Note Amount (Pure + Split) */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Receipt className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
@@ -1229,7 +1229,7 @@ export const BillingDesktopPage = () => {
                 ₹{formatCurrency(stats.creditNoteAmount)}
               </div>
               {stats.splitCreditNoteAmount > 0 && (
-                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+                <div className="text-[10px] text-warning font-mono truncate mt-0.5">
                   ₹{formatCurrency(stats.splitCreditNoteAmount)} from Split
                 </div>
               )}
@@ -1256,11 +1256,11 @@ export const BillingDesktopPage = () => {
 
           {/* Card 4: Split Credit Note Portion */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
               <Receipt className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400 truncate">
+              <div className="text-[11.5px] font-medium text-warning truncate">
                 Split Credit Note
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1334,11 +1334,11 @@ export const BillingDesktopPage = () => {
 
           {/* Card 4: UPI in Split */}
           <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-            <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <QrCode className="size-4.5 stroke-[1.8]" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11.5px] font-medium text-indigo-500 dark:text-indigo-400 truncate">
+              <div className="text-[11.5px] font-medium text-primary truncate">
                 UPI Portion
               </div>
               <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
@@ -1405,7 +1405,7 @@ export const BillingDesktopPage = () => {
               ₹{formatCurrency(stats.cashAmount)}
             </div>
             {stats.splitCashAmount > 0 && (
-              <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+              <div className="text-[10px] text-warning font-mono truncate mt-0.5">
                 (₹{formatCurrency(stats.splitCashAmount)} from Split)
               </div>
             )}
@@ -1414,18 +1414,18 @@ export const BillingDesktopPage = () => {
 
         {/* Stat 4: UPI Amount */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <QrCode className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-indigo-500 dark:text-indigo-400 truncate">
+            <div className="text-[11.5px] font-medium text-primary truncate">
               UPI Amount
             </div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(stats.upiAmount)}
             </div>
             {stats.splitUpiAmount > 0 && (
-              <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate mt-0.5">
+              <div className="text-[10px] text-warning font-mono truncate mt-0.5">
                 (₹{formatCurrency(stats.splitUpiAmount)} from Split)
               </div>
             )}
@@ -1557,7 +1557,7 @@ export const BillingDesktopPage = () => {
         >
           <span>Filters</span>
           {modalActiveFiltersCount > 0 && (
-            <span className="size-5 rounded-full bg-white/25 text-white font-mono text-[10.5px] font-bold flex items-center justify-center shrink-0 ml-1">
+            <span className="size-5 rounded-full bg-primary-contrast/20 text-primary-contrast font-mono text-[10.5px] font-bold flex items-center justify-center shrink-0 ml-1">
               {modalActiveFiltersCount}
             </span>
           )}
@@ -1615,7 +1615,7 @@ export const BillingDesktopPage = () => {
                 >
                   Invoice No
                 </UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[220px]">Customer / Patient</UITableHead>
@@ -1645,10 +1645,10 @@ export const BillingDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading columns={isCompanyLevel ? 7 : 6} rows={6} />
+                <UITableLoading columns={isBusinessLevel ? 7 : 6} rows={6} />
               ) : invoices.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 7 : 6}
+                  colSpan={isBusinessLevel ? 7 : 6}
                   title="No invoices found"
                   description={
                     debouncedSearch || selectedPaymentType !== "all" || selectedStatus !== "all"
@@ -1689,15 +1689,15 @@ export const BillingDesktopPage = () => {
                       className={cn(
                         "cursor-pointer transition-colors",
                         isSplitUnderCash
-                          ? "bg-emerald-500/[0.05] dark:bg-emerald-500/[0.10] hover:bg-emerald-500/[0.09] dark:hover:bg-emerald-500/[0.15] border-l-[3.5px] border-l-emerald-500"
+                          ? "bg-primary-soft/60 hover:bg-primary-soft border-l-[3.5px] border-l-primary"
                           : isSplitUnderUpi
-                            ? "bg-sky-500/[0.05] dark:bg-sky-500/[0.10] hover:bg-sky-500/[0.09] dark:hover:bg-sky-500/[0.15] border-l-[3.5px] border-l-sky-500"
+                            ? "bg-info-soft/60 hover:bg-info-soft border-l-[3.5px] border-l-info"
                             : isSplitUnderCreditNote
-                              ? "bg-indigo-500/[0.05] dark:bg-indigo-500/[0.10] hover:bg-indigo-500/[0.09] dark:hover:bg-indigo-500/[0.15] border-l-[3.5px] border-l-indigo-500"
+                              ? "bg-primary-soft/60 hover:bg-primary-soft border-l-[3.5px] border-l-primary"
                               : isSplitUnderCredit
-                                ? "bg-rose-500/[0.05] dark:bg-rose-500/[0.10] hover:bg-rose-500/[0.09] dark:hover:bg-rose-500/[0.15] border-l-[3.5px] border-l-rose-500"
+                                ? "bg-error-soft/60 hover:bg-error-soft border-l-[3.5px] border-l-error"
                                 : isSplitUnderAdvance
-                                  ? "bg-amber-500/[0.05] dark:bg-amber-500/[0.10] hover:bg-amber-500/[0.09] dark:hover:bg-amber-500/[0.15] border-l-[3.5px] border-l-amber-500"
+                                  ? "bg-warning-soft/60 hover:bg-warning-soft border-l-[3.5px] border-l-warning"
                                   : "hover:bg-surface-hover/70"
                       )}
                     >
@@ -1716,7 +1716,7 @@ export const BillingDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch Badge (Only at Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell className="whitespace-nowrap">
                           <BranchBadge
                             branch={inv.branch}
@@ -1750,7 +1750,7 @@ export const BillingDesktopPage = () => {
                           {inv.updatedAt &&
                             inv.createdAt &&
                             new Date(inv.updatedAt).getTime() - new Date(inv.createdAt).getTime() > 2000 && (
-                              <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 w-max">
+                              <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-warning-soft text-warning border border-warning/20 w-max">
                                 Edited: {formatTime(inv.updatedAt)}
                               </span>
                             )}
@@ -1769,8 +1769,8 @@ export const BillingDesktopPage = () => {
                             selectedPaymentType === "Cash" ? (
                               <div className="flex flex-col items-end">
                                 <div className="flex items-baseline gap-1.5">
-                                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Cash:</span>
-                                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums text-sm">
+                                  <span className="text-[11px] font-semibold text-primary">Cash:</span>
+                                  <span className="font-mono font-bold text-primary tabular-nums text-sm">
                                     ₹{formatCurrency(split.cash)}
                                   </span>
                                 </div>
@@ -1792,8 +1792,8 @@ export const BillingDesktopPage = () => {
                             ) : selectedPaymentType === "UPI" ? (
                               <div className="flex flex-col items-end">
                                 <div className="flex items-baseline gap-1.5">
-                                  <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">UPI:</span>
-                                  <span className="font-mono font-bold text-sky-600 dark:text-sky-400 tabular-nums text-sm">
+                                  <span className="text-[11px] font-semibold text-info">UPI:</span>
+                                  <span className="font-mono font-bold text-info tabular-nums text-sm">
                                     ₹{formatCurrency(split.upi)}
                                   </span>
                                 </div>
@@ -1815,8 +1815,8 @@ export const BillingDesktopPage = () => {
                             ) : (selectedPaymentType === "CreditNote" || selectedPaymentType === "creditnote") ? (
                               <div className="flex flex-col items-end">
                                 <div className="flex items-baseline gap-1.5">
-                                  <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Credit Note:</span>
-                                  <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 tabular-nums text-sm">
+                                  <span className="text-[11px] font-semibold text-primary">Credit Note:</span>
+                                  <span className="font-mono font-bold text-primary tabular-nums text-sm">
                                     ₹{formatCurrency(split.creditNote)}
                                   </span>
                                 </div>
@@ -1838,8 +1838,8 @@ export const BillingDesktopPage = () => {
                             ) : selectedPaymentType === "Credit" ? (
                               <div className="flex flex-col items-end">
                                 <div className="flex items-baseline gap-1.5">
-                                  <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Credit:</span>
-                                  <span className="font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums text-sm">
+                                  <span className="text-[11px] font-semibold text-error">Credit:</span>
+                                  <span className="font-mono font-bold text-error tabular-nums text-sm">
                                     ₹{formatCurrency(split.credit)}
                                   </span>
                                 </div>
@@ -1861,8 +1861,8 @@ export const BillingDesktopPage = () => {
                             ) : selectedPaymentType === "Advance" ? (
                               <div className="flex flex-col items-end">
                                 <div className="flex items-baseline gap-1.5">
-                                  <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Advance:</span>
-                                  <span className="font-mono font-bold text-amber-600 dark:text-amber-400 tabular-nums text-sm">
+                                  <span className="text-[11px] font-semibold text-warning">Advance:</span>
+                                  <span className="font-mono font-bold text-warning tabular-nums text-sm">
                                     ₹{formatCurrency(split.advance)}
                                   </span>
                                 </div>
@@ -1889,32 +1889,32 @@ export const BillingDesktopPage = () => {
                                 </span>
                                 <div className="mt-0.5 flex flex-col items-end text-[10.5px] font-mono leading-tight gap-0.5">
                                   {split.creditNote > 0 && (
-                                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                    <span className="font-semibold text-primary">
                                       CN: ₹{formatCurrency(split.creditNote)}
                                     </span>
                                   )}
                                   {split.cash > 0 && (
-                                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                    <span className="font-semibold text-primary">
                                       Cash: ₹{formatCurrency(split.cash)}
                                     </span>
                                   )}
                                   {split.upi > 0 && (
-                                    <span className="font-semibold text-sky-600 dark:text-sky-400">
+                                    <span className="font-semibold text-info">
                                       UPI: ₹{formatCurrency(split.upi)}
                                     </span>
                                   )}
                                   {split.advance > 0 && (
-                                    <span className="font-semibold text-amber-600 dark:text-amber-400">
+                                    <span className="font-semibold text-warning">
                                       Adv: ₹{formatCurrency(split.advance)}
                                     </span>
                                   )}
                                   {split.credit > 0 && (
-                                    <span className="font-semibold text-rose-600 dark:text-rose-400">
+                                    <span className="font-semibold text-error">
                                       Credit: ₹{formatCurrency(split.credit)}
                                     </span>
                                   )}
                                   {split.card > 0 && (
-                                    <span className="font-semibold text-purple-600 dark:text-purple-400">
+                                    <span className="font-semibold text-primary">
                                       Card: ₹{formatCurrency(split.card)}
                                     </span>
                                   )}

@@ -33,13 +33,13 @@ export const WorkspaceMembersCard = ({ members = [], isLoading = false }) => {
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between gap-3 bg-surface">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-9 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-200/50 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-xl bg-primary-soft text-primary border border-primary/20 flex items-center justify-center shrink-0">
             <Users className="size-4.5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-text tracking-tight flex items-center gap-2 truncate">
               Workspace Team & Staff
-              <UIBadge variant="soft" color="info" size="xs">
+              <UIBadge variant="soft" color="primary" size="xs">
                 {members.length}
               </UIBadge>
             </h3>
@@ -77,7 +77,7 @@ export const WorkspaceMembersCard = ({ members = [], isLoading = false }) => {
           <UIEmptyState
             title="No Staff Members Found"
             description="Invite pharmacists, cashiers, and managers to join your workspace."
-            icon={<Users className="size-6 text-sky-600 dark:text-sky-400" />}
+            icon={<Users className="size-6 text-primary" />}
             actionText="Invite Member"
             onAction={() => navigate(ROUTES.WORKSPACE_MEMBERS)}
             className="py-8"

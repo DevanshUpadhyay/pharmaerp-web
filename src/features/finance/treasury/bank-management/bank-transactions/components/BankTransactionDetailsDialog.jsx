@@ -209,8 +209,8 @@ export const BankTransactionDetailsDialog = ({
             <div className={cn(
               "size-10 rounded-xl flex items-center justify-center shrink-0 border",
               isCredit
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                ? "bg-primary-soft text-primary border-primary/20"
+                : "bg-error-soft text-error border-error/20"
             )}>
               {isCredit ? (
                 <ArrowDownLeft className="size-5 stroke-[2.2]" />
@@ -251,8 +251,8 @@ export const BankTransactionDetailsDialog = ({
               <div className={cn(
                 "text-2xl sm:text-3xl font-extrabold font-mono tabular-nums leading-tight mt-0.5",
                 isCredit
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-rose-600 dark:text-rose-400"
+                  ? "text-primary"
+                  : "text-error"
               )}>
                 {isCredit ? "+" : "-"} ₹{formatCurrency(amount)}
               </div>
@@ -262,8 +262,8 @@ export const BankTransactionDetailsDialog = ({
               <span className={cn(
                 "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border uppercase tracking-wider",
                 isCredit
-                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                  : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                  ? "bg-primary-soft text-primary border-primary/20"
+                  : "bg-error-soft text-error border-error/20"
               )}>
                 {isCredit ? <ArrowDownLeft className="size-3.5" /> : <ArrowUpRight className="size-3.5" />}
                 {isCredit ? "Credit / Inward" : "Debit / Outward"}
@@ -289,9 +289,9 @@ export const BankTransactionDetailsDialog = ({
 
           {/* Business Day / Shift UPI Settlement Banner */}
           {(transaction.category === "UPI_SETTLEMENT" || transaction.businessDayId || transaction.shiftId) && (
-            <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-500/5 space-y-2">
+            <div className="p-4 rounded-xl border border-primary/30 bg-primary-soft space-y-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
+                <div className="flex items-center gap-2 text-xs font-bold text-primary">
                   <Sparkles className="size-4" />
                   {transaction.businessDayId ? "Consolidated Business Day Settlement" : "Consolidated Shift Settlement"}
                 </div>
@@ -407,7 +407,7 @@ export const BankTransactionDetailsDialog = ({
 
           {/* Cancellation Alert if Cancelled */}
           {status === "CANCELLED" && (
-            <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-1 text-rose-600 dark:text-rose-400">
+            <div className="p-4 rounded-xl border border-error/30 bg-error-soft space-y-1 text-error">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                 <Ban className="size-4" />
                 Cancellation Particulars

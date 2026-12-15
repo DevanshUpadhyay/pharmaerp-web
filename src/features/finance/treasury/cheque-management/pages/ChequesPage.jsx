@@ -79,7 +79,7 @@ const ChequesPage = () => {
     status: "all",
   });
 
-  const { companyFilter } = useCompanyFilter();
+  const companyFilter = useCompanyFilter();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(100);
 

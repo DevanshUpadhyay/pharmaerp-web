@@ -1,11 +1,9 @@
 import {
   WORK_LEVEL_RANK,
   WORK_LEVELS,
-  WORK_MODES,
   expandWorkLevelHierarchy,
   isWorkAccessPermissionKey,
   normalizeWorkLevel,
-  normalizeWorkModes,
   parsePermissionKey,
   resolveRoleWorkAccess,
 } from "@/utils/workAccess";
@@ -147,42 +145,32 @@ export const buildWorkAccessDisplaySummary = (
   roleOrWorkAccess = null,
   { isOwner = false } = {},
 ) => {
-  const resolved = roleOrWorkAccess?.allowedWorkModes && roleOrWorkAccess?.highestWorkLevel
+  const resolved = roleOrWorkAccess?.highestWorkLevel
     ? {
-        allowedWorkModes: normalizeWorkModes(roleOrWorkAccess.allowedWorkModes),
         highestWorkLevel:
           normalizeWorkLevel(roleOrWorkAccess.highestWorkLevel) ||
-          WORK_LEVELS.BRANCH,
+          WORK_LEVELS.STORE,
         allowedWorkLevels: expandWorkLevelHierarchy(
-          roleOrWorkAccess.highestWorkLevel || WORK_LEVELS.BRANCH,
+          roleOrWorkAccess.highestWorkLevel || WORK_LEVELS.STORE,
         ),
         isOwner: Boolean(isOwner || roleOrWorkAccess.isOwner),
       }
     : resolveRoleWorkAccess(roleOrWorkAccess, { isOwner });
 
-  const modeLabels = resolved.allowedWorkModes.map((m) =>
-    m === WORK_MODES.OPERATION ? "Operation Mode" : "View Mode",
-  );
   const levelLabelMap = {
-    [WORK_LEVELS.WORKSPACE]: "Workspace Level",
-    [WORK_LEVELS.COMPANY]: "Company Level",
-    [WORK_LEVELS.BRANCH]: "Branch Level",
+    [WORK_LEVELS.BUSINESS]: "Business + Store",
+    [WORK_LEVELS.STORE]: "Store Only",
   };
   const hierarchyLabelMap = {
-    [WORK_LEVELS.WORKSPACE]: "Workspace → Company → Branch",
-    [WORK_LEVELS.COMPANY]: "Company → Branch",
-    [WORK_LEVELS.BRANCH]: "Branch Only",
+    [WORK_LEVELS.BUSINESS]: "Business HQ → Store Counter",
+    [WORK_LEVELS.STORE]: "Store Counter Only",
   };
 
   return {
     ...resolved,
-    modeLabels,
-    modeShortText: resolved.allowedWorkModes
-      .map((m) => (m === WORK_MODES.OPERATION ? "Operation" : "View"))
-      .join(" + "),
-    levelLabel: levelLabelMap[resolved.highestWorkLevel] || "Branch Level",
+    levelLabel: levelLabelMap[resolved.highestWorkLevel] || "Store Only",
     hierarchyLabel:
-      hierarchyLabelMap[resolved.highestWorkLevel] || "Branch Only",
+      hierarchyLabelMap[resolved.highestWorkLevel] || "Store Counter Only",
   };
 };
 
@@ -203,10 +191,6 @@ export const canActorAssignRole = (
   if (isOwner || !actorWorkAccess || actorWorkAccess.isOwner) return true;
 
   const target = resolveRoleWorkAccess(role);
-  const actorModes = new Set(actorWorkAccess.allowedWorkModes || []);
-  const modesAllowed = target.allowedWorkModes.every((m) => actorModes.has(m));
-  if (!modesAllowed) return false;
-
   const targetRank = WORK_LEVEL_RANK[target.highestWorkLevel] || 1;
   const actorRank = WORK_LEVEL_RANK[actorWorkAccess.highestWorkLevel] || 1;
   return targetRank <= actorRank;
@@ -306,36 +290,21 @@ export const buildRoleMatrixViewModel = ({
 };
 
 export const validateWorkAccessSelection = ({
-  workModes = [],
   workLevel = "",
   isOwnerActor = true,
-  actorAllowedWorkModes = null,
   actorHighestWorkLevel = null,
 } = {}) => {
-  const cleanModes = normalizeWorkModes(workModes);
   const cleanLevel = normalizeWorkLevel(workLevel);
 
-  if (cleanModes.length === 0) {
-    return "Select at least one work mode (View or Operation).";
-  }
-
   if (!cleanLevel) {
-    return "Select a valid work level (Workspace, Company, or Branch).";
-  }
-
-  if (!isOwnerActor && Array.isArray(actorAllowedWorkModes)) {
-    const actorSet = new Set(actorAllowedWorkModes);
-    const hasBlockedMode = cleanModes.some((m) => !actorSet.has(m));
-    if (hasBlockedMode) {
-      return "You cannot grant a work mode that your own role does not possess.";
-    }
+    return "Select a valid access scope (Business + Store or Store Only).";
   }
 
   if (!isOwnerActor && actorHighestWorkLevel) {
     const selectedRank = WORK_LEVEL_RANK[cleanLevel] || 1;
     const actorRank = WORK_LEVEL_RANK[actorHighestWorkLevel] || 1;
     if (selectedRank > actorRank) {
-      return "You cannot assign a work level higher than your own ceiling.";
+      return "You cannot assign an access level higher than your own scope.";
     }
   }
 

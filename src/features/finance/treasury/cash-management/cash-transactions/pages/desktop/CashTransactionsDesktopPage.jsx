@@ -105,12 +105,12 @@ export const CashTransactionsDesktopPage = () => {
   const { currentWorkspace } = useWorkspace();
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
   } = useBranchFilter();
-  const activeBranchId = isCompanyLevel ? queryBranchId : (currentBranch?._id || undefined);
+  const activeBranchId = isBusinessLevel ? queryBranchId : (currentBranch?._id || undefined);
 
   const { getCashTransactions } = useCashTransaction();
 
@@ -548,11 +548,11 @@ export const CashTransactionsDesktopPage = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         {/* Card 1: Total Cash Register Tally */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Banknote className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate flex items-center gap-1">
+            <div className="text-[11.5px] font-medium text-primary truncate flex items-center gap-1">
               <Sparkles className="size-3" />
               Cash Register Tally
             </div>
@@ -574,7 +574,7 @@ export const CashTransactionsDesktopPage = () => {
             <div className="text-[11.5px] font-medium text-success truncate">
               Cash Inward (Credits)
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-primary">
               ₹{formatCurrency(stats.totalCredits)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -585,14 +585,14 @@ export const CashTransactionsDesktopPage = () => {
 
         {/* Card 3: Total Outward Cash (Debits) */}
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
             <TrendingDown className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-rose-600 dark:text-rose-400 truncate">
+            <div className="text-[11.5px] font-medium text-error truncate">
               Cash Outward (Debits)
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-rose-600 dark:text-rose-400">
+            <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums text-error">
               ₹{formatCurrency(stats.totalDebits)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -623,7 +623,7 @@ export const CashTransactionsDesktopPage = () => {
       {/* ── 2. Table Filter Toolbar (Using Reusable UI Components) ───────────────── */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 shrink-0">
         {/* Branch Filter (Company Level Only) */}
-        {isCompanyLevel && (
+        {isBusinessLevel && (
           <div className="w-[190px] sm:w-[210px] shrink-0">
             <BranchFilterSelect
               value={selectedBranchId}
@@ -724,7 +724,7 @@ export const CashTransactionsDesktopPage = () => {
         >
           <span>Filters</span>
           {activeFiltersCount > 0 && (
-            <span className="size-5 rounded-full bg-white/25 text-white font-mono text-[10.5px] font-bold flex items-center justify-center shrink-0 ml-1">
+            <span className="size-5 rounded-full bg-primary-contrast/20 text-primary-contrast font-mono text-[10.5px] font-bold flex items-center justify-center shrink-0 ml-1">
               {activeFiltersCount}
             </span>
           )}
@@ -784,7 +784,7 @@ export const CashTransactionsDesktopPage = () => {
                 >
                   Transaction / Bill #
                 </UITableHead>
-                {isCompanyLevel && (
+                {isBusinessLevel && (
                   <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
                 )}
                 <UITableHead sticky className="min-w-[150px]">Source / Type</UITableHead>
@@ -815,10 +815,10 @@ export const CashTransactionsDesktopPage = () => {
 
             <UITableBody>
               {isLoading ? (
-                <UITableLoading colSpan={isCompanyLevel ? 8 : 7} rows={7} />
+                <UITableLoading colSpan={isBusinessLevel ? 8 : 7} rows={7} />
               ) : transactions.length === 0 ? (
                 <UITableEmpty
-                  colSpan={isCompanyLevel ? 8 : 7}
+                  colSpan={isBusinessLevel ? 8 : 7}
                   title="No Cash Transactions Found"
                   description={
                     debouncedSearch || selectedPartition !== "all" || selectedDirection !== "all" || selectedDateRange !== "today"
@@ -907,7 +907,7 @@ export const CashTransactionsDesktopPage = () => {
                       </UITableCell>
 
                       {/* Branch (Company Level) */}
-                      {isCompanyLevel && (
+                      {isBusinessLevel && (
                         <UITableCell>
                           <BranchBadge branch={txn.branchId} />
                         </UITableCell>
@@ -933,7 +933,7 @@ export const CashTransactionsDesktopPage = () => {
                             "px-2 py-0.5 rounded text-[10.5px] font-medium border",
                             txn.cashPartition === "running"
                               ? "bg-primary/10 text-primary border-primary/20"
-                              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                              : "bg-warning-soft text-warning border-warning/20"
                           )}
                         >
                           {txn.cashPartition === "running" ? "Running" : "Frozen"}
@@ -965,8 +965,8 @@ export const CashTransactionsDesktopPage = () => {
                           className={cn(
                             "font-mono font-bold tabular-nums text-sm",
                             isCredit
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-600 dark:text-rose-400"
+                              ? "text-primary"
+                              : "text-error"
                           )}
                         >
                           {isCredit ? "+" : "-"} ₹{formatCurrency(txn.amount)}

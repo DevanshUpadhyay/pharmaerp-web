@@ -1,5 +1,5 @@
 // src/contexts/NavigationPipelineContext.jsx
-/* eslint-disable react-refresh/only-export-components */
+// Option B Two-Level Context: "business" (Head Office) & "store" (Branch Counter), zero Work Modes
 
 import {
   createContext,
@@ -8,35 +8,40 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useRef,
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-
-import { useWorkMode, WORK_MODES } from "./WorkModeContext";
 import usePermission from "@/hooks/usePermission";
 import useCompany from "@/features/company/hooks/useCompany";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import { ContextSwitchLoader, uiToast } from "@/components/ui";
-import { clampWorkLevelToAllowed, clampWorkModeToAllowed } from "@/utils/workAccess";
+import { clampWorkLevelToAllowed } from "@/utils/workAccess";
 import {
   PIPELINE_LEVELS,
   PIPELINE_STORAGE_KEYS,
-  getLevelFromPathname,
+  normalizePipelineLevel,
   getPipelineDefaultRoute,
   reconcilePipelineLevel,
-  isRouteAllowedForPipeline,
+  ROUTE_POLICY_RULES,
   resolveRoutePolicy,
+  getLevelFromPathname,
+  isRouteAllowedForPipeline,
+  filterNavForCollapsedRail,
 } from "./routePipelinePolicy";
 
 export {
   PIPELINE_LEVELS,
   PIPELINE_STORAGE_KEYS,
-  getLevelFromPathname,
+  normalizePipelineLevel,
   getPipelineDefaultRoute,
   reconcilePipelineLevel,
-  isRouteAllowedForPipeline,
+  ROUTE_POLICY_RULES,
   resolveRoutePolicy,
+  getLevelFromPathname,
+  isRouteAllowedForPipeline,
+  filterNavForCollapsedRail,
 };
 
 const NavigationPipelineContext = createContext(null);
@@ -44,28 +49,35 @@ const NavigationPipelineContext = createContext(null);
 const readStoredLevel = (fallbackPathname = "") => {
   try {
     const saved = localStorage.getItem(PIPELINE_STORAGE_KEYS.ACTIVE_LEVEL);
-    if (
-      saved === PIPELINE_LEVELS.WORKSPACE ||
-      saved === PIPELINE_LEVELS.COMPANY ||
-      saved === PIPELINE_LEVELS.BRANCH
-    ) {
-      return saved;
-    }
+    const normalizedSaved = normalizePipelineLevel(saved);
+    if (normalizedSaved) return normalizedSaved;
   } catch {
     // ignore storage errors
   }
 
-  const routeLevel = getLevelFromPathname(fallbackPathname);
-  if (routeLevel) return routeLevel;
+  try {
+    const savedBranchId = localStorage.getItem(
+      PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID,
+    );
+    if (savedBranchId && savedBranchId !== "null" && savedBranchId !== "undefined") {
+      return PIPELINE_LEVELS.STORE;
+    }
+  } catch {
+    // ignore
+  }
 
-  return PIPELINE_LEVELS.WORKSPACE;
+  return getLevelFromPathname(fallbackPathname) || PIPELINE_LEVELS.BUSINESS;
 };
 
 const safeSetStorage = (key, value) => {
   try {
-    localStorage.setItem(key, value);
+    if (value) {
+      localStorage.setItem(key, String(value));
+    } else {
+      localStorage.removeItem(key);
+    }
   } catch {
-    // ignore storage errors
+    // ignore
   }
 };
 
@@ -73,7 +85,7 @@ const safeRemoveStorage = (key) => {
   try {
     localStorage.removeItem(key);
   } catch {
-    // ignore storage errors
+    // ignore
   }
 };
 
@@ -84,21 +96,25 @@ export const NavigationPipelineProvider = ({
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-  const { workMode, setWorkMode } = useWorkMode();
+  const transitionTimerRef = useRef(null);
+
   const {
-    isOwner,
     isLoaded: isPermissionsLoaded,
+    isOwner,
     allowedWorkLevels,
-    allowedWorkModes,
-    highestWorkLevel,
-    canWorkLevel,
-    canWorkMode,
     workAccess,
+    canWorkLevel,
   } = usePermission();
 
   const { currentWorkspace } = useWorkspace();
-  const { currentCompany, setCurrentCompany, clearCurrentCompany } = useCompany();
   const {
+    companies = [],
+    currentCompany,
+    setCurrentCompany,
+    clearCurrentCompany,
+  } = useCompany();
+  const {
+    branches = [],
     currentBranch,
     setCurrentBranch,
     clearCurrentBranch,
@@ -107,487 +123,385 @@ export const NavigationPipelineProvider = ({
 
   const [transitionState, setTransitionState] = useState({
     isOpen: false,
-    type: "workspace",
-    title: "",
+    type: "company",
     fromName: "",
     toName: "",
+    title: "",
   });
 
-  const [activeLevel, setActiveLevelState] = useState(() =>
+  const [rawLevel, setRawLevel] = useState(() =>
     readStoredLevel(location.pathname),
   );
 
-  // Clamp activeLevel once boot hydration & role permissions settle
+  // Sync rawLevel once AppLayout completes async boot hydration
+  useEffect(() => {
+    if (!isSyncComplete) return;
+    setRawLevel(readStoredLevel(location.pathname));
+  }, [isSyncComplete, location.pathname]);
+
+  // Effective level clamped to user's permitted work levels & active context
   const currentLevel = useMemo(() => {
-    if (!isSyncComplete) return activeLevel;
     const enforcedLevels =
       isPermissionsLoaded && !isOwner ? allowedWorkLevels : null;
+    const roleClamped =
+      Array.isArray(enforcedLevels) && enforcedLevels.length > 0
+        ? clampWorkLevelToAllowed(rawLevel, enforcedLevels)
+        : normalizePipelineLevel(rawLevel) || PIPELINE_LEVELS.BUSINESS;
 
-    return reconcilePipelineLevel(activeLevel, {
+    if (!isSyncComplete) return roleClamped;
+
+    return reconcilePipelineLevel(roleClamped, {
       hasActiveCompany: Boolean(currentCompany?._id || currentCompany?.id),
       hasActiveBranch: Boolean(currentBranch?._id || currentBranch?.id),
-      allowedLevels: enforcedLevels,
     });
   }, [
-    isSyncComplete,
-    activeLevel,
+    rawLevel,
     isPermissionsLoaded,
     isOwner,
     allowedWorkLevels,
-    currentCompany?._id,
-    currentCompany?.id,
-    currentBranch?._id,
-    currentBranch?.id,
+    isSyncComplete,
+    currentCompany,
+    currentBranch,
   ]);
 
-  useEffect(() => {
-    if (!isSyncComplete) return;
-    safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_LEVEL, currentLevel);
-  }, [isSyncComplete, currentLevel]);
-
   const setLevel = useCallback(
-    (newLevel) => {
-      if (!Object.values(PIPELINE_LEVELS).includes(newLevel)) return;
-      const safeLevel =
+    (nextLevel) => {
+      const safe =
+        normalizePipelineLevel(nextLevel) || PIPELINE_LEVELS.BUSINESS;
+      const clamped =
         isPermissionsLoaded && !isOwner && Array.isArray(allowedWorkLevels)
-          ? clampWorkLevelToAllowed(newLevel, allowedWorkLevels)
-          : newLevel;
-      setActiveLevelState(safeLevel);
-      safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_LEVEL, safeLevel);
+          ? clampWorkLevelToAllowed(safe, allowedWorkLevels)
+          : safe;
+
+      setRawLevel(clamped);
+      safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_LEVEL, clamped);
     },
     [isPermissionsLoaded, isOwner, allowedWorkLevels],
   );
 
   const triggerTransition = useCallback(
-    ({
-      type = "company",
-      title = "",
-      fromName = "",
-      toName = "",
-      duration = 650,
-    }) => {
+    (
+      {
+        type = "company",
+        fromName = "",
+        toName = "",
+        title = "",
+        delayMs = 520,
+      } = {},
+      onDone,
+    ) => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+
       setTransitionState({
         isOpen: true,
         type,
-        title,
         fromName,
         toName,
+        title,
       });
 
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          setTransitionState((prev) => ({ ...prev, isOpen: false }));
-          resolve();
-        }, duration);
-      });
+      transitionTimerRef.current = setTimeout(() => {
+        if (typeof onDone === "function") onDone();
+        setTransitionState((prev) => ({ ...prev, isOpen: false }));
+      }, delayMs);
     },
     [],
   );
 
-  const resolvePermittedMode = useCallback(
-    (requestedMode, fallbackDefault = WORK_MODES.VIEW) => {
-      const candidate = requestedMode || workMode || fallbackDefault;
-      if (isPermissionsLoaded && !isOwner && Array.isArray(allowedWorkModes)) {
-        return clampWorkModeToAllowed(candidate, allowedWorkModes);
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
       }
-      return candidate;
-    },
-    [workMode, isPermissionsLoaded, isOwner, allowedWorkModes],
-  );
+    };
+  }, []);
 
-  const ascendToWorkspace = useCallback(() => {
-    if (isPermissionsLoaded && !canWorkLevel(PIPELINE_LEVELS.WORKSPACE)) {
-      uiToast.warning(
-        "Workspace Level Restricted",
-        "Your role does not permit Workspace level access.",
-      );
-      return;
-    }
-
-    const from =
-      currentCompany?.name || currentBranch?.name || "Company Level";
-    const to = currentWorkspace?.name || "Workspace Level";
-
-    setTransitionState({
-      isOpen: true,
-      type: "workspace",
-      title: "Moving up to Workspace Level",
-      fromName: from,
-      toName: to,
-    });
-
-    dispatch({ type: "APP/RESET_STATE" });
-    clearCurrentBranch();
-    clearCurrentCompany();
-
-    safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID);
-    safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID);
-
-    setLevel(PIPELINE_LEVELS.WORKSPACE);
-    const effectiveMode = resolvePermittedMode(workMode, WORK_MODES.VIEW);
-    const targetRoute = getPipelineDefaultRoute(
-      PIPELINE_LEVELS.WORKSPACE,
-      effectiveMode,
-      isPermissionsLoaded && !isOwner ? workAccess : null,
-    );
-    navigate(targetRoute);
-
-    setTimeout(() => {
-      setTransitionState((prev) => ({ ...prev, isOpen: false }));
-    }, 650);
-  }, [
-    isPermissionsLoaded,
-    canWorkLevel,
-    currentCompany,
-    currentBranch,
-    currentWorkspace,
-    dispatch,
-    clearCurrentBranch,
-    clearCurrentCompany,
-    setLevel,
-    resolvePermittedMode,
-    workMode,
-    isOwner,
-    workAccess,
-    navigate,
-  ]);
-
-  const ascendToCompany = useCallback(() => {
-    if (isPermissionsLoaded && !canWorkLevel(PIPELINE_LEVELS.COMPANY)) {
-      uiToast.warning(
-        "Company Level Restricted",
-        "Your role is restricted to Branch level only.",
-      );
-      return;
-    }
-
-    const from = currentBranch?.name || "Branch Level";
-    const to = currentCompany?.name || "Company Level";
-
-    setTransitionState({
-      isOpen: true,
-      type: "company",
-      title: "Moving up to Company Level",
-      fromName: from,
-      toName: to,
-    });
-
-    dispatch({ type: "APP/RESET_STATE" });
-    clearCurrentBranch();
-
-    safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID);
-
-    setLevel(PIPELINE_LEVELS.COMPANY);
-    const effectiveMode = resolvePermittedMode(workMode, WORK_MODES.VIEW);
-    const targetRoute = getPipelineDefaultRoute(
-      PIPELINE_LEVELS.COMPANY,
-      effectiveMode,
-      isPermissionsLoaded && !isOwner ? workAccess : null,
-    );
-    navigate(targetRoute);
-
-    setTimeout(() => {
-      setTransitionState((prev) => ({ ...prev, isOpen: false }));
-    }, 650);
-  }, [
-    isPermissionsLoaded,
-    canWorkLevel,
-    currentBranch,
-    currentCompany,
-    dispatch,
-    clearCurrentBranch,
-    setLevel,
-    resolvePermittedMode,
-    workMode,
-    isOwner,
-    workAccess,
-    navigate,
-  ]);
-
-  const enterCompany = useCallback(
-    (company, targetMode = null) => {
-      if (isPermissionsLoaded && !canWorkLevel(PIPELINE_LEVELS.COMPANY)) {
-        uiToast.warning(
-          "Company Level Restricted",
-          "Your role does not permit Company level access.",
-        );
+  /**
+   * Switch UP to Business (Workspace or Company) Level.
+   * Clears active store branch; explicitly passing company: null switches to Workspace scope.
+   */
+  const switchToBusiness = useCallback(
+    ({ company = undefined, targetRoute = null } = {}) => {
+      if (isPermissionsLoaded && !canWorkLevel(PIPELINE_LEVELS.BUSINESS)) {
+        uiToast.error("Your role does not permit Business level access.");
         return;
       }
 
-      if (targetMode && isPermissionsLoaded && !canWorkMode(targetMode)) {
-        uiToast.warning(
-          "Work Mode Restricted",
-          `Your role does not permit ${targetMode === WORK_MODES.OPERATION ? "Operation" : "View"} Mode.`,
+      const fromName =
+        currentBranch?.name ||
+        currentCompany?.name ||
+        currentWorkspace?.name ||
+        "Branch";
+
+      const targetCompany =
+        company === null
+          ? null
+          : company ||
+            currentCompany ||
+            (companies.length === 1 ? companies[0] : null);
+
+      const isTargetWorkspace = !targetCompany;
+      const toName = isTargetWorkspace
+        ? currentWorkspace?.name || "Workspace"
+        : targetCompany?.name || "Company";
+
+      const targetPath =
+        targetRoute ||
+        getPipelineDefaultRoute(
+          PIPELINE_LEVELS.BUSINESS,
+          !isOwner ? workAccess : null,
         );
-        targetMode = null;
-      }
 
-      const from = currentWorkspace?.name || "Workspace Level";
-      const to = company?.name || currentCompany?.name || "Company Level";
+      triggerTransition(
+        {
+          type: isTargetWorkspace ? "workspace" : "company",
+          fromName,
+          toName,
+          title: isTargetWorkspace
+            ? "Switching to workspace"
+            : "Switching to company",
+        },
+        () => {
+          clearCurrentBranch();
+          safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID);
 
-      setTransitionState({
-        isOpen: true,
-        type: "company",
-        title: "Entering Company Level",
-        fromName: from,
-        toName: to,
-      });
+          if (targetCompany) {
+            setCurrentCompany(targetCompany);
+            safeSetStorage(
+              PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID,
+              targetCompany._id || targetCompany.id,
+            );
+          } else {
+            clearCurrentCompany();
+            safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID);
+          }
 
-      const companyId = company?._id || company?.id;
-      if (companyId) {
-        setCurrentCompany(company);
-        clearCurrentBranch();
-        safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID, String(companyId));
-        safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID);
-        getCompanyBranches(companyId).catch(() => null);
-      }
-      setLevel(PIPELINE_LEVELS.COMPANY);
-      const effectiveMode = resolvePermittedMode(targetMode || workMode, WORK_MODES.VIEW);
-      if (effectiveMode && effectiveMode !== workMode) {
-        setWorkMode(effectiveMode, true);
-      }
-      const targetRoute = getPipelineDefaultRoute(
-        PIPELINE_LEVELS.COMPANY,
-        effectiveMode,
-        isPermissionsLoaded && !isOwner ? workAccess : null,
+          setRawLevel(PIPELINE_LEVELS.BUSINESS);
+          safeSetStorage(
+            PIPELINE_STORAGE_KEYS.ACTIVE_LEVEL,
+            PIPELINE_LEVELS.BUSINESS,
+          );
+          dispatch({ type: "APP/RESET_STATE" });
+          navigate(targetPath);
+        },
       );
-      navigate(targetRoute);
-
-      setTimeout(() => {
-        setTransitionState((prev) => ({ ...prev, isOpen: false }));
-      }, 650);
     },
     [
       isPermissionsLoaded,
       canWorkLevel,
-      canWorkMode,
-      currentWorkspace,
-      currentCompany,
-      setCurrentCompany,
-      clearCurrentBranch,
-      getCompanyBranches,
-      setLevel,
-      resolvePermittedMode,
-      workMode,
-      setWorkMode,
-      isOwner,
-      workAccess,
-      navigate,
-    ],
-  );
-
-  const enterBranch = useCallback(
-    (branch, targetMode = null) => {
-      if (isPermissionsLoaded && !canWorkLevel(PIPELINE_LEVELS.BRANCH)) {
-        uiToast.warning(
-          "Branch Level Restricted",
-          "Your role does not permit Branch level access.",
-        );
-        return;
-      }
-
-      if (targetMode && isPermissionsLoaded && !canWorkMode(targetMode)) {
-        uiToast.warning(
-          "Work Mode Restricted",
-          `Your role does not permit ${targetMode === WORK_MODES.OPERATION ? "Operation" : "View"} Mode.`,
-        );
-        targetMode = null;
-      }
-
-      const from = currentCompany?.name || "Company Level";
-      const to = branch?.name || currentBranch?.name || "Branch Level";
-
-      setTransitionState({
-        isOpen: true,
-        type: "branch",
-        title: "Entering Branch Level",
-        fromName: from,
-        toName: to,
-      });
-
-      const activeCompanyId =
-        currentCompany?._id ||
-        currentCompany?.id ||
-        branch?.companyId?._id ||
-        branch?.companyId;
-      if (activeCompanyId) {
-        safeSetStorage(
-          PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID,
-          String(activeCompanyId),
-        );
-      }
-
-      const branchId = branch?._id || branch?.id;
-      if (branchId) {
-        setCurrentBranch(branch);
-        safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID, String(branchId));
-      }
-      setLevel(PIPELINE_LEVELS.BRANCH);
-      const effectiveMode = resolvePermittedMode(
-        targetMode || workMode,
-        WORK_MODES.OPERATION,
-      );
-      if (effectiveMode && effectiveMode !== workMode) {
-        setWorkMode(effectiveMode, true);
-      }
-      const targetRoute = getPipelineDefaultRoute(
-        PIPELINE_LEVELS.BRANCH,
-        effectiveMode,
-        isPermissionsLoaded && !isOwner ? workAccess : null,
-      );
-      navigate(targetRoute);
-
-      setTimeout(() => {
-        setTransitionState((prev) => ({ ...prev, isOpen: false }));
-      }, 650);
-    },
-    [
-      isPermissionsLoaded,
-      canWorkLevel,
-      canWorkMode,
-      currentCompany,
       currentBranch,
-      setCurrentBranch,
-      setLevel,
-      resolvePermittedMode,
-      workMode,
-      setWorkMode,
+      companies,
+      currentCompany,
+      currentWorkspace,
       isOwner,
       workAccess,
+      triggerTransition,
+      clearCurrentBranch,
+      setCurrentCompany,
+      clearCurrentCompany,
+      dispatch,
       navigate,
     ],
   );
 
-  const switchLevelMode = useCallback(
-    (newMode, targetLevel = null) => {
-      if (isPermissionsLoaded && !canWorkMode(newMode)) {
-        uiToast.warning(
-          "Work Mode Restricted",
-          `Your role does not allow switching to ${newMode === WORK_MODES.OPERATION ? "Operation" : "View"} Mode.`,
-        );
+  /**
+   * Switch INTO Store (Branch Counter) Level.
+   * Sets active Company + Branch and navigates directly to /dashboard/store (or targetRoute).
+   */
+  const switchToStore = useCallback(
+    async (branch = null, { company = null, targetRoute = null } = {}) => {
+      if (isPermissionsLoaded && !canWorkLevel(PIPELINE_LEVELS.STORE)) {
+        uiToast.error("Your role does not permit Store level access.");
         return;
       }
 
-      const effectiveMode = resolvePermittedMode(newMode, WORK_MODES.VIEW);
-      const requestedTargetLevel =
-        targetLevel || currentLevel || PIPELINE_LEVELS.WORKSPACE;
+      let resolvedBranch = branch || currentBranch || branches?.[0] || null;
+      let resolvedCompany = company || currentCompany || companies?.[0] || null;
 
-      if (
-        isPermissionsLoaded &&
-        !isOwner &&
-        !canWorkLevel(requestedTargetLevel)
-      ) {
-        uiToast.warning(
-          "Level Restricted",
-          `Your role does not permit "${requestedTargetLevel}" level access.`,
-        );
+      // If no branch in current list yet, try loading branches for resolvedCompany
+      if (!resolvedBranch && resolvedCompany && typeof getCompanyBranches === "function") {
+        const compId = resolvedCompany._id || resolvedCompany.id;
+        const fetched = await getCompanyBranches(compId).catch(() => []);
+        const list = Array.isArray(fetched) ? fetched : fetched?.data || [];
+        resolvedBranch = list[0] || null;
       }
 
-      const enforcedLevels =
-        isPermissionsLoaded && !isOwner ? allowedWorkLevels : null;
+      if (!resolvedBranch) {
+        uiToast.error("Select or create a store branch before entering Store mode.");
+        return;
+      }
 
-      const effectiveLevel = reconcilePipelineLevel(requestedTargetLevel, {
-        hasActiveCompany: Boolean(currentCompany?._id || currentCompany?.id),
-        hasActiveBranch: Boolean(currentBranch?._id || currentBranch?.id),
-        allowedLevels: enforcedLevels,
+      const branchCompanyId =
+        resolvedBranch?.companyId?._id || resolvedBranch?.companyId || null;
+      if (
+        branchCompanyId &&
+        String(resolvedCompany?._id || resolvedCompany?.id || "") !==
+          String(branchCompanyId)
+      ) {
+        const matchedCompany = companies.find(
+          (c) => String(c._id || c.id) === String(branchCompanyId),
+        );
+        if (matchedCompany) resolvedCompany = matchedCompany;
+      }
+
+      const fromName =
+        currentLevel === PIPELINE_LEVELS.STORE
+          ? currentBranch?.name || resolvedCompany?.name || "Branch"
+          : currentCompany?.name || currentWorkspace?.name || "Workspace";
+      const toName = resolvedBranch?.name || "Branch";
+      const targetPath =
+        targetRoute ||
+        getPipelineDefaultRoute(
+          PIPELINE_LEVELS.STORE,
+          !isOwner ? workAccess : null,
+        );
+
+      triggerTransition(
+        {
+          type: "branch",
+          fromName,
+          toName,
+          title: "Switching to branch",
+        },
+        () => {
+        if (resolvedCompany) {
+          setCurrentCompany(resolvedCompany);
+          safeSetStorage(
+            PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID,
+            resolvedCompany._id || resolvedCompany.id,
+          );
+        }
+        setCurrentBranch(resolvedBranch);
+        safeSetStorage(
+          PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID,
+          resolvedBranch._id || resolvedBranch.id,
+        );
+        setRawLevel(PIPELINE_LEVELS.STORE);
+        safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_LEVEL, PIPELINE_LEVELS.STORE);
+        dispatch({ type: "APP/RESET_STATE" });
+        navigate(targetPath);
       });
-
-      const isOp = effectiveMode === WORK_MODES.OPERATION;
-      const prevName =
-        workMode === WORK_MODES.OPERATION ? "Operation Mode" : "View Mode";
-      const newName = isOp ? "Operation Mode" : "View Mode";
-      const modeType = isOp ? "mode-operation" : "mode-view";
-
-      setLevel(effectiveLevel);
-
-      setTransitionState({
-        isOpen: true,
-        type: modeType,
-        title: `Switching to ${newName}`,
-        fromName: prevName,
-        toName: newName,
-      });
-
-      setWorkMode(effectiveMode, true);
-      const targetRoute = getPipelineDefaultRoute(
-        effectiveLevel,
-        effectiveMode,
-        isPermissionsLoaded && !isOwner ? workAccess : null,
-      );
-      navigate(targetRoute);
-
-      setTimeout(() => {
-        setTransitionState((prev) => ({ ...prev, isOpen: false }));
-      }, 700);
     },
     [
-      isPermissionsLoaded,
-      canWorkMode,
-      canWorkLevel,
-      resolvePermittedMode,
       currentLevel,
+      isPermissionsLoaded,
+      canWorkLevel,
+      currentBranch,
+      branches,
+      currentCompany,
+      companies,
+      getCompanyBranches,
+      currentWorkspace,
       isOwner,
-      allowedWorkLevels,
-      currentCompany?._id,
-      currentCompany?.id,
-      currentBranch?._id,
-      currentBranch?.id,
-      workMode,
-      setLevel,
-      setWorkMode,
       workAccess,
+      triggerTransition,
+      setCurrentCompany,
+      setCurrentBranch,
+      dispatch,
       navigate,
     ],
   );
 
-  const canAscendToWorkspace = isPermissionsLoaded
-    ? canWorkLevel(PIPELINE_LEVELS.WORKSPACE)
+  /**
+   * Select Workspace (null) or a specific Company scope inside Business level,
+   * displaying the appropriate Switching to workspace / Switching to company screen.
+   */
+  const selectCompany = useCallback(
+    (companyOrNull = null, { withLoader = true, targetRoute = null } = {}) => {
+      const applyScope = () => {
+        if (companyOrNull) {
+          const id = companyOrNull._id || companyOrNull.id;
+          setCurrentCompany(companyOrNull);
+          safeSetStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID, id);
+        } else {
+          clearCurrentCompany();
+          safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        }
+        dispatch({ type: "APP/RESET_STATE" });
+        if (targetRoute) {
+          navigate(targetRoute);
+        }
+      };
+
+      if (!withLoader) {
+        applyScope();
+        return;
+      }
+
+      const isTargetWorkspace = !companyOrNull;
+      const fromName =
+        currentBranch?.name ||
+        currentCompany?.name ||
+        currentWorkspace?.name ||
+        "Workspace";
+      const toName = isTargetWorkspace
+        ? currentWorkspace?.name || "Workspace"
+        : companyOrNull.name || "Company";
+
+      triggerTransition(
+        {
+          type: isTargetWorkspace ? "workspace" : "company",
+          fromName,
+          toName,
+          title: isTargetWorkspace
+            ? "Switching to workspace"
+            : "Switching to company",
+        },
+        applyScope,
+      );
+    },
+    [
+      currentBranch?.name,
+      currentCompany?.name,
+      currentWorkspace?.name,
+      triggerTransition,
+      setCurrentCompany,
+      clearCurrentCompany,
+      dispatch,
+      navigate,
+    ],
+  );
+
+  const canAscendToBusiness = isPermissionsLoaded
+    ? isOwner || Boolean(canWorkLevel(PIPELINE_LEVELS.BUSINESS))
     : true;
-  const canAscendToCompany = isPermissionsLoaded
-    ? canWorkLevel(PIPELINE_LEVELS.COMPANY)
+
+  const canEnterStore = isPermissionsLoaded
+    ? isOwner || Boolean(canWorkLevel(PIPELINE_LEVELS.STORE))
     : true;
 
   const value = useMemo(
     () => ({
       currentLevel,
       setLevel,
-      isWorkspaceLevel: currentLevel === PIPELINE_LEVELS.WORKSPACE,
-      isCompanyLevel: currentLevel === PIPELINE_LEVELS.COMPANY,
-      isBranchLevel: currentLevel === PIPELINE_LEVELS.BRANCH,
+      isBusinessLevel: currentLevel === PIPELINE_LEVELS.BUSINESS,
+      isStoreLevel: currentLevel === PIPELINE_LEVELS.STORE,
 
-      canDescendToCompany: Boolean(currentCompany?._id || currentCompany?.id),
-      canDescendToBranch: Boolean(currentBranch?._id || currentBranch?.id),
-
-      canAscendToWorkspace,
-      canAscendToCompany,
+      canAscendToBusiness,
+      canEnterStore,
       allowedWorkLevels,
-      allowedWorkModes,
-      highestWorkLevel,
 
-      ascendToWorkspace,
-      ascendToCompany,
-      enterCompany,
-      enterBranch,
-      switchLevelMode,
+      switchToBusiness,
+      switchToStore,
+      ascendToBusiness: switchToBusiness,
+      enterStore: switchToStore,
+      selectCompany,
       triggerTransition,
-      getPipelineDefaultRoute,
+      transitionState,
     }),
     [
       currentLevel,
       setLevel,
-      currentCompany,
-      currentBranch,
-      canAscendToWorkspace,
-      canAscendToCompany,
+      canAscendToBusiness,
+      canEnterStore,
       allowedWorkLevels,
-      allowedWorkModes,
-      highestWorkLevel,
-      ascendToWorkspace,
-      ascendToCompany,
-      enterCompany,
-      enterBranch,
-      switchLevelMode,
+      switchToBusiness,
+      switchToStore,
+      selectCompany,
       triggerTransition,
+      transitionState,
     ],
   );
 
@@ -597,9 +511,9 @@ export const NavigationPipelineProvider = ({
       <ContextSwitchLoader
         isOpen={transitionState.isOpen}
         type={transitionState.type}
-        title={transitionState.title}
         fromName={transitionState.fromName}
         toName={transitionState.toName}
+        title={transitionState.title}
       />
     </NavigationPipelineContext.Provider>
   );

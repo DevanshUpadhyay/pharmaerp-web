@@ -78,10 +78,10 @@ export const UITooltip = forwardRef(
     };
 
     const arrowStyles = {
-      top: "top-full left-1/2 -translate-x-1/2 border-t-zinc-900 border-x-transparent border-b-transparent border-t-4 border-x-4 border-b-0",
-      bottom: "bottom-full left-1/2 -translate-x-1/2 border-b-zinc-900 border-x-transparent border-t-transparent border-b-4 border-x-4 border-t-0",
-      left: "left-full top-1/2 -translate-y-1/2 border-l-zinc-900 border-y-transparent border-r-transparent border-l-4 border-y-4 border-r-0",
-      right: "right-full top-1/2 -translate-y-1/2 border-r-zinc-900 border-y-transparent border-l-transparent border-r-4 border-y-4 border-l-0",
+      top: "top-full left-1/2 -translate-x-1/2 border-t-text border-x-transparent border-b-transparent border-t-4 border-x-4 border-b-0",
+      bottom: "bottom-full left-1/2 -translate-x-1/2 border-b-text border-x-transparent border-t-transparent border-b-4 border-x-4 border-t-0",
+      left: "left-full top-1/2 -translate-y-1/2 border-l-text border-y-transparent border-r-transparent border-l-4 border-y-4 border-r-0",
+      right: "right-full top-1/2 -translate-y-1/2 border-r-text border-y-transparent border-l-transparent border-r-4 border-y-4 border-l-0",
     };
 
     return (
@@ -110,14 +110,14 @@ export const UITooltip = forwardRef(
               transition={{ duration: 0.12, ease: "easeOut" }}
               role="tooltip"
               className={cn(
-                "absolute z-50 pointer-events-none whitespace-nowrap px-2.5 py-1 rounded-lg bg-zinc-900 text-zinc-100 text-[11.5px] font-medium shadow-md flex items-center gap-1.5 select-none font-sans border border-zinc-800",
+                "absolute z-50 pointer-events-none whitespace-nowrap px-2.5 py-1 rounded-lg bg-text text-bg text-[11.5px] font-medium shadow-md flex items-center gap-1.5 select-none font-sans border border-text/10",
                 placementStyles[resolvedPlacement] || placementStyles.top,
                 className
               )}
             >
               <span>{content}</span>
               {shortcut && (
-                <kbd className="px-1 py-0.2 rounded bg-zinc-800 text-[10px] font-mono text-zinc-300 font-bold border border-zinc-700">
+                <kbd className="px-1 py-0.2 rounded bg-bg/15 text-[10px] font-mono text-bg font-bold border border-bg/20">
                   {shortcut}
                 </kbd>
               )}

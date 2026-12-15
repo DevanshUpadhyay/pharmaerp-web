@@ -31,6 +31,7 @@
   --color-primary-hover: var(--app-color-primary-hover);
   --color-primary-soft: var(--app-color-primary-soft);
   --color-primary-contrast: var(--app-color-primary-contrast);
+  --color-primary-foreground: var(--app-color-primary-contrast);
 
   --color-success: var(--app-color-success);
   --color-success-hover: var(--app-color-success-hover);
@@ -558,7 +559,7 @@ div:has([data-infinite-scroll])::-webkit-scrollbar {
 .table-overlay-scrollbar-thumb {
   position: absolute;
   border-radius: 9999px;
-  background-color: var(--app-color-primary, #00994a);
+  background-color: var(--app-color-primary);
   z-index: 50;
   pointer-events: auto;
   cursor: grab;
@@ -572,7 +573,7 @@ div:has([data-infinite-scroll])::-webkit-scrollbar {
 
 .table-overlay-scrollbar-thumb:hover,
 .table-overlay-scrollbar-thumb.is-dragging {
-  background-color: var(--app-color-primary-hover, #00833f);
+  background-color: var(--app-color-primary-hover);
 }
 
 .table-overlay-scrollbar-thumb:active,
@@ -675,6 +676,6 @@ input[type="number"] {
    Global Keyboard Table Row Active Highlight (Matches hover visual feel)
 ============================================================================ */
 tr[data-kbd-active="true"] {
-  background-color: color-mix(in srgb, var(--app-color-primary, #00994a) 8%, transparent) !important;
-  box-shadow: inset 3px 0 0 var(--app-color-primary, #00994a);
+  background-color: color-mix(in srgb, var(--app-color-primary) 8%, transparent) !important;
+  box-shadow: inset 3px 0 0 var(--app-color-primary);
 }

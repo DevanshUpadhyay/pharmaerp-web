@@ -130,7 +130,7 @@ export const BillWiseMedicinePickupModal = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2.5">
-          <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+          <div className="size-8 rounded-lg bg-error-soft text-error flex items-center justify-center font-bold">
             <RotateCcw className="size-4" />
           </div>
           <div>
@@ -154,7 +154,7 @@ export const BillWiseMedicinePickupModal = ({
                 <span className="text-[10px] uppercase font-bold text-text-muted block">
                   Refund ({totalUnits} {totalUnits === 1 ? "unit" : "units"})
                 </span>
-                <span className="font-mono font-bold text-sm text-rose-600 dark:text-rose-400">
+                <span className="font-mono font-bold text-sm text-error">
                   {formatCurrency(totalRefund)}
                 </span>
               </div>
@@ -192,7 +192,7 @@ export const BillWiseMedicinePickupModal = ({
             </span>
           </div>
 
-          <div className="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
+          <div className="font-mono text-xs text-primary font-bold shrink-0">
             {medicine.totalAvailableQty} available to return
           </div>
         </div>
@@ -223,7 +223,7 @@ export const BillWiseMedicinePickupModal = ({
                   isFullyReturned
                     ? "border-border bg-surface-alt/20 opacity-65"
                     : currentQty > 0
-                    ? "border-rose-500/40 bg-rose-500/5 shadow-2xs"
+                    ? "border-error/40 bg-error-soft shadow-2xs"
                     : "border-border bg-surface hover:border-primary/40"
                 )}
               >
@@ -305,7 +305,7 @@ export const BillWiseMedicinePickupModal = ({
                         </button>
                       </div>
 
-                      <div className="w-20 text-right font-mono font-bold text-xs text-rose-600 dark:text-rose-400">
+                      <div className="w-20 text-right font-mono font-bold text-xs text-error">
                         {formatCurrency(currentQty * bill.rate)}
                       </div>
                     </div>
@@ -335,7 +335,7 @@ export const BillWiseMedicinePickupModal = ({
                         className={cn(
                           "px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all cursor-pointer border",
                           (returnMotives[idx] || "general") === "general"
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                            ? "bg-primary-soft text-primary border-primary/30"
                             : "bg-surface text-text-muted border-border hover:text-text"
                         )}
                       >
@@ -348,7 +348,7 @@ export const BillWiseMedicinePickupModal = ({
                         className={cn(
                           "px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all cursor-pointer border",
                           returnMotives[idx] === "expired"
-                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                            ? "bg-warning-soft text-warning border-warning/30"
                             : "bg-surface text-text-muted border-border hover:text-text"
                         )}
                       >
@@ -361,7 +361,7 @@ export const BillWiseMedicinePickupModal = ({
                         className={cn(
                           "px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all cursor-pointer border",
                           returnMotives[idx] === "broken"
-                            ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+                            ? "bg-error-soft text-error border-error/30"
                             : "bg-surface text-text-muted border-border hover:text-text"
                         )}
                       >

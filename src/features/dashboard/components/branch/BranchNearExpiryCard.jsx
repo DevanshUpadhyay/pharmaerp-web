@@ -63,7 +63,7 @@ export const BranchNearExpiryCard = ({ items = [], className, isLoading = false 
         {displayItems.length === 0 ? (
           <div className="py-6">
             <UIEmptyState
-              icon={<CalendarCheck2 className="size-8 text-emerald-500" />}
+              icon={<CalendarCheck2 className="size-8 text-success" />}
               title="No Batches Near Expiry"
               description="All active batches in this branch have healthy shelf life (> 30 days)."
             />

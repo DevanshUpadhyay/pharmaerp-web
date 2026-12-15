@@ -1,3 +1,7 @@
+import { API_STATUS } from "@/constants";
+
+const EMPTY_PERMISSIONS = [];
+
 export const selectAccessControl = (state) => state.accessControl;
 
 export const selectRoles = (state) => state.accessControl.roles;
@@ -62,10 +66,18 @@ export const selectCheckBranchAccessStatus = (state) =>
 
 export const selectMyAccess = (state) => state.accessControl.myAccess;
 
-export const selectMyWorkAccess = (state) => state.accessControl.myWorkAccess;
+export const selectMyPermissions = (state) =>
+  state.accessControl.myAccess?.permissions || EMPTY_PERMISSIONS;
 
-export const selectAllowedWorkModes = (state) =>
-  state.accessControl.myWorkAccess?.allowedWorkModes || null;
+export const selectIsWorkspaceOwner = (state) =>
+  Boolean(state.accessControl.myAccess?.isOwner);
+
+export const selectIsAccessLoaded = (state) =>
+  Boolean(state.accessControl.myAccess) ||
+  state.accessControl.getMyAccessStatus === API_STATUS.SUCCESS ||
+  state.accessControl.getMyAccessStatus === API_STATUS.ERROR;
+
+export const selectMyWorkAccess = (state) => state.accessControl.myWorkAccess;
 
 export const selectAllowedWorkLevels = (state) =>
   state.accessControl.myWorkAccess?.allowedWorkLevels || null;

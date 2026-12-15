@@ -17,7 +17,6 @@ import { API_STATUS, ROUTES } from "@/constants";
 import { formatCurrency, formatDate } from "@/utils";
 import { cn } from "@/lib/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
-import { useWorkMode, WORK_MODES } from "@/contexts/WorkModeContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
 import useAccountBalance from "@/features/finance/account-balances/hooks/useAccountBalance";
@@ -75,7 +74,6 @@ const LedgerAccountEntriesDesktopPage = () => {
   const companyFilter = useCompanyFilter();
   const { currentBranch } = useBranch();
   const { can } = usePermission();
-  const { workMode } = useWorkMode();
 
   const stateAccount = location.state?.account || null;
   const stateGroup = location.state?.group || null;
@@ -117,19 +115,17 @@ const LedgerAccountEntriesDesktopPage = () => {
   }, [stateAccount]);
 
   const queryCompanyId = companyFilter.queryCompanyId;
-  const isWorkspaceLevel = companyFilter.isWorkspaceLevel;
+  const hasCompanyContext = companyFilter.hasCompanyContext;
   const branchId = currentBranch?._id;
-  const effectiveCompanyId = queryCompanyId || (isWorkspaceLevel ? stateCompanyId : undefined);
-  const canRecalculate =
-    !isWorkspaceLevel &&
-    workMode === WORK_MODES.OPERATION &&
-    can("ledger:view");
+  const effectiveCompanyId = queryCompanyId || companyFilter.activeCompanyId || stateCompanyId;
+  const hasAccountScope = hasCompanyContext || Boolean(effectiveCompanyId);
+  const canRecalculate = hasAccountScope && can("ledger:view");
 
   const fetchAccountMeta = useCallback(() => {
-    if (!accountId || isWorkspaceLevel) return;
+    if (!accountId || !hasAccountScope) return;
     getAccountById(accountId).catch(() => {});
     getAccountBalanceByAccountId(accountId).catch(() => {});
-  }, [accountId, isWorkspaceLevel, getAccountById, getAccountBalanceByAccountId]);
+  }, [accountId, hasAccountScope, getAccountById, getAccountBalanceByAccountId]);
 
   useEffect(() => {
     fetchAccountMeta();
@@ -149,7 +145,7 @@ const LedgerAccountEntriesDesktopPage = () => {
           endDate: toEndOfDayIso(endDate),
           branchId,
           companyId: effectiveCompanyId,
-          sort: "-voucherDate -createdAt",
+          sort: "-updatedAt -createdAt",
         });
         if (!append && scrollContainerRef.current) {
           scrollContainerRef.current.scrollTop = 0;
@@ -236,6 +232,14 @@ const LedgerAccountEntriesDesktopPage = () => {
     );
 
     const accTitle = resolvedAccount?.accountName || "Account Statement";
+    const accCode = String(resolvedAccount?.accountCode || "");
+    const closingSubtitle = accCode.startsWith("BCASH-")
+      ? "Opening, Day Close & Bank Slip ledger"
+      : accCode === "SYS-COUNTER-CASH"
+        ? "Daily drawer clearing (settles at Day Close)"
+        : accCode === "INVENTORY-STOCK"
+          ? "Perpetual medicine stock at purchase cost"
+          : stateGroup?.groupName || "Live standing balance";
 
     return [
       {
@@ -268,7 +272,7 @@ const LedgerAccountEntriesDesktopPage = () => {
         key: "closing",
         title: `Closing Balance (${standing})`,
         value: formatCurrency(rawClosing),
-        subtitle: stateGroup?.groupName || "Live standing balance",
+        subtitle: closingSubtitle,
         icon: Scale,
         color: standing === "DR" ? "success" : "purple",
       },
@@ -397,7 +401,7 @@ const LedgerAccountEntriesDesktopPage = () => {
             />
           </UIButton>
 
-          {!isWorkspaceLevel && (
+          {hasAccountScope && (
             <UIButton
               type="button"
               variant="secondary"
@@ -523,7 +527,7 @@ const LedgerAccountEntriesDesktopPage = () => {
 
                   <UITableCell align="right" mono className="py-2.5 px-3.5 text-xs">
                     {debit > 0 ? (
-                      <span className="font-semibold text-sky-600 dark:text-sky-400">
+                      <span className="font-semibold text-primary">
                         {formatCurrency(debit)}
                       </span>
                     ) : (
@@ -533,7 +537,7 @@ const LedgerAccountEntriesDesktopPage = () => {
 
                   <UITableCell align="right" mono className="py-2.5 px-3.5 text-xs">
                     {credit > 0 ? (
-                      <span className="font-semibold text-amber-600 dark:text-amber-400">
+                      <span className="font-semibold text-warning">
                         {formatCurrency(credit)}
                       </span>
                     ) : (
@@ -545,7 +549,7 @@ const LedgerAccountEntriesDesktopPage = () => {
                     <span
                       className={cn(
                         "font-bold",
-                        runningBal < 0 ? "text-rose-600 dark:text-rose-400" : "text-text",
+                        runningBal < 0 ? "text-error" : "text-text",
                       )}
                     >
                       {formatCurrency(runningBal)}

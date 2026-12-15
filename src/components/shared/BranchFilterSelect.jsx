@@ -9,9 +9,9 @@ import useCompany from "@/features/company/hooks/useCompany";
 import { cn } from "@/lib/utils";
 
 /**
- * BranchFilterSelect - Appears strictly at Company level to allow filtering table
+ * BranchFilterSelect - Appears at Business level to allow filtering table
  * modules across all branches or by a specific branch.
- * Returns null at Branch level so branch pages remain 100% untouched.
+ * Returns null at Store level so counter pages stay clean.
  */
 export const BranchFilterSelect = ({
   value = "all",
@@ -26,17 +26,20 @@ export const BranchFilterSelect = ({
   disabled = false,
 }) => {
   const { currentLevel } = useNavigationPipeline();
-  const { currentCompany } = useCompany();
+  const { currentCompany, companies = [] } = useCompany();
   const { branches = [] } = useBranch();
 
-  const isCompanyLevel = currentLevel === PIPELINE_LEVELS.COMPANY || currentLevel === "company";
+  const isBusinessLevel =
+    currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
+  const resolvedCompany =
+    currentCompany || (companies?.length === 1 ? companies[0] : null);
 
   const options = useMemo(() => {
     const list = [
       {
         value: "all",
         label: "All Branches",
-        description: currentCompany?.name ? `Across ${currentCompany.name}` : "Company-wide",
+        description: resolvedCompany?.name ? `Across ${resolvedCompany.name}` : "All Stores",
         icon: Store,
       },
       ...(branches || []).map((b) => ({
@@ -47,10 +50,10 @@ export const BranchFilterSelect = ({
       })),
     ];
     return list;
-  }, [branches, currentCompany?.name]);
+  }, [branches, resolvedCompany?.name]);
 
-  // If user is at branch level, render NOTHING to preserve branch UI completely
-  if (!isCompanyLevel) {
+  // If user is at Store level, render NOTHING to preserve counter UI
+  if (!isBusinessLevel) {
     return null;
   }
 

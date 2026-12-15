@@ -19,8 +19,7 @@ export default function CreateRoleMobilePage({
     name: "",
     code: "",
     description: "",
-    workModes: ["view"],
-    workLevel: "branch",
+    workLevel: "store",
     permissions: [],
   },
   formErrors = {},
@@ -29,14 +28,12 @@ export default function CreateRoleMobilePage({
   permissionSearch = "",
   permissionSummary = { total: 0, selected: 0, groups: 0, remaining: 0 },
 
-  actorAllowedWorkModes = null,
   actorHighestWorkLevel = null,
 
   isCreating = false,
   isLoadingPermissions = false,
 
   handleChange,
-  handleWorkModesChange,
   handleWorkLevelChange,
   handleTogglePermission,
   handleToggleModule,
@@ -131,14 +128,11 @@ export default function CreateRoleMobilePage({
         </div>
       </div>
 
-      {/* Work Modes & Level Hierarchy */}
+      {/* Operating Access Scope */}
       <div className="bg-surface rounded-2xl p-4 border border-border/60 shadow-2xs space-y-3">
         <RoleWorkAccessFields
-          workModes={formData.workModes}
           workLevel={formData.workLevel}
-          onChangeWorkModes={handleWorkModesChange}
           onChangeWorkLevel={handleWorkLevelChange}
-          allowedActorWorkModes={actorAllowedWorkModes}
           maxActorWorkLevel={actorHighestWorkLevel}
           error={formErrors.workAccess}
           compact

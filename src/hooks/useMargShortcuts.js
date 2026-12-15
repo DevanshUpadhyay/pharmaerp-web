@@ -2,7 +2,7 @@
 //
 // Global keyboard event handler for Marg ERP shortcut navigation.
 // Intercepts hotkeys across the app, verifies user permissions, setup status,
-// and active (currentLevel, workMode) pipeline boundaries before routing.
+// and active work-level ("business" | "store") pipeline boundaries before routing.
 
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -10,7 +10,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { usePermission } from "@/hooks";
 import { useSetupStatus } from "@/features/setup/hooks/useSetupStatus";
 import {
-  useWorkMode,
   useNavigationPipeline,
   isRouteAllowedForPipeline,
 } from "@/contexts";
@@ -30,10 +29,8 @@ export const useMargShortcuts = () => {
     canAny,
     isOwner,
     allowedWorkLevels,
-    allowedWorkModes,
   } = usePermission();
   const { isSetupComplete, companyCompleted } = useSetupStatus();
-  const { workMode } = useWorkMode();
   const { currentLevel } = useNavigationPipeline();
   const { currentCompany } = useCompany();
   const { currentBranch } = useBranch();
@@ -101,10 +98,6 @@ export const useMargShortcuts = () => {
         return;
       }
 
-      if (!workMode) {
-        return;
-      }
-
       if (!isShortcutAccessible(shortcut)) {
         uiToast.error(
           "Access Restricted",
@@ -124,19 +117,17 @@ export const useMargShortcuts = () => {
 
       const policyCheck = isRouteAllowedForPipeline(shortcut.path, {
         currentLevel,
-        workMode,
         isSetupComplete,
         companyCompleted,
         hasActiveCompany: Boolean(currentCompany?._id),
         hasActiveBranch: Boolean(currentBranch?._id),
         allowedWorkLevels: !isOwner ? allowedWorkLevels : null,
-        allowedWorkModes: !isOwner ? allowedWorkModes : null,
       });
 
       if (!policyCheck.allowed) {
         uiToast.info(
           "Shortcut Unavailable",
-          policyCheck.reason === "role-mode-denied" || policyCheck.reason === "role-level-denied"
+          policyCheck.reason === "role-level-denied"
             ? `${shortcut.label} is restricted by your assigned role.`
             : policyCheck.reason === "mode-mismatch"
               ? `${shortcut.label} requires switching Work Mode in the sidebar.`
@@ -153,7 +144,6 @@ export const useMargShortcuts = () => {
       }
     },
     [
-      workMode,
       isShortcutAccessible,
       isShortcutLockedBySetup,
       currentLevel,
@@ -163,7 +153,6 @@ export const useMargShortcuts = () => {
       currentBranch?._id,
       isOwner,
       allowedWorkLevels,
-      allowedWorkModes,
       location.pathname,
       navigate,
       toggleShortcutsModal,

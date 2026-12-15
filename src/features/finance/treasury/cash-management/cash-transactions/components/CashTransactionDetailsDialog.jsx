@@ -144,7 +144,7 @@ export const CashTransactionDetailsDialog = ({
       <UIModalHeader className="px-4 py-2.5 border-b border-border bg-surface shrink-0">
         <div className="flex items-center justify-between gap-2.5 w-full pr-6">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
               <Banknote className="size-3.5 stroke-[2]" />
             </div>
             <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
@@ -161,7 +161,7 @@ export const CashTransactionDetailsDialog = ({
                 title="Copy Transaction #"
               >
                 {copiedTxnNo ? (
-                  <Check className="size-3 text-emerald-500" />
+                  <Check className="size-3 text-primary" />
                 ) : (
                   <Copy className="size-3" />
                 )}
@@ -182,7 +182,7 @@ export const CashTransactionDetailsDialog = ({
                 "px-1.5 py-0.2 rounded text-[10px] font-semibold border",
                 cashPartition === "running"
                   ? "bg-primary/10 text-primary border-primary/20"
-                  : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                  : "bg-warning-soft text-warning border-warning/20"
               )}
             >
               {cashPartition === "running" ? "Running" : "Frozen"}
@@ -206,8 +206,8 @@ export const CashTransactionDetailsDialog = ({
               className={cn(
                 "text-2xl font-extrabold font-mono tabular-nums leading-tight mt-0.5",
                 isCredit
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-rose-600 dark:text-rose-400"
+                  ? "text-primary"
+                  : "text-error"
               )}
             >
               {isCredit ? "+" : "-"} ₹{formatCurrency(amount)}
@@ -358,7 +358,7 @@ export const CashTransactionDetailsDialog = ({
           <div className="rounded-xl border border-border bg-surface p-2 space-y-1.5 shadow-2xs">
             <div className="flex items-center justify-between text-[10px] text-text-muted font-bold uppercase tracking-wider">
               <div className="flex items-center gap-1">
-                <Coins className="size-3 text-emerald-500" />
+                <Coins className="size-3 text-primary" />
                 <span>Cash Denomination Count</span>
               </div>
               <span className="font-mono font-semibold text-text">
@@ -411,7 +411,7 @@ export const CashTransactionDetailsDialog = ({
           size="sm"
           onClick={handleCopySummary}
           startIcon={
-            copiedSummary ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />
+            copiedSummary ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />
           }
           className="text-xs h-7.5 px-3"
         >

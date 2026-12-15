@@ -1195,14 +1195,14 @@ export const ExpiredScrapItemsDesktopPage = () => {
       {/* ── 1. Compact 4-Card Statistics Grid ────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-error-soft text-error flex items-center justify-center shrink-0">
             <Calendar className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
             <div className="text-[11.5px] font-medium text-text-muted truncate">
               Shelf Expired Stock
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-rose-600 leading-tight font-mono tabular-nums">
+            <div className="text-xl sm:text-[22px] font-bold text-error leading-tight font-mono tabular-nums">
               {overallStats.shelfExpiredQty}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
@@ -1212,17 +1212,17 @@ export const ExpiredScrapItemsDesktopPage = () => {
         </div>
 
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
             <Trash2 className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-amber-600 truncate">
+            <div className="text-[11.5px] font-medium text-warning truncate">
               Branch Scrap Bin
             </div>
-            <div className="text-xl sm:text-[22px] font-bold text-amber-600 leading-tight font-mono tabular-nums">
+            <div className="text-xl sm:text-[22px] font-bold text-warning leading-tight font-mono tabular-nums">
               {overallStats.scrapBinQty}
             </div>
-            <div className="text-[10px] text-amber-600/80 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-warning/80 font-mono truncate mt-0.5">
               {overallStats.scrapBinCount} returns quarantined
             </div>
           </div>
@@ -1246,7 +1246,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
         </div>
 
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
-          <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <AlertOctagon className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
@@ -1256,7 +1256,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
               ₹{formatCurrency(overallStats.totalLossValue)}
             </div>
-            <div className="text-[10px] text-emerald-600/80 font-mono truncate mt-0.5">
+            <div className="text-[10px] text-primary/80 font-mono truncate mt-0.5">
               Valuation at retail MRP
             </div>
           </div>
@@ -1398,7 +1398,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
               size="sm"
               onClick={() => setIsAddStockModalOpen(true)}
               startIcon={<Plus className="size-3.5" />}
-              className="h-10 text-xs font-semibold bg-primary text-white hover:bg-primary/90 shadow-2xs"
+              className="h-10 text-xs font-semibold bg-primary text-primary-contrast hover:bg-primary/90 shadow-2xs"
               title="Add Expired or Broken Stock adjustment for current branch"
             >
               Add Expired / Broken Stock
@@ -1480,10 +1480,10 @@ export const ExpiredScrapItemsDesktopPage = () => {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
-          className="flex items-center justify-between px-4 py-2 bg-rose-500/10 border border-rose-500/20 rounded-xl text-xs shrink-0 select-none shadow-2xs"
+          className="flex items-center justify-between px-4 py-2 bg-error-soft border border-error/20 rounded-xl text-xs shrink-0 select-none shadow-2xs"
         >
           <div className="flex items-center gap-2.5">
-            <span className="font-bold text-rose-700 dark:text-rose-400 font-mono">
+            <span className="font-bold text-error font-mono">
               {selectedIds.length} batch{selectedIds.length > 1 ? "es" : ""} selected
             </span>
             <span className="text-text-muted">•</span>
@@ -1498,7 +1498,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
 
           <div className="flex items-center gap-2">
             {!isCurrentBranchSelected && (
-              <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1 mr-1">
+              <span className="text-[11px] text-warning font-medium flex items-center gap-1 mr-1">
                 <AlertCircle className="size-3.5 shrink-0" />
                 Select {currentBranch?.name || "current branch"} only to take action
               </span>
@@ -1574,7 +1574,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
                 className={cn(
                   "h-7 text-[11px] font-bold shadow-xs",
                   selectedIncomingItems.length > 0
-                    ? "bg-amber-600 hover:bg-amber-700 text-white border-amber-600"
+                    ? "bg-warning hover:bg-warning-hover text-warning-contrast border-warning"
                     : "opacity-50 cursor-not-allowed"
                 )}
                 title="Create Inter-Branch Credit Note for incoming items"
@@ -1690,7 +1690,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
                         onClick={() => handleToggleRow(row.uniqueRowId)}
                         className={cn(
                           "h-12 transition-colors cursor-pointer border-b border-border/60 hover:bg-surface-hover/70 last:border-b-0",
-                          isSelected && "bg-rose-500/5 dark:bg-rose-500/10"
+                          isSelected && "bg-error/10"
                         )}
                       >
                         {/* Checkbox */}
@@ -1747,17 +1747,17 @@ export const ExpiredScrapItemsDesktopPage = () => {
                               <UITooltip
                                 content={
                                   <div className="text-xs space-y-0.5">
-                                    <div className="font-semibold text-amber-300 flex items-center gap-1">
+                                    <div className="font-semibold text-warning flex items-center gap-1">
                                       <span>📦</span>
                                       <span>Incoming Inter-Branch Stock</span>
                                     </div>
                                     {row.sourceBranchName && (
-                                      <div className="text-gray-200">
+                                      <div className="text-bg/90">
                                         Source: <span className="font-medium">{row.sourceBranchName}</span>
                                       </div>
                                     )}
                                     {row.sourceTransferOrderNo && (
-                                      <div className="text-gray-400 text-[11px]">
+                                      <div className="text-bg/70 text-[11px]">
                                         Ref: #{row.sourceTransferOrderNo}
                                       </div>
                                     )}
@@ -1780,12 +1780,12 @@ export const ExpiredScrapItemsDesktopPage = () => {
                         {/* Expiry */}
                         <UITableCell align="center">
                           {isExpiredDate(row.expiryDate) ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-600 dark:text-rose-400 font-mono">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-error-soft border border-error/20 px-2 py-0.5 text-[11px] font-bold text-error font-mono">
                               <XCircle className="size-3 shrink-0" />
                               {formatExpDate(row.expiryDate)}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-success-soft border border-success/20 px-2 py-0.5 text-[11px] font-bold text-success font-mono">
                               <CheckCircle2 className="size-3 shrink-0" />
                               {formatExpDate(row.expiryDate)}
                             </span>
@@ -1795,22 +1795,22 @@ export const ExpiredScrapItemsDesktopPage = () => {
                         {/* Source / Type Badge */}
                         <UITableCell>
                           {row.category === "fresh_return" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-success-soft text-success border border-success/20">
                               <Sparkles className="size-3" />
                               {row.scrapStock > 0 ? "Scrap Bin: Fresh Return" : "Stock Matrix: Fresh Return"}
                             </span>
                           ) : row.category === "broken" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-error-soft text-error border border-error/20">
                               <AlertTriangle className="size-3" />
                               Scrap Bin: Broken
                             </span>
                           ) : row.category === "scrap_expired" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-warning-soft text-warning border border-warning/20">
                               <Trash2 className="size-3" />
                               Scrap Bin: Expired
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-primary border border-primary/20">
                               <Calendar className="size-3" />
                               Shelf Expired Stock
                             </span>
@@ -1819,7 +1819,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
 
                         {/* Quarantined Qty */}
                         <UITableCell align="right" className="font-bold text-xs sm:text-sm font-mono">
-                          <span className="px-2.5 py-0.5 rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold">
+                          <span className="px-2.5 py-0.5 rounded-md bg-error-soft text-error font-bold">
                             {row.affectedQty}
                           </span>
                         </UITableCell>
@@ -1830,7 +1830,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
                         </UITableCell>
 
                         {/* Loss Value */}
-                        <UITableCell align="right" className="text-xs font-bold text-rose-600 dark:text-rose-400 font-mono tabular-nums">
+                        <UITableCell align="right" className="text-xs font-bold text-error font-mono tabular-nums">
                           ₹{formatCurrency(row.lossValue)}
                         </UITableCell>
                       </UITableRow>
@@ -1979,7 +1979,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
             </div>
             <div className="flex justify-between items-center py-0.5 border-b border-border/40">
               <span className="text-text-muted">Total Units to Quarantine:</span>
-              <span className="font-bold text-rose-600 dark:text-rose-400 font-mono">
+              <span className="font-bold text-error font-mono">
                 {selectedShelfItems.reduce((acc, i) => acc + (i.shelfStock || i.affectedQty || 0), 0)} units
               </span>
             </div>
@@ -1989,7 +1989,7 @@ export const ExpiredScrapItemsDesktopPage = () => {
                 ₹{formatCurrency(selectedShelfItems.reduce((acc, i) => acc + (i.lossValue || 0), 0))}
               </span>
             </div>
-            <div className="mt-2 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20 leading-relaxed">
+            <div className="mt-2 text-[11px] text-warning bg-warning-soft p-2.5 rounded-lg border border-warning/20 leading-relaxed">
               Note: Shelf batch quantities will be zeroed out and converted into branch scrap bin stock marked with [EXPIRED].
             </div>
           </div>

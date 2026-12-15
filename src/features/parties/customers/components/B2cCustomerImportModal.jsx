@@ -30,47 +30,47 @@ import * as XLSX from "xlsx";
 const STATUS_BADGES = {
   NEW_CUSTOMER: {
     label: "New Customer",
-    className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    className: "bg-primary-soft text-primary border-primary/20",
     icon: CheckCircle2,
   },
   EXISTING_CUSTOMER_MATCHED: {
     label: "Existing Matched",
-    className: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+    className: "bg-primary-soft text-primary border-primary/20",
     icon: CheckCircle2,
   },
   SHARED_PHONE_DETECTED: {
     label: "Shared Phone",
-    className: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+    className: "bg-primary-soft text-primary border-primary/20",
     icon: PhoneCall,
   },
   DUPLICATE_ROW_IN_FILE: {
     label: "Duplicate in File",
-    className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    className: "bg-warning-soft text-warning border-warning/20",
     icon: Copy,
   },
   MISSING_PHONE: {
     label: "Missing Phone (Skip)",
-    className: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    className: "bg-error-soft text-error border-error/20",
     icon: XCircle,
   },
   INVALID_PHONE: {
     label: "Invalid Phone (Skip)",
-    className: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    className: "bg-error-soft text-error border-error/20",
     icon: XCircle,
   },
   MISSING_NAME: {
     label: "Missing Name (Skip)",
-    className: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    className: "bg-error-soft text-error border-error/20",
     icon: XCircle,
   },
   MULTIPLE_MATCHES_REVIEW: {
     label: "Multiple Matches (Review)",
-    className: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+    className: "bg-warning-soft text-warning border-warning/20",
     icon: AlertCircle,
   },
   POSSIBLE_DUPLICATE_REVIEW: {
     label: "Possible Duplicate (Review)",
-    className: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+    className: "bg-warning-soft text-warning border-warning/20",
     icon: AlertCircle,
   },
 };
@@ -513,7 +513,7 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-text flex items-center gap-1">
-                      Customer Name <span className="text-rose-500">*</span>
+                      Customer Name <span className="text-error">*</span>
                     </label>
                     <UISelect
                       value={columnMapping.nameField}
@@ -525,7 +525,7 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
 
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-text flex items-center gap-1">
-                      Phone Number <span className="text-rose-500">*</span>
+                      Phone Number <span className="text-error">*</span>
                     </label>
                     <UISelect
                       value={columnMapping.phoneField}
@@ -569,17 +569,17 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
                     <div className="text-[11px] text-text-muted font-medium">Total Rows</div>
                     <div className="text-lg font-bold font-mono text-text">{previewSummary.totalRows}</div>
                   </div>
-                  <div className="p-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-center">
-                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">New Customers</div>
-                    <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">{previewSummary.newCustomers}</div>
+                  <div className="p-2.5 rounded-xl border border-primary/20 bg-primary-soft text-center">
+                    <div className="text-[11px] text-primary font-medium">New Customers</div>
+                    <div className="text-lg font-bold font-mono text-primary">{previewSummary.newCustomers}</div>
                   </div>
-                  <div className="p-2.5 rounded-xl border border-purple-500/20 bg-purple-500/5 text-center">
-                    <div className="text-[11px] text-purple-600 dark:text-purple-400 font-medium">Shared Phones</div>
-                    <div className="text-lg font-bold font-mono text-purple-600 dark:text-purple-400">{previewSummary.sharedPhoneNumbers}</div>
+                  <div className="p-2.5 rounded-xl border border-primary/20 bg-primary-soft text-center">
+                    <div className="text-[11px] text-primary font-medium">Shared Phones</div>
+                    <div className="text-lg font-bold font-mono text-primary">{previewSummary.sharedPhoneNumbers}</div>
                   </div>
-                  <div className="p-2.5 rounded-xl border border-rose-500/20 bg-rose-500/5 text-center">
-                    <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">Will Skip (Invalid)</div>
-                    <div className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">
+                  <div className="p-2.5 rounded-xl border border-error/20 bg-error-soft text-center">
+                    <div className="text-[11px] text-error font-medium">Will Skip (Invalid)</div>
+                    <div className="text-lg font-bold font-mono text-error">
                       {previewSummary.skippedMissingPhone + previewSummary.skippedInvalidPhone + previewSummary.skippedMissingName}
                     </div>
                   </div>
@@ -667,7 +667,7 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
                 </div>
                 <div className="h-2.5 w-full bg-surface-muted rounded-full overflow-hidden border border-border/50">
                   <div
-                    className="h-full bg-linear-to-r from-primary to-emerald-500 rounded-full transition-all duration-300"
+                    className="h-full bg-linear-to-r from-primary to-primary-hover rounded-full transition-all duration-300"
                     style={{
                       width: `${Math.round(
                         (chunkProgress.processedRows / (chunkProgress.totalRows || 1)) * 100
@@ -681,25 +681,25 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs max-w-xl mx-auto">
                 <div className="p-3 rounded-xl border border-border bg-surface text-center">
                   <span className="text-text-muted block text-[11px]">Created</span>
-                  <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="text-lg font-bold font-mono text-primary">
                     {chunkProgress.created}
                   </span>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface text-center">
                   <span className="text-text-muted block text-[11px]">Reused</span>
-                  <span className="text-lg font-bold font-mono text-blue-600 dark:text-blue-400">
+                  <span className="text-lg font-bold font-mono text-primary">
                     {chunkProgress.reused}
                   </span>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface text-center">
                   <span className="text-text-muted block text-[11px]">Shared Phone</span>
-                  <span className="text-lg font-bold font-mono text-purple-600 dark:text-purple-400">
+                  <span className="text-lg font-bold font-mono text-primary">
                     {chunkProgress.linked}
                   </span>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface text-center">
                   <span className="text-text-muted block text-[11px]">Skipped</span>
-                  <span className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">
+                  <span className="text-lg font-bold font-mono text-error">
                     {chunkProgress.skipped}
                   </span>
                 </div>
@@ -714,8 +714,8 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
           {/* STEP 5: FINAL RESULTS & DOWNLOAD REPORT */}
           {step === "result" && finalResult && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-center">
-                <CheckCircle2 className="size-10 text-emerald-500 mx-auto mb-2" />
+              <div className="rounded-2xl border border-primary/20 bg-primary-soft p-4 text-center">
+                <CheckCircle2 className="size-10 text-primary mx-auto mb-2" />
                 <h3 className="text-base font-bold text-text">Import Completed Successfully</h3>
                 <p className="text-xs text-text-muted mt-0.5">
                   Processed {finalResult.summary?.totalRows || 0} customer records
@@ -725,25 +725,25 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 <div className="p-3 rounded-xl border border-border bg-surface">
                   <span className="text-text-muted">Customers Created</span>
-                  <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                  <div className="text-lg font-bold font-mono text-primary">
                     {finalResult.summary?.created || 0}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface">
                   <span className="text-text-muted">Existing Reused</span>
-                  <div className="text-lg font-bold font-mono text-blue-600 dark:text-blue-400">
+                  <div className="text-lg font-bold font-mono text-primary">
                     {finalResult.summary?.reused || 0}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface">
                   <span className="text-text-muted">Shared Contacts Linked</span>
-                  <div className="text-lg font-bold font-mono text-purple-600 dark:text-purple-400">
+                  <div className="text-lg font-bold font-mono text-primary">
                     {finalResult.summary?.linkedToSharedContactGroups || 0}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface">
                   <span className="text-text-muted">Skipped / Review Rows</span>
-                  <div className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">
+                  <div className="text-lg font-bold font-mono text-error">
                     {(finalResult.summary?.skippedMissingPhone || 0) +
                       (finalResult.summary?.skippedInvalidPhone || 0) +
                       (finalResult.summary?.skippedMissingName || 0) +
@@ -753,7 +753,7 @@ export const B2cCustomerImportModal = ({ isOpen, onClose, onSuccess }) => {
               </div>
 
               {finalResult.skippedRows && finalResult.skippedRows.length > 0 && (
-                <div className="flex items-center justify-between p-3.5 rounded-xl border border-rose-500/20 bg-rose-500/5">
+                <div className="flex items-center justify-between p-3.5 rounded-xl border border-error/20 bg-error-soft">
                   <div>
                     <p className="text-xs font-bold text-text">
                       {finalResult.skippedRows.length} rows were skipped or need manual review

@@ -6,7 +6,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { API_STATUS, ROUTES } from "@/constants";
 import { useIsMobile } from "@/hooks";
 import { UIConfirmDialog } from "@/components/ui";
-import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import { useCompanyFilter } from "@/hooks";
 
 import useCustomer from "../hooks/useCustomer";
@@ -19,6 +18,12 @@ import CustomerSettlementDialog from "../components/CustomerSettlementDialog";
 import CustomerStatementLedgerDialog from "../components/CustomerStatementLedgerDialog";
 import CustomerCreditNotesDialog from "../components/CustomerCreditNotesDialog";
 import CustomerHistoryDialog from "../components/CustomerHistoryDialog";
+import {
+  formatCustomerCategory,
+  isWalkInCustomer,
+  normalizeCustomerCategory,
+  normalizeCustomerType,
+} from "../constants/customerConstants";
 
 const initialFilters = {
   search: "",
@@ -26,22 +31,18 @@ const initialFilters = {
   type: "all",
 };
 
-// B2B covers retail & wholesale; B2C covers the rest
-const B2B_TYPES = ["retail", "wholesale"];
-const B2C_TYPES = ["hospital", "clinic", "corporate", "other", "walk_in"];
+const B2B_TYPES = ["B2B"];
+const B2C_TYPES = ["B2C"];
 
 const normalizeText = (value) =>
   String(value || "")
     .trim()
     .toLowerCase();
 
-const formatCustomerType = (type) => {
-  if (!type) return "Retail";
-  if (type === "walk_in") return "Walk-in";
-  return String(type)
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+const formatCustomerType = (customer) => {
+  const cType = normalizeCustomerType(customer);
+  const cCat = normalizeCustomerCategory(customer);
+  return `${cType} (${formatCustomerCategory(cCat)})`;
 };
 
 const formatDate = (value) => {
@@ -61,7 +62,9 @@ const mapCustomerForView = (customer) => {
     id: customer?._id,
     displayName: customer?.name || "",
     displayCode: customer?.customerCode || "",
-    displayType: formatCustomerType(customer?.customerType || customer?.type),
+    displayType: formatCustomerType(customer),
+    normalizedType: normalizeCustomerType(customer),
+    normalizedCategory: normalizeCustomerCategory(customer),
     displayMobile: customer?.mobile || "",
     displayEmail: customer?.email || "",
     displayCreditLimit: customer?.creditLimit || 0,
@@ -75,13 +78,11 @@ const CustomersPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isMobile = useIsMobile();
-  const { currentLevel } = useNavigationPipeline();
-  const isWorkspaceLevel =
-    currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
   const companyFilter = useCompanyFilter();
 
-  const { currentCompany } = useCompany();
-  const companyId = currentCompany?._id;
+  const { currentCompany, companies = [] } = useCompany();
+  const companyId =
+    currentCompany?._id || (companies.length === 1 ? companies[0]?._id : null);
 
   // Read segment from URL: "b2b" | "b2c" | null
   const activeSegment = searchParams.get("segment") || null;
@@ -133,13 +134,12 @@ const CustomersPage = () => {
 
   const fetchCustomers = useCallback(async () => {
     let apiCustomerType = undefined;
-    if (filters.type !== "all") {
-      apiCustomerType = filters.type;
-    } else if (activeSegment === "b2b") {
-      apiCustomerType = B2B_TYPES.join(",");
+    if (activeSegment === "b2b") {
+      apiCustomerType = "B2B";
     } else if (activeSegment === "b2c") {
-      apiCustomerType = B2C_TYPES.join(",");
+      apiCustomerType = "B2C";
     }
+    const apiCustomerCategory = filters.type !== "all" ? filters.type : undefined;
 
     try {
       await getCustomers({
@@ -148,8 +148,9 @@ const CustomersPage = () => {
         search: filters.search || undefined,
         status: filters.status !== "all" ? filters.status : undefined,
         customerType: apiCustomerType,
+        customerCategory: apiCustomerCategory,
         sort: "-updatedAt",
-        companyId: isWorkspaceLevel ? companyFilter.queryCompanyId : undefined,
+        companyId: companyFilter.queryCompanyId || undefined,
       });
     } catch {
       // Regulated by store selectors
@@ -162,14 +163,13 @@ const CustomersPage = () => {
     filters.status,
     filters.type,
     activeSegment,
-    isWorkspaceLevel,
     companyFilter.queryCompanyId,
   ]);
 
   useEffect(() => {
-    if (!isWorkspaceLevel && !companyId) return;
+    if (!companyFilter.canFilterCompanies && !companyId) return;
     fetchCustomers();
-  }, [fetchCustomers, companyId, isWorkspaceLevel, companyFilter.selectedCompanyId]);
+  }, [fetchCustomers, companyId, companyFilter.canFilterCompanies, companyFilter.selectedCompanyId]);
 
   useEffect(() => {
     if (!message) return undefined;
@@ -201,13 +201,10 @@ const CustomersPage = () => {
 
       const matchesType =
         filters.type === "all" ||
-        normalizeText(customer.customerType || customer.type) ===
-          normalizeText(filters.type);
+        normalizeCustomerCategory(customer) === normalizeText(filters.type);
 
       // Segment-based filtering (B2B / B2C)
-      const customerType = normalizeText(
-        customer.customerType || customer.type,
-      );
+      const customerType = normalizeCustomerType(customer);
       let matchesSegment = true;
       if (activeSegment === "b2b") {
         matchesSegment = B2B_TYPES.includes(customerType);
@@ -220,20 +217,8 @@ const CustomersPage = () => {
 
     // Prioritize Walk-in customer first, then sort by recently updated descending
     list.sort((a, b) => {
-      const aIsWalk = Boolean(
-        a.isWalkIn ||
-          a.customerType === "walk_in" ||
-          a.type === "walk_in" ||
-          a.customerCode === "WALK-IN" ||
-          a.displayCode === "WALK-IN",
-      );
-      const bIsWalk = Boolean(
-        b.isWalkIn ||
-          b.customerType === "walk_in" ||
-          b.type === "walk_in" ||
-          b.customerCode === "WALK-IN" ||
-          b.displayCode === "WALK-IN",
-      );
+      const aIsWalk = isWalkInCustomer(a);
+      const bIsWalk = isWalkInCustomer(b);
       if (aIsWalk && !bIsWalk) return -1;
       if (!aIsWalk && bIsWalk) return 1;
       return (
@@ -313,9 +298,9 @@ const CustomersPage = () => {
     };
 
     mappedCustomers.forEach((cust) => {
-      const t = normalizeText(cust.customerType || cust.type);
-      if (counts[t] !== undefined) {
-        counts[t] += 1;
+      const cat = normalizeCustomerCategory(cust);
+      if (counts[cat] !== undefined) {
+        counts[cat] += 1;
       } else {
         counts.other += 1;
       }
@@ -325,37 +310,37 @@ const CustomersPage = () => {
       {
         name: "Retail",
         count: counts.retail,
-        color: "#16a34a",
+        color: "var(--app-color-primary)",
         percent: Math.round((counts.retail / total) * 100),
       },
       {
         name: "Wholesale",
         count: counts.wholesale,
-        color: "#2563eb",
+        color: "var(--app-color-info)",
         percent: Math.round((counts.wholesale / total) * 100),
       },
       {
         name: "Hospital",
         count: counts.hospital,
-        color: "#a855f7",
+        color: "var(--app-color-success)",
         percent: Math.round((counts.hospital / total) * 100),
       },
       {
         name: "Clinic",
         count: counts.clinic,
-        color: "#eab308",
+        color: "var(--app-color-warning)",
         percent: Math.round((counts.clinic / total) * 100),
       },
       {
         name: "Corporate",
         count: counts.corporate,
-        color: "#06b6d4",
+        color: "var(--app-color-primary-hover)",
         percent: Math.round((counts.corporate / total) * 100),
       },
       {
         name: "Other",
         count: counts.other,
-        color: "#6b7280",
+        color: "var(--app-color-text-muted)",
         percent: Math.round((counts.other / total) * 100),
       },
     ];

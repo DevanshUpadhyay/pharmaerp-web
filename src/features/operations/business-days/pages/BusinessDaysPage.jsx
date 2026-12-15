@@ -47,7 +47,7 @@ const BusinessDaysPage = () => {
     useSelector((state) => state.businessDay);
   const { currentBranch } = useBranch();
   const {
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
     queryBranchId,
@@ -71,7 +71,7 @@ const BusinessDaysPage = () => {
 
   const fetchBusinessDaysData = useCallback(() => {
     const params = {};
-    const activeBranchId = isCompanyLevel ? queryBranchId : currentBranch?._id;
+    const activeBranchId = isBusinessLevel ? queryBranchId : currentBranch?._id;
     if (activeBranchId) {
       params.branchId = activeBranchId;
       dispatch(getOpenBusinessDay(activeBranchId));
@@ -80,7 +80,7 @@ const BusinessDaysPage = () => {
     if (filters.status !== "all") params.status = filters.status;
     params.sort = sortBy;
     dispatch(listBusinessDays(params));
-  }, [dispatch, isCompanyLevel, queryBranchId, currentBranch?._id, filters.date, filters.status, sortBy]);
+  }, [dispatch, isBusinessLevel, queryBranchId, currentBranch?._id, filters.date, filters.status, sortBy]);
 
   useEffect(() => {
     fetchBusinessDaysData();
@@ -285,7 +285,7 @@ const BusinessDaysPage = () => {
     clearMessage: () => dispatch(clearBusinessDayMessage()),
 
     // Branch filter state (Company Level Only)
-    isCompanyLevel,
+    isBusinessLevel,
     selectedBranchId,
     setSelectedBranchId,
 

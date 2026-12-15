@@ -19,17 +19,17 @@ export const BranchOnlineOrdersCard = ({ orders = [], className }) => {
   const getStatusBadge = (status) => {
     switch (status) {
       case "Preparing":
-        return "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/50";
+        return "bg-warning-soft text-warning border border-warning/30";
       case "Packed":
-        return "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200/50";
+        return "bg-info-soft text-info border border-info/30";
       case "Out for Delivery":
-        return "bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 border border-cyan-200/50";
+        return "bg-primary-soft text-primary border border-primary/25";
       case "Delivered":
-        return "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50";
+        return "bg-success-soft text-success border border-success/30";
       case "Cancelled":
-        return "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200/50";
+        return "bg-error-soft text-error border border-error/30";
       default:
-        return "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200";
+        return "bg-surface-alt text-text-muted border border-border";
     }
   };
 

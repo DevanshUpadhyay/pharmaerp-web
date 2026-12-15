@@ -207,7 +207,7 @@ export const CustomerPurchasedMedicineSearchBar = forwardRef(
                           className={cn(
                             "flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors mt-0.5",
                             isSelected
-                              ? "bg-primary text-white border-primary"
+                              ? "bg-primary text-primary-contrast border-primary"
                               : "bg-surface-alt border-border text-text-muted group-hover/item:border-primary/40 group-hover/item:text-primary"
                           )}
                         >
@@ -220,11 +220,11 @@ export const CustomerPurchasedMedicineSearchBar = forwardRef(
                               {med.name}
                             </span>
                             {isFullyReturned ? (
-                              <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                              <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-error-soft text-error border border-error/20">
                                 Fully Returned
                               </span>
                             ) : (
-                              <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                              <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-primary-soft text-primary border border-primary/20">
                                 {med.totalAvailableQty} avail to return
                               </span>
                             )}

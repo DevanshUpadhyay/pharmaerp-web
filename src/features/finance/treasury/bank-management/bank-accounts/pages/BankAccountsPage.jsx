@@ -2,9 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom";
 
 import { API_STATUS, ROUTES } from "@/constants";
-import { useIsMobile } from "@/hooks";
-import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
-import { useCompanyFilter } from "@/hooks";
+import { useIsMobile, useCompanyFilter } from "@/hooks";
 
 import useBankAccount from "../hooks/useBankAccount";
 import BankAccountsDesktopPage from "./desktop/BankAccountsDesktopPage";
@@ -79,9 +77,6 @@ import { UIConfirmDialog, uiToast } from "@/components/ui";
 const BankAccountsPage = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const { currentLevel } = useNavigationPipeline();
-  const isWorkspaceLevel =
-    currentLevel === PIPELINE_LEVELS.WORKSPACE || currentLevel === "workspace";
   const companyFilter = useCompanyFilter();
 
   const hasFetchedRef = useRef(false);
@@ -136,14 +131,14 @@ const BankAccountsPage = () => {
   const fetchAccountsData = useCallback(async () => {
     try {
       const params = {};
-      if (isWorkspaceLevel && companyFilter.queryCompanyId) {
+      if (companyFilter.queryCompanyId) {
         params.companyId = companyFilter.queryCompanyId;
       }
       await getBankAccounts(params);
     } catch (err) {
       console.error("Failed to fetch bank accounts:", err);
     }
-  }, [getBankAccounts, isWorkspaceLevel, companyFilter.queryCompanyId]);
+  }, [getBankAccounts, companyFilter.queryCompanyId]);
 
   useEffect(() => {
     clearError();

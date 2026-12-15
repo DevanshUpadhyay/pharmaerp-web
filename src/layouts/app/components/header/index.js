@@ -6,3 +6,4 @@ export { default as HeaderProfileDropdown } from "./HeaderProfileDropdown";
 export { TopBarStats } from "./TopBarStats";
 export { getHeaderBreadcrumbs } from "./headerBreadcrumbs";
 export { HeaderBreadcrumbTrail } from "./HeaderBreadcrumbTrail";
+export { HeaderAppMenu } from "./HeaderAppMenu";

@@ -29,9 +29,9 @@ export const CompanyGstSummaryCard = ({ gstData, className, isLoading = false })
   const netGstPayable = Number(gstData?.netGstPayable ?? Math.max(0, outputGst - itc));
 
   const breakdown = gstData?.breakdown || [
-    { label: "CGST", amount: Math.round(outputGst * 0.5), color: "bg-emerald-500", barHeightPct: 50 },
-    { label: "SGST", amount: Math.round(outputGst * 0.5), color: "bg-blue-500", barHeightPct: 50 },
-    { label: "IGST", amount: 0, color: "bg-purple-500", barHeightPct: 0 },
+    { label: "CGST", amount: Math.round(outputGst * 0.5), color: "bg-primary", barHeightPct: 50 },
+    { label: "SGST", amount: Math.round(outputGst * 0.5), color: "bg-primary/60", barHeightPct: 50 },
+    { label: "IGST", amount: 0, color: "bg-primary/30", barHeightPct: 0 },
   ];
 
   return (
@@ -76,7 +76,7 @@ export const CompanyGstSummaryCard = ({ gstData, className, isLoading = false })
           <span className="text-text-muted text-[11px] font-semibold text-text">
             Net GST Payable (Est.)
           </span>
-          <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <span className="font-bold font-mono text-primary tabular-nums">
             ₹ {netGstPayable.toLocaleString("en-IN")}
           </span>
         </div>

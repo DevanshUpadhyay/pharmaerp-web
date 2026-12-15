@@ -524,9 +524,9 @@ const UploadExistingInventoryBtn = ({
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                           isCompleted
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-success text-success-contrast"
                             : isActive
-                            ? "bg-primary-600 text-white shadow-sm"
+                            ? "bg-primary text-primary-contrast shadow-sm"
                             : "bg-surface-alt text-text-muted"
                         }`}
                       >
@@ -554,7 +554,7 @@ const UploadExistingInventoryBtn = ({
               {activeStep === 0 && (
                 <div className="space-y-4">
                   <div
-                    className="border-2 border-dashed border-border hover:border-primary-500 rounded-xl p-8 text-center bg-surface-alt/50 transition-all cursor-pointer"
+                    className="border-2 border-dashed border-border hover:border-primary rounded-xl p-8 text-center bg-surface-alt/50 transition-all cursor-pointer"
                     onClick={() => document.getElementById("legacy-btn-file-input").click()}
                   >
                     <input
@@ -564,7 +564,7 @@ const UploadExistingInventoryBtn = ({
                       className="hidden"
                       onChange={handleFileChange}
                     />
-                    <div className="w-12 h-12 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                    <div className="w-12 h-12 rounded-full bg-primary-soft text-primary flex items-center justify-center text-2xl mx-auto mb-3">
                       <FiUploadCloud />
                     </div>
                     <AppHeading level={4} className="text-base font-semibold text-text">
@@ -576,9 +576,9 @@ const UploadExistingInventoryBtn = ({
                   </div>
 
                   {file && (
-                    <AppStack className="flex-row items-center justify-between p-3 bg-primary-50 border border-primary-200 rounded-lg">
+                    <AppStack className="flex-row items-center justify-between p-3 bg-primary-soft border border-primary/25 rounded-lg">
                       <AppStack className="flex-row items-center gap-3">
-                        <FiFileText className="text-primary-600 text-xl" />
+                        <FiFileText className="text-primary text-xl" />
                         <div>
                           <AppText className="font-semibold text-xs text-text">{file.name}</AppText>
                           <AppText className="text-xs text-text-muted">
@@ -592,7 +592,7 @@ const UploadExistingInventoryBtn = ({
                           setParsedRows([]);
                         }}
                       >
-                        <FiX className="text-text-muted hover:text-red-600" />
+                        <FiX className="text-text-muted hover:text-error" />
                       </AppIconButton>
                     </AppStack>
                   )}
@@ -624,7 +624,7 @@ const UploadExistingInventoryBtn = ({
                       <span className="w-1/2">Original File Brand</span>
                       <span className="w-1/2">Matched System Brand</span>
                     </div>
-                    <div className="divide-y divide-gray-100 max-h-72 overflow-y-auto">
+                    <div className="divide-y divide-border max-h-72 overflow-y-auto">
                       {paginatedBrandMappings.length === 0 ? (
                         <div className="p-4 text-center text-xs text-text-muted">
                           No brand mappings found.
@@ -682,7 +682,7 @@ const UploadExistingInventoryBtn = ({
                         Review products, batches, stock & rates before import
                       </AppText>
                     </div>
-                    <span className="text-xs text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full font-medium border border-emerald-200">
+                    <span className="text-xs text-primary bg-primary-soft px-2.5 py-1 rounded-full font-medium border border-primary/25">
                       ⚡ Paginated Preview Enabled
                     </span>
                   </div>
@@ -694,7 +694,7 @@ const UploadExistingInventoryBtn = ({
                   )}
 
                   <div className="border border-border rounded-xl overflow-hidden bg-surface">
-                    <div className="divide-y divide-gray-100 max-h-80 overflow-y-auto p-3 space-y-2">
+                    <div className="divide-y divide-border max-h-80 overflow-y-auto p-3 space-y-2">
                       {paginatedPreviewRows.map((p, idx) => {
                         const name = p?.name || getRowVal(p, "name") || "-";
                         const marketer = p?.marketer || getRowVal(p, "marketer") || "-";
@@ -773,7 +773,7 @@ const UploadExistingInventoryBtn = ({
               {/* STEP 3: Finish */}
               {activeStep === 3 && (
                 <div className="text-center py-6 space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                  <div className="w-16 h-16 rounded-full bg-success-soft text-success flex items-center justify-center text-3xl mx-auto">
                     <FiCheckCircle />
                   </div>
                   <div>
@@ -788,19 +788,19 @@ const UploadExistingInventoryBtn = ({
                   {importResult && (
                     <div className="grid grid-cols-3 gap-3 bg-surface-alt p-4 rounded-xl border border-border max-w-lg mx-auto text-left">
                       <div className="bg-surface p-3 rounded-lg border border-border/50 shadow-2xs">
-                        <AppText className="text-xl font-bold text-emerald-600">
+                        <AppText className="text-xl font-bold text-success">
                           {importResult.createdCount || 0}
                         </AppText>
                         <AppText className="text-[11px] text-text-muted">New Products</AppText>
                       </div>
                       <div className="bg-surface p-3 rounded-lg border border-border/50 shadow-2xs">
-                        <AppText className="text-xl font-bold text-blue-600">
+                        <AppText className="text-xl font-bold text-primary">
                           {importResult.updatedCount || 0}
                         </AppText>
                         <AppText className="text-[11px] text-text-muted">Updated Stock</AppText>
                       </div>
                       <div className="bg-surface p-3 rounded-lg border border-border/50 shadow-2xs">
-                        <AppText className="text-xl font-bold text-amber-600">
+                        <AppText className="text-xl font-bold text-warning">
                           {importResult.skippedCount || 0}
                         </AppText>
                         <AppText className="text-[11px] text-text-muted">Skipped</AppText>
@@ -831,7 +831,7 @@ const UploadExistingInventoryBtn = ({
                     onClick={handleNextStep}
                     loading={isDetecting}
                     disabled={activeStep === 0 && (!file || isDetecting)}
-                    className="bg-primary-600 text-white"
+                    className="bg-primary hover:bg-primary-hover text-primary-contrast"
                   >
                     {isDetecting ? "Detecting..." : "Next"}
                   </AppButton>
@@ -844,7 +844,7 @@ const UploadExistingInventoryBtn = ({
                     onClick={handleStartImport}
                     loading={isSubmitting}
                     disabled={isSubmitting}
-                    className="bg-primary-600 hover:bg-primary-700 text-white px-5"
+                    className="bg-primary hover:bg-primary-hover text-primary-contrast px-5"
                   >
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
@@ -861,7 +861,7 @@ const UploadExistingInventoryBtn = ({
                     variant="contained"
                     size="sm"
                     onClick={handleClose}
-                    className="bg-emerald-600 text-white px-6"
+                    className="bg-primary text-primary-contrast px-6"
                   >
                     Done
                   </AppButton>

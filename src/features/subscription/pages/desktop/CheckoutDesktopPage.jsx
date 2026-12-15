@@ -88,7 +88,7 @@ const CheckoutDesktopPage = ({
           {/* Step 1: Plan & Billing Details */}
           <div className="bg-surface border border-divider rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-surface text-xs font-bold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-contrast text-xs font-bold">
                 1
               </span>
               <h2 className="text-sm font-bold text-text">Plan & Billing Details</h2>
@@ -129,7 +129,7 @@ const CheckoutDesktopPage = ({
                   <div className="flex items-center gap-3">
                     <span className={[
                       "flex h-4 w-4 items-center justify-center rounded-full border text-[8px]",
-                      billingCycle === "monthly" ? "border-primary bg-primary text-surface" : "border-divider"
+                      billingCycle === "monthly" ? "border-primary bg-primary text-primary-contrast" : "border-divider"
                     ].join(" ")}>
                       {billingCycle === "monthly" && <FiCheck />}
                     </span>
@@ -153,7 +153,7 @@ const CheckoutDesktopPage = ({
                   <div className="flex items-center gap-3">
                     <span className={[
                       "flex h-4 w-4 items-center justify-center rounded-full border text-[8px]",
-                      billingCycle === "yearly" ? "border-primary bg-primary text-surface" : "border-divider"
+                      billingCycle === "yearly" ? "border-primary bg-primary text-primary-contrast" : "border-divider"
                     ].join(" ")}>
                       {billingCycle === "yearly" && <FiCheck />}
                     </span>
@@ -177,7 +177,7 @@ const CheckoutDesktopPage = ({
           {/* Step 2: Workspace & User Details */}
           <div className="bg-surface border border-divider rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-surface text-xs font-bold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-contrast text-xs font-bold">
                 2
               </span>
               <h2 className="text-sm font-bold text-text">Workspace & User Details</h2>
@@ -230,7 +230,7 @@ const CheckoutDesktopPage = ({
           {/* Step 3: Payment Information */}
           <div className="bg-surface border border-divider rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-surface text-xs font-bold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-contrast text-xs font-bold">
                 3
               </span>
               <h2 className="text-sm font-bold text-text">Payment Information</h2>
@@ -366,7 +366,7 @@ const CheckoutDesktopPage = ({
                 </div>
               </div>
               {selectedPlan.type === "starter" && (
-                <span className="bg-primary text-surface text-[8px] font-bold px-1.5 py-0.5 rounded">
+                <span className="bg-primary text-primary-contrast text-[8px] font-bold px-1.5 py-0.5 rounded">
                   Most Popular
                 </span>
               )}

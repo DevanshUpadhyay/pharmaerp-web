@@ -389,9 +389,9 @@ const WorkspaceProductImportPage = () => {
   };
 
   return (
-    <AppBox className="min-h-screen bg-gray-50/50 p-4 md:p-6 lg:p-8 space-y-6">
+    <AppBox className="min-h-screen bg-bg p-4 md:p-6 lg:p-8 space-y-6">
       {/* Top Header Navigation */}
-      <AppStack className="flex-row items-center justify-between border-b border-gray-200 pb-4">
+      <AppStack className="flex-row items-center justify-between border-b border-border pb-4">
         <AppStack className="flex-row items-center gap-3">
           <AppButton
             variant="outline"
@@ -402,10 +402,10 @@ const WorkspaceProductImportPage = () => {
             Back to Products
           </AppButton>
           <div>
-            <AppHeading level={3} className="text-xl font-bold text-gray-900">
+            <AppHeading level={3} className="text-xl font-bold text-text">
               Import Existing Inventory
             </AppHeading>
-            <AppText className="text-sm text-gray-500">
+            <AppText className="text-sm text-text-muted">
               Bulk import legacy products, batch details, pricing, and initial stock into Pahuch 2.0
             </AppText>
           </div>
@@ -416,7 +416,7 @@ const WorkspaceProductImportPage = () => {
           size="sm"
           onClick={downloadSampleTemplate}
           startIcon={<FiDownload />}
-          className="text-primary-600 border-primary-200 hover:bg-primary-50"
+          className="text-primary border-primary/30 hover:bg-primary-soft"
         >
           Download CSV Template
         </AppButton>
@@ -434,8 +434,8 @@ const WorkspaceProductImportPage = () => {
                 onDrop={handleDrop}
                 className={`border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer ${
                   isDragging
-                    ? "border-primary-500 bg-primary-50/50 scale-[0.99]"
-                    : "border-gray-300 hover:border-primary-400 bg-gray-50/50"
+                    ? "border-primary bg-primary-soft/50 scale-[0.99]"
+                    : "border-border hover:border-primary/60 bg-surface-alt/50"
                 }`}
                 onClick={() => document.getElementById("inventory-import-file-input").click()}
               >
@@ -447,30 +447,30 @@ const WorkspaceProductImportPage = () => {
                   onChange={handleFileChange}
                 />
                 <div className="flex justify-center mb-3">
-                  <div className="w-14 h-14 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center text-2xl shadow-sm">
+                  <div className="w-14 h-14 rounded-full bg-primary-soft text-primary flex items-center justify-center text-2xl shadow-sm">
                     <FiUploadCloud />
                   </div>
                 </div>
-                <AppHeading level={4} className="text-base font-semibold text-gray-800">
+                <AppHeading level={4} className="text-base font-semibold text-text">
                   Drag and drop your Excel (.xls, .xlsx) or CSV file here
                 </AppHeading>
-                <AppText className="text-sm text-gray-500 mt-1">
+                <AppText className="text-sm text-text-muted mt-1">
                   Supports Excel spreadsheets, legacy product exports, and batch lists (.xls, .xlsx, .csv, .json)
                 </AppText>
-                <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-                  <FiFileText className="text-gray-400" />
+                <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-surface border border-border rounded-lg text-sm font-medium text-text shadow-sm hover:bg-surface-alt">
+                  <FiFileText className="text-text-muted" />
                   Browse File
                 </div>
               </div>
             ) : (
-              <AppStack className="flex-row items-center justify-between p-4 bg-primary-50/60 border border-primary-200 rounded-xl">
+              <AppStack className="flex-row items-center justify-between p-4 bg-primary-soft/60 border border-primary/25 rounded-xl">
                 <AppStack className="flex-row items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-primary-600 text-white flex items-center justify-center text-xl">
+                  <div className="w-10 h-10 rounded-lg bg-primary text-primary-contrast flex items-center justify-center text-xl">
                     <FiFileText />
                   </div>
                   <div>
-                    <AppText className="font-semibold text-gray-900">{file.name}</AppText>
-                    <AppText className="text-xs text-gray-500">
+                    <AppText className="font-semibold text-text">{file.name}</AppText>
+                    <AppText className="text-xs text-text-muted">
                       {(file.size / 1024).toFixed(1)} KB • {parsedData.length} records detected
                     </AppText>
                   </div>
@@ -478,7 +478,7 @@ const WorkspaceProductImportPage = () => {
                 <AppIconButton
                   onClick={handleClearFile}
                   title="Remove file"
-                  className="text-gray-400 hover:text-red-600"
+                  className="text-text-muted hover:text-error"
                 >
                   <FiTrash2 />
                 </AppIconButton>
@@ -497,10 +497,10 @@ const WorkspaceProductImportPage = () => {
             <AppCard className="p-6 space-y-4">
               <AppStack className="flex-row items-center justify-between">
                 <div>
-                  <AppHeading level={4} className="text-base font-bold text-gray-900">
+                  <AppHeading level={4} className="text-base font-bold text-text">
                     Data Preview & Verification ({parsedData.length} Items)
                   </AppHeading>
-                  <AppText className="text-xs text-gray-500">
+                  <AppText className="text-xs text-text-muted">
                     Review row attributes before executing database bulk import
                   </AppText>
                 </div>
@@ -509,7 +509,7 @@ const WorkspaceProductImportPage = () => {
                   onClick={handleSubmitImport}
                   loading={isSubmitting}
                   startIcon={<FiCheckCircle />}
-                  className="bg-primary-600 hover:bg-primary-700 text-white px-6"
+                  className="bg-primary hover:bg-primary-hover text-primary-contrast px-6"
                 >
                   Import {parsedData.length} Items Now
                 </AppButton>
@@ -522,9 +522,9 @@ const WorkspaceProductImportPage = () => {
               )}
 
               {/* Data Table */}
-              <div className="overflow-x-auto border border-gray-200 rounded-lg max-h-96">
-                <table className="w-full text-left text-xs text-gray-700">
-                  <thead className="bg-gray-100 text-gray-700 uppercase font-semibold border-b border-gray-200 sticky top-0">
+              <div className="overflow-x-auto border border-border rounded-lg max-h-96">
+                <table className="w-full text-left text-xs text-text">
+                  <thead className="bg-surface-alt text-text uppercase font-semibold border-b border-border sticky top-0">
                     <tr>
                       <th className="p-3">#</th>
                       <th className="p-3">Product Name</th>
@@ -539,7 +539,7 @@ const WorkspaceProductImportPage = () => {
                       <th className="p-3">Rack</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200 bg-white">
+                  <tbody className="divide-y divide-border bg-surface">
                     {parsedData.slice(0, 50).map((row, idx) => {
                       const name = getRowVal(row, "name");
                       const productType = getRowVal(row, "productType") || "medicine";
@@ -553,18 +553,18 @@ const WorkspaceProductImportPage = () => {
                       const rack = getRowVal(row, "rack");
 
                       return (
-                        <tr key={idx} className="hover:bg-gray-50/80">
-                          <td className="p-3 font-mono text-gray-400">{idx + 1}</td>
-                          <td className="p-3 font-semibold text-gray-900">{name || "-"}</td>
+                        <tr key={idx} className="hover:bg-surface-hover/80">
+                          <td className="p-3 font-mono text-text-muted">{idx + 1}</td>
+                          <td className="p-3 font-semibold text-text">{name || "-"}</td>
                           <td className="p-3 capitalize">{productType}</td>
                           <td className="p-3">{pack || "-"}</td>
                           <td className="p-3">{mrp ? `₹${mrp}` : "-"}</td>
                           <td className="p-3">{ptr ? `₹${ptr}` : "-"}</td>
                           <td className="p-3">{rateA ? `₹${rateA}` : "-"}</td>
                           <td className="p-3 font-mono text-xs">{batchNo || "-"}</td>
-                          <td className="p-3 text-gray-500">{expiryDate || "-"}</td>
-                          <td className="p-3 font-semibold text-primary-700">{batchQty || 0}</td>
-                          <td className="p-3 text-gray-500">{rack || "-"}</td>
+                          <td className="p-3 text-text-muted">{expiryDate || "-"}</td>
+                          <td className="p-3 font-semibold text-primary">{batchQty || 0}</td>
+                          <td className="p-3 text-text-muted">{rack || "-"}</td>
                         </tr>
                       );
                     })}
@@ -572,7 +572,7 @@ const WorkspaceProductImportPage = () => {
                 </table>
               </div>
               {parsedData.length > 50 && (
-                <AppText className="text-xs text-gray-400 text-center">
+                <AppText className="text-xs text-text-muted text-center">
                   Showing first 50 rows of {parsedData.length} records. All rows will be imported.
                 </AppText>
               )}
@@ -582,45 +582,45 @@ const WorkspaceProductImportPage = () => {
       ) : (
         /* Import Summary Success View */
         <AppCard className="p-8 text-center max-w-2xl mx-auto space-y-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-primary-soft text-primary flex items-center justify-center text-3xl mx-auto shadow-sm">
             <FiCheckCircle />
           </div>
           <div>
-            <AppHeading level={3} className="text-2xl font-bold text-gray-900">
+            <AppHeading level={3} className="text-2xl font-bold text-text">
               Inventory Import Completed!
             </AppHeading>
-            <AppText className="text-sm text-gray-500 mt-1">
+            <AppText className="text-sm text-text-muted mt-1">
               Your legacy product catalog and stock details have been processed in Pahuch 2.0
             </AppText>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
-            <div className="p-3 bg-white rounded-lg border border-gray-100 shadow-2xs">
-              <AppText className="text-2xl font-extrabold text-emerald-600">
+          <div className="grid grid-cols-3 gap-4 bg-surface-alt p-4 rounded-xl border border-border">
+            <div className="p-3 bg-surface rounded-lg border border-border shadow-2xs">
+              <AppText className="text-2xl font-extrabold text-primary">
                 {importResult.createdCount || 0}
               </AppText>
-              <AppText className="text-xs text-gray-500 font-medium">New Products</AppText>
+              <AppText className="text-xs text-text-muted font-medium">New Products</AppText>
             </div>
-            <div className="p-3 bg-white rounded-lg border border-gray-100 shadow-2xs">
-              <AppText className="text-2xl font-extrabold text-blue-600">
+            <div className="p-3 bg-surface rounded-lg border border-border shadow-2xs">
+              <AppText className="text-2xl font-extrabold text-primary">
                 {importResult.updatedCount || 0}
               </AppText>
-              <AppText className="text-xs text-gray-500 font-medium">Updated Stock</AppText>
+              <AppText className="text-xs text-text-muted font-medium">Updated Stock</AppText>
             </div>
-            <div className="p-3 bg-white rounded-lg border border-gray-100 shadow-2xs">
-              <AppText className="text-2xl font-extrabold text-amber-600">
+            <div className="p-3 bg-surface rounded-lg border border-border shadow-2xs">
+              <AppText className="text-2xl font-extrabold text-warning">
                 {importResult.skippedCount || 0}
               </AppText>
-              <AppText className="text-xs text-gray-500 font-medium">Skipped / Failed</AppText>
+              <AppText className="text-xs text-text-muted font-medium">Skipped / Failed</AppText>
             </div>
           </div>
 
           {importResult.failedRows && importResult.failedRows.length > 0 && (
-            <div className="text-left bg-red-50 p-4 rounded-lg border border-red-200 space-y-2">
-              <AppText className="font-semibold text-xs text-red-800 uppercase tracking-wide">
+            <div className="text-left bg-error-soft p-4 rounded-lg border border-error/25 space-y-2">
+              <AppText className="font-semibold text-xs text-error uppercase tracking-wide">
                 Row Failures ({importResult.failedRows.length})
               </AppText>
-              <ul className="text-xs text-red-700 space-y-1 max-h-32 overflow-y-auto">
+              <ul className="text-xs text-error space-y-1 max-h-32 overflow-y-auto">
                 {importResult.failedRows.map((f, i) => (
                   <li key={i}>
                     Row {f.row}: {f.error}
@@ -642,7 +642,7 @@ const WorkspaceProductImportPage = () => {
               variant="contained"
               onClick={() => navigate("/workspace-products")}
               startIcon={<FiBox />}
-              className="bg-primary-600 text-white"
+              className="bg-primary hover:bg-primary-hover text-primary-contrast"
             >
               View Products List
             </AppButton>

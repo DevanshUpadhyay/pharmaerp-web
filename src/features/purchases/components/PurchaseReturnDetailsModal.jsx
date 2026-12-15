@@ -1,6 +1,6 @@
 // src/features/purchases/components/PurchaseReturnDetailsModal.jsx
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Printer,
@@ -36,7 +36,10 @@ import { printPurchaseReturnDebitNote } from "../utils/printDebitNote";
 import purchaseReturnService from "../services/purchaseReturnService";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { ROUTES } from "@/constants";
-import { isPurchaseReturnEditLocked } from "../utils/purchaseReturnCalc";
+import {
+  isPurchaseReturnEditLocked,
+  groupPurchaseReturnBoxes,
+} from "../utils/purchaseReturnCalc";
 
 const formatCurrency = (val) => {
   const num = Number(val) || 0;
@@ -81,8 +84,13 @@ export const PurchaseReturnDetailsModal = ({
   useEffect(() => {
     if (!isOpen || !purchaseReturn?._id) return;
 
-    const hasMissingSub = (purchaseReturn.items || []).some((i) => !i.subSupplierName);
-    if (!hasMissingSub) return;
+    const itemsArr = purchaseReturn.items || [];
+    const needsEnrichment = itemsArr.some(
+      (i) =>
+        !i.subSupplierName ||
+        (i.productId && typeof i.productId !== "object")
+    );
+    if (!needsEnrichment) return;
 
     let cancelled = false;
     purchaseReturnService
@@ -356,95 +364,185 @@ export const PurchaseReturnDetailsModal = ({
             </div>
           )}
 
-          {/* Compact Line Items Table */}
-          <div className="rounded-xl border border-border bg-surface overflow-hidden">
-            <UITable containerClassName="rounded-none border-0 shadow-none">
-              <UITableHeader className="bg-surface-alt/70">
-                <UITableRow className="border-b border-border text-[10.5px] uppercase font-bold text-text-muted">
-                  <UITableHead className="py-2 px-2.5 text-center w-9">#</UITableHead>
-                  <UITableHead className="py-2 px-2.5">Medicine &amp; Pack</UITableHead>
-                  <UITableHead className="py-2 px-2.5">Batch / Exp</UITableHead>
-                  <UITableHead className="py-2 px-2.5 text-center">Qty</UITableHead>
-                  <UITableHead className="py-2 px-2.5 text-right">Rate</UITableHead>
-                  <UITableHead className="py-2 px-2.5 text-center">Discounts</UITableHead>
-                  <UITableHead className="py-2 px-2.5 text-right">GST</UITableHead>
-                  <UITableHead className="py-2 px-2.5 text-right">Amount</UITableHead>
-                </UITableRow>
-              </UITableHeader>
+          {/* Supplier -> Company Boxes -> Condition (Fresh / Damage / Expire) -> Rack A-Z -> Alphabetical */}
+          {(() => {
+            const { supplierGroups, boxes, totals: boxGroupTotals } = groupPurchaseReturnBoxes(items, activeReturn);
+            return (
+              <div className="space-y-4">
+                {supplierGroups.map((supGroup) => (
+                  <div key={supGroup.key} className="space-y-2.5">
+                    {/* Level 1: Supplier Header */}
+                    <div className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                          Supplier
+                        </span>
+                        <span className="font-extrabold text-xs truncate">
+                          {supGroup.supplierName}
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-mono text-slate-200">
+                        {supGroup.boxes.length} {supGroup.boxes.length === 1 ? "Box" : "Boxes"} · Qty {supGroup.totalQty} · {formatCurrency(supGroup.totalAmount)}
+                      </span>
+                    </div>
 
-              <UITableBody>
-                {items.map((item, idx) => {
-                  const sch = Number(item.schemeDiscountPct || 0);
-                  const disc = Number(item.discountPct || 0);
-                  const cond = Number(item.conditionDiscountPct || 0);
-                  const discountParts = [
-                    sch > 0 ? `Sch ${sch}%` : null,
-                    disc > 0 ? `Disc ${disc}%` : null,
-                    cond > 0 ? `Cond ${cond}%` : null,
-                  ].filter(Boolean);
-
-                  return (
-                    <UITableRow key={item._id || idx} className="hover:bg-surface-hover/60">
-                      <UITableCell className="py-2 px-2.5 text-center text-text-muted font-mono text-[11px]">
-                        {idx + 1}
-                      </UITableCell>
-                      <UITableCell className="py-2 px-2.5 text-xs">
-                        <div className="font-semibold text-text leading-tight">
-                          {item.productName}
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                          {item.pack && (
-                            <span className="text-[10.5px] text-text-muted">{item.pack}</span>
-                          )}
-                          {item.purchaseBillNo && (
-                            <span className="text-[10px] font-mono text-primary">
-                              Bill #{item.purchaseBillNo}
+                    {/* Level 2: Company Boxes */}
+                    {supGroup.boxes.map((box) => (
+                      <div
+                        key={box.key}
+                        className="rounded-xl border border-border bg-surface overflow-hidden"
+                      >
+                        <div className="px-3.5 py-2 border-b border-border bg-surface-alt/80 flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <UIBadge variant="soft" color="primary" size="xs" className="font-mono font-bold">
+                              Box {box.boxNumber}
+                            </UIBadge>
+                            <span className="font-extrabold text-xs text-text truncate">
+                              {box.companyName}
                             </span>
-                          )}
-                          {item.subSupplierName &&
-                            item.subSupplierName.toLowerCase() !==
-                              String(branch?.companyId?.name || currentBranch?.companyId?.name || "")
-                                .trim()
-                                .toLowerCase() &&
-                            item.subSupplierName.toLowerCase() !==
-                              String(supplier?.businessName || supplier?.name || "")
-                                .trim()
-                                .toLowerCase() && (
-                              <span className="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                                Sub: {item.subSupplierName}
-                              </span>
-                            )}
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px] font-mono">
+                            <span className="text-text-muted">
+                              {box.itemCount} items · Qty {box.totalQty}
+                            </span>
+                            <span className="font-bold text-primary">
+                              Total: {formatCurrency(box.totalAmount)}
+                            </span>
+                          </div>
                         </div>
-                      </UITableCell>
-                      <UITableCell className="py-2 px-2.5 whitespace-nowrap">
-                        <div className="font-mono font-semibold text-xs text-text">
-                          {cleanBatchNo(item.batchNo) || item.batchNo}
-                        </div>
-                        <div className="text-[10.5px] text-text-muted font-mono">
-                          Exp: {item.expiry || "—"}
-                        </div>
-                      </UITableCell>
-                      <UITableCell className="py-2 px-2.5 text-center font-mono font-bold text-xs tabular-nums">
-                        {item.returnQty}
-                      </UITableCell>
-                      <UITableCell className="py-2 px-2.5 text-right font-mono text-xs tabular-nums">
-                        {formatCurrency(item.rate)}
-                      </UITableCell>
-                      <UITableCell className="py-2 px-2.5 text-center text-[10.5px] font-mono text-text-muted whitespace-nowrap">
-                        {discountParts.length > 0 ? discountParts.join(" · ") : "—"}
-                      </UITableCell>
-                      <UITableCell className="py-2 px-2.5 text-right font-mono text-xs text-text-muted tabular-nums">
-                        {item.gstPct || 0}%
-                      </UITableCell>
-                      <UITableCell className="py-2 px-2.5 text-right font-mono font-bold text-xs text-text tabular-nums whitespace-nowrap">
-                        {formatCurrency(item.totalAmount)}
-                      </UITableCell>
-                    </UITableRow>
-                  );
-                })}
-              </UITableBody>
-            </UITable>
-          </div>
+
+                        <UITable containerClassName="rounded-none border-0 shadow-none">
+                          <UITableHeader className="bg-surface-alt/40">
+                            <UITableRow className="border-b border-border text-[10.5px] uppercase font-bold text-text-muted">
+                              <UITableHead className="py-1.5 px-2.5 text-center w-9">#</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5">Medicine &amp; Pack</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5 text-center">Rack</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5">Batch / Exp</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5 text-center">Qty</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5 text-right">Rate</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5 text-center">Discounts</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5 text-right">GST</UITableHead>
+                              <UITableHead className="py-1.5 px-2.5 text-right">Amount</UITableHead>
+                            </UITableRow>
+                          </UITableHeader>
+
+                          <UITableBody>
+                            {/* Level 3: Conditions (Fresh -> Damage -> Expire) */}
+                            {box.activeConditions.map((cond) => {
+                              const condTone =
+                                cond.key === "FRESH"
+                                  ? "bg-emerald-500/8 text-emerald-700 dark:text-emerald-300"
+                                  : cond.key === "BROKEN"
+                                  ? "bg-rose-500/8 text-rose-700 dark:text-rose-300"
+                                  : "bg-amber-500/8 text-amber-700 dark:text-amber-300";
+
+                              return (
+                                <Fragment key={`${box.key}-${cond.key}`}>
+                                  <UITableRow hoverable={false} className={condTone}>
+                                    <UITableCell colSpan={9} className="py-1 px-3">
+                                      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
+                                        <span>{cond.label} ({cond.itemCount})</span>
+                                        <span className="font-mono">
+                                          Qty: {cond.totalQty} · {formatCurrency(cond.totalAmount)}
+                                        </span>
+                                      </div>
+                                    </UITableCell>
+                                  </UITableRow>
+                                  {cond.items.map((item, idx) => {
+                                    const sch = Number(item.schemeDiscountPct || 0);
+                                    const disc = Number(item.discountPct || 0);
+                                    const condPct = Number(item.conditionDiscountPct || 0);
+                                    const discountParts = [
+                                      sch > 0 ? `Sch ${sch}%` : null,
+                                      disc > 0 ? `Disc ${disc}%` : null,
+                                      condPct > 0 ? `Cond ${condPct}%` : null,
+                                    ].filter(Boolean);
+                                    const meta = item._resolvedMeta || {};
+
+                                    return (
+                                      <UITableRow key={item._id || `${box.key}-${cond.key}-${idx}`} className="hover:bg-surface-hover/60">
+                                        <UITableCell className="py-2 px-2.5 text-center text-text-muted font-mono text-[11px]">
+                                          {idx + 1}
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 text-xs">
+                                          <div className="font-semibold text-text leading-tight">
+                                            {item.productName}
+                                          </div>
+                                          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                            {item.pack && (
+                                              <span className="text-[10.5px] text-text-muted">{item.pack}</span>
+                                            )}
+                                            {item.purchaseBillNo && (
+                                              <span className="text-[10px] font-mono text-primary">
+                                                Bill #{item.purchaseBillNo}
+                                              </span>
+                                            )}
+                                          </div>
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 text-center font-mono text-xs text-text">
+                                          {meta.rack || "—"}
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 whitespace-nowrap">
+                                          <div className="font-mono font-semibold text-xs text-text">
+                                            {cleanBatchNo(item.batchNo) || item.batchNo}
+                                          </div>
+                                          <div className="text-[10.5px] text-text-muted font-mono">
+                                            Exp: {item.expiry || "—"}
+                                          </div>
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 text-center font-mono font-bold text-xs tabular-nums">
+                                          {item.returnQty}
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 text-right font-mono text-xs tabular-nums">
+                                          {formatCurrency(item.rate)}
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 text-center text-[10.5px] font-mono text-text-muted whitespace-nowrap">
+                                          {discountParts.length > 0 ? discountParts.join(" · ") : "—"}
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 text-right font-mono text-xs text-text-muted tabular-nums">
+                                          {item.gstPct || 0}%
+                                        </UITableCell>
+                                        <UITableCell className="py-2 px-2.5 text-right font-mono font-bold text-xs text-text tabular-nums whitespace-nowrap">
+                                          {formatCurrency(item.totalAmount)}
+                                        </UITableCell>
+                                      </UITableRow>
+                                    );
+                                  })}
+                                </Fragment>
+                              );
+                            })}
+                            <UITableRow hoverable={false} className="bg-surface-alt/60 border-t border-border">
+                              <UITableCell colSpan={4} className="py-2 px-3 text-right text-[11px] font-extrabold uppercase text-text-muted">
+                                Box {box.boxNumber} Total ({box.companyName})
+                              </UITableCell>
+                              <UITableCell className="py-2 px-2.5 text-center font-mono font-extrabold text-xs text-text">
+                                {box.totalQty}
+                              </UITableCell>
+                              <UITableCell colSpan={3} className="py-2 px-2.5" />
+                              <UITableCell className="py-2 px-2.5 text-right font-mono font-extrabold text-xs text-primary">
+                                {formatCurrency(box.totalAmount)}
+                              </UITableCell>
+                            </UITableRow>
+                          </UITableBody>
+                        </UITable>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+
+                {boxes.length > 1 && (
+                  <div className="px-3.5 py-2 rounded-xl bg-primary/8 border border-primary/20 flex items-center justify-between text-xs font-extrabold">
+                    <span className="text-text">
+                      Combined Total ({boxGroupTotals.boxCount} Boxes · Qty {boxGroupTotals.totalQty})
+                    </span>
+                    <span className="font-mono text-primary text-sm">
+                      {formatCurrency(boxGroupTotals.totalAmount)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </UIModalBody>
 
         {/* ── 3. Compact Footer ── */}

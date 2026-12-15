@@ -1,5 +1,15 @@
 // src/features/purchases/utils/printDebitNote.js
-import { calculatePurchaseReturnLine } from "./purchaseReturnCalc";
+import {
+  calculatePurchaseReturnLine,
+  groupPurchaseReturnBoxes,
+} from "./purchaseReturnCalc";
+
+const escapeHtml = (str) =>
+  String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 const formatDate = (d) => {
   if (!d) return new Date().toLocaleDateString("en-IN");
@@ -85,54 +95,140 @@ export const printPurchaseReturnDebitNote = (
     "DN-DRAFT";
 
   const items = Array.isArray(purchaseReturn.items) ? purchaseReturn.items : [];
+  const { supplierGroups, totals: boxGroupTotals } = groupPurchaseReturnBoxes(
+    items,
+    purchaseReturn
+  );
 
-  let computedTaxable = 0;
-  let computedGst = 0;
+  const computedTaxable = boxGroupTotals.totalTaxable;
+  const computedGst = boxGroupTotals.totalGst;
 
-  const itemsRowsHtml = items
-    .map((item, idx) => {
-      const qty = Number(item.returnQty || 0);
-      const rate = Number(item.rate || 0);
-      const gstPct = Number(item.gstPct || 0);
+  const conditionTablesHtml = supplierGroups
+    .map((supGroup) => {
+      const boxesHtml = supGroup.boxes
+        .map((box) => {
+          const conditionSections =
+            box.activeConditions.length > 0 ? box.activeConditions : box.conditions;
 
-      const calc = calculatePurchaseReturnLine(item);
-      const lineTaxable =
-        item.taxableAmount !== undefined
-          ? Number(item.taxableAmount)
-          : calc.lineTaxable;
-      const lineTax =
-        item.totalGst !== undefined
-          ? Number(item.totalGst)
-          : (lineTaxable * gstPct) / 100;
-      const lineTotal =
-        item.totalAmount !== undefined
-          ? Number(item.totalAmount)
-          : lineTaxable + lineTax;
+          const boxBodyHtml = conditionSections
+            .map((cond) => {
+              const condBandStyle =
+                cond.key === "FRESH"
+                  ? "background: #ecfdf5; color: #065f46;"
+                  : cond.key === "BROKEN"
+                  ? "background: #fef2f2; color: #991b1b;"
+                  : "background: #fffbeb; color: #92400e;";
 
-      computedTaxable += lineTaxable;
-      computedGst += lineTax;
+              const rowsHtml =
+                cond.items.length > 0
+                  ? cond.items
+                      .map((item, idx) => {
+                        const qty = Number(item.returnQty || 0);
+                        const rate = Number(item.rate || 0);
+                        const gstPct = Number(item.gstPct || 0);
+                        const meta = item._resolvedMeta || {};
+                        const sums = item._lineSums || calculatePurchaseReturnLine(item);
+                        const lineTotal = sums.lineTotal ?? 0;
 
-      const discTags = [
-        Number(item.schemeDiscountPct || 0) > 0 ? `Sch ${Number(item.schemeDiscountPct)}%` : null,
-        Number(item.discountPct || 0) > 0 ? `Disc ${Number(item.discountPct)}%` : null,
-        Number(item.conditionDiscountPct || 0) > 0 ? `Cond ${Number(item.conditionDiscountPct)}%` : null,
-      ].filter(Boolean);
+                        const discTags = [
+                          Number(item.schemeDiscountPct || 0) > 0
+                            ? `Sch ${Number(item.schemeDiscountPct)}%`
+                            : null,
+                          Number(item.discountPct || 0) > 0
+                            ? `Disc ${Number(item.discountPct)}%`
+                            : null,
+                          Number(item.conditionDiscountPct || 0) > 0
+                            ? `Cond ${Number(item.conditionDiscountPct)}%`
+                            : null,
+                        ].filter(Boolean);
+
+                        return `
+                          <tr>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; font-weight: bold;">
+                              ${escapeHtml(meta.productName || item.productName || item.name || "Product")}
+                              ${item.pack ? `<span style="font-size: 10.5px; font-weight: normal; color: #555;"> (${escapeHtml(item.pack)})</span>` : ""}
+                            </td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; font-family: monospace; text-align: center; font-size: 10.5px;">${escapeHtml(meta.rack || "—")}</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; font-family: monospace;">${escapeHtml(meta.batchNo || "-")}</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; text-align: center;">${escapeHtml(item.expiry || "-")}</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; text-align: center; font-weight: bold;">${qty}</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; text-align: right; font-family: monospace;">₹${rate.toFixed(2)}</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; text-align: center; font-size: 10px;">${discTags.length > 0 ? escapeHtml(discTags.join(" · ")) : "—"}</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; text-align: right;">${gstPct}%</td>
+                            <td style="padding: 5px 6px; border: 1px solid #ddd; text-align: right; font-weight: bold; font-family: monospace;">₹${lineTotal.toFixed(2)}</td>
+                          </tr>
+                        `;
+                      })
+                      .join("")
+                  : "";
+
+              return `
+                <tr>
+                  <td colspan="10" style="padding: 4px 8px; border: 1px solid #ddd; font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.03em; ${condBandStyle}">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span>${escapeHtml(cond.label)} (${cond.itemCount})</span>
+                      <span style="font-family: monospace;">Qty: ${cond.totalQty} · ₹${cond.totalAmount.toFixed(2)}</span>
+                    </div>
+                  </td>
+                </tr>
+                ${rowsHtml}
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="box-section" style="margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden;">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 800; color: #0f172a;">
+                <span>BOX ${box.boxNumber} &middot; Company: ${escapeHtml(box.companyName)}</span>
+                <span style="font-family: monospace; font-size: 11px;">
+                  ${box.itemCount} items &middot; Qty: ${box.totalQty} &middot; Box Total: ₹${box.totalAmount.toFixed(2)}
+                </span>
+              </div>
+              <table style="margin-top: 0;">
+                <thead>
+                  <tr>
+                    <th style="width: 28px; text-align: center;">#</th>
+                    <th>Medicine &amp; Pack</th>
+                    <th style="width: 65px; text-align: center;">Rack</th>
+                    <th>Batch</th>
+                    <th style="text-align: center;">Expiry</th>
+                    <th style="width: 42px; text-align: center;">Qty</th>
+                    <th style="width: 72px; text-align: right;">Rate</th>
+                    <th style="width: 105px; text-align: center;">Discounts</th>
+                    <th style="width: 44px; text-align: right;">GST %</th>
+                    <th style="width: 82px; text-align: right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${boxBodyHtml}
+                </tbody>
+                <tfoot>
+                  <tr style="background: #f8fafc; font-weight: 800;">
+                    <td colspan="5" style="padding: 6px 8px; border: 1px solid #ddd; text-align: right; font-size: 11px; text-transform: uppercase;">
+                      Box ${box.boxNumber} Total (${escapeHtml(box.companyName)})
+                    </td>
+                    <td style="padding: 6px; border: 1px solid #ddd; text-align: center; font-family: monospace;">${box.totalQty}</td>
+                    <td colspan="3" style="padding: 6px; border: 1px solid #ddd;"></td>
+                    <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-family: monospace; font-size: 11.5px;">₹${box.totalAmount.toFixed(2)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          `;
+        })
+        .join("");
 
       return `
-        <tr>
-          <td style="padding: 6px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
-          <td style="padding: 6px; border: 1px solid #ddd; font-weight: bold;">
-            ${item.productName || item.name || "Product"}
-            ${item.pack ? `<span style="font-size: 11px; font-weight: normal; color: #555;"> (${item.pack})</span>` : ""}
-          </td>
-          <td style="padding: 6px; border: 1px solid #ddd; font-family: monospace;">${String(item.batchNo || "-").replace(/\s*\[(EXPIRED|BROKEN|SCRAP|FRESH_RETURN|IN|INCOMING)\]/gi, "").trim() || "-"}</td>
-          <td style="padding: 6px; border: 1px solid #ddd; text-align: center;">${item.expiry || "-"}</td>
-          <td style="padding: 6px; border: 1px solid #ddd; text-align: center; font-weight: bold;">${qty}</td>
-          <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-family: monospace;">₹${rate.toFixed(2)}</td>
-          <td style="padding: 6px; border: 1px solid #ddd; text-align: center; font-size: 10.5px;">${discTags.length > 0 ? discTags.join(" · ") : "—"}</td>
-          <td style="padding: 6px; border: 1px solid #ddd; text-align: right;">${gstPct}%</td>
-          <td style="padding: 6px; border: 1px solid #ddd; text-align: right; font-weight: bold; font-family: monospace;">₹${lineTotal.toFixed(2)}</td>
-        </tr>
+        <div class="supplier-section" style="margin-top: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #1e293b; color: #fff; border-radius: 5px; font-size: 11.5px; font-weight: 800;">
+            <span>SUPPLIER: ${escapeHtml(supGroup.supplierName)}</span>
+            <span style="font-family: monospace; font-size: 11px;">
+              ${supGroup.boxes.length} ${supGroup.boxes.length === 1 ? "Box" : "Boxes"} &middot; Qty: ${supGroup.totalQty} &middot; Supplier Total: ₹${supGroup.totalAmount.toFixed(2)}
+            </span>
+          </div>
+          ${boxesHtml}
+        </div>
       `;
     })
     .join("");
@@ -227,24 +323,7 @@ export const printPurchaseReturnDebitNote = (
             : ""
         }
 
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 30px; text-align: center;">#</th>
-              <th>Medicine & Pack</th>
-              <th>Batch</th>
-              <th style="text-align: center;">Expiry</th>
-              <th style="width: 50px; text-align: center;">Qty</th>
-              <th style="width: 80px; text-align: right;">Purchase Rate</th>
-              <th style="width: 120px; text-align: center;">Discounts</th>
-              <th style="width: 50px; text-align: right;">GST %</th>
-              <th style="width: 90px; text-align: right;">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${itemsRowsHtml}
-          </tbody>
-        </table>
+        ${conditionTablesHtml}
 
         <div class="totals">
           <div class="total-row">

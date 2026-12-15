@@ -466,6 +466,8 @@ export const CreatePurchaseReturnDesktopPage = () => {
       productId: b.productId,
       productName: b.productName,
       pack: b.pack,
+      rack: b.rack || "",
+      companyName: b.companyName || "",
       batchId: b.batchId,
       batchNo: cleanBatchNo(b.batchNo),
       expiry: b.expiry,

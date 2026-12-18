@@ -18,9 +18,15 @@ import {
   Building2,
   Ban,
   AlertTriangle,
+  Boxes,
+  Package,
+  Printer,
 } from "lucide-react";
 import transferOrderService from "../../features/transfer-order/services/transferOrderService";
 import useBranch from "../../features/branch/hooks/useBranch";
+import useCompany from "../../features/company/hooks/useCompany";
+import { TransferPackLabelModal } from "../../features/transfer-order/components/TransferPackLabelModal";
+import { PACK_GROUP_LABELS } from "../../features/transfer-order/utils/packingUtils";
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
@@ -68,6 +74,7 @@ const TransferOrdersPage = () => {
   const tableContainerRef = useRef(null);
   const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const { branches, getCompanyBranches, currentBranch } = useBranch();
+  const { currentCompany } = useCompany();
 
   // Core Data & Infinite Scroll states
   const [transferOrders, setTransferOrders] = useState([]);
@@ -88,14 +95,48 @@ const TransferOrdersPage = () => {
   const [receivingId, setReceivingId] = useState(null);
   const [viewingOrder, setViewingOrder] = useState(null);
   const [loadingViewId, setLoadingViewId] = useState(null);
+  const [isDetailsPackModalOpen, setIsDetailsPackModalOpen] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [orderToCancel, setOrderToCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
   useEscapeOverlay({
-    isOpen: Boolean(viewingOrder),
+    isOpen: Boolean(viewingOrder) && !isDetailsPackModalOpen,
     onClose: () => setViewingOrder(null),
   });
+
+  const viewingOrderMappedItems = useMemo(() => {
+    if (!viewingOrder?.items) return [];
+    return viewingOrder.items.map((item) => ({
+      product: item.product?._id || item.product,
+      productName: item.product?.name || "Product",
+      batch: item.batch?._id || item.batch,
+      batchNo: item.batchNo,
+      originalBatchNo: item.originalBatchNo || item.batchNo,
+      scrapType: item.scrapType || "NONE",
+      isScrap:
+        viewingOrder.transferType === "SCRAP" ||
+        (item.scrapType && item.scrapType !== "NONE"),
+      transferQty: Number(item.transferQty) || 0,
+      supplierName: item.supplierName || "",
+      companyName:
+        item.companyName ||
+        item.product?.manufacturer?.name ||
+        item.product?.manufacturer ||
+        item.product?.marketer ||
+        "",
+      rack: item.rack || item.product?.rack || "",
+    }));
+  }, [viewingOrder]);
+
+  const viewingOrderTotalUnits = useMemo(
+    () =>
+      viewingOrderMappedItems.reduce(
+        (sum, item) => sum + (Number(item.transferQty) || 0),
+        0
+      ),
+    [viewingOrderMappedItems]
+  );
 
   useEffect(() => {
     getCompanyBranches();
@@ -708,6 +749,111 @@ const TransferOrdersPage = () => {
                 </div>
               )}
 
+              {/* Box & Packing Details */}
+              {(() => {
+                const pd = viewingOrder.packingDetails;
+                const hasSavedBoxes = Boolean(pd?.boxes && pd.boxes.length > 0);
+                const boxes = hasSavedBoxes
+                  ? pd.boxes
+                  : [
+                      {
+                        boxNumber: 1,
+                        key: "default-box",
+                        title: "Consolidated Transfer Box",
+                        subtitle: "Standard dispatch carton",
+                        itemCount: viewingOrderMappedItems.length,
+                        totalQty: viewingOrderTotalUnits,
+                      },
+                    ];
+                const packingLabel = !hasSavedBoxes
+                  ? "Default Packing"
+                  : pd.packingMode === "CONSOLIDATED"
+                  ? "Consolidated Boxes"
+                  : `Packed by ${PACK_GROUP_LABELS[pd.groupBy] || pd.groupBy || "Group"}`;
+
+                return (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5">
+                          <Boxes className="size-3.5 text-primary" />
+                          Box & Packing Details
+                        </h4>
+                        <UIBadge variant="soft" color="primary" size="xs">
+                          {packingLabel}
+                        </UIBadge>
+                        <UIBadge variant="soft" color="neutral" size="xs">
+                          {boxes.length} {boxes.length === 1 ? "Box" : "Boxes"}
+                        </UIBadge>
+                        {(!hasSavedBoxes || pd?.includeMasterLabel !== false) && (
+                          <UIBadge variant="soft" color="success" size="xs">
+                            Master Label Included
+                          </UIBadge>
+                        )}
+                      </div>
+
+                      <UIButton
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        startIcon={<Printer className="size-3.5 text-primary" />}
+                        onClick={() => setIsDetailsPackModalOpen(true)}
+                      >
+                        Print Box Labels
+                      </UIButton>
+                    </div>
+
+                    {(pd?.courierName || pd?.packageNotes) && (
+                      <div className="flex items-center gap-4 flex-wrap bg-surface-alt/60 px-3 py-2 rounded-xl border border-border text-xs text-text-muted">
+                        {pd.courierName && (
+                          <span>
+                            Courier: <strong className="text-text">{pd.courierName}</strong>
+                          </span>
+                        )}
+                        {pd.packageNotes && (
+                          <span>
+                            Packing Notes: <strong className="text-text">{pd.packageNotes}</strong>
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {boxes.map((box, idx) => (
+                        <div
+                          key={box.key || idx}
+                          className="rounded-xl border border-border bg-surface-alt/40 px-3 py-2.5 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-surface border border-border text-text shrink-0">
+                                BOX {box.boxNumber || idx + 1}
+                              </span>
+                              <span className="font-bold text-xs text-text truncate">
+                                {box.title}
+                              </span>
+                            </div>
+                            {box.subtitle && (
+                              <span className="text-[10.5px] font-mono text-text-muted block truncate mt-0.5">
+                                {box.subtitle}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-right shrink-0 font-mono">
+                            <span className="text-xs font-bold text-primary block">
+                              {box.totalQty} units
+                            </span>
+                            <span className="text-[10px] text-text-muted block">
+                              {box.itemCount} {box.itemCount === 1 ? "batch" : "batches"}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div>
                 <h4 className="text-xs font-bold text-text uppercase tracking-wider mb-2">Transfer Items</h4>
                 <div className="border border-border rounded-xl overflow-hidden bg-surface">
@@ -722,7 +868,16 @@ const TransferOrdersPage = () => {
                     <tbody className="divide-y divide-border/60">
                       {viewingOrder.items?.map((item, idx) => (
                         <tr key={idx} className="hover:bg-surface-hover/50 transition-colors">
-                          <td className="p-3 font-medium text-text">{item.product?.name || "Product"}</td>
+                          <td className="p-3">
+                            <div className="font-medium text-text">{item.product?.name || "Product"}</div>
+                            {(item.supplierName || item.companyName || item.rack) && (
+                              <div className="text-[10.5px] text-text-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                {item.supplierName && <span className="text-primary font-medium">{item.supplierName}</span>}
+                                {item.companyName && <span>{item.supplierName ? "· " : ""}{item.companyName}</span>}
+                                {item.rack && <span className="font-mono">· Rack {item.rack}</span>}
+                              </div>
+                            )}
+                          </td>
                           <td className="p-3 text-text-muted font-mono">{item.batchNo}</td>
                           <td className="p-3 text-text font-bold text-right font-mono tabular-nums">{item.transferQty}</td>
                         </tr>
@@ -753,6 +908,15 @@ const TransferOrdersPage = () => {
               <div className="flex items-center gap-2">
                 <UIButton
                   type="button"
+                  variant="outline"
+                  size="sm"
+                  startIcon={<Package className="size-3.5 text-primary" />}
+                  onClick={() => setIsDetailsPackModalOpen(true)}
+                >
+                  Pack & Labels
+                </UIButton>
+                <UIButton
+                  type="button"
                   variant="secondary"
                   size="sm"
                   onClick={() => setViewingOrder(null)}
@@ -763,6 +927,23 @@ const TransferOrdersPage = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Pack & Print Labels Modal for Viewed Transfer Order */}
+      {viewingOrder && (
+        <TransferPackLabelModal
+          isOpen={isDetailsPackModalOpen}
+          onClose={() => setIsDetailsPackModalOpen(false)}
+          items={viewingOrderMappedItems}
+          activeGroupBy={viewingOrder.packingDetails?.groupBy || "supplier"}
+          originBranch={viewingOrder.sourceBranchId}
+          originCompany={currentCompany}
+          destinationBranch={viewingOrder.destinationBranchId}
+          transferNo={viewingOrder.transferNo || ""}
+          isScrapOrder={viewingOrder.transferType === "SCRAP"}
+          remarks={viewingOrder.remarks || ""}
+          initialPackingDetails={viewingOrder.packingDetails || null}
+        />
       )}
 
       {/* ── Cancel Order Confirmation Warning Dialog ────────────────────────── */}

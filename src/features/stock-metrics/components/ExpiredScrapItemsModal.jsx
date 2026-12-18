@@ -61,6 +61,7 @@ import { ROUTES } from "@/constants";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useUser from "@/features/user/hooks/useUser";
 import workspaceProductService from "@/features/workspace-products/services/workspaceProductService";
+import { mapScrapItemToTransferPrefill } from "../utils/buildScrapTransferPrefill";
 
 /**
  * Format currency in Indian locale
@@ -919,33 +920,7 @@ export const ExpiredScrapItemsModal = ({ isOpen, onClose }) => {
 
     const sourceBranch = activeBranchId;
 
-    const prefilledItems = listToTransfer.map((item) => ({
-      product:
-        item.productId ||
-        item.product_id ||
-        item.product?._id ||
-        item.product ||
-        item._id,
-      productName: item.productName || item.name || "Product",
-      batch: item._id || item.batchId || item.batch,
-      batchNo: item.rawBatchNo || item.batchNo,
-      originalBatchNo: item.originalBatchNo || item.batchNo,
-      availableQty: Number(
-        item.affectedQty || item.scrapStock || item.shelfStock || 1
-      ),
-      transferQty: Number(
-        item.affectedQty || item.scrapStock || item.shelfStock || 1
-      ),
-      scrapType:
-        item.category === "broken"
-          ? "BROKEN"
-          : item.category === "fresh_return"
-          ? "FRESH_RETURN"
-          : "EXPIRED",
-      category: item.category,
-      mrp: item.mrp,
-      isScrap: true,
-    }));
+    const prefilledItems = listToTransfer.map(mapScrapItemToTransferPrefill);
 
     if (onClose) onClose();
 

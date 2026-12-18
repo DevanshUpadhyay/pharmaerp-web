@@ -3,6 +3,9 @@ export { default as IncomingItemBadge, IncomingItemBadge as IncomingItemBadgeCom
 export {
   default as GroupByDropdown,
   GroupByDropdown as GroupByDropdownComponent,
-  GROUP_BY_OPTIONS,
-  groupInventoryItems,
 } from "./GroupByDropdown";
+export {
+  GROUP_BY_OPTIONS,
+  TRANSFER_GROUP_BY_OPTIONS,
+  groupInventoryItems,
+} from "./groupInventoryItems";

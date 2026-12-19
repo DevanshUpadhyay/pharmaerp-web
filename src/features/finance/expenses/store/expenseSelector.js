@@ -1,0 +1,16 @@
+export const selectExpenseState = (state) => state.expense || {};
+export const selectExpenses = (state) => state.expense?.expenses || [];
+export const selectExpenseTotal = (state) => state.expense?.totalExpenses || 0;
+export const selectExpenseHasMore = (state) => Boolean(state.expense?.hasMore);
+export const selectExpensePage = (state) => state.expense?.page || 1;
+export const selectExpenseSummary = (state) => state.expense?.summary || {};
+export const selectCurrentExpense = (state) => state.expense?.currentExpense || null;
+export const selectExpenseCategories = (state) => state.expense?.categories || [];
+export const selectExpenseCategoriesTotal = (state) => state.expense?.totalCategories || 0;
+export const selectExpenseCategoriesHasMore = (state) => Boolean(state.expense?.categoriesHasMore);
+export const selectExpensePaymentSources = (state) => state.expense?.paymentSources || null;
+export const selectExpenseLedgerEntries = (state) => state.expense?.ledgerEntries || [];
+export const selectExpenseLedgerTotal = (state) => state.expense?.ledgerTotal || 0;
+export const selectExpenseLedgerHasMore = (state) => Boolean(state.expense?.ledgerHasMore);
+export const selectExpenseLedgerSummary = (state) => state.expense?.ledgerSummary || {};
+export const selectExpenseLedgerAccounts = (state) => state.expense?.ledgerAccounts || [];

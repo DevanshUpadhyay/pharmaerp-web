@@ -293,6 +293,19 @@ export const ENDPOINTS = {
     REVERSE: (voucherId) => `/finance/journal-vouchers/${voucherId}/reverse`,
   },
 
+  EXPENSE: {
+    LIST: "/finance/expenses",
+    CREATE: "/finance/expenses",
+    PAYMENT_SOURCES: "/finance/expenses/payment-sources",
+    CATEGORIES: "/finance/expenses/categories",
+    CATEGORY_BY_ID: (categoryId) => `/finance/expenses/categories/${categoryId}`,
+    LEDGER: "/finance/expenses/ledger",
+    BY_ID: (expenseId) => `/finance/expenses/${expenseId}`,
+    POST: (expenseId) => `/finance/expenses/${expenseId}/post`,
+    PAY: (expenseId) => `/finance/expenses/${expenseId}/pay`,
+    CANCEL: (expenseId) => `/finance/expenses/${expenseId}/cancel`,
+  },
+
   BANK_ACCOUNT: {
     CREATE: "/finance/treasury/bank-accounts",
 

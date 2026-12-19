@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { API_STATUS } from "@/constants";
 import { useIsMobile } from "@/hooks";
+import { toISTDateString } from "@/utils";
 
 import useBranch from "../hooks/useBranch";
 
@@ -87,13 +88,7 @@ const toDateOrNull = (value) => {
 
 const formatIsoToDateString = (isoString) => {
   if (!isoString) return "";
-  try {
-    const date = new Date(isoString);
-    if (Number.isNaN(date.getTime())) return "";
-    return date.toISOString().split("T")[0];
-  } catch {
-    return "";
-  }
+  return toISTDateString(isoString) || "";
 };
 
 const buildBranchPayload = (formData) => {

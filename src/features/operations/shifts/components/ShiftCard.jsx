@@ -4,28 +4,13 @@ import React from "react";
 import { Eye, LockKeyhole, Calendar, Clock } from "lucide-react";
 import { UIBadge, UIButton } from "@/components/ui";
 import { BranchBadge } from "@/components/shared";
+import { formatISTDate, formatISTTime, getISTHour } from "@/utils";
 
-const formatDate = (val) => {
-  if (!val) return "-";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (val) =>
+  formatISTDate(val, { day: "numeric", month: "short", year: "numeric" }, "en-IN", "-");
 
-const formatTime = (val) => {
-  if (!val) return "-";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-};
+const formatTime = (val) =>
+  formatISTTime(val, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-IN", "-");
 
 const formatCurrency = (val) => {
   if (val === undefined || val === null || isNaN(Number(val))) return "₹ 0.00";
@@ -59,7 +44,7 @@ const getAvatarColorClass = (name = "") => {
 
 const getShiftTitle = (shift) => {
   if (shift?.shiftName) return shift.shiftName;
-  const hour = new Date(shift?.openedAt || shift?.createdAt || Date.now()).getHours();
+  const hour = getISTHour(shift?.openedAt || shift?.createdAt || Date.now());
   if (hour >= 5 && hour < 12) return "Morning Shift";
   if (hour >= 12 && hour < 17) return "Afternoon Shift";
   if (hour >= 17 && hour < 21) return "Evening Shift";
@@ -147,7 +132,7 @@ export const ShiftCard = ({ shift, onView, onCloseShift }) => {
           </div>
         </div>
 
-        <div>
+        <div className="flex items-center gap-1.5 shrink-0">
           {isShiftOpen ? (
             <UIBadge variant="dot" color="success">
               Open
@@ -164,6 +149,11 @@ export const ShiftCard = ({ shift, onView, onCloseShift }) => {
           ) : (
             <UIBadge variant="dot" color="neutral">
               Closed
+            </UIBadge>
+          )}
+          {shift.status === "closed" && shift.autoClosed && (
+            <UIBadge variant="soft" color="warning" className="text-[10px] font-bold">
+              Auto-Closed
             </UIBadge>
           )}
         </div>

@@ -38,6 +38,7 @@ import {
   Check,
 } from "lucide-react";
 import { apiClient } from "@/services";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 const DENOMINATIONS = [500, 200, 100, 50, 20, 10, 5, 2, 1];
 
@@ -67,27 +68,9 @@ const getInitials = (name) => {
     .toUpperCase();
 };
 
-const formatShortDate = (d) => {
-  if (!d) return "—";
-  const dateObj = new Date(d);
-  if (Number.isNaN(dateObj.getTime())) return "—";
-  return dateObj.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatShortDate = (d) => formatISTDate(d, { day: "2-digit", month: "short", year: "numeric" }, "en-IN", "—");
 
-const formatTimeOnly = (d) => {
-  if (!d) return "—";
-  const dateObj = new Date(d);
-  if (Number.isNaN(dateObj.getTime())) return "—";
-  return dateObj.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-};
+const formatTimeOnly = (d) => formatISTTime(d, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-IN", "—");
 
 export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
   const [summary, setSummary] = useState(null);
@@ -479,7 +462,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
           </div>
 
           {/* Status Badge */}
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end gap-1.5">
             <UIBadge
               variant="dot"
               color={isClosed ? "neutral" : "success"}
@@ -487,6 +470,11 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
             >
               {shift?.status || summary?.status || "open"}
             </UIBadge>
+            {isClosed && (shift?.autoClosed || summary?.autoClosed) && (
+              <UIBadge variant="soft" color="warning" className="text-[10px] py-0 px-2 shrink-0 font-bold">
+                Auto-Closed
+              </UIBadge>
+            )}
           </div>
         </div>
       </div>

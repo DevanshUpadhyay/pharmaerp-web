@@ -20,6 +20,7 @@ import accountBalanceReducer from "@/features/finance/account-balances/store/acc
 import financialPeriodReducer from "@/features/finance/financial-periods/store/financialPeriodSlice";
 import ledgerReducer from "@/features/finance/ledger/store/ledgerSlice";
 import journalVoucherReducer from "@/features/finance/journal-vouchers/store/journalVoucherSlice";
+import expenseReducer from "@/features/finance/expenses/store/expenseSlice";
 import reportsReducer from "@/features/finance/reports/store/reportsSlice";
 
 import bankAccountReducer from "@/features/finance/treasury/bank-management/bank-accounts/store/bankAccountSlice";
@@ -90,6 +91,7 @@ const appReducer = combineReducers({
   financialPeriod: financialPeriodReducer,
   ledger: ledgerReducer,
   journalVoucher: journalVoucherReducer,
+  expense: expenseReducer,
   reports: reportsReducer,
 
   // Treasury

@@ -208,6 +208,13 @@ const getPageTitle = (pathname, isScopedToCompany = true) => {
   if (pathname.startsWith("/operations/shifts")) return "Shifts";
   if (pathname.startsWith("/operations/business-days")) return "Business Days";
   if (pathname.startsWith("/finance/journal-vouchers")) return "Journal Vouchers";
+  if (pathname.startsWith("/finance/expenses/create")) return "Record Expense";
+  if (pathname.startsWith("/finance/expenses/categories")) return "Expense Categories";
+  if (pathname.startsWith("/finance/expenses/ledger")) return "Expense Ledger";
+  if (pathname.startsWith("/finance/expenses/") && pathname.includes("/edit"))
+    return "Edit Expense";
+  if (pathname.startsWith("/finance/expenses/")) return "Expense Details";
+  if (pathname.startsWith("/finance/expenses")) return "Expenses";
   if (pathname === "/finance/ledger/accounts" || pathname.startsWith("/finance/ledger/accounts/")) {
     return "All Ledger Accounts";
   }

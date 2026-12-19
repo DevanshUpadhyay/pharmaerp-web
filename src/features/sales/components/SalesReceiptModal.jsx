@@ -15,6 +15,7 @@ import {
   Store,
 } from "lucide-react";
 import { UIModal, UIButton, UIBadge } from "@/components/ui";
+import { formatISTDate, formatISTDateTime } from "@/utils";
 
 const formatPaymentMode = (mode) => {
   if (!mode) return "Cash";
@@ -58,13 +59,9 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
 
   const isB2B = billingMode === "B2B";
 
-  const billDate = rawDate 
-    ? new Date(rawDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
-    : new Date().toLocaleDateString("en-IN");
+  const billDate = formatISTDate(rawDate || new Date());
 
-  const actualDate = rawCreatedAt 
-    ? new Date(rawCreatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
-    : new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const actualDate = formatISTDateTime(rawCreatedAt || new Date());
 
   const isEdited = Boolean(
     rawUpdatedAt &&
@@ -72,15 +69,7 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
     new Date(rawUpdatedAt).getTime() - new Date(rawCreatedAt).getTime() > 2000
   );
 
-  const updatedDate = isEdited
-    ? new Date(rawUpdatedAt).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : null;
+  const updatedDate = isEdited ? formatISTDateTime(rawUpdatedAt) : null;
 
   const handlePrint = () => {
     window.print();
@@ -187,11 +176,7 @@ export const SalesReceiptModal = ({ isOpen, onClose, saleData }) => {
                       Credit Due Date
                     </span>
                     <span className="font-mono font-bold text-error text-xs">
-                      {new Date(creditDueDate).toLocaleDateString("en-IN", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                      {formatISTDate(creditDueDate)}
                     </span>
                   </div>
                 )}

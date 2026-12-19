@@ -32,6 +32,7 @@ import {
 } from "../../components";
 import { BranchFilterSelect } from "@/components/shared";
 import { cn } from "@/lib/utils";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 export const BusinessDaysMobilePage = ({
   businessDays = [],
@@ -97,8 +98,8 @@ export const BusinessDaysMobilePage = ({
     ];
     const rows = businessDays.map((bd) => [
       `"${bd.businessDayNo || ""}"`,
-      `"${bd.businessDate ? new Date(bd.businessDate).toLocaleDateString() : ""}"`,
-      `"${bd.actualOpenedAt ? new Date(bd.actualOpenedAt).toLocaleTimeString() : ""}"`,
+      `"${bd.businessDate ? formatISTDate(bd.businessDate) : ""}"`,
+      `"${bd.actualOpenedAt ? formatISTTime(bd.actualOpenedAt) : ""}"`,
       `"${bd.createdBy?.fullName || bd.createdBy?.name || ""}"`,
       `"${bd.shifts?.length || 0}"`,
       `"${bd.openingFloatAmount || 0}"`,

@@ -333,6 +333,41 @@ export const SIDEBAR_NAV_GROUPS = [
         scopes: ["company"],
       },
       {
+        id: "business-expenses",
+        label: "Expenses",
+        path: ROUTES.EXPENSES,
+        icon: Receipt,
+        permission: "expense:view",
+        level: "business",
+        scopes: ["company"],
+        children: [
+          {
+            id: "business-expenses-list",
+            label: "All Expenses",
+            path: ROUTES.EXPENSES,
+            permission: "expense:view",
+          },
+          {
+            id: "business-expenses-create",
+            label: "Record Expense",
+            path: ROUTES.EXPENSE_CREATE,
+            permission: "expense:create",
+          },
+          {
+            id: "business-expenses-categories",
+            label: "Expense Categories",
+            path: ROUTES.EXPENSE_CATEGORIES,
+            permission: "expense:view",
+          },
+          {
+            id: "business-expenses-ledger",
+            label: "Expense Ledger",
+            path: ROUTES.EXPENSE_LEDGER,
+            permission: "expense:view",
+          },
+        ],
+      },
+      {
         id: "business-financial-periods",
         label: "Financial Periods",
         path: ROUTES.FINANCIAL_PERIODS,
@@ -566,6 +601,34 @@ export const SIDEBAR_NAV_GROUPS = [
         icon: Wallet,
         permission: "cash-transaction:view",
         level: "store",
+      },
+      {
+        id: "store-expenses",
+        label: "Store Expenses",
+        path: ROUTES.EXPENSES,
+        icon: Receipt,
+        permission: "expense:view",
+        level: "store",
+        children: [
+          {
+            id: "store-expenses-list",
+            label: "Expenses Register",
+            path: ROUTES.EXPENSES,
+            permission: "expense:view",
+          },
+          {
+            id: "store-expenses-create",
+            label: "Record Expense",
+            path: ROUTES.EXPENSE_CREATE,
+            permission: "expense:create",
+          },
+          {
+            id: "store-expenses-ledger",
+            label: "Expense Ledger",
+            path: ROUTES.EXPENSE_LEDGER,
+            permission: "expense:view",
+          },
+        ],
       },
       {
         id: "store-cash-exchanges",

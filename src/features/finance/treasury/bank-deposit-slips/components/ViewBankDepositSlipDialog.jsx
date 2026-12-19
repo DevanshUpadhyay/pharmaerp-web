@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import dayjs from "dayjs";
 import { cn } from "@/lib/utils";
+import { getTodayISTString } from "@/utils";
 
 const formatCurrency = (val) =>
   `₹ ${Number(val || 0).toLocaleString("en-IN", {
@@ -61,7 +62,7 @@ export const ViewBankDepositSlipDialog = ({
   const [isConfirming, setIsConfirming] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [bankReference, setBankReference] = useState("");
-  const [depositDate, setDepositDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [depositDate, setDepositDate] = useState(() => getTodayISTString());
   const [cancelReason, setCancelReason] = useState("");
   const [actionError, setActionError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { formatISTDate } from "@/utils";
 
 /** Safe number parser */
 const safeNum = (v, fallback = 0) => {
@@ -9,16 +10,9 @@ const safeNum = (v, fallback = 0) => {
   return isNaN(n) ? fallback : n;
 };
 
-/** Format date string */
+/** Format date string in IST */
 const formatDate = (raw) => {
-  if (!raw) return new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-  try {
-    const d = new Date(raw);
-    if (isNaN(d.getTime())) return String(raw);
-    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-  } catch {
-    return String(raw);
-  }
+  return formatISTDate(raw || new Date(), {}, "en-IN", "-");
 };
 
 /** Format expiry (e.g. 2027-08 -> 08/27, or preserve 08/27) */

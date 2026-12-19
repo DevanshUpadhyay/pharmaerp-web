@@ -31,45 +31,30 @@ import {
   Lock,
 } from "lucide-react";
 import useBranch from "@/features/branch/hooks/useBranch";
+import { getTodayISTString, formatISTDate } from "@/utils";
 
-/** Local calendar date formatted as YYYY-MM-DD */
-const getLocalDateString = (d = new Date()) => {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-/** Tomorrow's local date formatted as YYYY-MM-DD */
-const getTomorrowDateString = () => {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return getLocalDateString(tomorrow);
-};
-
-/** Format YYYY-MM-DD to human friendly string */
+/** Format YYYY-MM-DD to human friendly string in IST */
 const formatDisplayDateFromStr = (dateStr) => {
   if (!dateStr) return "Determining scheduled date...";
-  const parts = dateStr.split("T")[0].split("-").map(Number);
-  if (parts.length < 3 || parts.some(isNaN)) return dateStr;
-  const d = new Date(parts[0], parts[1] - 1, parts[2]);
-  const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
-  const day = d.getDate();
-  const month = d.toLocaleDateString("en-US", { month: "long" });
-  const year = d.getFullYear();
-  return `${weekday}, ${day} ${month} ${year}`;
+  const iso = `${String(dateStr).split("T")[0]}T00:00:00+05:30`;
+  return formatISTDate(
+    iso,
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+    "en-IN",
+    dateStr
+  );
 };
 
-/** Short format e.g. "Thu, 8 Oct" */
+/** Short format e.g. "Thu, 8 Oct" in IST */
 const formatShortDateFromStr = (dateStr) => {
   if (!dateStr) return "";
-  const parts = dateStr.split("T")[0].split("-").map(Number);
-  if (parts.length < 3 || parts.some(isNaN)) return dateStr;
-  const d = new Date(parts[0], parts[1] - 1, parts[2]);
-  const weekday = d.toLocaleDateString("en-US", { weekday: "short" });
-  const day = d.getDate();
-  const month = d.toLocaleDateString("en-US", { month: "short" });
-  return `${weekday}, ${day} ${month}`;
+  const iso = `${String(dateStr).split("T")[0]}T00:00:00+05:30`;
+  return formatISTDate(
+    iso,
+    { weekday: "short", day: "numeric", month: "short" },
+    "en-IN",
+    dateStr
+  );
 };
 
 export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
@@ -84,8 +69,7 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
     error,
   } = useSelector((state) => state.businessDay);
 
-  const todayStr = useMemo(() => getLocalDateString(new Date()), [isOpen]);
-  const tomorrowStr = useMemo(() => getTomorrowDateString(), [isOpen]);
+  const todayStr = useMemo(() => getTodayISTString(), [isOpen]);
 
   const [note, setNote] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
@@ -103,16 +87,12 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
   }, [isOpen, currentBranch?._id, todayStr, dispatch]);
 
   const isTodayClosed = Boolean(suggestedBusinessDate?.isTodayClosed);
+  const hasExpiredOpenDay = Boolean(suggestedBusinessDate?.hasExpiredOpenDay);
 
   useEffect(() => {
-    // Strictly immutable: Always today if not closed, otherwise tomorrow.
-    // Never allow yesterday or past dates, irrespective of previous business day.
-    if (isTodayClosed) {
-      setSelectedDate(tomorrowStr);
-    } else {
-      setSelectedDate(todayStr);
-    }
-  }, [isTodayClosed, todayStr, tomorrowStr]);
+    // Strictly same real IST calendar day only — never allow yesterday or tomorrow.
+    setSelectedDate(todayStr);
+  }, [todayStr]);
 
   useEffect(() => {
     if (openBusinessDayStatus === API_STATUS.SUCCESS) {
@@ -145,7 +125,7 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
   const displayDateText = selectedDate
     ? formatDisplayDateFromStr(selectedDate)
     : "";
-  const badgeText = selectedDate === todayStr ? "TODAY" : "TOMORROW";
+  const badgeText = "TODAY (IST)";
 
   return (
     <UIModal
@@ -237,20 +217,32 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
           </div>
           <div className="flex items-center gap-1 text-[10.5px] text-text-muted font-medium">
             <Lock className="size-3 text-text-muted" />
-            <span>{isTodayClosed ? "Today closed · Scheduled for tomorrow" : "Fixed to today"}</span>
+            <span>
+              {hasExpiredOpenDay
+                ? "Previous IST day pending close"
+                : isTodayClosed
+                ? "Today's IST session already closed"
+                : "Fixed to today (IST)"}
+            </span>
           </div>
         </div>
 
         {/* Notice when today is already closed */}
-        {isTodayClosed && (
+        {(isTodayClosed || hasExpiredOpenDay) && (
           <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-warning-soft border border-warning/25 text-warning text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <span className="size-2 rounded-full bg-warning shrink-0" />
-              <span className="font-semibold text-[11.5px]">Today is closed</span>
-              <span className="text-text-muted text-[11px] truncate">— opening for tomorrow</span>
+              <span className="font-semibold text-[11.5px]">
+                {hasExpiredOpenDay ? "Previous day unclosed" : "Today's session is closed"}
+              </span>
+              <span className="text-text-muted text-[11px] truncate">
+                {hasExpiredOpenDay
+                  ? "— close the previous IST day before opening today"
+                  : "— tomorrow opens only after 12:00 AM IST"}
+              </span>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-warning-soft border border-warning/30 shrink-0">
-              Tomorrow Available
+              {hasExpiredOpenDay ? "Close Required" : "Today Closed"}
             </span>
           </div>
         )}
@@ -271,15 +263,17 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
                 {displayDateText}
               </div>
               <div className="text-[11px] sm:text-[11.5px] text-text-muted mt-0.5 leading-snug">
-                {isTodayClosed
-                  ? "Today's business session is closed. Opening the next available session for tomorrow."
-                  : "Current calendar day session. All shifts and sales will be recorded under today."}
+                {hasExpiredOpenDay
+                  ? "An earlier IST Business Day is still open/closing. Close it first before opening today's session."
+                  : isTodayClosed
+                  ? "Today's IST Business Day has already been closed. Tomorrow's Business Day can only be opened after 12:00 AM IST."
+                  : "Current IST calendar day session. All shifts and sales will be recorded under today."}
               </div>
             </div>
 
-            {/* Relative Day Badge (TODAY / TOMORROW) */}
+            {/* Relative Day Badge (TODAY IST) */}
             <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-[10.5px] tracking-wider shrink-0 select-none border ${
-              isTodayClosed
+              isTodayClosed || hasExpiredOpenDay
                 ? "bg-warning-soft text-warning border-warning/25"
                 : "bg-primary-soft text-primary border-primary/25"
             }`}>
@@ -396,7 +390,8 @@ export const OpenBusinessDayDialog = ({ isOpen, onClose }) => {
             !selectedDate ||
             hasOpenDay ||
             isDateDetermining ||
-            (selectedDate === todayStr && isTodayClosed)
+            isTodayClosed ||
+            hasExpiredOpenDay
           }
           startIcon={<Calendar className="size-3.5" />}
           endIcon={<ArrowRight className="size-3.5" />}

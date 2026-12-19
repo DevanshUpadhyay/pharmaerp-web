@@ -38,6 +38,7 @@ import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { cn } from "@/lib/utils";
+import { formatISTDate, getISTDateRangeBounds } from "@/utils";
 import purchaseReturnService from "../../services/purchaseReturnService";
 import { PurchaseReturnDetailsModal } from "../../components/PurchaseReturnDetailsModal";
 import { isPurchaseReturnEditLocked } from "../../utils/purchaseReturnCalc";
@@ -76,40 +77,15 @@ const formatCurrency = (val) => {
   });
 };
 
-const formatDate = (val) => {
-  if (!val) return "—";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return String(val);
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (val) => formatISTDate(val);
 
 const buildDateRangeParams = (range) => {
   if (!range || range === "all") return {};
-  const now = new Date();
-  let start;
-  let end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-
-  if (range === "today") {
-    start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-  } else if (range === "yesterday") {
-    start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
-    end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
-  } else if (range === "last7days") {
-    start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    start.setHours(0, 0, 0, 0);
-  } else if (range === "thisMonth") {
-    start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-  } else {
-    return {};
-  }
-
+  const { startISO, endISO } = getISTDateRangeBounds(range, null, null, { monthEnd: "today" });
+  if (!startISO || !endISO) return {};
   return {
-    startDate: start.toISOString(),
-    endDate: end.toISOString(),
+    startDate: startISO,
+    endDate: endISO,
   };
 };
 

@@ -4,42 +4,20 @@ import React, { useState, useEffect } from "react";
 import { Eye, LockKeyhole, MoreVertical } from "lucide-react";
 import { BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
+import { formatISTDate, formatISTTime, getISTHour } from "@/utils";
 
-const formatDate = (val) => {
-  if (!val) return "-";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (val) =>
+  formatISTDate(val, { day: "numeric", month: "short", year: "numeric" }, "en-IN", "-");
 
 const formatTimeRange = (openedAt, closedAt, isShiftOpen) => {
   if (!openedAt) return "-";
-  const dOpen = new Date(openedAt);
-  const openStr = Number.isNaN(dOpen.getTime())
-    ? "-"
-    : dOpen.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      });
+  const openStr = formatISTTime(openedAt, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-IN", "-");
 
   if (isShiftOpen || !closedAt) {
     return `${openStr} → Open`;
   }
 
-  const dClose = new Date(closedAt);
-  const closeStr = Number.isNaN(dClose.getTime())
-    ? "-"
-    : dClose.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      });
-
+  const closeStr = formatISTTime(closedAt, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-IN", "-");
   return `${openStr} – ${closeStr}`;
 };
 
@@ -75,7 +53,7 @@ const getAvatarColorClass = (name = "") => {
 
 const getShiftTitle = (shift) => {
   if (shift?.shiftName) return shift.shiftName;
-  const hour = new Date(shift?.openedAt || shift?.createdAt || Date.now()).getHours();
+  const hour = getISTHour(shift?.openedAt || shift?.createdAt || Date.now());
   if (hour >= 5 && hour < 12) return "Morning Shift";
   if (hour >= 12 && hour < 17) return "Afternoon Shift";
   if (hour >= 17 && hour < 21) return "Evening Shift";
@@ -231,6 +209,11 @@ export const ShiftTableView = ({
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-soft text-warning border border-warning/30">
                         <span className="size-1.5 rounded-full bg-warning animate-ping" />
                         CLOSING
+                      </span>
+                    )}
+                    {shift.status === "closed" && shift.autoClosed && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-soft text-warning border border-warning/30">
+                        AUTO-CLOSED
                       </span>
                     )}
                   </div>

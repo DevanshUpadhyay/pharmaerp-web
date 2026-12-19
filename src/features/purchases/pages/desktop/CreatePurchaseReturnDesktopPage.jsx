@@ -43,6 +43,7 @@ import {
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
 import { ROUTES } from "@/constants";
+import { getTodayISTString, toISTDateString } from "@/utils";
 import { cn } from "@/lib/utils";
 
 const formatCurrency = (val) => {
@@ -117,7 +118,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const settlementType = editReturnDoc?.settlementType || (isCreditNoteMode ? "CREDIT_NOTE" : (navState.settlementType || "DEBIT_NOTE"));
   const [returnDate, setReturnDate] = useState(
-    new Date().toISOString().slice(0, 10)
+    getTodayISTString()
   );
   const [remarks, setRemarks] = useState(navState.remarks || "");
   const reason = "";
@@ -171,7 +172,7 @@ export const CreatePurchaseReturnDesktopPage = () => {
           setSelectedSupplier(ret.supplierId);
         }
         if (ret.returnDate) {
-          setReturnDate(new Date(ret.returnDate).toISOString().slice(0, 10));
+          setReturnDate(toISTDateString(ret.returnDate));
         }
         setRemarks(ret.remarks || "");
 

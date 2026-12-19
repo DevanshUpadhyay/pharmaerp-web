@@ -32,6 +32,7 @@ import {
   uiToast,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { getTodayISTString, toISTDateString } from "@/utils";
 
 const voucherTypeOptions = [
   { label: "Adjustment Entry (JOURNAL)", value: "JOURNAL" },
@@ -41,13 +42,7 @@ const voucherTypeOptions = [
   { label: "Opening Balance (OPENING_BALANCE)", value: "OPENING_BALANCE" },
 ];
 
-const getTodayString = () => {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
+const getTodayString = () => getTodayISTString();
 
 const INITIAL_LINE_ITEM = {
   accountId: "",
@@ -94,7 +89,7 @@ export function JournalVoucherDialog({
     if (isOpen) {
       if ((mode === "edit" || mode === "view") && voucherData) {
         const rawDate = voucherData.voucherDate
-          ? new Date(voucherData.voucherDate).toISOString().split("T")[0]
+          ? toISTDateString(voucherData.voucherDate)
           : getTodayString();
 
         const mappedLines = (voucherData.lines || []).map((line) => ({

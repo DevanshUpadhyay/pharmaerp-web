@@ -41,6 +41,7 @@ import salesReturnService from "../../services/salesReturnService";
 import SalesReturnDetailsDrawer from "../../components/SalesReturnDetailsDrawer";
 import { OrderInvoiceModal } from "@/features/sales/components";
 import { ROUTES } from "@/constants";
+import { formatISTDate, formatISTTime, getISTDateRangeBounds } from "@/utils";
 
 const formatCurrency = (val) => {
   const num = Number(val) || 0;
@@ -50,26 +51,9 @@ const formatCurrency = (val) => {
   })}`;
 };
 
-const formatDate = (val) => {
-  if (!val) return "—";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (val) => formatISTDate(val);
 
-const formatTime = (val) => {
-  if (!val) return "";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+const formatTime = (val) => formatISTTime(val, { hour: "2-digit", minute: "2-digit" }, "en-IN", "");
 
 const getDocCreationTime = (doc) => {
   if (doc?.createdAt) {
@@ -165,29 +149,11 @@ export const SalesReturnDesktopPage = () => {
         sortOrder: "desc",
       };
 
-      const now = new Date();
-      if (dateRange === "today") {
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-        params.dateFrom = start.toISOString();
-        params.dateTo = end.toISOString();
-      } else if (dateRange === "yesterday") {
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
-        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
-        params.dateFrom = start.toISOString();
-        params.dateTo = end.toISOString();
-      } else if (dateRange === "last7days") {
-        const start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        start.setHours(0, 0, 0, 0);
-        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-        params.dateFrom = start.toISOString();
-        params.dateTo = end.toISOString();
-      } else if (dateRange === "thisMonth") {
-        const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-        params.dateFrom = start.toISOString();
-        params.dateTo = end.toISOString();
-      }
+      const { startISO, endISO } = getISTDateRangeBounds(dateRange, null, null, {
+        monthEnd: "today",
+      });
+      if (startISO) params.dateFrom = startISO;
+      if (endISO) params.dateTo = endISO;
 
       return params;
     },

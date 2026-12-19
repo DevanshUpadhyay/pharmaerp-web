@@ -129,6 +129,14 @@ const COMMAND_META_BY_ID = {
     description: "Manual adjustment & double-entry journal vouchers",
     keywords: ["journal", "voucher", "jv", "adjustment", "accounting"],
   },
+  "business-expenses": {
+    description: "Track store rent, staff salaries, electricity & operating expenses",
+    keywords: ["expense", "expenses", "rent", "salary", "electricity", "bills", "voucher", "ledger"],
+  },
+  "store-expenses": {
+    description: "Record daily store expenses via cash drawer or bank account",
+    keywords: ["expense", "expenses", "petty cash", "rent", "salary", "electricity", "tea", "cleaning"],
+  },
   "business-financial-periods": {
     description: "Fiscal year & accounting period controls",
     keywords: ["financial period", "fiscal year", "fy", "accounting period"],

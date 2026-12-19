@@ -36,6 +36,7 @@ import shiftService from "@/features/operations/shifts/services/shiftService";
 import { OrderInvoiceModal } from "@/features/sales/components";
 import CancelInvoiceRefundModal from "./CancelInvoiceRefundModal";
 import { cn } from "@/lib/utils";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 const DENOM_CONFIG = {
   500: { label: "₹500", color: "text-primary bg-primary-soft border-primary/20" },
@@ -466,12 +467,12 @@ export const BillingInvoiceDetailsDrawer = ({
                   </span>
                   {invoice.createdAt && (
                     <span className="font-mono text-[11px] text-text-muted">
-                      • {new Date(invoice.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                      • {formatISTTime(invoice.createdAt)}
                     </span>
                   )}
                   {invoice.updatedAt && invoice.createdAt && (new Date(invoice.updatedAt).getTime() - new Date(invoice.createdAt).getTime() > 2000) && (
                     <span className="text-warning font-semibold text-[10.5px]">
-                      • Edited: {new Date(invoice.updatedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                      • Edited: {formatISTTime(invoice.updatedAt)}
                     </span>
                   )}
                 </div>
@@ -765,7 +766,7 @@ export const BillingInvoiceDetailsDrawer = ({
                       <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px]">
                         <span className="text-text-muted font-mono">
                           {invoice.creditDueDate
-                            ? `Due: ${new Date(invoice.creditDueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`
+                            ? `Due: ${formatISTDate(invoice.creditDueDate)}`
                             : "Account receivable recorded"}
                         </span>
                         <UIBadge variant="soft" color="warning" size="xs">
@@ -1039,11 +1040,7 @@ export const BillingInvoiceDetailsDrawer = ({
                     </span>
                     <p className="font-mono font-bold text-text text-sm">
                       {invoice.creditDueDate
-                        ? new Date(invoice.creditDueDate).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })
+                        ? formatISTDate(invoice.creditDueDate)
                         : "Term not specified"}
                     </p>
                   </div>

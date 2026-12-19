@@ -165,6 +165,14 @@ export const ROUTES = {
   EDIT_JOURNAL_VOUCHER: (voucherId = ":voucherId") =>
     `/finance/journal-vouchers/${voucherId}/edit`,
 
+  // Finance - Expenses
+  EXPENSES: "/finance/expenses",
+  EXPENSE_CREATE: "/finance/expenses/create",
+  EXPENSE_CATEGORIES: "/finance/expenses/categories",
+  EXPENSE_LEDGER: "/finance/expenses/ledger",
+  EXPENSE_DETAILS: (expenseId = ":expenseId") => `/finance/expenses/${expenseId}`,
+  EXPENSE_EDIT: (expenseId = ":expenseId") => `/finance/expenses/${expenseId}/edit`,
+
   // Finance - Financial Periods
   FINANCIAL_PERIODS: "/finance/financial-periods",
   CREATE_FINANCIAL_PERIOD: "/finance/financial-periods/create",

@@ -34,6 +34,7 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import useBankAccount from "@/features/finance/treasury/bank-management/bank-accounts/hooks/useBankAccount";
 import { useBranchCash } from "@/features/finance/treasury/cash-management/branch-cash/hooks/useBranchCash";
 import useBankDepositSlip from "../hooks/useBankDepositSlip";
+import { getTodayISTString } from "@/utils";
 
 const DENOMINATIONS_CONFIG = [
   { note: 500, label: "₹ 500", color: "bg-primary-soft text-primary border-primary/25", icon: "₹" },
@@ -74,7 +75,7 @@ export const CreateBankDepositSlipDialog = ({
   } = useBankDepositSlip();
 
   const [toBankAccountId, setToBankAccountId] = useState("");
-  const [slipDate, setSlipDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [slipDate, setSlipDate] = useState(() => getTodayISTString());
   const [depositBagReference, setDepositBagReference] = useState("");
   const [bankBranchName, setBankBranchName] = useState("");
   const [narration, setNarration] = useState("");
@@ -99,7 +100,7 @@ export const CreateBankDepositSlipDialog = ({
         );
       }
       setCounts(DENOMINATIONS_CONFIG.reduce((acc, d) => ({ ...acc, [d.note]: 0 }), {}));
-      setSlipDate(new Date().toISOString().split("T")[0]);
+      setSlipDate(getTodayISTString());
       setDepositBagReference("");
       setBankBranchName("");
       setNarration("");

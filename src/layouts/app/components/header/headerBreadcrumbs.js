@@ -37,6 +37,7 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     path === "/finance/gst-ledger/gstr-2" ||
     path === "/finance/gst-ledger/gstr-3b" ||
     path === "/finance/journal-vouchers" ||
+    path === "/finance/expenses" ||
     path === "/finance/financial-periods" ||
     path === "/finance/treasury/bank-accounts" ||
     path === "/finance/treasury/bank-transactions" ||
@@ -330,6 +331,36 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
     return [
       { label: "Journal Vouchers", to: "/finance/journal-vouchers" },
       { label: "Voucher Details", to: null },
+    ];
+  }
+  if (path === "/finance/expenses/create") {
+    return [
+      { label: "Expenses", to: "/finance/expenses" },
+      { label: "Record Expense", to: null },
+    ];
+  }
+  if (path === "/finance/expenses/categories") {
+    return [
+      { label: "Expenses", to: "/finance/expenses" },
+      { label: "Expense Categories", to: null },
+    ];
+  }
+  if (path === "/finance/expenses/ledger") {
+    return [
+      { label: "Expenses", to: "/finance/expenses" },
+      { label: "Expense Ledger", to: null },
+    ];
+  }
+  if (/^\/finance\/expenses\/[^/]+\/edit$/.test(path)) {
+    return [
+      { label: "Expenses", to: "/finance/expenses" },
+      { label: "Edit Expense", to: null },
+    ];
+  }
+  if (path.startsWith("/finance/expenses/")) {
+    return [
+      { label: "Expenses", to: "/finance/expenses" },
+      { label: "Expense Details", to: null },
     ];
   }
   if (path === "/finance/financial-periods/create") {

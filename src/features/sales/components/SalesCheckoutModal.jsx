@@ -27,7 +27,14 @@ import useBranch from "@/features/branch/hooks/useBranch";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 import { CashBreakdownModal, decomposeAmount } from "./CashBreakdownModal";
-import { getBranchInitials } from "@/utils";
+import {
+  getBranchInitials,
+  getTodayISTString,
+  getISTDateStringOffset,
+  formatISTDate,
+  formatISTDateTime,
+  toISTDateString,
+} from "@/utils";
 import invoiceService from "../services/invoiceService";
 import customerService from "@/features/parties/customers/services/customerService";
 import creditNoteService from "@/features/sales/credit-notes/services/creditNoteService";
@@ -110,6 +117,7 @@ export const SalesCheckoutModal = ({
   activeShift: activeShiftProp,
   shiftId: shiftIdProp,
   existingInvoiceNo = null,
+  existingInvoiceDate = null,
   isReturnInvoice = false,
 }) => {
   const navigate = useNavigate();
@@ -122,12 +130,28 @@ export const SalesCheckoutModal = ({
   const activeShift = activeShiftProp ?? reduxActiveShift;
   const { openBusinessDay } = useSelector((state) => state.businessDay || {});
 
-  const isShiftClosed = !activeShift || String(activeShift.status || "").toLowerCase() !== "open";
+  const todayIST = getTodayISTString();
+  const isDayExpired = Boolean(
+    openBusinessDay &&
+      (openBusinessDay.isExpired ||
+        (openBusinessDay.istDate
+          ? openBusinessDay.istDate !== todayIST
+          : openBusinessDay.businessDate && toISTDateString(openBusinessDay.businessDate) !== todayIST))
+  );
+  const isShiftExpired = Boolean(
+    activeShift &&
+      (activeShift.isExpired ||
+        (activeShift.istDate
+          ? activeShift.istDate !== todayIST
+          : activeShift.date && toISTDateString(activeShift.date) !== todayIST))
+  );
+
+  const isShiftClosed = !activeShift || String(activeShift.status || "").toLowerCase() !== "open" || isShiftExpired;
   // The business day is only considered closed if:
-  // 1. openBusinessDay exists in state and its status is not open, OR
+  // 1. openBusinessDay exists in state and its status is not open or is expired at midnight, OR
   // 2. openBusinessDay is missing/closed AND the cashier's activeShift is also closed
   const isBusinessDayClosed = openBusinessDay
-    ? String(openBusinessDay.status || "").toLowerCase() !== "open"
+    ? String(openBusinessDay.status || "").toLowerCase() !== "open" || isDayExpired
     : isShiftClosed;
   const isSessionBlocked = isBusinessDayClosed || isShiftClosed;
 
@@ -151,14 +175,14 @@ export const SalesCheckoutModal = ({
   const defaultInvoiceNo = useMemo(() => {
     if (existingInvoiceNo) return existingInvoiceNo;
     const branchInitials = getBranchInitials(currentBranch);
-    const dateObj = saleDate ? new Date(saleDate) : new Date();
+    const dateObj = existingInvoiceDate ? new Date(existingInvoiceDate) : new Date();
     const month = dateObj.getMonth();
     const year = dateObj.getFullYear();
     const fyString = month >= 3
       ? `${year.toString().slice(-2)}${(year + 1).toString().slice(-2)}`
       : `${(year - 1).toString().slice(-2)}${year.toString().slice(-2)}`;
     return isReturn ? `RET-${branchInitials}-${fyString}-0001` : `${branchInitials}-${fyString}-0001`;
-  }, [currentBranch, saleDate, existingInvoiceNo, isReturn]);
+  }, [currentBranch, saleDate, existingInvoiceNo, existingInvoiceDate, isReturn]);
 
   const [nextInvoiceNo, setNextInvoiceNo] = useState("");
 
@@ -171,12 +195,12 @@ export const SalesCheckoutModal = ({
       isReturn && typeof invoiceService?.getNextReturnNumber === "function"
         ? invoiceService.getNextReturnNumber({
             branchId,
-            date: saleDate ? new Date(saleDate).toISOString() : new Date().toISOString(),
+            date: existingInvoiceDate ? new Date(existingInvoiceDate).toISOString() : new Date().toISOString(),
           })
         : typeof invoiceService?.getNextInvoiceNumber === "function"
         ? invoiceService.getNextInvoiceNumber({
             branchId,
-            date: saleDate ? new Date(saleDate).toISOString() : new Date().toISOString(),
+            date: existingInvoiceDate ? new Date(existingInvoiceDate).toISOString() : new Date().toISOString(),
           })
         : Promise.resolve({});
 
@@ -199,7 +223,7 @@ export const SalesCheckoutModal = ({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, branchId, saleDate, existingInvoiceNo, isReturn]);
+  }, [isOpen, branchId, saleDate, existingInvoiceNo, existingInvoiceDate, isReturn]);
 
   const displayInvoiceNo = existingInvoiceNo || nextInvoiceNo || defaultInvoiceNo;
 
@@ -447,10 +471,8 @@ export const SalesCheckoutModal = ({
         newRow.paymentQrId = String(primaryQr._id);
       }
       if (paymentType === "Credit") {
-        const baseDate = saleDate ? new Date(saleDate) : new Date();
-        const defaultDueDate = new Date(baseDate);
-        defaultDueDate.setDate(defaultDueDate.getDate() + (creditDays || 15));
-        newRow.creditDueDate = defaultDueDate.toISOString().split("T")[0];
+        const baseStr = (existingInvoiceDate ? toISTDateString(existingInvoiceDate) : saleDate) || getTodayISTString();
+        newRow.creditDueDate = getISTDateStringOffset(creditDays || 15, baseStr);
       }
       setPayments([...payments, newRow]);
     }
@@ -496,10 +518,8 @@ export const SalesCheckoutModal = ({
     }
     if (field === "paymentType" && value === "Credit") {
       if (!updated.creditDueDate) {
-        const baseDate = saleDate ? new Date(saleDate) : new Date();
-        const defaultDueDate = new Date(baseDate);
-        defaultDueDate.setDate(defaultDueDate.getDate() + (creditDays || 15));
-        updated.creditDueDate = defaultDueDate.toISOString().split("T")[0];
+        const baseStr = (existingInvoiceDate ? toISTDateString(existingInvoiceDate) : saleDate) || getTodayISTString();
+        updated.creditDueDate = getISTDateStringOffset(creditDays || 15, baseStr);
       }
       delete updated.paymentQrId;
       delete updated.creditNoteAllocations;
@@ -748,7 +768,7 @@ export const SalesCheckoutModal = ({
         customer: customerPhone ? { ...customer, phone: customerPhone } : customer,
         doctor: doctor || null,
         doctorId: doctorId || null,
-        date: saleDate ? new Date(saleDate).toISOString() : new Date().toISOString(),
+        date: existingInvoiceDate ? new Date(existingInvoiceDate).toISOString() : new Date().toISOString(),
         billingMode,
         partyType: isB2B ? customer?.partyType || "wholesaler" : "retail_consumer",
         isReturn,
@@ -809,6 +829,14 @@ export const SalesCheckoutModal = ({
       await onCompleteSale(salePayload);
     } catch (err) {
       console.error("Sale invoice creation error:", err);
+      const errCode = err?.response?.data?.code;
+      if (
+        err?.response?.status === 409 ||
+        errCode === "BUSINESS_DAY_EXPIRED_MIDNIGHT" ||
+        errCode === "SHIFT_EXPIRED_MIDNIGHT"
+      ) {
+        if (branchId) dispatch(getOpenBusinessDay(branchId));
+      }
       setErrorMessage(err?.response?.data?.message || err.message || "Failed to create invoice in backend");
     } finally {
       setIsSubmitting(false);
@@ -856,7 +884,7 @@ export const SalesCheckoutModal = ({
                     isReturn ? "text-error-contrast" : "text-primary-contrast"
                   )}
                 >
-                  {new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                  {formatISTDateTime(existingInvoiceDate || new Date())}
                 </p>
               </div>
 
@@ -1397,11 +1425,12 @@ export const SalesCheckoutModal = ({
                         )}
 
                         {(() => {
-                          const baseTime = saleDate
-                            ? new Date(saleDate).getTime()
-                            : new Date().setHours(0, 0, 0, 0);
+                          const baseStr =
+                            (existingInvoiceDate ? toISTDateString(existingInvoiceDate) : saleDate) ||
+                            getTodayISTString();
+                          const baseTime = new Date(`${String(baseStr).slice(0, 10)}T00:00:00+05:30`).getTime();
                           const dueTime = row.creditDueDate
-                            ? new Date(row.creditDueDate).getTime()
+                            ? new Date(`${String(row.creditDueDate).slice(0, 10)}T00:00:00+05:30`).getTime()
                             : 0;
                           const diffDays =
                             dueTime && !isNaN(dueTime)
@@ -1423,7 +1452,7 @@ export const SalesCheckoutModal = ({
                                 <input
                                   type="date"
                                   value={row.creditDueDate || ""}
-                                  min={new Date().toISOString().split("T")[0]}
+                                  min={getTodayISTString()}
                                   onChange={(e) => handleUpdate(index, "creditDueDate", e.target.value)}
                                   className="w-full h-8.5 rounded-lg border border-border bg-surface-alt text-xs font-mono font-bold text-text focus:border-primary focus:outline-none px-2.5"
                                 />
@@ -1436,9 +1465,11 @@ export const SalesCheckoutModal = ({
                                         key={preset}
                                         type="button"
                                         onClick={() => {
-                                          const d = new Date(baseTime);
-                                          d.setDate(d.getDate() + preset);
-                                          handleUpdate(index, "creditDueDate", d.toISOString().split("T")[0]);
+                                          handleUpdate(
+                                            index,
+                                            "creditDueDate",
+                                            getISTDateStringOffset(preset, baseStr)
+                                          );
                                         }}
                                         className={cn(
                                           "flex-1 h-7 rounded-md text-[10.5px] font-semibold transition-all cursor-pointer border",
@@ -1547,7 +1578,7 @@ export const SalesCheckoutModal = ({
                               {customerCreditNotes.map((cn) => {
                                 const noteBal = Number(cn.balanceAmount || 0);
                                 const issueDate = cn.issueDate || cn.date || cn.createdAt;
-                                const formattedDate = issueDate ? new Date(issueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+                                const formattedDate = issueDate ? formatISTDate(issueDate) : "—";
                                 return (
                                   <div
                                     key={cn._id}

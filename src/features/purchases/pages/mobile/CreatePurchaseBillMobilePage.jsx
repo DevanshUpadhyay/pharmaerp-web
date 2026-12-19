@@ -27,6 +27,7 @@ import {
   WorkspaceProductBatchSelectorModal
 } from "@/components";
 import { cn } from "@/lib/utils";
+import { getTodayISTString, toISTDateString } from "@/utils";
 import { SupplierSearchBar } from "@/components";
 import purchaseBillService from "@/features/purchases/services/purchaseBillService";
 import { ImportPurchaseBillModal } from "@/features/purchases/components/ImportPurchaseBillModal";
@@ -54,7 +55,7 @@ export const CreatePurchaseBillMobilePage = () => {
 
   const [purchaseBillNo, setPurchaseBillNo] = useState("");
   const [supplierInvoiceNo, setSupplierInvoiceNo] = useState("");
-  const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [invoiceDate, setInvoiceDate] = useState(() => getTodayISTString());
   const [rateBasis, setRateBasis] = useState("PTS");
   const [amountPaid, setAmountPaid] = useState(0);
   const [paymentMode, setPaymentMode] = useState("CREDIT");
@@ -200,9 +201,9 @@ export const CreatePurchaseBillMobilePage = () => {
     }
 
     if (bill.date) {
-      const d = new Date(bill.date);
-      if (!isNaN(d.getTime())) {
-        setInvoiceDate(d.toISOString().split("T")[0]);
+      const istStr = toISTDateString(bill.date);
+      if (istStr) {
+        setInvoiceDate(istStr);
       }
     }
 

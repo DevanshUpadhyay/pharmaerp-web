@@ -38,6 +38,7 @@ import {
   UIInfiniteScroll,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { formatISTDate, formatISTTime, getISTDateRangeBounds } from "@/utils";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useBranchFilter } from "@/hooks";
@@ -57,26 +58,9 @@ const formatCurrency = (val) => {
   });
 };
 
-const formatDate = (val) => {
-  if (!val) return "Today";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "Today";
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (val) => formatISTDate(val, {}, "en-IN", "Today");
 
-const formatTime = (val) => {
-  if (!val) return "";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+const formatTime = (val) => formatISTTime(val, { hour: "2-digit", minute: "2-digit" }, "en-IN", "");
 
 const DATE_RANGE_OPTIONS = [
   { label: "Today", value: "today" },
@@ -162,58 +146,17 @@ export const CashTransactionsDesktopPage = () => {
     return () => clearTimeout(handler);
   }, [searchQuery]);
 
-  // Construct start and end dates from selected date range
+  // Construct IST start and end dates from selected date range
   const buildDateParams = useCallback(() => {
-    const now = new Date();
-    let startDate = null;
-    let endDate = null;
-
-    if (selectedDateRange === "today") {
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-      startDate = start.toISOString();
-      endDate = end.toISOString();
-    } else if (selectedDateRange === "yesterday") {
-      const yest = new Date(now);
-      yest.setDate(yest.getDate() - 1);
-      const start = new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 0, 0, 0, 0);
-      const end = new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 23, 59, 59, 999);
-      startDate = start.toISOString();
-      endDate = end.toISOString();
-    } else if (selectedDateRange === "last7days") {
-      const start = new Date(now);
-      start.setDate(start.getDate() - 7);
-      start.setHours(0, 0, 0, 0);
-      startDate = start.toISOString();
-      endDate = now.toISOString();
-    } else if (selectedDateRange === "thisWeek") {
-      const start = new Date(now);
-      const day = start.getDay();
-      const diff = start.getDate() - day + (day === 0 ? -6 : 1);
-      start.setDate(diff);
-      start.setHours(0, 0, 0, 0);
-      startDate = start.toISOString();
-      endDate = now.toISOString();
-    } else if (selectedDateRange === "thisMonth") {
-      const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-      startDate = start.toISOString();
-      endDate = now.toISOString();
-    } else if (selectedDateRange === "custom") {
-      if (customStartDate) {
-        const s = new Date(customStartDate);
-        s.setHours(0, 0, 0, 0);
-        startDate = s.toISOString();
-      }
-      if (customEndDate) {
-        const e = new Date(customEndDate);
-        e.setHours(23, 59, 59, 999);
-        endDate = e.toISOString();
-      }
-    }
-
+    const { startISO, endISO } = getISTDateRangeBounds(
+      selectedDateRange,
+      customStartDate,
+      customEndDate,
+      { weekStartsOn: 1, monthEnd: "today" }
+    );
     return {
-      startDate: startDate || undefined,
-      endDate: endDate || undefined,
+      startDate: startISO || undefined,
+      endDate: endISO || undefined,
     };
   }, [selectedDateRange, customStartDate, customEndDate]);
 

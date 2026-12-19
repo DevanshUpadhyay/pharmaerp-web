@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import pharmacyReportsService from "../services/pharmacyReportsService";
+import { getTodayISTString, getISTDateRangeBounds } from "@/utils";
 
 const PAGE_LIMIT = 25;
 
@@ -17,7 +18,7 @@ export const usePharmacyReports = (initialReportKey = "daily-sales", initialBran
   const [error, setError] = useState(null);
 
   // Compute default today date strings
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = getTodayISTString();
 
   const [filters, setFilters] = useState({
     datePreset: "today",
@@ -138,39 +139,16 @@ export const usePharmacyReports = (initialReportKey = "daily-sales", initialBran
 
   // Date Preset Switcher
   const setDatePreset = useCallback((preset) => {
-    const today = new Date();
-    const todayStr = today.toISOString().split("T")[0];
-
-    let start = todayStr;
-    let end = todayStr;
-
-    if (preset === "yesterday") {
-      const yest = new Date();
-      yest.setDate(yest.getDate() - 1);
-      const yestStr = yest.toISOString().split("T")[0];
-      start = yestStr;
-      end = yestStr;
-    } else if (preset === "last7days") {
-      const d7 = new Date();
-      d7.setDate(d7.getDate() - 7);
-      start = d7.toISOString().split("T")[0];
-      end = todayStr;
-    } else if (preset === "thisMonth") {
-      const mStart = new Date(today.getFullYear(), today.getMonth(), 1);
-      start = mStart.toISOString().split("T")[0];
-      end = todayStr;
-    } else if (preset === "lastMonth") {
-      const lmStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-      const lmEnd = new Date(today.getFullYear(), today.getMonth(), 0);
-      start = lmStart.toISOString().split("T")[0];
-      end = lmEnd.toISOString().split("T")[0];
-    }
+    const todayStr = getTodayISTString();
+    const { startDateStr, endDateStr } = getISTDateRangeBounds(preset, null, null, {
+      monthEnd: "today",
+    });
 
     setFilters((prev) => ({
       ...prev,
       datePreset: preset,
-      startDate: start,
-      endDate: end,
+      startDate: startDateStr || todayStr,
+      endDate: endDateStr || todayStr,
     }));
   }, []);
 
@@ -179,7 +157,7 @@ export const usePharmacyReports = (initialReportKey = "daily-sales", initialBran
   }, []);
 
   const resetFilters = useCallback(() => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getTodayISTString();
     setFilters({
       datePreset: "today",
       startDate: today,

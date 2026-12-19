@@ -12,7 +12,7 @@ import {
 } from "@/components/ui";
 import { updateShiftStatus, listShifts, initiateShiftClose, abortShiftClose } from "../store/shiftThunk";
 import { API_STATUS, TOKEN_KEY } from "@/constants";
-import { storage } from "@/utils";
+import { storage, formatISTDate, formatISTTime } from "@/utils";
 import env from "@/config/env";
 import { apiClient } from "@/services";
 import { useBranchCash } from "@/features/finance/treasury/cash-management/branch-cash/hooks/useBranchCash";
@@ -395,6 +395,12 @@ export const CloseShiftDialog = ({
   const cashSales = Number(summary?.cashNet || 0);
   const totalDeposits = Number(summary?.totalDeposits || 0);
   const totalWithdrawals = Number(summary?.totalWithdrawals || 0);
+  const cashExpenseTotal = Number(summary?.cashExpenseTotal ?? shift?.cashExpenseTotal ?? 0);
+  const cashExpenseCount = Number(summary?.cashExpenseCount ?? shift?.cashExpenseCount ?? 0);
+  const cashPurchaseTotal = Number(summary?.cashPurchaseTotal ?? shift?.cashPurchaseTotal ?? 0);
+  const cashPurchaseCount = Number(summary?.cashPurchaseCount ?? shift?.cashPurchaseCount ?? 0);
+  const otherCashInTotal = Number(summary?.otherCashInTotal ?? shift?.otherCashInTotal ?? 0);
+  const otherCashOutTotal = Number(summary?.otherCashOutTotal ?? shift?.otherCashOutTotal ?? 0);
 
   // Customer Advance & Credit Settlement metrics
   const advanceCashTotal = Number(summary?.advanceCashTotal || shift?.advanceCashTotal || 0);
@@ -417,8 +423,31 @@ export const CloseShiftDialog = ({
     if (summary?.expectedClosingCashAmount != null) {
       return Number(summary.expectedClosingCashAmount);
     }
-    return openingFloat + cashSales + advanceCashTotal + creditCashTotal + totalDeposits - totalWithdrawals;
-  }, [summary, openingFloat, cashSales, advanceCashTotal, creditCashTotal, totalDeposits, totalWithdrawals]);
+    return (
+      openingFloat +
+      cashSales +
+      advanceCashTotal +
+      creditCashTotal +
+      totalDeposits -
+      totalWithdrawals -
+      cashExpenseTotal -
+      cashPurchaseTotal +
+      otherCashInTotal -
+      otherCashOutTotal
+    );
+  }, [
+    summary,
+    openingFloat,
+    cashSales,
+    advanceCashTotal,
+    creditCashTotal,
+    totalDeposits,
+    totalWithdrawals,
+    cashExpenseTotal,
+    cashPurchaseTotal,
+    otherCashInTotal,
+    otherCashOutTotal,
+  ]);
 
   const difference = totalCounted - expectedClosingCash;
 
@@ -427,22 +456,13 @@ export const CloseShiftDialog = ({
   const shiftName = shift?.shiftName || summary?.shiftName || "Shift Session";
   const businessDateFormatted = useMemo(() => {
     const d = shift?.businessDate || summary?.businessDate || summary?.date || new Date();
-    const dateObj = new Date(d);
-    return dateObj.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+    return formatISTDate(d);
   }, [shift, summary]);
 
   const openedAtFormatted = useMemo(() => {
     const d = shift?.openedAt || summary?.openedAt;
     if (!d) return "—";
-    return new Date(d).toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
+    return formatISTTime(d);
   }, [shift, summary]);
 
   const cashierName =
@@ -1243,6 +1263,54 @@ export const CloseShiftDialog = ({
                     - {formatCurrency(totalWithdrawals)}
                   </span>
                 </div>
+
+                {/* Operational Cash Expenses (from authoritative CashTransaction records) */}
+                {cashExpenseTotal > 0 && (
+                  <div className="flex justify-between items-center py-0.5">
+                    <span className="text-text-muted font-medium flex items-center gap-1.5">
+                      <span>Less: Cash Expenses ({cashExpenseCount || 1})</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/finance/expenses")}
+                        className="text-[10px] font-semibold text-primary underline underline-offset-2 hover:opacity-80 cursor-pointer"
+                      >
+                        View
+                      </button>
+                    </span>
+                    <span className="font-mono font-bold text-error">
+                      - {formatCurrency(cashExpenseTotal)}
+                    </span>
+                  </div>
+                )}
+
+                {cashPurchaseTotal > 0 && (
+                  <div className="flex justify-between items-center py-0.5">
+                    <span className="text-text-muted font-medium">
+                      Less: Cash Purchase Payments ({cashPurchaseCount || 1})
+                    </span>
+                    <span className="font-mono font-bold text-error">
+                      - {formatCurrency(cashPurchaseTotal)}
+                    </span>
+                  </div>
+                )}
+
+                {otherCashInTotal > 0 && (
+                  <div className="flex justify-between items-center py-0.5">
+                    <span className="text-text-muted font-medium">Add: Other Cash In</span>
+                    <span className="font-mono font-bold text-primary">
+                      + {formatCurrency(otherCashInTotal)}
+                    </span>
+                  </div>
+                )}
+
+                {otherCashOutTotal > 0 && (
+                  <div className="flex justify-between items-center py-0.5">
+                    <span className="text-text-muted font-medium">Less: Other Cash Out</span>
+                    <span className="font-mono font-bold text-error">
+                      - {formatCurrency(otherCashOutTotal)}
+                    </span>
+                  </div>
+                )}
 
                 {/* Customer Advance Cash */}
                 {advanceCashTotal > 0 && (

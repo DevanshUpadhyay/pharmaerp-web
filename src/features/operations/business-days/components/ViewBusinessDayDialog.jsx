@@ -47,6 +47,7 @@ import { ViewShiftDialog } from "../../shifts/components/ViewShiftDialog";
 import { CloseBusinessDayDialog } from "./CloseBusinessDayDialog";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useBranchCash } from "@/features/finance/treasury/cash-management/branch-cash/hooks/useBranchCash";
+import { formatISTDate, formatISTTime, formatISTDateTime } from "@/utils";
 
 const fmt = (n) =>
   (Number(n) || 0).toLocaleString("en-US", {
@@ -65,42 +66,29 @@ const getInitials = (name) => {
     .toUpperCase();
 };
 
-const formatFullDate = (d) => {
-  if (!d) return "—";
-  const parsed = new Date(d);
-  if (Number.isNaN(parsed.getTime())) return String(d);
-  const weekday = parsed.toLocaleDateString("en-US", { weekday: "long" });
-  const day = parsed.getDate();
-  const month = parsed.toLocaleDateString("en-US", { month: "long" });
-  const year = parsed.getFullYear();
-  return `${weekday}, ${day} ${month} ${year}`;
-};
+const formatFullDate = (d) =>
+  formatISTDate(
+    d,
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+    "en-IN",
+    "—"
+  );
 
-const formatShortDate = (d) => {
-  if (!d) return "—";
-  const parsed = new Date(d);
-  if (Number.isNaN(parsed.getTime())) return String(d);
-  const weekday = parsed.toLocaleDateString("en-US", { weekday: "short" });
-  const day = parsed.getDate();
-  const month = parsed.toLocaleDateString("en-US", { month: "short" });
-  const year = parsed.getFullYear();
-  return `${weekday}, ${day} ${month} ${year}`;
-};
+const formatShortDate = (d) =>
+  formatISTDate(
+    d,
+    { weekday: "short", day: "numeric", month: "short", year: "numeric" },
+    "en-IN",
+    "—"
+  );
 
-const formatDateTime = (d) => {
-  if (!d) return "—";
-  const parsed = new Date(d);
-  if (Number.isNaN(parsed.getTime())) return String(d);
-  const day = parsed.getDate();
-  const month = parsed.toLocaleDateString("en-US", { month: "short" });
-  const year = parsed.getFullYear();
-  const time = parsed.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-  return `${day} ${month} ${year}, ${time}`;
-};
+const formatDateTime = (d) =>
+  formatISTDateTime(
+    d,
+    { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true },
+    "en-IN",
+    "—"
+  );
 
 const TABS = [
   { id: "overview", label: "Overview", icon: CalendarDays },
@@ -483,10 +471,14 @@ export const ViewBusinessDayDialog = ({
               />
               <div className="text-left">
                 <span className="text-xs font-bold leading-none block">
-                  {isOpen_ ? "Open" : isClosed ? "Closed" : bd.status || "—"}
+                  {isOpen_ ? "Open" : isClosed ? (bd.autoClosed ? "Auto-Closed" : "Closed") : bd.status || "—"}
                 </span>
                 <span className="text-[9.5px] text-text-muted leading-none block mt-0.5">
-                  {isOpen_ ? "Live Session" : "Session Closed"}
+                  {isOpen_
+                    ? "Live Session"
+                    : bd.autoClosed
+                    ? "Auto-Closed (12 AM IST)"
+                    : "Session Closed"}
                 </span>
               </div>
             </div>
@@ -1183,16 +1175,10 @@ export const ViewBusinessDayDialog = ({
                             shifts.map((row, idx) => {
                               const isRowOpen = row.status === "open";
                               const openTime = row.openedAt
-                                ? new Date(row.openedAt).toLocaleTimeString([], {
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })
+                                ? formatISTTime(row.openedAt)
                                 : "—";
                               const closeTime = row.closedAt
-                                ? new Date(row.closedAt).toLocaleTimeString([], {
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })
+                                ? formatISTTime(row.closedAt)
                                 : isRowOpen
                                 ? "Active"
                                 : "—";
@@ -1217,15 +1203,22 @@ export const ViewBusinessDayDialog = ({
                                     </div>
                                   </td>
                                   <td className="py-2 px-3">
-                                    <span
-                                      className={`inline-flex items-center px-1.5 py-0.2 rounded-full text-[9.5px] font-bold capitalize ${
-                                        isRowOpen
-                                          ? "bg-primary-soft text-primary border border-primary/20"
-                                          : "bg-primary-soft text-primary border border-primary/20"
-                                      }`}
-                                    >
-                                      {row.status}
-                                    </span>
+                                    <div className="inline-flex items-center gap-1 flex-wrap">
+                                      <span
+                                        className={`inline-flex items-center px-1.5 py-0.2 rounded-full text-[9.5px] font-bold capitalize ${
+                                          isRowOpen
+                                            ? "bg-primary-soft text-primary border border-primary/20"
+                                            : "bg-primary-soft text-primary border border-primary/20"
+                                        }`}
+                                      >
+                                        {row.status}
+                                      </span>
+                                      {row.status === "closed" && row.autoClosed && (
+                                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-warning-soft text-warning border border-warning/30">
+                                          Auto
+                                        </span>
+                                      )}
+                                    </div>
                                   </td>
                                   <td className="py-2 px-3 font-mono text-[9.5px] text-text-muted leading-tight whitespace-nowrap">
                                     <div>{openTime}</div>

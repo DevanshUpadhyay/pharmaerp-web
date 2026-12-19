@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { API_STATUS } from "@/constants";
 import { useIsMobile, useBranchFilter } from "@/hooks";
+import { toISTDateString } from "@/utils";
 import { UI_TOOLBAR_VIEWS } from "@/components/ui";
 
 import {
@@ -137,8 +138,9 @@ const BusinessDaysPage = () => {
 
       const matchesDate =
         !filters.date ||
-        (bd.businessDate && bd.businessDate.startsWith(filters.date)) ||
-        (bd.actualOpenedAt && bd.actualOpenedAt.startsWith(filters.date));
+        bd.istDate === filters.date ||
+        toISTDateString(bd.businessDate) === filters.date ||
+        toISTDateString(bd.actualOpenedAt) === filters.date;
 
       return matchesSearch && matchesStatus && matchesDate;
     });

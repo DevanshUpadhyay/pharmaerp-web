@@ -28,6 +28,13 @@ import { API_STATUS } from "@/constants";
 import useBranchCash from "@/features/finance/treasury/cash-management/branch-cash/hooks/useBranchCash";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { getOpenBusinessDay } from "@/features/operations/business-days/store/businessDayThunk";
+import {
+  getISTHour,
+  formatISTTime,
+  formatISTDate,
+  getTodayISTString,
+  toISTDateString,
+} from "@/utils";
 
 const DENOMINATIONS = [
   { note: 500, color: "bg-primary-soft text-primary border-primary/25" },
@@ -50,26 +57,18 @@ const formatCurrency = (val) => {
 };
 
 const formatFullDate = (val) => {
-  if (!val) return "Wednesday, 30 April 2025";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "Wednesday, 30 April 2025";
-  return d.toLocaleDateString("en-US", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  if (!val) return "Today";
+  return formatISTDate(
+    val,
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+    "en-IN",
+    "Today"
+  );
 };
 
 const formatShortDate = (val) => {
-  if (!val) return "30 Apr 2025";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "30 Apr 2025";
-  return d.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  if (!val) return "Today";
+  return formatISTDate(val, { day: "numeric", month: "short", year: "numeric" }, "en-IN", "Today");
 };
 
 export const CreateShiftDialog = ({ isOpen, onClose }) => {
@@ -94,7 +93,16 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
   );
 
   // Auto Shift Suggestion
-  const hour = new Date().getHours();
+  const todayIST = getTodayISTString();
+  const daySessionIST = openBusinessDay
+    ? openBusinessDay.istDate || toISTDateString(openBusinessDay.businessDate)
+    : null;
+  const isDayExpired = Boolean(
+    openBusinessDay &&
+      (openBusinessDay.isExpired || (daySessionIST && daySessionIST !== todayIST))
+  );
+
+  const hour = getISTHour();
   const autoShiftName =
     hour < 12
       ? "Morning Shift"
@@ -102,11 +110,7 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
       ? "Afternoon Shift"
       : "Evening Shift";
 
-  const currentTimeStr = new Date().toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  const currentTimeStr = formatISTTime(new Date());
 
   const [shiftName, setShiftName] = useState(autoShiftName);
   const [shiftDate, setShiftDate] = useState("");
@@ -127,14 +131,10 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (isOpen) {
-      const h = new Date().getHours();
+      const h = getISTHour();
       const suggested =
         h < 12 ? "Morning Shift" : h < 17 ? "Afternoon Shift" : "Evening Shift";
-      const timeStr = new Date().toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      });
+      const timeStr = formatISTTime(new Date());
       setShiftName(suggested);
       setStartTime(timeStr);
       if (currentBranch?._id) {
@@ -283,6 +283,14 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
             intent="danger"
             title="Business Day Closing in Progress"
             description="The current Business Day is in the process of being closed. Cannot open any new shifts."
+          />
+        )}
+
+        {isDayExpired && (
+          <UIAlert
+            intent="danger"
+            title="Business Day Expired at Midnight (12:00 AM IST)"
+            description="The open Business Day belongs to a previous IST date. Close it and open today's Business Day before creating a shift."
           />
         )}
 
@@ -557,7 +565,16 @@ export const CreateShiftDialog = ({ isOpen, onClose }) => {
           size="sm"
           onClick={handleCreate}
           isLoading={createShiftStatus === API_STATUS.LOADING}
-          disabled={hasOpenShift || isShiftClosing || isDayClosing || !branchCash || loadingCash || !openBusinessDay || openBusinessDay?.status !== "open"}
+          disabled={
+            hasOpenShift ||
+            isShiftClosing ||
+            isDayClosing ||
+            isDayExpired ||
+            !branchCash ||
+            loadingCash ||
+            !openBusinessDay ||
+            openBusinessDay?.status !== "open"
+          }
           startIcon={<Play className="size-3.5 fill-current" />}
           className="h-9 px-4.5 text-xs font-bold bg-primary hover:bg-primary-hover text-primary-contrast shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
         >

@@ -2,15 +2,11 @@
 
 import React from "react";
 import { Calendar, Play, X, Lock, Unlock, Clock, RotateCw, AlertTriangle } from "lucide-react";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 const formatDayDate = (d) => {
   if (!d) return "—";
-  const dateObj = new Date(d);
-  if (Number.isNaN(dateObj.getTime())) return String(d);
-  const day = dateObj.getDate();
-  const month = dateObj.toLocaleDateString("en-GB", { month: "long" });
-  const year = dateObj.getFullYear();
-  return `${day} ${month} ${year}`;
+  return formatISTDate(d, { day: "numeric", month: "long", year: "numeric" }, "en-IN", String(d));
 };
 
 /**
@@ -25,6 +21,8 @@ export const POSSessionGatekeeperCard = ({
   isDayOpen = false,
   isDayClosing = false,
   isShiftClosing = false,
+  isDayExpired = false,
+  isShiftExpired = false,
   activeShift = null,
   openBusinessDay = null,
   currentBranch = null,
@@ -35,6 +33,7 @@ export const POSSessionGatekeeperCard = ({
   onAbortClosing,
   onResumeBusinessDayClosing,
   onAbortBusinessDayClosing,
+  onGoToBusinessDays,
 }) => {
   const branchName =
     currentBranch?.name ||
@@ -43,7 +42,7 @@ export const POSSessionGatekeeperCard = ({
     "Main Branch";
 
   const businessDateFormatted = formatDayDate(
-    openBusinessDay?.businessDate || new Date()
+    openBusinessDay?.businessDate || activeShift?.date || new Date()
   );
 
   const closingInitiatorName =
@@ -54,16 +53,63 @@ export const POSSessionGatekeeperCard = ({
     "Staff / Manager";
 
   const closingTimeFormatted = activeShift?.closingInitiatedAt
-    ? new Date(activeShift.closingInitiatedAt).toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-    })
+    ? formatISTTime(activeShift.closingInitiatedAt)
     : null;
+
+  const isSessionExpired = Boolean(isDayExpired || isShiftExpired);
 
   return (
     <div className="w-full max-w-[430px] bg-surface rounded-[28px] border border-border shadow-[var(--app-shadow-xl)] p-7 sm:p-8 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200 select-none">
-      {/* ══════════ SCREEN 4: BUSINESS DAY CLOSING IN PROGRESS ══════════ */}
-      {isDayClosing ? (
+      {/* ══════════ SCREEN 5: SESSION EXPIRED AT MIDNIGHT (12:00 AM IST) ══════════ */}
+      {isSessionExpired ? (
+        <>
+          <div className="size-16 rounded-2xl bg-error-soft text-error border border-error/20 flex items-center justify-center mx-auto mb-3 shadow-xs">
+            <AlertTriangle className="size-8 stroke-[1.8]" />
+          </div>
+
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold text-text tracking-tight">
+              Session Expired at Midnight
+            </h2>
+            <p className="text-xs text-text-muted leading-relaxed max-w-xs mx-auto">
+              The active {isDayExpired ? "Business Day" : "Shift"} for{" "}
+              <strong className="text-text">{businessDateFormatted}</strong> crossed{" "}
+              <strong className="text-text">12:00 AM IST</strong> at{" "}
+              <strong className="text-text">{branchName}</strong>. Billing is automatically
+              on hold until yesterday&apos;s session is closed and today&apos;s Business Day
+              is opened.
+            </p>
+          </div>
+
+          <div className="bg-error-soft border border-error/20 rounded-xl p-3 text-left text-xs text-error">
+            <p className="font-semibold">
+              Close the pending session in Operations → Business Days, or click Refresh once
+              automatic midnight close finishes.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2.5 pt-1">
+            {typeof onGoToBusinessDays === "function" && (
+              <button
+                type="button"
+                onClick={onGoToBusinessDays}
+                className="w-full h-11 rounded-xl bg-primary hover:bg-primary-hover text-primary-contrast font-bold text-sm shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <Calendar className="size-4" />
+                <span>Go to Business Days</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onRefresh}
+              className="w-full h-10 rounded-xl bg-surface-alt hover:bg-surface-hover text-text border border-border font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            >
+              <RotateCw className="size-3.5" />
+              <span>Refresh Status</span>
+            </button>
+          </div>
+        </>
+      ) : isDayClosing ? (
         <>
           <div className="relative w-36 h-28 mx-auto flex items-center justify-center">
             <svg

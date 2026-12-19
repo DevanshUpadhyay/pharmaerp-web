@@ -65,6 +65,11 @@ const AppDesktopLayout = () => {
     location.pathname === "/branch-operations" ||
     location.pathname.startsWith("/branch-operations");
 
+  const isExpenseScrollablePage =
+    location.pathname.startsWith("/finance/expenses/") &&
+    location.pathname !== "/finance/expenses/categories" &&
+    location.pathname !== "/finance/expenses/ledger";
+
   const isFixedViewportPage =
     !isReportsPage &&
     !isMemberInviteOrInvitation &&
@@ -72,6 +77,7 @@ const AppDesktopLayout = () => {
     !isRoleDetailsPage &&
     !isMemberDetailsPage &&
     !isStarterOrHubPage &&
+    !isExpenseScrollablePage &&
     (location.pathname.startsWith("/sales") ||
       location.pathname.startsWith("/sale") ||
       location.pathname.startsWith("/billing") ||

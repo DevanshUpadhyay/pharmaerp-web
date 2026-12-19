@@ -61,6 +61,7 @@ import customerRoutes from "@/features/parties/customers/routes/customerRoutes";
 import supplierRoutes from "@/features/parties/suppliers/routes/supplierRoutes";
 import doctorRoutes from "@/features/doctors/routes/doctorRoutes";
 import journalVoucherRoutes from "@/features/finance/journal-vouchers/routes/journalVoucherRoutes";
+import expenseRoutes from "@/features/finance/expenses/routes/expenseRoutes";
 import fundTransferRoutes from "@/features/finance/treasury/fund-transfers/routes/fundTransferRoutes";
 import cashExchangeRoutes from "@/features/finance/treasury/cash-management/exchange-cash/routes/cashExchangeRoutes";
 import chequeRoutes from "@/features/finance/treasury/cheque-management/routes/chequeRoutes";
@@ -550,6 +551,9 @@ export const router = createBrowserRouter([
                       </PermissionGuard>
                     ),
                   })),
+
+                  // Expenses (Business HQ & Store Counter)
+                  ...guardRouteList(expenseRoutes, "expense"),
 
                   // Inventory & Stock
                   {

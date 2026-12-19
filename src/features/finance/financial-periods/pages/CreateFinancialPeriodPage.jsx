@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { API_STATUS, ROUTES } from "@/constants";
 import { useIsMobile } from "@/hooks";
+import { getTodayISTString, toISTDateString } from "@/utils";
 
 import useFinancialPeriod from "../hooks/useFinancialPeriod";
 import CreateFinancialPeriodDesktopPage from "./desktop/CreateFinancialPeriodDesktopPage";
@@ -11,11 +12,11 @@ import CreateFinancialPeriodMobilePage from "./mobile/CreateFinancialPeriodMobil
 const getFutureDateString = (monthsAhead) => {
   const d = new Date();
   d.setMonth(d.getMonth() + monthsAhead);
-  return d.toISOString().split("T")[0];
+  return toISTDateString(d);
 };
 
 const INITIAL_FORM_DATA = {
-  startDate: new Date().toISOString().split("T")[0],
+  startDate: getTodayISTString(),
   endDate: getFutureDateString(12), // default end date is 12 months ahead
   periodType: "YEAR",
   periodCode: "",

@@ -35,6 +35,7 @@ import {
   UIModalFooter
 } from "@/components";
 import { cn } from "@/lib/utils";
+import { getTodayISTString, toISTDateString } from "@/utils";
 import supplierService from "@/features/parties/suppliers/services/supplierService";
 import purchaseBillService from "@/features/purchases/services/purchaseBillService";
 import { Popover } from "@mui/material";
@@ -427,7 +428,7 @@ export const CreatePurchaseBillDesktopPage = () => {
   // Invoice Details
   const [purchaseBillNo, setPurchaseBillNo] = useState("");
   const [supplierInvoiceNo, setSupplierInvoiceNo] = useState("");
-  const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [invoiceDate, setInvoiceDate] = useState(() => getTodayISTString());
 
   // Inter-Company Sale Bill Auto-fill
   const [matchingSaleBills, setMatchingSaleBills] = useState([]);
@@ -619,9 +620,9 @@ export const CreatePurchaseBillDesktopPage = () => {
 
     // 3. Auto-fill Invoice Date
     if (bill.date) {
-      const d = new Date(bill.date);
-      if (!isNaN(d.getTime())) {
-        setInvoiceDate(d.toISOString().split("T")[0]);
+      const istStr = toISTDateString(bill.date);
+      if (istStr) {
+        setInvoiceDate(istStr);
       }
     }
 

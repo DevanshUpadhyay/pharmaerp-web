@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { ROUTES } from "@/constants";
+import { getTodayISTString, getISTDayBoundsISO } from "@/utils";
 import { useNavigationPipeline } from "@/contexts/NavigationPipelineContext";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useActiveShift } from "@/features/operations/shifts/hooks/useActiveShift";
@@ -171,25 +172,8 @@ export const StoreDashboardPage = () => {
       .catch(() => null);
 
     try {
-      const now = new Date();
-      const start = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate(),
-        0,
-        0,
-        0,
-        0,
-      ).toISOString();
-      const end = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate(),
-        23,
-        59,
-        59,
-        999,
-      ).toISOString();
+      const todayIST = getTodayISTString();
+      const { startISO: start, endISO: end } = getISTDayBoundsISO(todayIST, todayIST);
 
       const res = await invoiceService.getAllCustomerSales({
         branchId,

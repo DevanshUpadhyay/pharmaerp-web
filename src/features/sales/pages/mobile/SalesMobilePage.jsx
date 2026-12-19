@@ -45,7 +45,7 @@ import {
   hasMeaningfulSalesDraft,
 } from "../../services/holdBillStorage";
 import { API_STATUS, TOKEN_KEY } from "@/constants";
-import { storage } from "@/utils";
+import { storage, getTodayISTString, toISTDateString, getMsUntilNextISTMidnight } from "@/utils";
 import { useSelector, useDispatch } from "react-redux";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useActiveShift } from "@/features/operations/shifts/hooks/useActiveShift";
@@ -152,6 +152,24 @@ export const SalesMobilePage = () => {
   const [isCloseShiftModalOpen, setIsCloseShiftModalOpen] = useState(false);
   const [isCloseBusinessDayModalOpen, setIsCloseBusinessDayModalOpen] = useState(false);
   const [initialCheckDone, setInitialCheckDone] = useState(false);
+  const [todayIST, setTodayIST] = useState(() => getTodayISTString());
+
+  useEffect(() => {
+    let timerId = null;
+    const scheduleNextMidnightTick = () => {
+      const waitMs = Math.max(1000, getMsUntilNextISTMidnight() + 1000);
+      timerId = setTimeout(() => {
+        setTodayIST(getTodayISTString());
+        if (typeof refetchActiveShift === "function") refetchActiveShift();
+        if (branchId) dispatch(getOpenBusinessDay(branchId));
+        scheduleNextMidnightTick();
+      }, waitMs);
+    };
+    scheduleNextMidnightTick();
+    return () => {
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [branchId, dispatch, refetchActiveShift]);
 
   const handleAbortClosingShift = async () => {
     if (!activeShift?._id) return;
@@ -563,14 +581,21 @@ export const SalesMobilePage = () => {
       setIsCheckoutOpen(false);
     } catch (err) {
       console.warn("Mobile sale record/update error:", err);
+      const errCode = err?.response?.data?.code;
+      const errMsgLower = String(err?.response?.data?.message || "").toLowerCase();
       if (
         err?.response?.status === 409 ||
-        err?.response?.data?.message?.toLowerCase().includes("closing") ||
-        err?.response?.data?.message?.toLowerCase().includes("closed")
+        errCode === "BUSINESS_DAY_EXPIRED_MIDNIGHT" ||
+        errCode === "SHIFT_EXPIRED_MIDNIGHT" ||
+        errMsgLower.includes("closing") ||
+        errMsgLower.includes("closed") ||
+        errMsgLower.includes("expired") ||
+        errMsgLower.includes("midnight")
       ) {
         setToastMessage(err?.response?.data?.message || "Billing Locked: Shift or Business Day closing/closed.");
         setTimeout(() => setToastMessage(null), 5000);
         refetchActiveShift?.();
+        if (branchId) dispatch(getOpenBusinessDay(branchId));
       }
       throw err;
     }
@@ -638,22 +663,39 @@ export const SalesMobilePage = () => {
     );
   }
 
-  const isShiftOpen = activeShift && String(activeShift.status || "").toLowerCase() === "open";
+  const daySessionIST = openBusinessDay
+    ? openBusinessDay.istDate || toISTDateString(openBusinessDay.businessDate)
+    : null;
+  const shiftSessionIST = activeShift
+    ? activeShift.istDate || toISTDateString(activeShift.date)
+    : null;
+  const isDayExpired = Boolean(
+    openBusinessDay &&
+      (openBusinessDay.isExpired || (daySessionIST && daySessionIST !== todayIST))
+  );
+  const isShiftExpired = Boolean(
+    activeShift &&
+      (activeShift.isExpired || (shiftSessionIST && shiftSessionIST !== todayIST))
+  );
+
+  const isShiftOpen = activeShift && String(activeShift.status || "").toLowerCase() === "open" && !isShiftExpired;
   const isShiftClosing = activeShift && String(activeShift.status || "").toLowerCase() === "closing";
   const isDayClosing = Boolean(
     openBusinessDay && String(openBusinessDay.status || "").toLowerCase() === "closing"
   );
   const isDayOpen = Boolean(
-    openBusinessDay && String(openBusinessDay.status || "").toLowerCase() === "open"
+    openBusinessDay && String(openBusinessDay.status || "").toLowerCase() === "open" && !isDayExpired
   );
 
-  if (!activeShift || !isShiftOpen || isDayClosing || isShiftClosing) {
+  if (!activeShift || !isShiftOpen || isDayClosing || isShiftClosing || isDayExpired || isShiftExpired) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[100dvh] p-4 bg-bg font-sans relative">
         <POSSessionGatekeeperCard
           isDayOpen={isDayOpen}
           isDayClosing={isDayClosing}
           isShiftClosing={isShiftClosing}
+          isDayExpired={isDayExpired}
+          isShiftExpired={isShiftExpired}
           activeShift={activeShift}
           openBusinessDay={openBusinessDay}
           currentBranch={currentBranch}
@@ -663,6 +705,7 @@ export const SalesMobilePage = () => {
           onAbortClosing={handleAbortClosingShift}
           onResumeBusinessDayClosing={() => setIsCloseBusinessDayModalOpen(true)}
           onAbortBusinessDayClosing={handleAbortClosingBusinessDay}
+          onGoToBusinessDays={() => navigate("/operations/business-days")}
           onRefresh={() => {
             refetchActiveShift?.();
             if (branchId) dispatch(getOpenBusinessDay(branchId));
@@ -957,8 +1000,19 @@ export const SalesMobilePage = () => {
         isOpen={isInvoicePreviewOpen}
         onClose={() => setIsInvoicePreviewOpen(false)}
         onProceedToCheckout={() => {
-          if (!activeShift || activeShift.status !== "open" || !openBusinessDay || openBusinessDay.status !== "open") {
-            setToastMessage("Cannot proceed: Shift or Business Day is closing or closed.");
+          if (
+            !activeShift ||
+            activeShift.status !== "open" ||
+            !openBusinessDay ||
+            openBusinessDay.status !== "open" ||
+            isDayExpired ||
+            isShiftExpired
+          ) {
+            setToastMessage(
+              isDayExpired || isShiftExpired
+                ? "Cannot proceed: Previous day's session expired at midnight (12:00 AM IST)."
+                : "Cannot proceed: Shift or Business Day is closing or closed."
+            );
             setTimeout(() => setToastMessage(null), 4000);
             return;
           }
@@ -996,6 +1050,7 @@ export const SalesMobilePage = () => {
         customer={selectedCustomer}
         cartSummary={{ items: cart, subtotal: cartSubtotal }}
         existingInvoiceNo={editInvoiceData?.invoiceNo || initialInvoice?.invoiceNo}
+        existingInvoiceDate={isEditMode ? (editInvoiceData?.date || initialInvoice?.date || null) : null}
         onCompleteSale={handleCompleteSale}
         activeShift={activeShift}
         openBusinessDay={openBusinessDay}

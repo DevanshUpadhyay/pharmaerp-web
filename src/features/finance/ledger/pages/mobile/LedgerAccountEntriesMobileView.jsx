@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Eye, FileSpreadsheet, RefreshCw } from "lucide-react";
 
 import { API_STATUS, ROUTES } from "@/constants";
-import { formatCurrency, formatDate } from "@/utils";
+import { formatCurrency, formatDate, toISTDateString, getISTDayBoundsISO } from "@/utils";
 import { useCompanyFilter, usePermission } from "@/hooks";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
@@ -24,18 +24,14 @@ import { normalizeAccountNature } from "../../constants/accountNatureMeta";
 
 const toStartOfDayIso = (dateStr) => {
   if (!dateStr) return undefined;
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return undefined;
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
+  const istStr = toISTDateString(dateStr);
+  return istStr ? getISTDayBoundsISO(istStr, istStr).startISO : undefined;
 };
 
 const toEndOfDayIso = (dateStr) => {
   if (!dateStr) return undefined;
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return undefined;
-  d.setHours(23, 59, 59, 999);
-  return d.toISOString();
+  const istStr = toISTDateString(dateStr);
+  return istStr ? getISTDayBoundsISO(istStr, istStr).endISO : undefined;
 };
 
 const LedgerAccountEntriesMobileView = () => {

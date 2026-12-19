@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
 import { safeNum, computeSchemeDiscount } from "../utils/schemeCalculator";
+import { formatISTDate, getTodayISTString, toISTDateString } from "@/utils";
 
 export const SalesInvoicePreviewModal = ({
   isOpen,
@@ -58,12 +59,31 @@ export const SalesInvoicePreviewModal = ({
   const activeShift = activeShiftProp ?? storeShift;
   const openBusinessDay = openBusinessDayProp ?? storeBusinessDay;
 
-  const isShiftOpen = activeShift?.status === "open";
-  const isDayOpen = openBusinessDay?.status === "open";
+  const todayIST = getTodayISTString();
+  const isDayExpired = Boolean(
+    openBusinessDay &&
+      (openBusinessDay.isExpired ||
+        (openBusinessDay.istDate
+          ? openBusinessDay.istDate !== todayIST
+          : openBusinessDay.businessDate && toISTDateString(openBusinessDay.businessDate) !== todayIST))
+  );
+  const isShiftExpired = Boolean(
+    activeShift &&
+      (activeShift.isExpired ||
+        (activeShift.istDate
+          ? activeShift.istDate !== todayIST
+          : activeShift.date && toISTDateString(activeShift.date) !== todayIST))
+  );
+
+  const isShiftOpen = activeShift?.status === "open" && !isShiftExpired;
+  const isDayOpen = openBusinessDay?.status === "open" && !isDayExpired;
   const isBillingBlocked = !isShiftOpen || !isDayOpen;
-  const billingBlockReason = !isShiftOpen
-    ? `Shift is currently ${activeShift?.status || "closed"}. Billing is locked.`
-    : `Business Day is currently ${openBusinessDay?.status || "closed"}. Billing is locked.`;
+  const billingBlockReason =
+    isShiftExpired || isDayExpired
+      ? "Previous day's session expired at midnight (12:00 AM IST). Close it and open today's Business Day & Shift to continue billing."
+      : !isShiftOpen
+      ? `Shift is currently ${activeShift?.status || "closed"}. Billing is locked.`
+      : `Business Day is currently ${openBusinessDay?.status || "closed"}. Billing is locked.`;
 
   // Keyboard shortcut listener: Enter to Checkout (Escape handled by UIModal LIFO stack)
   useEffect(() => {
@@ -82,18 +102,9 @@ export const SalesInvoicePreviewModal = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onProceedToCheckout, isBillingBlocked]);
 
-  // Format date once
+  // Format date once in IST
   const formattedDate = useMemo(() => {
-    try {
-      const d = saleDate ? new Date(saleDate) : new Date();
-      return d.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
-    } catch {
-      return "Today";
-    }
+    return formatISTDate(saleDate || new Date(), {}, "en-IN", "Today");
   }, [saleDate]);
 
   // Resolved Customer Name and Phone

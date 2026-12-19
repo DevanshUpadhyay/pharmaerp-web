@@ -17,29 +17,18 @@ import {
   UIButton,
 } from "@/components/ui";
 import { BranchBadge } from "@/components/shared";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 const formatCurrency = (amount) => {
   if (amount === undefined || amount === null) return "₹0";
   return `₹${Number(amount).toLocaleString("en-IN")}`;
 };
 
-const formatDate = (value) => {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-};
+const formatDate = (value) =>
+  formatISTDate(value, { day: "numeric", month: "long", year: "numeric" }, "en-IN", "-");
 
-const formatTime = (value) => {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-};
+const formatTime = (value) =>
+  formatISTTime(value, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-IN", "—");
 
 export const BusinessDayCard = ({
   businessDay,
@@ -141,6 +130,11 @@ export const BusinessDayCard = ({
               }`}
             >
               {businessDay?.status || "open"}
+            </UIBadge>
+          )}
+          {isClosed && businessDay?.autoClosed && (
+            <UIBadge variant="soft" color="warning" className="text-[10px] font-bold">
+              Auto-Closed
             </UIBadge>
           )}
 

@@ -32,6 +32,7 @@ import {
 } from "@/components";
 import { cn } from "@/lib/utils";
 import { HOLD_TYPE, getBillHoldType } from "../services/holdBillStorage";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 /**
  * Format relative elapsed time from an ISO timestamp
@@ -46,16 +47,12 @@ const formatElapsedTime = (isoString) => {
   if (diffMin < 60) return `${diffMin}m ago`;
   const diffHours = Math.floor(diffMin / 60);
   if (diffHours < 24) return `${diffHours}h ago`;
-  return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  return formatISTDate(isoString, { day: "2-digit", month: "short" });
 };
 
 const formatTimeExact = (isoString) => {
   if (!isoString) return "";
-  const date = new Date(isoString);
-  return date.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatISTTime(isoString);
 };
 
 export const HeldBillsModal = ({

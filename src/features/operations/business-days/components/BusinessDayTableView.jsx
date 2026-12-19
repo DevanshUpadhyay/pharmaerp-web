@@ -18,29 +18,18 @@ import {
   UIButton,
 } from "@/components/ui";
 import { BranchBadge } from "@/components/shared";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 const formatCurrency = (amount) => {
   if (amount === undefined || amount === null) return "₹0";
   return `₹${Number(amount).toLocaleString("en-IN")}`;
 };
 
-const formatDate = (value) => {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (value) =>
+  formatISTDate(value, { day: "numeric", month: "short", year: "numeric" }, "en-IN", "-");
 
-const formatTime = (value) => {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-};
+const formatTime = (value) =>
+  formatISTTime(value, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-IN", "—");
 
 export const BusinessDayTableView = ({
   businessDays = [],
@@ -196,15 +185,22 @@ export const BusinessDayTableView = ({
                         Closing
                       </span>
                     ) : (
-                      <UIBadge
-                        variant="soft"
-                        color={isOpen ? "success" : isClosed ? "neutral" : "error"}
-                        className={`text-xs capitalize font-bold ${
-                          isOpen ? "bg-success-soft text-success border border-success/30" : ""
-                        }`}
-                      >
-                        {bd.status || "open"}
-                      </UIBadge>
+                      <div className="inline-flex items-center gap-1.5 flex-wrap">
+                        <UIBadge
+                          variant="soft"
+                          color={isOpen ? "success" : isClosed ? "neutral" : "error"}
+                          className={`text-xs capitalize font-bold ${
+                            isOpen ? "bg-success-soft text-success border border-success/30" : ""
+                          }`}
+                        >
+                          {bd.status || "open"}
+                        </UIBadge>
+                        {isClosed && bd.autoClosed && (
+                          <UIBadge variant="soft" color="warning" className="text-[10px] font-bold">
+                            Auto-Closed
+                          </UIBadge>
+                        )}
+                      </div>
                     )}
                   </UITableCell>
 

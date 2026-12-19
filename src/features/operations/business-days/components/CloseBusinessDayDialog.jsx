@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { closeBusinessDay, initiateBusinessDayClose, abortBusinessDayClose } from "../store/businessDayThunk";
 import { clearBusinessDayError, resetCloseBusinessDayStatus } from "../store/businessDaySlice";
 import businessDayService from "../services/businessDayService";
 import { API_STATUS, TOKEN_KEY } from "@/constants";
-import { storage } from "@/utils";
+import { storage, formatISTDate } from "@/utils";
 import env from "@/config/env";
 import {
   UIModal,
@@ -59,19 +60,17 @@ const getInitials = (name) => {
     .toUpperCase();
 };
 
-const formatFullDate = (d) => {
-  if (!d) return "—";
-  const parsed = new Date(d);
-  if (Number.isNaN(parsed.getTime())) return String(d);
-  const weekday = parsed.toLocaleDateString("en-US", { weekday: "long" });
-  const day = parsed.getDate();
-  const month = parsed.toLocaleDateString("en-US", { month: "long" });
-  const year = parsed.getFullYear();
-  return `${weekday}, ${day} ${month} ${year}`;
-};
+const formatFullDate = (d) =>
+  formatISTDate(
+    d,
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+    "en-IN",
+    "—"
+  );
 
 export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { closeBusinessDayStatus, error } = useSelector((state) => state.businessDay);
   const { currentBranch, branches } = useBranch();
 
@@ -299,6 +298,24 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
     Number(bd.totalWithdrawals) ||
     shifts.reduce((acc, s) => acc + Number(s.withdrawals || 0), 0);
 
+  const cashExpenseTotal =
+    Number(bd.cashExpenseTotal) ||
+    shifts.reduce((acc, s) => acc + Number(s.cashExpenseTotal || 0), 0);
+  const cashExpenseCount =
+    Number(bd.cashExpenseCount) ||
+    shifts.reduce((acc, s) => acc + Number(s.cashExpenseCount || 0), 0);
+  const cashPurchaseTotal =
+    Number(bd.cashPurchaseTotal) ||
+    shifts.reduce((acc, s) => acc + Number(s.cashPurchaseTotal || 0), 0);
+  const otherCashInTotal =
+    Number(bd.otherCashInTotal) ||
+    shifts.reduce((acc, s) => acc + Number(s.otherCashInTotal || 0), 0);
+  const otherCashOutTotal =
+    Number(bd.otherCashOutTotal) ||
+    shifts.reduce((acc, s) => acc + Number(s.otherCashOutTotal || 0), 0);
+  const hasOperationalCash =
+    cashExpenseTotal > 0 || cashPurchaseTotal > 0 || otherCashInTotal > 0 || otherCashOutTotal > 0;
+
   const upiBankSummary = bd.upiBankSummary || [];
   const totalSettlementUpiAmount =
     Number(bd.totalSettlementUpiAmount) ||
@@ -522,7 +539,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                   Total Cash
                 </span>
                 <span className="text-sm font-bold text-text font-mono block mt-1 leading-none truncate">
-                  ₱ {fmt(totalCash)}
+                  ₹ {fmt(totalCash)}
                 </span>
                 <span className="text-[9px] text-text-muted block mt-0.5 truncate">
                   Cash sales collected
@@ -540,7 +557,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                   Total Deposits
                 </span>
                 <span className="text-sm font-bold text-text font-mono block mt-1 leading-none truncate">
-                  ₱ {fmt(totalDeposits)}
+                  ₹ {fmt(totalDeposits)}
                 </span>
                 <span className="text-[9px] text-text-muted block mt-0.5 truncate">
                   Bank slip & manual deposits
@@ -558,7 +575,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                   Total Withdrawals
                 </span>
                 <span className="text-sm font-bold text-text font-mono block mt-1 leading-none truncate">
-                  ₱ {fmt(totalWithdrawals)}
+                  ₹ {fmt(totalWithdrawals)}
                 </span>
                 <span className="text-[9px] text-text-muted block mt-0.5 truncate">
                   Manual fund withdrawals
@@ -566,6 +583,46 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
               </div>
             </div>
           </div>
+
+          {hasOperationalCash && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-border/80 bg-surface-alt/50 text-[11px]">
+              <div className="flex flex-wrap items-center gap-4">
+                {cashExpenseTotal > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-text-muted font-medium">Cash Expenses ({cashExpenseCount || 1}):</span>
+                    <span className="font-mono font-bold text-error">- ₹ {fmt(cashExpenseTotal)}</span>
+                  </div>
+                )}
+                {cashPurchaseTotal > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-text-muted font-medium">Cash Purchases:</span>
+                    <span className="font-mono font-bold text-error">- ₹ {fmt(cashPurchaseTotal)}</span>
+                  </div>
+                )}
+                {otherCashInTotal > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-text-muted font-medium">Other Cash In:</span>
+                    <span className="font-mono font-bold text-success">+ ₹ {fmt(otherCashInTotal)}</span>
+                  </div>
+                )}
+                {otherCashOutTotal > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-text-muted font-medium">Other Cash Out:</span>
+                    <span className="font-mono font-bold text-error">- ₹ {fmt(otherCashOutTotal)}</span>
+                  </div>
+                )}
+              </div>
+              {cashExpenseTotal > 0 && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/finance/expenses")}
+                  className="text-[11px] font-semibold text-primary underline underline-offset-2 hover:opacity-80 cursor-pointer"
+                >
+                  View Expenses
+                </button>
+              )}
+            </div>
+          )}
 
           {/* 2.4 Shift Status Section */}
           <div className="space-y-1.5">

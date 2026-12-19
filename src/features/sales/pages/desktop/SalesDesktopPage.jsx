@@ -76,7 +76,7 @@ import {
   hasMeaningfulSalesDraft,
 } from "../../services/holdBillStorage";
 import { TOKEN_KEY } from "@/constants";
-import { storage } from "@/utils";
+import { storage, getTodayISTString, toISTDateString, formatISTDate, getMsUntilNextISTMidnight } from "@/utils";
 import OpenBusinessDayDialog from "@/features/operations/business-days/components/OpenBusinessDayDialog";
 import { CloseBusinessDayDialog } from "@/features/operations/business-days/components/CloseBusinessDayDialog";
 import { getOpenBusinessDay, abortBusinessDayClose } from "@/features/operations/business-days/store/businessDayThunk";
@@ -589,7 +589,7 @@ export const SalesDesktopPage = () => {
         }
 
         if (inv.date) {
-          setSaleDate(getLocalDateString(inv.date));
+          setSaleDate(toISTDateString(inv.date));
         }
 
         if (Array.isArray(inv.items)) {
@@ -715,22 +715,33 @@ export const SalesDesktopPage = () => {
     }
   };
 
-  const getLocalDateString = (dateObj) => {
-    const d = dateObj ? new Date(dateObj) : new Date();
-    const offset = d.getTimezoneOffset();
-    const localDate = new Date(d.getTime() - offset * 60 * 1000);
-    return localDate.toISOString().split("T")[0];
-  };
-
-  const [saleDate, setSaleDate] = useState(
-    activeShift?.date ? getLocalDateString(activeShift.date) : getLocalDateString()
-  );
+  const [todayIST, setTodayIST] = useState(() => getTodayISTString());
+  const [saleDate, setSaleDate] = useState(() => getTodayISTString());
 
   useEffect(() => {
-    if (activeShift?.date) {
-      setSaleDate(getLocalDateString(activeShift.date));
-    }
-  }, [activeShift]);
+    let timerId = null;
+    const scheduleNextMidnightTick = () => {
+      const waitMs = Math.max(1000, getMsUntilNextISTMidnight() + 1000);
+      timerId = setTimeout(() => {
+        const nextIST = getTodayISTString();
+        setTodayIST(nextIST);
+        if (!isEditMode) {
+          setSaleDate(nextIST);
+        }
+        if (typeof refetchActiveShift === "function") {
+          refetchActiveShift();
+        }
+        if (branchId) {
+          dispatch(getOpenBusinessDay(branchId));
+        }
+        scheduleNextMidnightTick();
+      }, waitMs);
+    };
+    scheduleNextMidnightTick();
+    return () => {
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [isEditMode, branchId, dispatch, refetchActiveShift]);
 
   // Workspace Product Batch Selector Modal state
   const [selectedProductForBatches, setSelectedProductForBatches] = useState(null);
@@ -828,9 +839,9 @@ export const SalesDesktopPage = () => {
       : resolvedDoctorName
       ? { name: resolvedDoctorName }
       : null;
-    const resolvedSaleDate = targetBill.saleDate
-      ? String(targetBill.saleDate).split("T")[0]
-      : latestDraftRef.current.saleDate;
+    const resolvedSaleDate = isEditMode
+      ? latestDraftRef.current.saleDate
+      : getTodayISTString();
     const resolvedReturn = Boolean(targetBill.isReturnInvoice);
     const resolvedCart = Array.isArray(targetBill.cart) ? targetBill.cart : [];
     const resolvedPartyType =
@@ -873,6 +884,9 @@ export const SalesDesktopPage = () => {
     setCustomerPhone("");
     setDoctorName("");
     setSelectedDoctor(null);
+    if (!isEditMode) {
+      setSaleDate(getTodayISTString());
+    }
     setShowCustomerHistory(false);
     setIsReturnInvoice(false);
     customerSearchBarRef.current?.clear?.();
@@ -1725,7 +1739,9 @@ export const SalesDesktopPage = () => {
         items: saleData.items,
         doctor: doctorName || saleData.doctor || null,
         doctorId: selectedDoctor?._id || selectedDoctor?.id || saleData.doctorId || null,
-        date: activeShift?.date ? new Date(activeShift.date).toISOString() : new Date().toISOString(),
+        date: isEditMode
+          ? (editInvoiceData?.date || initialInvoice?.date || saleData.date || new Date().toISOString())
+          : (saleData.date || new Date().toISOString()),
         shiftId: activeShift?._id || saleData.shiftId || null,
       };
 
@@ -1738,14 +1754,20 @@ export const SalesDesktopPage = () => {
         savedSaleResult = res?.data?.data || res?.data || null;
       }
     } catch (saveErr) {
+      const errCode = saveErr?.response?.data?.code;
+      const errMsgLower = String(saveErr?.response?.data?.message || "").toLowerCase();
       if (
         saveErr?.response?.status === 409 ||
-        saveErr?.response?.data?.message?.toLowerCase().includes("closing") ||
-        saveErr?.response?.data?.message?.toLowerCase().includes("closed")
+        errCode === "BUSINESS_DAY_EXPIRED_MIDNIGHT" ||
+        errCode === "SHIFT_EXPIRED_MIDNIGHT" ||
+        errMsgLower.includes("closing") ||
+        errMsgLower.includes("closed") ||
+        errMsgLower.includes("expired") ||
+        errMsgLower.includes("midnight")
       ) {
         const msg =
           saveErr?.response?.data?.message ||
-          "Billing Locked: Shift or Business Day closing has been initiated on another device.";
+          "Billing Locked: Shift or Business Day closing/expired. Refreshing session...";
         setToastMessage(msg);
         setTimeout(() => setToastMessage(null), 5000);
         refetchActiveShift?.();
@@ -1770,7 +1792,11 @@ export const SalesDesktopPage = () => {
       customerName: activeCustomer?.name || customerName || saleData.customerName,
       customerPhone: activeCustomer?.mobile || activeCustomer?.phone || customerPhone || saleData.customerPhone,
       invoiceNo: actualInvoiceNo,
-      date: activeShift?.date ? new Date(activeShift.date).toISOString() : new Date().toISOString(),
+      date:
+        savedSaleResult?.date ||
+        (isEditMode
+          ? (editInvoiceData?.date || initialInvoice?.date || saleData.date || new Date().toISOString())
+          : (saleData.date || new Date().toISOString())),
       createdAt: savedSaleResult?.createdAt || new Date().toISOString(),
       updatedAt: savedSaleResult?.updatedAt || null,
       billingMode: savedSaleResult?.billingMode || effectiveBillingMode,
@@ -1823,16 +1849,31 @@ export const SalesDesktopPage = () => {
     );
   }
 
-  const isShiftOpen = activeShift && String(activeShift.status || "").toLowerCase() === "open";
+  const daySessionIST = openBusinessDay
+    ? openBusinessDay.istDate || toISTDateString(openBusinessDay.businessDate)
+    : null;
+  const shiftSessionIST = activeShift
+    ? activeShift.istDate || toISTDateString(activeShift.date)
+    : null;
+  const isDayExpired = Boolean(
+    openBusinessDay &&
+      (openBusinessDay.isExpired || (daySessionIST && daySessionIST !== todayIST))
+  );
+  const isShiftExpired = Boolean(
+    activeShift &&
+      (activeShift.isExpired || (shiftSessionIST && shiftSessionIST !== todayIST))
+  );
+
+  const isShiftOpen = activeShift && String(activeShift.status || "").toLowerCase() === "open" && !isShiftExpired;
   const isShiftClosing = activeShift && String(activeShift.status || "").toLowerCase() === "closing";
   const isDayClosing = Boolean(
     openBusinessDay && String(openBusinessDay.status || "").toLowerCase() === "closing"
   );
   const isDayOpen = Boolean(
-    openBusinessDay && String(openBusinessDay.status || "").toLowerCase() === "open"
+    openBusinessDay && String(openBusinessDay.status || "").toLowerCase() === "open" && !isDayExpired
   );
 
-  if (!activeShift || !isShiftOpen || isDayClosing || isShiftClosing) {
+  if (!activeShift || !isShiftOpen || isDayClosing || isShiftClosing || isDayExpired || isShiftExpired) {
     return (
       <div className="relative min-h-[calc(100vh-80px)] w-full flex items-center justify-center p-6 bg-bg overflow-hidden font-sans">
         {/* Blurred realistic POS background mockup to mirror the exact uploaded design */}
@@ -1884,6 +1925,8 @@ export const SalesDesktopPage = () => {
             isDayOpen={isDayOpen}
             isDayClosing={isDayClosing}
             isShiftClosing={isShiftClosing}
+            isDayExpired={isDayExpired}
+            isShiftExpired={isShiftExpired}
             activeShift={activeShift}
             openBusinessDay={openBusinessDay}
             currentBranch={currentBranch}
@@ -1893,6 +1936,7 @@ export const SalesDesktopPage = () => {
             onAbortClosing={handleAbortClosingShift}
             onResumeBusinessDayClosing={() => setIsCloseBusinessDayModalOpen(true)}
             onAbortBusinessDayClosing={handleAbortClosingBusinessDay}
+            onGoToBusinessDays={() => navigate("/operations/business-days")}
             onRefresh={() => {
               refetchActiveShift?.();
               if (currentBranch?._id) dispatch(getOpenBusinessDay(currentBranch._id));
@@ -2196,20 +2240,17 @@ export const SalesDesktopPage = () => {
                     </div>
                   </div>
 
-                  {/* Sale Date (read-only chip matching B2C) */}
-                  <div className="w-[130px] shrink-0 space-y-0.5">
+                  {/* Sale Date (Real IST Date) */}
+                  <div className="w-[140px] shrink-0 space-y-0.5">
                     <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                      Sale Date
+                      {isEditMode ? "Bill Date (IST)" : "Date (IST)"}
                     </span>
-                    <div className="relative">
-                      <input
-                        type="date"
-                        value={saleDate}
-                        readOnly
-                        disabled
-                        className="w-full h-[34px] rounded-lg border border-border pl-7 pr-2 text-[12px] bg-surface-alt text-text-muted cursor-not-allowed outline-none"
-                      />
-                      <Calendar className="absolute left-2 top-1/2 -translate-y-1/2 size-3.5 text-text-muted pointer-events-none" />
+                    <div
+                      className="w-full h-[34px] rounded-lg border border-border px-2.5 text-[12px] font-medium bg-surface-alt text-text flex items-center gap-1.5 select-none"
+                      title={`Indian Standard Time (${saleDate || todayIST})`}
+                    >
+                      <Calendar className="size-3.5 text-primary shrink-0" />
+                      <span className="truncate">{formatISTDate(saleDate || todayIST)}</span>
                     </div>
                   </div>
                 </div>
@@ -2754,6 +2795,7 @@ export const SalesDesktopPage = () => {
         shiftId={activeShift?._id}
         openBusinessDay={openBusinessDay}
         existingInvoiceNo={editInvoiceData?.invoiceNo || initialInvoice?.invoiceNo}
+        existingInvoiceDate={isEditMode ? (editInvoiceData?.date || initialInvoice?.date || null) : null}
         cartSummary={{ items: cart, subtotal: cartSubtotal }}
         onCompleteSale={handleCompleteSale}
       />

@@ -35,6 +35,7 @@ import {
 import CloseBusinessDayDialog from "@/features/operations/business-days/components/CloseBusinessDayDialog";
 import { BranchFilterSelect } from "@/components/shared";
 import { cn } from "@/lib/utils";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 const STATUS_SELECT_OPTIONS = [
   { label: "All Statuses", value: "all" },
@@ -135,9 +136,9 @@ export const ShiftsDesktopPage = ({
     const rows = listToExport.map((s) => [
       `"${s.shiftNo || ""}"`,
       `"${s.shiftName || ""}"`,
-      `"${s.businessDate || s.date ? new Date(s.businessDate || s.date).toLocaleDateString("en-GB") : ""}"`,
-      `"${s.openedAt ? new Date(s.openedAt).toLocaleTimeString() : ""}"`,
-      `"${s.closedAt ? new Date(s.closedAt).toLocaleTimeString() : ""}"`,
+      `"${s.businessDate || s.date ? formatISTDate(s.businessDate || s.date) : ""}"`,
+      `"${s.openedAt ? formatISTTime(s.openedAt) : ""}"`,
+      `"${s.closedAt ? formatISTTime(s.closedAt) : ""}"`,
       `"${s.openedBy?.fullName || s.openedBy?.name || ""}"`,
       `"${s.openingFloatAmount || 0}"`,
       `"${s.cashSalesTotal || s.summary?.cashNet || s.actualClosingCashAmount || 0}"`,

@@ -8,6 +8,7 @@ import { listShifts } from "../store/shiftThunk";
 import { clearShiftError, clearShiftMessage } from "../store/shiftSlice";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useBranchFilter } from "@/hooks";
+import { toISTDateString, getTodayISTString } from "@/utils";
 import {
   getOpenBusinessDay,
   listBusinessDays,
@@ -36,12 +37,7 @@ const normalizeText = (value) =>
 
 const formatDateString = (dateInput) => {
   if (!dateInput) return "";
-  const d = new Date(dateInput);
-  if (isNaN(d.getTime())) return String(dateInput).slice(0, 10);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return toISTDateString(dateInput) || String(dateInput).slice(0, 10);
 };
 
 const ShiftsPage = () => {
@@ -98,7 +94,7 @@ const ShiftsPage = () => {
         defaultDate = formatDateString(sorted[0].businessDate);
       }
     } else {
-      defaultDate = formatDateString(new Date());
+      defaultDate = getTodayISTString();
     }
 
     if (defaultDate) {
@@ -177,12 +173,10 @@ const ShiftsPage = () => {
           const shiftOpenedAtStr = formatDateString(shift.openedAt);
 
           matchesDate =
+            shift.istDate === filters.date ||
             shiftBusinessDateStr === filters.date ||
             shiftDateStr === filters.date ||
-            shiftOpenedAtStr === filters.date ||
-            (shift.date && String(shift.date).startsWith(filters.date)) ||
-            (shift.openedAt && String(shift.openedAt).startsWith(filters.date)) ||
-            (shift.businessDate && String(shift.businessDate).startsWith(filters.date));
+            shiftOpenedAtStr === filters.date;
         }
       }
 

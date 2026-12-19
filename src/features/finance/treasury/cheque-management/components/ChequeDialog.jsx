@@ -38,6 +38,7 @@ import {
 import useBankAccount from "@/features/finance/treasury/bank-management/bank-accounts/hooks/useBankAccount";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
 import { cn } from "@/lib/utils";
+import { getTodayISTString, toISTDateString } from "@/utils";
 import dayjs from "dayjs";
 
 const chequeTypeOptions = [
@@ -60,7 +61,7 @@ const INITIAL_FORM = {
   bankAccountId: "",
   counterpartyAccountId: "",
   amount: "",
-  chequeDate: new Date().toISOString().split("T")[0],
+  chequeDate: getTodayISTString(),
   remarks: "",
 };
 
@@ -330,8 +331,8 @@ export function ChequeDialog({
               : chequeData.counterpartyAccountId || "",
           amount: String(chequeData.amount || ""),
           chequeDate: chequeData.chequeDate
-            ? new Date(chequeData.chequeDate).toISOString().split("T")[0]
-            : new Date().toISOString().split("T")[0],
+            ? toISTDateString(chequeData.chequeDate)
+            : getTodayISTString(),
           remarks: chequeData.narration || chequeData.remarks || "",
         });
       } else if (entityId && onFetchById) {
@@ -353,8 +354,8 @@ export function ChequeDialog({
                   : data.counterpartyAccountId || "",
               amount: String(data.amount || ""),
               chequeDate: data.chequeDate
-                ? new Date(data.chequeDate).toISOString().split("T")[0]
-                : new Date().toISOString().split("T")[0],
+                ? toISTDateString(data.chequeDate)
+                : getTodayISTString(),
               remarks: data.narration || data.remarks || "",
             });
           })

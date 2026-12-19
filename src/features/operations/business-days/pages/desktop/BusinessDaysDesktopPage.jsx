@@ -40,28 +40,13 @@ import {
 } from "../../components";
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { cn } from "@/lib/utils";
+import { formatISTDate, formatISTTime } from "@/utils";
 
-const formatDate = (val) => {
-  if (!val) return "-";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+const formatDate = (val) =>
+  formatISTDate(val, { month: "short", day: "numeric", year: "numeric" }, "en-IN", "-");
 
-const formatTime = (val) => {
-  if (!val) return "-";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-};
+const formatTime = (val) =>
+  formatISTTime(val, { hour: "2-digit", minute: "2-digit", hour12: true }, "en-IN", "-");
 
 const formatCurrencyNumber = (val) => {
   if (val === undefined || val === null || isNaN(Number(val))) return "0.00";
@@ -503,9 +488,16 @@ export const BusinessDaysDesktopPage = ({
                             With Issues
                           </UIBadge>
                         ) : (
-                          <UIBadge variant="dot" color="neutral">
-                            Closed
-                          </UIBadge>
+                          <div className="inline-flex items-center gap-1.5 justify-center">
+                            <UIBadge variant="dot" color="neutral">
+                              Closed
+                            </UIBadge>
+                            {bd.autoClosed && (
+                              <UIBadge variant="soft" color="warning" className="text-[10px] font-bold">
+                                Auto-Closed
+                              </UIBadge>
+                            )}
+                          </div>
                         )}
                       </UITableCell>
 

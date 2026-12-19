@@ -56,6 +56,7 @@ import {
 import { cn } from "@/lib/utils";
 import useBranch from "@/features/branch/hooks/useBranch";
 import pharmacyReportsService from "../services/pharmacyReportsService";
+import { getISTDateRangeBounds } from "@/utils";
 import {
   MASTER_CATEGORIES_DATA,
   resolveCategoryAndTab,
@@ -106,42 +107,17 @@ const formatShortCurrency = (val) => {
 const BATCH_SIZE = 25;
 
 /**
- * Calculates start and end ISO strings based on calendar preset
+ * Calculates start and end ISO strings in IST based on calendar preset
  */
 const getCalendarDateRange = (preset, customStart, customEnd) => {
-  const now = new Date();
-  let start = new Date();
-  let end = new Date();
-
-  if (preset === "today") {
-    start.setHours(0, 0, 0, 0);
-    end.setHours(23, 59, 59, 999);
-  } else if (preset === "yesterday") {
-    start.setDate(now.getDate() - 1);
-    start.setHours(0, 0, 0, 0);
-    end.setDate(now.getDate() - 1);
-    end.setHours(23, 59, 59, 999);
-  } else if (preset === "last7days") {
-    start.setDate(now.getDate() - 6);
-    start.setHours(0, 0, 0, 0);
-    end.setHours(23, 59, 59, 999);
-  } else if (preset === "thisMonth") {
-    start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-  } else if (preset === "custom" && customStart && customEnd) {
-    start = new Date(customStart);
-    start.setHours(0, 0, 0, 0);
-    end = new Date(customEnd);
-    end.setHours(23, 59, 59, 999);
-  } else {
-    // Default fallback to this month
-    start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    end.setHours(23, 59, 59, 999);
-  }
-
+  const effectivePreset =
+    preset === "custom" && (!customStart || !customEnd) ? "thisMonth" : preset || "thisMonth";
+  const { startISO, endISO } = getISTDateRangeBounds(effectivePreset, customStart, customEnd, {
+    last7DaysOffset: -6,
+  });
   return {
-    startDate: start.toISOString(),
-    endDate: end.toISOString(),
+    startDate: startISO,
+    endDate: endISO,
   };
 };
 

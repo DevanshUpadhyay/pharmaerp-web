@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { UIModal, UIButton } from "@/components/ui";
 import { PermissionGate } from "@/components/common/PermissionGate";
+import { formatISTDate } from "@/utils";
 
 export const BillingCreateInvoiceModal = ({ isOpen, onClose, onCreated }) => {
   const [customerName, setCustomerName] = useState("");
@@ -52,16 +53,8 @@ export const BillingCreateInvoiceModal = ({ isOpen, onClose, onCreated }) => {
       customer: customerName || "Walk-in Customer",
       phone: phone || "9876543210",
       doctor: doctorName || "General Consultation",
-      issueDate: new Date().toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }),
-      dueDate: new Date().toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }),
+      issueDate: formatISTDate(new Date()),
+      dueDate: formatISTDate(new Date()),
       itemCount: items.length,
       amount: grandTotal,
       paidAmount: grandTotal,

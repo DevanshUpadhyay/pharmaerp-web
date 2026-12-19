@@ -25,6 +25,7 @@ import customerService from "../services/customerService";
 import CustomerPaymentMethodPanel from "./CustomerPaymentMethodPanel";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useActiveShift } from "@/features/operations/shifts/hooks/useActiveShift";
+import { getTodayISTString } from "@/utils";
 
 export default function CustomerSettlementDialog({
   isOpen,
@@ -44,7 +45,7 @@ export default function CustomerSettlementDialog({
   const [selectedIds, setSelectedIds] = useState([]);
   const [settleAmount, setSettleAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("Cash");
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(() => getTodayISTString());
   const [narration, setNarration] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -71,7 +72,7 @@ export default function CustomerSettlementDialog({
     if (isOpen && customer?._id) {
       setLoading(true);
       setError(null);
-      setDate(new Date().toISOString().split("T")[0]);
+      setDate(getTodayISTString());
       setNarration("");
       setPaymentMethod("Cash");
       setCashState({

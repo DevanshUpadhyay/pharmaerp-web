@@ -38,9 +38,10 @@ import {
 import dayjs from "dayjs";
 import useBankAccount from "@/features/finance/treasury/bank-management/bank-accounts/hooks/useBankAccount";
 import { cn } from "@/lib/utils";
+import { getTodayISTString } from "@/utils";
 
 const INITIAL_FORM = {
-  transferDate: new Date().toISOString().split("T")[0],
+  transferDate: getTodayISTString(),
   fromAccountType: "BANK",
   fromAccountId: "",
   toAccountType: "BANK",

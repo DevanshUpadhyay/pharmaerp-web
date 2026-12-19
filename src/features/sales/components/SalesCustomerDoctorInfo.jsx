@@ -3,6 +3,7 @@
 
 import React, { useRef } from "react";
 import { Calendar } from "lucide-react";
+import { formatISTDate, getTodayISTString } from "@/utils";
 import { B2cCustomerSearchBar } from "@/features/parties/customers/components/B2cCustomerSearchBar";
 import { DoctorSearchBar } from "@/features/doctors/components/DoctorSearchBar";
 
@@ -20,7 +21,6 @@ export const SalesCustomerDoctorInfo = ({
   doctorName,
   onChangeDoctorName,
   saleDate,
-  onChangeSaleDate,
   onAddNewCustomer,
   onAddNewDoctor,
 }) => {
@@ -80,20 +80,17 @@ export const SalesCustomerDoctorInfo = ({
         />
       </div>
 
-      {/* 3. Sale Date (read-only chip) */}
-      <div className="w-[130px] shrink-0 space-y-0.5">
+      {/* 3. Sale Date (Real IST Date) */}
+      <div className="w-[140px] shrink-0 space-y-0.5">
         <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-          Sale Date
+          Date (IST)
         </span>
-        <div className="relative">
-          <input
-            type="date"
-            value={saleDate}
-            readOnly
-            disabled
-            className="w-full h-[34px] rounded-lg border border-border pl-7 pr-2 text-[12px] bg-surface-alt text-text-muted cursor-not-allowed outline-none"
-          />
-          <Calendar className="absolute left-2 top-1/2 -translate-y-1/2 size-3.5 text-text-muted pointer-events-none" />
+        <div
+          className="w-full h-[34px] rounded-lg border border-border px-2.5 text-[12px] font-medium bg-surface-alt text-text flex items-center gap-1.5 select-none"
+          title={`Indian Standard Time (${saleDate || getTodayISTString()})`}
+        >
+          <Calendar className="size-3.5 text-primary shrink-0" />
+          <span className="truncate">{formatISTDate(saleDate || getTodayISTString())}</span>
         </div>
       </div>
     </div>

@@ -26,6 +26,7 @@ import { ShiftTableView, ShiftCard, CreateShiftDialog, ViewShiftDialog, CloseShi
 import CloseBusinessDayDialog from "@/features/operations/business-days/components/CloseBusinessDayDialog";
 import { BranchFilterSelect } from "@/components/shared";
 import { cn } from "@/lib/utils";
+import { formatISTDate, formatISTTime } from "@/utils";
 
 export const ShiftsMobilePage = ({
   shifts = [],
@@ -94,9 +95,9 @@ export const ShiftsMobilePage = ({
     const rows = shifts.map((s) => [
       `"${s.shiftNo || ""}"`,
       `"${s.shiftName || ""}"`,
-      `"${s.date ? new Date(s.date).toLocaleDateString() : ""}"`,
-      `"${s.openedAt ? new Date(s.openedAt).toLocaleTimeString() : ""}"`,
-      `"${s.closedAt ? new Date(s.closedAt).toLocaleTimeString() : ""}"`,
+      `"${s.date ? formatISTDate(s.date) : ""}"`,
+      `"${s.openedAt ? formatISTTime(s.openedAt) : ""}"`,
+      `"${s.closedAt ? formatISTTime(s.closedAt) : ""}"`,
       `"${s.openedBy?.fullName || s.openedBy?.name || ""}"`,
       `"${s.openingFloatAmount || 0}"`,
       `"${s.actualClosingCashAmount || 0}"`,

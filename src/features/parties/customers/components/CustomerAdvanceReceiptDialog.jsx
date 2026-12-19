@@ -24,6 +24,7 @@ import customerService from "../services/customerService";
 import CustomerPaymentMethodPanel from "./CustomerPaymentMethodPanel";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useActiveShift } from "@/features/operations/shifts/hooks/useActiveShift";
+import { getTodayISTString } from "@/utils";
 
 export default function CustomerAdvanceReceiptDialog({
   isOpen,
@@ -38,7 +39,7 @@ export default function CustomerAdvanceReceiptDialog({
 
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("Cash");
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(() => getTodayISTString());
   const [narration, setNarration] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -65,7 +66,7 @@ export default function CustomerAdvanceReceiptDialog({
     if (isOpen && customer?._id) {
       setAmount("");
       setPaymentMethod("Cash");
-      setDate(new Date().toISOString().split("T")[0]);
+      setDate(getTodayISTString());
       setNarration("");
       setError(null);
       setCashState({

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import AppMobileHeader from "@/layouts/app/mobile/AppMobileHeader";
 import { ROUTES } from "@/constants";
+import { formatISTDate, getTodayISTString } from "@/utils";
 import { useGstLedger } from "../../hooks/useGstLedger";
 import { UIInfiniteScroll } from "@/components/ui";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
@@ -22,14 +23,7 @@ const formatCurrency = (amount) => {
   }).format(amount || 0);
 };
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return "-";
-  return new Date(dateStr).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (dateStr) => formatISTDate(dateStr, {}, "en-IN", "-");
 
 const Gstr2MobilePage = () => {
   const {
@@ -63,7 +57,7 @@ const Gstr2MobilePage = () => {
   const [formError, setFormError] = useState(null);
   const [formData, setFormData] = useState({
     voucherNumber: "",
-    voucherDate: new Date().toISOString().slice(0, 10),
+    voucherDate: getTodayISTString(),
     branchId: currentBranch?._id || "",
     taxableAmount: "",
     cgst: "",
@@ -102,7 +96,7 @@ const Gstr2MobilePage = () => {
       setIsModalOpen(false);
       setFormData({
         voucherNumber: "",
-        voucherDate: new Date().toISOString().slice(0, 10),
+        voucherDate: getTodayISTString(),
         branchId: currentBranch?._id || "",
         taxableAmount: "",
         cgst: "",

@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import AppDesktopHeader from "@/layouts/app/desktop/AppDesktopHeader";
 import { ROUTES } from "@/constants";
+import { formatISTDate, getTodayISTString } from "@/utils";
 import { useGstLedger } from "../../hooks/useGstLedger";
 import { UIInfiniteScroll, UITableScrollArea } from "@/components/ui";
 import { useCompanyFilter } from "@/hooks";
@@ -28,14 +29,7 @@ const formatCurrency = (amount) => {
   }).format(amount || 0);
 };
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return "-";
-  return new Date(dateStr).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (dateStr) => formatISTDate(dateStr, {}, "en-IN", "-");
 
 const Gstr2DesktopPage = () => {
   const tableContainerRef = useRef(null);
@@ -69,7 +63,7 @@ const Gstr2DesktopPage = () => {
   const [formError, setFormError] = useState(null);
   const [formData, setFormData] = useState({
     voucherNumber: "",
-    voucherDate: new Date().toISOString().slice(0, 10),
+    voucherDate: getTodayISTString(),
     branchId: currentBranch?._id || "",
     taxableAmount: "",
     cgst: "",
@@ -108,7 +102,7 @@ const Gstr2DesktopPage = () => {
       setIsModalOpen(false);
       setFormData({
         voucherNumber: "",
-        voucherDate: new Date().toISOString().slice(0, 10),
+        voucherDate: getTodayISTString(),
         branchId: currentBranch?._id || "",
         taxableAmount: "",
         cgst: "",

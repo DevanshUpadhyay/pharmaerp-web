@@ -37,6 +37,7 @@ import {
 import useBranch from "@/features/branch/hooks/useBranch";
 import useCompany from "@/features/company/hooks/useCompany";
 import { ROUTES } from "@/constants";
+import { getTodayISTString, toISTDateString } from "@/utils";
 import { cn } from "@/lib/utils";
 
 const formatCurrency = (val) => {
@@ -112,7 +113,7 @@ export const CreatePurchaseReturnMobilePage = () => {
     isCreditNoteMode ? "CREDIT_NOTE" : "DEBIT_NOTE"
   );
   const [returnDate, setReturnDate] = useState(
-    new Date().toISOString().slice(0, 10)
+    getTodayISTString()
   );
   const [remarks, setRemarks] = useState(navState.remarks || "");
 
@@ -158,7 +159,7 @@ export const CreatePurchaseReturnMobilePage = () => {
         }
         if (ret.returnMotive) setReturnMotive(ret.returnMotive);
         if (ret.settlementType) setSettlementType(ret.settlementType);
-        if (ret.returnDate) setReturnDate(new Date(ret.returnDate).toISOString().slice(0, 10));
+        if (ret.returnDate) setReturnDate(toISTDateString(ret.returnDate));
         setRemarks(ret.remarks || "");
 
         const hydrated = buildEditablePurchaseReturnItems(ret);

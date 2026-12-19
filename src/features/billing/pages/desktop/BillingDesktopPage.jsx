@@ -45,6 +45,7 @@ import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 import { HeldBillsModal } from "@/features/sales/components";
 import { useHoldBills } from "@/features/sales/hooks/useHoldBills";
+import { formatISTDate, formatISTTime, getISTDateRangeBounds } from "@/utils";
 
 const formatCurrency = (val) => {
   if (val === undefined || val === null || isNaN(Number(val))) return "0.00";
@@ -54,31 +55,13 @@ const formatCurrency = (val) => {
   });
 };
 
-const formatDate = (val) => {
-  if (!val) return "Today";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "Today";
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (val) => formatISTDate(val, {}, "en-IN", "Today");
 
-const formatTime = (val) => {
-  if (!val) return "";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+const formatTime = (val) => formatISTTime(val, { hour: "2-digit", minute: "2-digit" }, "en-IN", "");
 
 const DATE_RANGE_OPTIONS = [
   { label: "Today", value: "today" },
   { label: "Yesterday", value: "yesterday" },
-  { label: "Tomorrow", value: "tomorrow" },
   { label: "Last 7 Days", value: "last7days" },
   { label: "This Week", value: "thisWeek" },
   { label: "This Month", value: "thisMonth" },
@@ -274,71 +257,16 @@ export const BillingDesktopPage = () => {
     return () => clearTimeout(handler);
   }, [searchQuery]);
 
-  // Helper to construct exact calendar date boundaries
+  // Helper to construct exact IST calendar date boundaries
   const buildDateParams = useCallback(() => {
+    const { startISO, endISO } = getISTDateRangeBounds(
+      selectedDateRange,
+      customStartDate,
+      customEndDate
+    );
     const params = {};
-    const now = new Date();
-
-    if (selectedDateRange === "today") {
-      const start = new Date(now);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(now);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = start.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedDateRange === "yesterday") {
-      const yesterday = new Date(now);
-      yesterday.setDate(yesterday.getDate() - 1);
-      const start = new Date(yesterday);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(yesterday);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = start.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedDateRange === "tomorrow") {
-      const tomorrow = new Date(now);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const start = new Date(tomorrow);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(tomorrow);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = start.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedDateRange === "last7days") {
-      const sevenDaysAgo = new Date(now);
-      sevenDaysAgo.setDate(now.getDate() - 7);
-      sevenDaysAgo.setHours(0, 0, 0, 0);
-      const end = new Date(now);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = sevenDaysAgo.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedDateRange === "thisWeek") {
-      const dayOfWeek = now.getDay();
-      const firstDayOfWeek = new Date(now);
-      firstDayOfWeek.setDate(now.getDate() - dayOfWeek);
-      firstDayOfWeek.setHours(0, 0, 0, 0);
-      const end = new Date(now);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = firstDayOfWeek.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedDateRange === "thisMonth") {
-      const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-      const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-      params.startDate = firstDayOfMonth.toISOString();
-      params.endDate = lastDayOfMonth.toISOString();
-    } else if (selectedDateRange === "custom") {
-      if (customStartDate) {
-        const start = new Date(customStartDate);
-        start.setHours(0, 0, 0, 0);
-        params.startDate = start.toISOString();
-      }
-      if (customEndDate) {
-        const end = new Date(customEndDate);
-        end.setHours(23, 59, 59, 999);
-        params.endDate = end.toISOString();
-      }
-    }
-
+    if (startISO) params.startDate = startISO;
+    if (endISO) params.endDate = endISO;
     return params;
   }, [selectedDateRange, customStartDate, customEndDate]);
 

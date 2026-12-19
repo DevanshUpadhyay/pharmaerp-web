@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FiX, FiCheck, FiAlertTriangle, FiSlash, FiCalendar } from "react-icons/fi";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
+import { getTodayISTString } from "@/utils";
 
 /* ─────────────────────────────────────────────
    Shared backdrop + modal shell
@@ -80,7 +81,7 @@ export const ClearChequeModal = ({ open, onClose, onConfirm, isLoading, chequeTy
   useEffect(() => {
     if (open) {
       // Default to today
-      const today = new Date().toISOString().split("T")[0];
+      const today = getTodayISTString();
       setClearDate(today);
       setNarration("");
     }

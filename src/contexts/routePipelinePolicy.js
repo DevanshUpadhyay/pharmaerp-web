@@ -208,6 +208,12 @@ export const ROUTE_POLICY_RULES = [
     levels: [PIPELINE_LEVELS.BUSINESS],
   },
   {
+    id: "expenses",
+    match: (p) =>
+      p === "/finance/expenses" || p.startsWith("/finance/expenses/"),
+    levels: ALL_LEVELS,
+  },
+  {
     id: "finance-accounting",
     match: (p) =>
       p === "/finance/reports" ||

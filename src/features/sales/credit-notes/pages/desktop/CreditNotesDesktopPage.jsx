@@ -43,6 +43,7 @@ import {
   UIModalFooter,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { formatISTDate, formatISTTime, getISTDateRangeBounds } from "@/utils";
 import useWorkspace from "@/features/workspace/hooks/useWorkspace";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
@@ -58,26 +59,9 @@ const formatCurrency = (val) => {
   });
 };
 
-const formatDate = (val) => {
-  if (!val) return "—";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+const formatDate = (val) => formatISTDate(val);
 
-const formatTime = (val) => {
-  if (!val) return "";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+const formatTime = (val) => formatISTTime(val, { hour: "2-digit", minute: "2-digit" }, "en-IN", "");
 
 const getDocCreationTime = (doc) => {
   if (doc?.createdAt) {
@@ -202,50 +186,10 @@ export const CreditNotesDesktopPage = () => {
 
   // Date range parameter calculator
   const computeDateRangeParams = (selectedRange, customStart, customEnd) => {
+    const { startISO, endISO } = getISTDateRangeBounds(selectedRange, customStart, customEnd);
     const params = {};
-    const now = new Date();
-
-    if (selectedRange === "today") {
-      const start = new Date(now);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(now);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = start.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedRange === "yesterday") {
-      const yesterday = new Date(now);
-      yesterday.setDate(now.getDate() - 1);
-      yesterday.setHours(0, 0, 0, 0);
-      const end = new Date(yesterday);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = yesterday.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedRange === "last7days") {
-      const start = new Date(now);
-      start.setDate(now.getDate() - 7);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(now);
-      end.setHours(23, 59, 59, 999);
-      params.startDate = start.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedRange === "thisMonth") {
-      const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-      const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-      params.startDate = start.toISOString();
-      params.endDate = end.toISOString();
-    } else if (selectedRange === "custom") {
-      if (customStart) {
-        const s = new Date(customStart);
-        s.setHours(0, 0, 0, 0);
-        params.startDate = s.toISOString();
-      }
-      if (customEnd) {
-        const e = new Date(customEnd);
-        e.setHours(23, 59, 59, 999);
-        params.endDate = e.toISOString();
-      }
-    }
-
+    if (startISO) params.startDate = startISO;
+    if (endISO) params.endDate = endISO;
     return params;
   };
 

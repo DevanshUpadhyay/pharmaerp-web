@@ -1,17 +1,14 @@
 // src/features/purchases/pages/desktop/PurchasesDesktopPage.jsx
 
-import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Plus,
-  Truck,
-  Package,
   CheckCircle2,
   Clock,
   Eye,
-  FileSpreadsheet,
   RefreshCw,
   RotateCcw,
   Receipt,

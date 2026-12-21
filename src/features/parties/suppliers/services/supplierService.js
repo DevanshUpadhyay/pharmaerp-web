@@ -62,6 +62,14 @@ const supplierService = {
   getSupplierPayments(supplierId) {
     return apiClient.get(ENDPOINTS.SUPPLIER.PAYMENTS(supplierId));
   },
+
+  sendPanelInvite(supplierId) {
+    return apiClient.post(ENDPOINTS.SUPPLIER.SEND_PANEL_INVITE(supplierId));
+  },
+
+  getPanelInventory(params = {}) {
+    return apiClient.get(ENDPOINTS.SUPPLIER.PANEL_INVENTORY, { params });
+  },
 };
 
 export default supplierService;

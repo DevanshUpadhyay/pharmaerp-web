@@ -186,7 +186,12 @@ export const ENDPOINTS = {
     PURCHASES: (supplierId) => `/parties/suppliers/${supplierId}/purchases`,
 
     PAYMENTS: (supplierId) => `/parties/suppliers/${supplierId}/payments`,
-    
+
+    SEND_PANEL_INVITE: (supplierId) =>
+      `/parties/suppliers/${supplierId}/send-panel-invite`,
+
+    PANEL_INVENTORY: "/parties/suppliers/panel-inventory",
+
     IMPORT_PREVIEW: "/parties/suppliers/import/preview",
     
     IMPORT_CONFIRM: "/parties/suppliers/import/confirm",
@@ -596,6 +601,24 @@ export const ENDPOINTS = {
     LIST: "/catalog/purchase-bills",
 
     BY_ID: (billId) => `/catalog/purchase-bills/${billId}`,
+  },
+
+  PURCHASE_ORDER: {
+    SUPPLIERS: "/catalog/purchase-bills/orders/suppliers",
+    LIST: "/catalog/purchase-bills/orders",
+    CREATE: "/catalog/purchase-bills/orders",
+    UPDATE: (orderId) => `/catalog/purchase-bills/orders/${orderId}`,
+    SEND: (orderId) => `/catalog/purchase-bills/orders/${orderId}/send`,
+    CANCEL: (orderId) => `/catalog/purchase-bills/orders/${orderId}/cancel`,
+  },
+
+  REQUEST_POOL: {
+    LIST: "/catalog/purchase-bills/request-pool",
+    CREATE: "/catalog/purchase-bills/request-pool",
+    UPDATE: (requestId) => `/catalog/purchase-bills/request-pool/${requestId}`,
+    DELETE: (requestId) => `/catalog/purchase-bills/request-pool/${requestId}`,
+    IMPORT_LOW_STOCK: "/catalog/purchase-bills/request-pool/import-low-stock",
+    CONVERT_TO_PO: "/catalog/purchase-bills/request-pool/convert-to-po",
   },
 
   PURCHASE_RETURN: {

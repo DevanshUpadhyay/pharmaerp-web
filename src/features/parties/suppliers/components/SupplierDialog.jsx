@@ -44,6 +44,7 @@ import {
   Hash,
   ArrowUpRight,
   RefreshCw,
+  Send,
 } from "lucide-react";
 
 const supplierTypeOptions = [
@@ -179,6 +180,9 @@ export function SupplierDialog({
   const [liveBalance, setLiveBalance] = useState(null);
   const [isLoadingBalance, setIsLoadingBalance] = useState(false);
   const [handshakePrompt, setHandshakePrompt] = useState(null);
+  const [isSendingInvite, setIsSendingInvite] = useState(false);
+  const [panelInviteAlert, setPanelInviteAlert] = useState(null);
+  const [localPanelStatus, setLocalPanelStatus] = useState(null);
 
   const { lookupResult, isChecking, refreshLookup } = useInterCompanyLookup({
     phone: formData.mobile,
@@ -195,7 +199,11 @@ export function SupplierDialog({
   });
 
   useEffect(() => {
-    if (!isOpen) setHandshakePrompt(null);
+    if (!isOpen) {
+      setHandshakePrompt(null);
+      setPanelInviteAlert(null);
+      setLocalPanelStatus(null);
+    }
   }, [isOpen]);
 
   useEffect(() => {
@@ -279,6 +287,80 @@ export function SupplierDialog({
     navigator.clipboard.writeText(String(text));
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const handleSendPanelInvite = async () => {
+    if (!supplierData?._id) return;
+    setPanelInviteAlert(null);
+
+    if (supplierData.isUsingPharmaErp) {
+      setPanelInviteAlert({
+        type: "warning",
+        text: "This supplier already uses PharmaERP software — Supplier Panel services are disabled.",
+      });
+      return;
+    }
+
+    const fallbackUsername = (supplierData.email || supplierData.mobile || "").trim();
+    if (!fallbackUsername) {
+      setPanelInviteAlert({
+        type: "error",
+        text: "Please add an email address or mobile number to generate Supplier Panel credentials.",
+      });
+      return;
+    }
+
+    setIsSendingInvite(true);
+    try {
+      const res = await supplierService.sendPanelInvite(supplierData._id);
+      const data = res?.data?.data || {};
+      const action = data.action || "CREATED";
+      const username = data.username || fallbackUsername;
+      const panelUrl = data.panelUrl || "http://localhost:5174/login";
+      setLocalPanelStatus(data.supplierPanelStatus || "active");
+
+      if (action === "CREATED") {
+        const password = data.password || username;
+        setPanelInviteAlert({
+          type: "success",
+          title: "New Supplier Panel Account Created (Demo — Email Not Sent)",
+          text: `Share the portal link and temporary credentials below with ${data.sentTo || fallbackUsername}.`,
+          credentials: { panelUrl, username, password, sentTo: data.sentTo || fallbackUsername },
+        });
+      } else if (action === "CONNECTION_REQUESTED") {
+        setPanelInviteAlert({
+          type: "info",
+          title: "Connection Request Sent — Existing Supplier Panel Reused",
+          text: `This supplier already uses the PharmaERP Supplier Panel (${username}). No new account or password was created — a buyer connection request is now pending supplier approval.`,
+          credentials: { panelUrl, username, sentTo: data.sentTo || fallbackUsername },
+        });
+      } else if (action === "PENDING_ALREADY_SENT") {
+        setPanelInviteAlert({
+          type: "warning",
+          title: "Connection Request Already Pending",
+          text: `A connection request for ${username} was already sent and is awaiting supplier approval in their existing Supplier Panel.`,
+          credentials: { panelUrl, username, sentTo: data.sentTo || fallbackUsername },
+        });
+      } else if (action === "ALREADY_CONNECTED") {
+        setPanelInviteAlert({
+          type: "success",
+          title: "Supplier Already Connected",
+          text: `${username} is already linked to your ERP inside the shared Supplier Panel.`,
+          credentials: { panelUrl, username, sentTo: data.sentTo || fallbackUsername },
+        });
+      }
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to generate Supplier Panel invite.";
+      setPanelInviteAlert({
+        type: "error",
+        text: msg,
+      });
+    } finally {
+      setIsSendingInvite(false);
+    }
   };
 
   const handleFieldChange = (name, valueOrEvent) => {
@@ -443,6 +525,86 @@ export function SupplierDialog({
           </UIAlert>
         )}
 
+        {isView && panelInviteAlert && (
+          <div className="space-y-2">
+            <UIAlert
+              type={panelInviteAlert.type}
+              dismissible
+              onDismiss={() => setPanelInviteAlert(null)}
+              title={
+                panelInviteAlert.title ||
+                (panelInviteAlert.type === "success"
+                  ? "Supplier Panel Invite"
+                  : panelInviteAlert.type === "warning"
+                  ? "Supplier Panel Notice"
+                  : "Could Not Generate Invite")
+              }
+              description={panelInviteAlert.text}
+            />
+            {panelInviteAlert.credentials && (
+              <div className="rounded-xl border border-primary/25 bg-surface-alt/70 p-4 text-xs space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-text-muted font-semibold">Portal Link:</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <a
+                      href={panelInviteAlert.credentials.panelUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono font-semibold text-primary hover:underline truncate"
+                    >
+                      {panelInviteAlert.credentials.panelUrl}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(panelInviteAlert.credentials.panelUrl, "panelUrl")}
+                      className="text-text-muted hover:text-primary cursor-pointer"
+                      title="Copy link"
+                    >
+                      {copiedKey === "panelUrl" ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-text-muted font-semibold">Username:</span>
+                  <div className="flex items-center gap-2">
+                    <code className="font-mono font-bold text-text bg-surface border border-border rounded px-2 py-0.5">
+                      {panelInviteAlert.credentials.username}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(panelInviteAlert.credentials.username, "panelUser")}
+                      className="text-text-muted hover:text-primary cursor-pointer"
+                      title="Copy username"
+                    >
+                      {copiedKey === "panelUser" ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+                    </button>
+                  </div>
+                </div>
+
+                {panelInviteAlert.credentials.password && (
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-text-muted font-semibold">Password:</span>
+                    <div className="flex items-center gap-2">
+                      <code className="font-mono font-bold text-text bg-surface border border-border rounded px-2 py-0.5">
+                        {panelInviteAlert.credentials.password}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(panelInviteAlert.credentials.password, "panelPass")}
+                        className="text-text-muted hover:text-primary cursor-pointer"
+                        title="Copy password"
+                      >
+                        {copiedKey === "panelPass" ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ══════════════════════════════════════════════════════════════════
             VIEW MODE
            ══════════════════════════════════════════════════════════════════ */}
@@ -470,6 +632,15 @@ export function SupplierDialog({
                       >
                         {(supplierData.status || "active").toUpperCase()}
                       </UIBadge>
+                      {supplierData.isUsingPharmaErp ? (
+                        <UIBadge variant="soft" color="info" size="sm">
+                          ON PHARMAERP
+                        </UIBadge>
+                      ) : (localPanelStatus || supplierData.supplierPanelStatus) === "active" ? (
+                        <UIBadge variant="soft" color="success" size="sm">
+                          PANEL ACTIVE
+                        </UIBadge>
+                      ) : null}
                     </div>
 
                     <div className="flex items-center gap-3 mt-2 text-xs text-text-muted flex-wrap">
@@ -505,15 +676,32 @@ export function SupplierDialog({
                   </div>
                 </div>
 
-                <UIButton
-                  variant="outline"
-                  size="sm"
-                  startIcon={<Edit2 className="size-3.5" />}
-                  onClick={() => setCurrentMode("edit")}
-                  className="shrink-0 self-start md:self-center"
-                >
-                  Edit Profile
-                </UIButton>
+                <div className="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-center">
+                  {!supplierData.isUsingPharmaErp && (
+                    <UIButton
+                      variant="primary"
+                      size="sm"
+                      isLoading={isSendingInvite}
+                      startIcon={<Send className="size-3.5" />}
+                      onClick={handleSendPanelInvite}
+                      title={
+                        supplierData.email || supplierData.mobile
+                          ? `Show Supplier Panel link & credentials for ${supplierData.email || supplierData.mobile}`
+                          : "Add an email or mobile number first"
+                      }
+                    >
+                      Email Panel Link
+                    </UIButton>
+                  )}
+                  <UIButton
+                    variant="outline"
+                    size="sm"
+                    startIcon={<Edit2 className="size-3.5" />}
+                    onClick={() => setCurrentMode("edit")}
+                  >
+                    Edit Profile
+                  </UIButton>
+                </div>
               </div>
             </div>
 

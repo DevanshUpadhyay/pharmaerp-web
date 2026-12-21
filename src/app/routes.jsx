@@ -45,6 +45,7 @@ import UIShowcasePage from "@/pages/UIShowcasePage";
 
 import { LandingPage } from "@/features/landing";
 import StockMetricsPage from "@/features/stock-metrics/pages/StockMetricsPage";
+import SupplierInventoryPage from "@/features/stock-metrics/pages/SupplierInventoryPage";
 import ExpiredScrapItemsPage from "@/features/stock-metrics/pages/ExpiredScrapItemsPage";
 import TransferOrdersPage from "@/pages/inventory/TransferOrdersPage";
 import CreateTransferOrderPage from "@/pages/inventory/CreateTransferOrderPage";
@@ -571,6 +572,20 @@ export const router = createBrowserRouter([
                         ]}
                       >
                         <StockMetricsPage />
+                      </PermissionGuard>
+                    ),
+                  },
+                  {
+                    path: "/inventory/stock-metrics/supplier-inventory",
+                    element: (
+                      <PermissionGuard
+                        permissions={[
+                          "stock:view",
+                          "product:view",
+                          "inventory:view",
+                        ]}
+                      >
+                        <SupplierInventoryPage />
                       </PermissionGuard>
                     ),
                   },

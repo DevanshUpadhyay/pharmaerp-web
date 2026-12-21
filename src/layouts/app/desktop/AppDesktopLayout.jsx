@@ -88,6 +88,8 @@ const AppDesktopLayout = () => {
       location.pathname.startsWith("/suppliers") ||
       location.pathname.startsWith("/doctors") ||
       location.pathname === "/purchases" ||
+      location.pathname === "/purchases/orders" ||
+      location.pathname === "/purchases/request-pool" ||
       location.pathname.startsWith("/purchase-returns") ||
       location.pathname.startsWith("/inventory/transfer-orders") ||
       location.pathname.startsWith("/inventory/stock-metrics") ||

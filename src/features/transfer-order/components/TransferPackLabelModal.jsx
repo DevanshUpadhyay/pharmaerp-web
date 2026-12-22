@@ -352,10 +352,12 @@ export const TransferPackLabelModal = ({
   });
 
   const originName = originBranch?.name || "Active Facility";
+  const originCode = originBranch?.branchCode || originBranch?.code || "";
   const originCompanyName =
     originCompany?.name || originCompany?.legalName || "Origin Company";
   const originAddr = formatBranchAddress(originBranch);
   const destName = destinationBranch?.name || "Destination Branch (Unselected)";
+  const destCode = destinationBranch?.branchCode || destinationBranch?.code || "";
   const destAddr = formatBranchAddress(destinationBranch);
 
   const handlePrintLabels = () => {
@@ -380,14 +382,14 @@ export const TransferPackLabelModal = ({
           <div class="company-sub">${escapeHtml(originCompanyName)}</div>
           <div class="facility-name">${escapeHtml(originName)}</div>
           ${originAddr ? `<div class="facility-address">${escapeHtml(originAddr)}</div>` : ""}
-          ${originBranch?.code ? `<div class="tax-line">Code: <strong>${escapeHtml(originBranch.code)}</strong></div>` : ""}
+          ${originCode ? `<div class="tax-line">Code: <strong>${escapeHtml(originCode)}</strong></div>` : ""}
         </div>
         <div class="route-block to-block">
           <span class="block-tag">TO (TARGET BRANCH)</span>
           <div class="company-sub">${escapeHtml(originCompanyName)}</div>
           <div class="facility-name">${escapeHtml(destName)}</div>
           ${destAddr ? `<div class="facility-address">${escapeHtml(destAddr)}</div>` : ""}
-          ${destinationBranch?.code ? `<div class="tax-line">Code: <strong>${escapeHtml(destinationBranch.code)}</strong></div>` : ""}
+          ${destCode ? `<div class="tax-line">Code: <strong>${escapeHtml(destCode)}</strong></div>` : ""}
         </div>
       </div>
     `;
@@ -953,9 +955,14 @@ export const TransferPackLabelModal = ({
                     <div className="font-bold text-[11px] text-neutral-900 truncate mt-0.5">
                       {originName}
                     </div>
-                    {originBranch?.code && (
+                    {originAddr && (
+                      <div className="text-[9.5px] text-neutral-600 line-clamp-2 mt-0.5">
+                        {originAddr}
+                      </div>
+                    )}
+                    {originCode && (
                       <div className="text-[9.5px] font-mono text-neutral-600">
-                        {originBranch.code}
+                        {originCode}
                       </div>
                     )}
                   </div>
@@ -966,9 +973,14 @@ export const TransferPackLabelModal = ({
                     <div className="font-black text-[11px] text-neutral-900 truncate mt-0.5">
                       {destName}
                     </div>
-                    {destinationBranch?.code && (
+                    {destAddr && (
+                      <div className="text-[9.5px] text-neutral-600 line-clamp-2 mt-0.5">
+                        {destAddr}
+                      </div>
+                    )}
+                    {destCode && (
                       <div className="text-[9.5px] font-mono text-neutral-600">
-                        {destinationBranch.code}
+                        {destCode}
                       </div>
                     )}
                   </div>

@@ -619,6 +619,8 @@ export const ENDPOINTS = {
     DELETE: (requestId) => `/catalog/purchase-bills/request-pool/${requestId}`,
     IMPORT_LOW_STOCK: "/catalog/purchase-bills/request-pool/import-low-stock",
     CONVERT_TO_PO: "/catalog/purchase-bills/request-pool/convert-to-po",
+    PREVIEW_TRANSFER: "/catalog/purchase-bills/request-pool/preview-transfer",
+    CONVERT_TO_TRANSFER: "/catalog/purchase-bills/request-pool/convert-to-transfer",
   },
 
   PURCHASE_RETURN: {

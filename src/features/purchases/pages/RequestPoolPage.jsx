@@ -19,6 +19,7 @@ import {
   PackageCheck,
   ChevronDown,
   ChevronRight,
+  Truck,
 } from "lucide-react";
 import {
   UIButton,
@@ -41,10 +42,12 @@ import {
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { GroupByDropdown } from "@/components/common/GroupByDropdown";
 import { useBranchFilter } from "@/hooks";
+import useBranch from "@/features/branch/hooks/useBranch";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 import purchaseBillService from "../services/purchaseBillService";
 import { AddRequestPoolModal } from "../components/AddRequestPoolModal";
+import { CreateTransferFromPoolModal } from "../components/CreateTransferFromPoolModal";
 
 const PAGE_LIMIT = 40;
 
@@ -53,6 +56,7 @@ const STATUS_OPTIONS = [
   { label: "All Statuses", value: "ALL" },
   { label: "Draft PO Created", value: "PO_DRAFTED" },
   { label: "Sent to Supplier Panel", value: "SENT" },
+  { label: "Transfer Created", value: "TRANSFER_CREATED" },
   { label: "Cancelled", value: "CANCELLED" },
 ];
 
@@ -82,6 +86,7 @@ const STATUS_BADGE_MAP = {
   OPEN: { label: "Open", color: "warning" },
   PO_DRAFTED: { label: "Draft PO", color: "info" },
   SENT: { label: "Sent to Panel", color: "success" },
+  TRANSFER_CREATED: { label: "Transfer Created", color: "primary" },
   CANCELLED: { label: "Cancelled", color: "error" },
 };
 
@@ -101,6 +106,7 @@ export const RequestPoolPage = () => {
   const navigate = useNavigate();
   const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } =
     useBranchFilter();
+  const { currentBranch } = useBranch();
   const tableContainerRef = useRef(null);
 
   const [items, setItems] = useState([]);
@@ -111,6 +117,7 @@ export const RequestPoolPage = () => {
     urgent: 0,
     ready: 0,
     sentOrDrafted: 0,
+    transferred: 0,
   });
   const [suppliers, setSuppliers] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -133,6 +140,8 @@ export const RequestPoolPage = () => {
   const [overrideSupplierId, setOverrideSupplierId] = useState("");
   const [expectedDelivery, setExpectedDelivery] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [transferModalIds, setTransferModalIds] = useState([]);
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
   const showToast = useCallback((msg) => {
@@ -191,7 +200,9 @@ export const RequestPoolPage = () => {
       setCurrentPage(1);
       if (data.stats) setStats(data.stats);
       setSelectedIds((prev) =>
-        prev.filter((id) => list.some((it) => it.id === id && it.status === "OPEN"))
+        prev.filter((id) =>
+          list.some((it) => it.id === id && (it.status === "OPEN" || it.isTransferEligible))
+        )
       );
     } catch (err) {
       showToast(err?.response?.data?.message || "Failed to load request pool");
@@ -256,15 +267,30 @@ export const RequestPoolPage = () => {
     [suppliers]
   );
 
-  const openItems = useMemo(
-    () => items.filter((it) => it.status === "OPEN"),
+  const selectableItems = useMemo(
+    () => items.filter((it) => it.status === "OPEN" || it.isTransferEligible),
     [items]
   );
 
-  const selectedOpenItems = useMemo(
-    () => openItems.filter((it) => selectedIds.includes(it.id)),
-    [openItems, selectedIds]
+  const selectedItems = useMemo(
+    () => selectableItems.filter((it) => selectedIds.includes(it.id)),
+    [selectableItems, selectedIds]
   );
+
+  const selectedOpenItems = useMemo(
+    () => selectedItems.filter((it) => it.status === "OPEN"),
+    [selectedItems]
+  );
+
+  const selectedTransferItems = useMemo(
+    () => selectedItems.filter((it) => it.isTransferEligible),
+    [selectedItems]
+  );
+
+  const selectedTransferBranchesCount = useMemo(() => {
+    const set = new Set(selectedTransferItems.map((it) => it.branchId || "UNASSIGNED"));
+    return set.size;
+  }, [selectedTransferItems]);
 
   const selectedSupplierGroupsCount = useMemo(() => {
     if (overrideSupplierId) return 1;
@@ -276,8 +302,9 @@ export const RequestPoolPage = () => {
 
   const hasMissingSupplier = useMemo(
     () =>
-      !overrideSupplierId &&
-      selectedOpenItems.some((it) => !it.preferredSupplierId || !it.isSupplierPanelReady),
+      selectedOpenItems.length === 0 ||
+      (!overrideSupplierId &&
+        selectedOpenItems.some((it) => !it.preferredSupplierId || !it.isSupplierPanelReady)),
     [selectedOpenItems, overrideSupplierId]
   );
 
@@ -324,7 +351,9 @@ export const RequestPoolPage = () => {
           supplierId,
           canSendGroup,
           items: [],
+          selectableIds: [],
           openIds: [],
+          transferIds: [],
           totalQty: 0,
           estValue: 0,
         });
@@ -332,7 +361,9 @@ export const RequestPoolPage = () => {
 
       const grp = map.get(key);
       grp.items.push(item);
+      if (item.status === "OPEN" || item.isTransferEligible) grp.selectableIds.push(item.id);
       if (item.status === "OPEN") grp.openIds.push(item.id);
+      if (item.isTransferEligible) grp.transferIds.push(item.id);
       grp.totalQty += Number(item.requestedQty) || 0;
       grp.estValue += (Number(item.requestedQty) || 0) * (Number(item.rate) || 0);
     }
@@ -359,23 +390,23 @@ export const RequestPoolPage = () => {
     });
   };
 
-  const toggleGroupSelection = (openIds = []) => {
-    if (openIds.length === 0) return;
-    const allSelected = openIds.every((id) => selectedIds.includes(id));
+  const toggleGroupSelection = (targetIds = []) => {
+    if (targetIds.length === 0) return;
+    const allSelected = targetIds.every((id) => selectedIds.includes(id));
     setSelectedIds((prev) => {
-      if (allSelected) return prev.filter((id) => !openIds.includes(id));
+      if (allSelected) return prev.filter((id) => !targetIds.includes(id));
       const set = new Set(prev);
-      openIds.forEach((id) => set.add(id));
+      targetIds.forEach((id) => set.add(id));
       return Array.from(set);
     });
   };
 
   const toggleSelectAllOpen = () => {
-    if (openItems.length === 0) return;
-    if (selectedOpenItems.length === openItems.length) {
+    if (selectableItems.length === 0) return;
+    if (selectedItems.length === selectableItems.length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(openItems.map((it) => it.id));
+      setSelectedIds(selectableItems.map((it) => it.id));
     }
   };
 
@@ -432,7 +463,7 @@ export const RequestPoolPage = () => {
     }
   };
 
-  const handleConvertSelected = async (sendImmediately, targetIds = selectedIds) => {
+  const handleConvertSelected = async (sendImmediately, targetIds = selectedOpenItems.map((it) => it.id)) => {
     if (!Array.isArray(targetIds) || targetIds.length === 0) return;
     setIsConverting(true);
     try {
@@ -459,6 +490,12 @@ export const RequestPoolPage = () => {
     }
   };
 
+  const openTransferModal = (targetIds = []) => {
+    if (!Array.isArray(targetIds) || targetIds.length === 0) return;
+    setTransferModalIds(targetIds);
+    setIsTransferModalOpen(true);
+  };
+
   const hasActiveFilters =
     Boolean(searchQuery) ||
     selectedStatus !== "OPEN" ||
@@ -480,6 +517,7 @@ export const RequestPoolPage = () => {
 
   const renderItemRow = (item) => {
     const isOpenRow = item.status === "OPEN";
+    const isSelectableRow = isOpenRow || Boolean(item.isTransferEligible);
     const isChecked = selectedIds.includes(item.id);
     const badgeMeta = STATUS_BADGE_MAP[item.status] || {
       label: item.status,
@@ -497,7 +535,7 @@ export const RequestPoolPage = () => {
         <UITableCell className="text-center">
           <UICheckbox
             checked={isChecked}
-            disabled={!isOpenRow}
+            disabled={!isSelectableRow}
             onChange={() => toggleRowSelection(item.id)}
             aria-label={`Select ${item.productName}`}
           />
@@ -623,8 +661,20 @@ export const RequestPoolPage = () => {
                 type="button"
                 onClick={() => navigate(ROUTES.PURCHASE_ORDERS)}
                 className="font-mono text-[10.5px] font-bold text-primary hover:underline cursor-pointer"
+                title="View Purchase Orders"
               >
                 {item.poNumber}
+              </button>
+            )}
+            {item.transferNo && (
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.TRANSFER_ORDERS)}
+                className="font-mono text-[10.5px] font-bold text-info hover:underline cursor-pointer flex items-center gap-1"
+                title="View Transfer Orders"
+              >
+                <Truck className="size-3" />
+                {item.transferNo}
               </button>
             )}
           </div>
@@ -643,6 +693,21 @@ export const RequestPoolPage = () => {
                   onClick={() => handleConvertSelected(true, [item.id])}
                 >
                   Send PO
+                </UIButton>
+              </PermissionGate>
+            )}
+            {item.isTransferEligible && (
+              <PermissionGate permission="transfer-order:create">
+                <UIButton
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  disabled={isConverting}
+                  startIcon={<Truck className="size-3" />}
+                  onClick={() => openTransferModal([item.id])}
+                  title="Transfer stock from source branch to requesting branch"
+                >
+                  Transfer
                 </UIButton>
               </PermissionGate>
             )}
@@ -734,12 +799,12 @@ export const RequestPoolPage = () => {
             <PackageCheck className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-success truncate">Converted to PO</div>
+            <div className="text-[11.5px] font-medium text-success truncate">PO / Transferred</div>
             <div className="text-xl sm:text-[22px] font-bold text-text leading-tight font-mono tabular-nums">
-              {stats.sentOrDrafted}
+              {stats.sentOrDrafted + (stats.transferred || 0)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
-              Drafted or sent to supplier
+              {stats.sentOrDrafted} PO • {stats.transferred || 0} transferred to branch
             </div>
           </div>
         </div>
@@ -873,75 +938,101 @@ export const RequestPoolPage = () => {
       </div>
 
       {/* ── 3. Selection Conversion Action Strip ──────────────────────── */}
-      {selectedOpenItems.length > 0 && (
+      {selectedItems.length > 0 && (
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-primary/35 bg-primary-soft/45 px-3.5 py-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold text-primary font-mono">
-              {selectedOpenItems.length} item{selectedOpenItems.length === 1 ? "" : "s"} selected
+              {selectedItems.length} item{selectedItems.length === 1 ? "" : "s"} selected
             </span>
-            {selectedSupplierGroupsCount > 0 && (
+            {selectedOpenItems.length > 0 && selectedSupplierGroupsCount > 0 && (
               <span className="text-text-muted">
-                • Grouped into{" "}
-                <strong className="text-text">{selectedSupplierGroupsCount}</strong>{" "}
-                Purchase Order{selectedSupplierGroupsCount === 1 ? "" : "s"}
+                • <strong className="text-text">{selectedSupplierGroupsCount}</strong>{" "}
+                PO{selectedSupplierGroupsCount === 1 ? "" : "s"}
               </span>
             )}
-            {hasMissingSupplier && (
+            {selectedTransferItems.length > 0 && (
+              <span className="text-text-muted">
+                • <strong className="text-text">{selectedTransferBranchesCount}</strong>{" "}
+                branch transfer{selectedTransferBranchesCount === 1 ? "" : "s"}
+              </span>
+            )}
+            {selectedOpenItems.length > 0 && hasMissingSupplier && (
               <span className="text-warning font-semibold">
-                • Assign a supplier row-by-row or choose an override supplier →
+                • Assign supplier for PO (or dispatch directly via Transfer Orders) →
               </span>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="w-[210px]">
-              <UISelect
-                size="sm"
-                value={overrideSupplierId}
-                onChange={(val) => setOverrideSupplierId(val)}
-                isSearchable
-                searchPlaceholder="Override supplier..."
-                placeholder="Keep row suppliers"
-                options={[
-                  { value: "", label: "Keep Row Suppliers" },
-                  ...suppliers.map((s) => ({ value: s.id, label: s.businessName })),
-                ]}
-              />
-            </div>
+            {selectedOpenItems.length > 0 && (
+              <>
+                <div className="w-[200px]">
+                  <UISelect
+                    size="sm"
+                    value={overrideSupplierId}
+                    onChange={(val) => setOverrideSupplierId(val)}
+                    isSearchable
+                    searchPlaceholder="Override supplier..."
+                    placeholder="Keep row suppliers"
+                    options={[
+                      { value: "", label: "Keep Row Suppliers" },
+                      ...suppliers.map((s) => ({ value: s.id, label: s.businessName })),
+                    ]}
+                  />
+                </div>
 
-            <input
-              type="date"
-              value={expectedDelivery}
-              onChange={(e) => setExpectedDelivery(e.target.value)}
-              title="Expected delivery date"
-              className="h-8.5 rounded-lg border border-border bg-surface px-2 text-xs text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
+                <input
+                  type="date"
+                  value={expectedDelivery}
+                  onChange={(e) => setExpectedDelivery(e.target.value)}
+                  title="Expected delivery date"
+                  className="h-8.5 rounded-lg border border-border bg-surface px-2 text-xs text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
 
-            <PermissionGate permission="purchase:create">
-              <UIButton
-                type="button"
-                variant="outline"
-                size="sm"
-                loading={isConverting}
-                disabled={isConverting || hasMissingSupplier}
-                startIcon={<FilePlus2 className="size-3.5" />}
-                onClick={() => handleConvertSelected(false)}
-              >
-                Create Draft PO
-              </UIButton>
+                <PermissionGate permission="purchase:create">
+                  <UIButton
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    loading={isConverting}
+                    disabled={isConverting || hasMissingSupplier}
+                    startIcon={<FilePlus2 className="size-3.5" />}
+                    onClick={() => handleConvertSelected(false)}
+                  >
+                    Create Draft PO
+                  </UIButton>
 
-              <UIButton
-                type="button"
-                variant="primary"
-                size="sm"
-                loading={isConverting}
-                disabled={isConverting || hasMissingSupplier}
-                startIcon={<Send className="size-3.5" />}
-                onClick={() => handleConvertSelected(true)}
-              >
-                Create &amp; Send to Supplier Panel
-              </UIButton>
-            </PermissionGate>
+                  <UIButton
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    loading={isConverting}
+                    disabled={isConverting || hasMissingSupplier}
+                    startIcon={<Send className="size-3.5" />}
+                    onClick={() => handleConvertSelected(true)}
+                  >
+                    Create &amp; Send PO
+                  </UIButton>
+                </PermissionGate>
+              </>
+            )}
+
+            {selectedTransferItems.length > 0 && (
+              <PermissionGate permission="transfer-order:create">
+                <UIButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isConverting}
+                  startIcon={<Truck className="size-3.5 text-primary" />}
+                  onClick={() =>
+                    openTransferModal(selectedTransferItems.map((it) => it.id))
+                  }
+                >
+                  Create Transfer Orders ({selectedTransferItems.length})
+                </UIButton>
+              </PermissionGate>
+            )}
           </div>
         </div>
       )}
@@ -958,12 +1049,16 @@ export const RequestPoolPage = () => {
               <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                 <UITableHead sticky className="w-10 text-center">
                   <UICheckbox
-                    checked={openItems.length > 0 && selectedOpenItems.length === openItems.length}
+                    checked={
+                      selectableItems.length > 0 &&
+                      selectedItems.length === selectableItems.length
+                    }
                     indeterminate={
-                      selectedOpenItems.length > 0 && selectedOpenItems.length < openItems.length
+                      selectedItems.length > 0 &&
+                      selectedItems.length < selectableItems.length
                     }
                     onChange={toggleSelectAllOpen}
-                    aria-label="Select all open requests"
+                    aria-label="Select all eligible requests"
                   />
                 </UITableHead>
                 <UITableHead sticky className="min-w-[230px]">Medicine / Item</UITableHead>
@@ -972,8 +1067,8 @@ export const RequestPoolPage = () => {
                 <UITableHead sticky align="center" className="w-24">Qty</UITableHead>
                 <UITableHead sticky align="right" className="w-28">Est. Rate (₹)</UITableHead>
                 <UITableHead sticky className="min-w-[230px]">Connected Supplier (Panel)</UITableHead>
-                <UITableHead sticky className="min-w-[130px]">Status / PO #</UITableHead>
-                <UITableHead sticky align="right" className="min-w-[155px]">Actions</UITableHead>
+                <UITableHead sticky className="min-w-[130px]">Status / Ref #</UITableHead>
+                <UITableHead sticky align="right" className="min-w-[180px]">Actions</UITableHead>
               </UITableRow>
             </UITableHeader>
 
@@ -1010,11 +1105,11 @@ export const RequestPoolPage = () => {
                 groupedSections.map((group) => {
                   const isCollapsed = collapsedGroups.has(group.key);
                   const allGroupOpenSelected =
-                    group.openIds.length > 0 &&
-                    group.openIds.every((id) => selectedIds.includes(id));
+                    group.selectableIds.length > 0 &&
+                    group.selectableIds.every((id) => selectedIds.includes(id));
                   const someGroupOpenSelected =
                     !allGroupOpenSelected &&
-                    group.openIds.some((id) => selectedIds.includes(id));
+                    group.selectableIds.some((id) => selectedIds.includes(id));
 
                   return (
                     <Fragment key={group.key}>
@@ -1023,8 +1118,8 @@ export const RequestPoolPage = () => {
                           <UICheckbox
                             checked={allGroupOpenSelected}
                             indeterminate={someGroupOpenSelected}
-                            disabled={group.openIds.length === 0}
-                            onChange={() => toggleGroupSelection(group.openIds)}
+                            disabled={group.selectableIds.length === 0}
+                            onChange={() => toggleGroupSelection(group.selectableIds)}
                             aria-label={`Select group ${group.title}`}
                           />
                         </UITableCell>
@@ -1049,20 +1144,36 @@ export const RequestPoolPage = () => {
                               </span>
                             </button>
 
-                            {group.canSendGroup && group.openIds.length > 0 && (
-                              <PermissionGate permission="purchase:create">
-                                <UIButton
-                                  type="button"
-                                  size="xs"
-                                  variant="primary"
-                                  disabled={isConverting}
-                                  startIcon={<Send className="size-3" />}
-                                  onClick={() => handleConvertSelected(true, group.openIds)}
-                                >
-                                  Send Group PO ({group.openIds.length})
-                                </UIButton>
-                              </PermissionGate>
-                            )}
+                            <div className="flex items-center gap-1.5">
+                              {group.canSendGroup && group.openIds.length > 0 && (
+                                <PermissionGate permission="purchase:create">
+                                  <UIButton
+                                    type="button"
+                                    size="xs"
+                                    variant="primary"
+                                    disabled={isConverting}
+                                    startIcon={<Send className="size-3" />}
+                                    onClick={() => handleConvertSelected(true, group.openIds)}
+                                  >
+                                    Send Group PO ({group.openIds.length})
+                                  </UIButton>
+                                </PermissionGate>
+                              )}
+                              {group.transferIds.length > 0 && (
+                                <PermissionGate permission="transfer-order:create">
+                                  <UIButton
+                                    type="button"
+                                    size="xs"
+                                    variant="outline"
+                                    disabled={isConverting}
+                                    startIcon={<Truck className="size-3 text-primary" />}
+                                    onClick={() => openTransferModal(group.transferIds)}
+                                  >
+                                    Transfer Stock ({group.transferIds.length})
+                                  </UIButton>
+                                </PermissionGate>
+                              )}
+                            </div>
                           </div>
                         </UITableCell>
                       </UITableRow>
@@ -1101,6 +1212,33 @@ export const RequestPoolPage = () => {
         suppliers={suppliers}
         onAdded={(created) => {
           showToast(`Added "${created.productName}" to Request Pool`);
+          fetchInitialPool();
+        }}
+      />
+
+      <CreateTransferFromPoolModal
+        isOpen={isTransferModalOpen}
+        onClose={() => {
+          setIsTransferModalOpen(false);
+          setTransferModalIds([]);
+        }}
+        requestIds={transferModalIds}
+        isBusinessLevel={isBusinessLevel}
+        activeBranchId={currentBranch?._id || ""}
+        onDispatched={(result) => {
+          const transferNos = (result?.orders || []).map((o) => o.transferNo).join(", ");
+          const isDraft = result?.status === "DRAFT";
+          setSelectedIds((prev) => prev.filter((id) => !transferModalIds.includes(id)));
+          setTransferModalIds([]);
+          if (isDraft && result?.orders?.length === 1) {
+            navigate(`/inventory/transfer-orders/${result.orders[0].id}/edit`);
+            return;
+          }
+          showToast(
+            `${isDraft ? "Created Draft" : "Dispatched"} ${result?.orderCount || 1} Transfer Order${
+              result?.orderCount === 1 ? "" : "s"
+            }${transferNos ? ` (${transferNos})` : ""}`
+          );
           fetchInitialPool();
         }}
       />

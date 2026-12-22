@@ -162,6 +162,7 @@ const useBranch = () => {
 
     createBranch: submitCreateBranch,
     getCompanyBranches: fetchCompanyBranches,
+    fetchCompanyBranches,
     getWorkspaceBranches: fetchWorkspaceBranches,
     getBranchById: fetchBranchById,
     updateBranch: submitUpdateBranch,

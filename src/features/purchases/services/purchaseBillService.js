@@ -21,6 +21,10 @@ const purchaseBillService = {
     return apiClient.post(`${ENDPOINTS.PURCHASE_BILL.BY_ID(billId)}/ingest`);
   },
 
+  getPurchaseBillTransferRequests(billId) {
+    return apiClient.get(`${ENDPOINTS.PURCHASE_BILL.BY_ID(billId)}/transfer-requests`);
+  },
+
   payPurchaseBill(billId, payload) {
     return apiClient.post(`${ENDPOINTS.PURCHASE_BILL.BY_ID(billId)}/pay`, payload);
   },
@@ -106,6 +110,14 @@ const purchaseBillService = {
 
   convertRequestPoolToPOs(payload) {
     return apiClient.post(ENDPOINTS.REQUEST_POOL.CONVERT_TO_PO, payload);
+  },
+
+  previewRequestPoolTransfer(payload) {
+    return apiClient.post(ENDPOINTS.REQUEST_POOL.PREVIEW_TRANSFER, payload);
+  },
+
+  convertRequestPoolToTransferOrders(payload) {
+    return apiClient.post(ENDPOINTS.REQUEST_POOL.CONVERT_TO_TRANSFER, payload);
   },
 };
 

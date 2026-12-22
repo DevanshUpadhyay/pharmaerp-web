@@ -1,7 +1,7 @@
 // src/components/shared/BranchFilterSelect.jsx
 
-import React, { useMemo } from "react";
-import { Building2, Store, GitBranch, MapPin } from "lucide-react";
+import { useMemo } from "react";
+import { Building2, Store, GitBranch } from "lucide-react";
 import { UISelect } from "@/components/ui";
 import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import useBranch from "@/features/branch/hooks/useBranch";
@@ -33,16 +33,27 @@ export const BranchFilterSelect = ({
     currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
   const resolvedCompany =
     currentCompany || (companies?.length === 1 ? companies[0] : null);
+  const effectiveCompanyId = resolvedCompany?._id || null;
+  const resolvedCompanyName = resolvedCompany?.name || "";
+
+  const companyBranches = useMemo(() => {
+    if (!effectiveCompanyId) return branches || [];
+    return (branches || []).filter((b) => {
+      const bCompanyId =
+        typeof b?.companyId === "object" ? b.companyId?._id : b?.companyId;
+      return !bCompanyId || String(bCompanyId) === String(effectiveCompanyId);
+    });
+  }, [branches, effectiveCompanyId]);
 
   const options = useMemo(() => {
     const list = [
       {
         value: "all",
         label: "All Branches",
-        description: resolvedCompany?.name ? `Across ${resolvedCompany.name}` : "All Stores",
+        description: resolvedCompanyName ? `Across ${resolvedCompanyName}` : "All Stores",
         icon: Store,
       },
-      ...(branches || []).map((b) => ({
+      ...companyBranches.map((b) => ({
         value: b._id,
         label: b.name || "Branch",
         description: b.branchCode ? `[${b.branchCode}]` : (b.address?.city || ""),
@@ -50,7 +61,7 @@ export const BranchFilterSelect = ({
       })),
     ];
     return list;
-  }, [branches, resolvedCompany?.name]);
+  }, [companyBranches, resolvedCompanyName]);
 
   // If user is at Store level, render NOTHING to preserve counter UI
   if (!isBusinessLevel) {

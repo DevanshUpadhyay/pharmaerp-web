@@ -1,30 +1,31 @@
-import React, { useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_STATUS, ROUTES } from "@/constants";
-import { useIsMobile } from "@/hooks";
 import useBankDepositSlip from "../hooks/useBankDepositSlip";
+import useCashTransferSlip from "../../cash-transfer-slips/hooks/useCashTransferSlip";
 import CashInTransitDesktopPage from "./desktop/CashInTransitDesktopPage";
 
-// We'll fallback to desktop layout on mobile if a mobile page is missing
 const CashInTransitPage = () => {
-  const isMobile = useIsMobile();
   const navigate = useNavigate();
 
   const {
-    cashInTransit,
-    getCashInTransit,
-    getCashInTransitStatus,
-    error,
-    clearError,
+    cashInTransit: bankCITSlips,
+    getCashInTransit: getBankCIT,
+    getCashInTransitStatus: bankCITStatus,
+    error: bankError,
   } = useBankDepositSlip();
 
+  const {
+    cashInTransit: cashTransferCITSlips,
+    totalInTransit: totalCashTransferCIT,
+    getCashInTransit: getCashTransferCIT,
+    getCashInTransitStatus: cashTransferCITStatus,
+    error: cashTransferError,
+  } = useCashTransferSlip();
+
   const fetchCIT = useCallback(async () => {
-    try {
-      await getCashInTransit(); // No branchId filter = company-wide
-    } catch (err) {
-      console.error("Failed to load cash in transit:", err);
-    }
-  }, [getCashInTransit]);
+    await Promise.allSettled([getBankCIT(), getCashTransferCIT()]);
+  }, [getBankCIT, getCashTransferCIT]);
 
   useEffect(() => {
     fetchCIT();
@@ -34,24 +35,36 @@ const CashInTransitPage = () => {
     fetchCIT();
   }, [fetchCIT]);
 
-  const handleViewDetails = useCallback(
+  const handleViewBankSlip = useCallback(
     (slipId) => {
       navigate(ROUTES.BANK_DEPOSIT_SLIP_DETAILS(slipId));
     },
-    [navigate]
+    [navigate],
   );
 
-  const isLoading = getCashInTransitStatus === API_STATUS.LOADING;
+  const handleViewCashTransferSlip = useCallback(
+    (slipId) => {
+      navigate(ROUTES.CASH_TRANSFER_SLIP_DETAILS(slipId));
+    },
+    [navigate],
+  );
 
-  const pageProps = {
-    cashInTransitSlips: cashInTransit || [],
-    isLoading,
-    error,
-    handleRefresh,
-    handleViewDetails,
-  };
+  const isLoading =
+    bankCITStatus === API_STATUS.LOADING ||
+    cashTransferCITStatus === API_STATUS.LOADING;
 
-  return <CashInTransitDesktopPage {...pageProps} />;
+  return (
+    <CashInTransitDesktopPage
+      cashInTransitSlips={bankCITSlips || []}
+      cashTransferInTransitSlips={cashTransferCITSlips || []}
+      totalCashTransferCIT={totalCashTransferCIT}
+      isLoading={isLoading}
+      error={bankError || cashTransferError}
+      handleRefresh={handleRefresh}
+      handleViewDetails={handleViewBankSlip}
+      handleViewCashTransferDetails={handleViewCashTransferSlip}
+    />
+  );
 };
 
 export default CashInTransitPage;

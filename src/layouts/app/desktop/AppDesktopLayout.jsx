@@ -67,8 +67,11 @@ const AppDesktopLayout = () => {
 
   const isExpenseScrollablePage =
     location.pathname.startsWith("/finance/expenses/") &&
-    location.pathname !== "/finance/expenses/categories" &&
-    location.pathname !== "/finance/expenses/ledger";
+    location.pathname !== "/finance/expenses/categories";
+
+  const isCashTransferSlipDetailsPage =
+    location.pathname.startsWith("/finance/treasury/cash-transfer-slips/") &&
+    location.pathname !== "/finance/treasury/cash-transfer-slips";
 
   const isFixedViewportPage =
     !isReportsPage &&
@@ -78,6 +81,7 @@ const AppDesktopLayout = () => {
     !isMemberDetailsPage &&
     !isStarterOrHubPage &&
     !isExpenseScrollablePage &&
+    !isCashTransferSlipDetailsPage &&
     (location.pathname.startsWith("/sales") ||
       location.pathname.startsWith("/sale") ||
       location.pathname.startsWith("/billing") ||
@@ -87,6 +91,7 @@ const AppDesktopLayout = () => {
       location.pathname.startsWith("/parties/suppliers") ||
       location.pathname.startsWith("/suppliers") ||
       location.pathname.startsWith("/doctors") ||
+      location.pathname === "/employees" ||
       location.pathname === "/purchases" ||
       location.pathname.startsWith("/purchase-returns") ||
       location.pathname.startsWith("/inventory/transfer-orders") ||

@@ -411,6 +411,9 @@ export const NavigationPipelineProvider = ({
   const selectCompany = useCallback(
     (companyOrNull = null, { withLoader = true, targetRoute = null } = {}) => {
       const applyScope = () => {
+        clearCurrentBranch();
+        safeRemoveStorage(PIPELINE_STORAGE_KEYS.ACTIVE_BRANCH_ID);
+
         if (companyOrNull) {
           const id = companyOrNull._id || companyOrNull.id;
           setCurrentCompany(companyOrNull);
@@ -457,6 +460,7 @@ export const NavigationPipelineProvider = ({
       currentCompany?.name,
       currentWorkspace?.name,
       triggerTransition,
+      clearCurrentBranch,
       setCurrentCompany,
       clearCurrentCompany,
       dispatch,

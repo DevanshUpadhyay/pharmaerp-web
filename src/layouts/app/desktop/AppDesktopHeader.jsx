@@ -128,6 +128,9 @@ const getPageTitle = (pathname, isScopedToCompany = true) => {
     return "Doctor Details";
   if (pathname.startsWith("/doctors")) return "Doctors";
 
+  // Branch Employees
+  if (pathname.startsWith("/employees")) return "Employees";
+
   // Inventory & Catalog
   if (
     pathname.startsWith("/inventory/expired-scrap") ||
@@ -210,7 +213,7 @@ const getPageTitle = (pathname, isScopedToCompany = true) => {
   if (pathname.startsWith("/finance/journal-vouchers")) return "Journal Vouchers";
   if (pathname.startsWith("/finance/expenses/create")) return "Record Expense";
   if (pathname.startsWith("/finance/expenses/categories")) return "Expense Categories";
-  if (pathname.startsWith("/finance/expenses/ledger")) return "Expense Ledger";
+  if (pathname.startsWith("/finance/salaries")) return "Staff Salaries";
   if (pathname.startsWith("/finance/expenses/") && pathname.includes("/edit"))
     return "Edit Expense";
   if (pathname.startsWith("/finance/expenses/")) return "Expense Details";

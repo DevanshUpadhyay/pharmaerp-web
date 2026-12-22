@@ -6,6 +6,14 @@ import {
   UIButton,
   UIBadge,
   UIAlert,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
+  UITableEmpty,
+  UITableLoading,
+  UIScrollableTableCard,
 } from "@/components/ui";
 import {
   Wallet,
@@ -440,60 +448,54 @@ export const CustomerStatementLedgerDialog = ({
                   </div>
                 </div>
 
-                <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-border bg-surface">
-                  <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 z-10 bg-surface-alt text-text-muted uppercase font-bold border-b border-border text-[11px]">
-                      <tr>
-                        <th className="p-3">Invoice No</th>
-                        <th className="p-3">Date</th>
-                        <th className="p-3 text-right">Bill Total</th>
-                        <th className="p-3 text-right">Settled Amount</th>
-                        <th className="p-3 text-right">Balance Due</th>
-                        <th className="p-3">Due Date</th>
-                        <th className="p-3 text-center">Status</th>
-                        <th className="p-3 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {loading ? (
-                        <tr>
-                          <td colSpan={8} className="p-14 text-center text-text-muted">
-                            <div className="flex flex-col items-center justify-center gap-2">
-                              <RefreshCw className="size-5 animate-spin text-primary" />
-                              <span className="text-xs font-medium">Loading credit invoices...</span>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : filteredCredits.length === 0 ? (
-                        <tr>
-                          <td colSpan={8} className="p-14 text-center text-text-muted font-medium">
-                            No credit invoices found for this filter.
-                          </td>
-                        </tr>
-                      ) : (
+                <UIScrollableTableCard className="flex-1 min-h-0 rounded-xl">
+                  <UITableHeader sticky>
+                    <UITableRow hoverable={false} className="border-b-0">
+                      <UITableHead className="p-3 text-[11px]">Invoice No</UITableHead>
+                      <UITableHead className="p-3 text-[11px]">Date</UITableHead>
+                      <UITableHead align="right" className="p-3 text-[11px]">Bill Total</UITableHead>
+                      <UITableHead align="right" className="p-3 text-[11px]">Settled Amount</UITableHead>
+                      <UITableHead align="right" className="p-3 text-[11px]">Balance Due</UITableHead>
+                      <UITableHead className="p-3 text-[11px]">Due Date</UITableHead>
+                      <UITableHead align="center" className="p-3 text-[11px]">Status</UITableHead>
+                      <UITableHead align="right" className="p-3 text-[11px]">Actions</UITableHead>
+                    </UITableRow>
+                  </UITableHeader>
+                  <UITableBody>
+                    {loading ? (
+                      <UITableLoading colSpan={8} rows={5} />
+                    ) : filteredCredits.length === 0 ? (
+                      <UITableEmpty
+                        colSpan={8}
+                        title="No credit invoices found"
+                        description="No credit invoices match the active status filter."
+                      />
+                    ) : (
                       filteredCredits.map((c) => {
                         const isOverdue = c.dueDate && new Date(c.dueDate) < now && c.status !== "SETTLED";
 
                         return (
-                          <tr key={c._id} className="hover:bg-surface-hover/70 transition-colors">
-                            <td className="p-3 font-mono font-bold text-primary">{c.invoiceNo}</td>
-                            <td className="p-3 text-text-muted">
+                          <UITableRow key={c._id}>
+                            <UITableCell mono className="p-3 text-xs font-bold text-primary">
+                              {c.invoiceNo}
+                            </UITableCell>
+                            <UITableCell className="p-3 text-xs text-text-muted">
                               {new Date(c.invoiceDate || c.createdAt).toLocaleDateString("en-IN", {
                                 day: "2-digit",
                                 month: "short",
                                 year: "numeric",
                               })}
-                            </td>
-                            <td className="p-3 text-right font-mono font-bold text-text tabular-nums">
+                            </UITableCell>
+                            <UITableCell align="right" mono className="p-3 text-xs font-bold text-text">
                               ₹{formatCurrency(c.invoiceAmount)}
-                            </td>
-                            <td className="p-3 text-right font-mono text-primary tabular-nums">
+                            </UITableCell>
+                            <UITableCell align="right" mono className="p-3 text-xs text-primary">
                               ₹{formatCurrency(c.paidAmount)}
-                            </td>
-                            <td className="p-3 text-right font-mono font-bold text-error tabular-nums">
+                            </UITableCell>
+                            <UITableCell align="right" mono className="p-3 text-xs font-bold text-error">
                               ₹{formatCurrency(c.balanceDue)}
-                            </td>
-                            <td className="p-3">
+                            </UITableCell>
+                            <UITableCell className="p-3 text-xs">
                               <span
                                 className={cn(
                                   "flex items-center gap-1 font-mono text-xs",
@@ -509,8 +511,8 @@ export const CustomerStatementLedgerDialog = ({
                                   : "N/A"}
                                 {isOverdue && <AlertTriangle className="size-3 text-warning" />}
                               </span>
-                            </td>
-                            <td className="p-3 text-center">
+                            </UITableCell>
+                            <UITableCell align="center" className="p-3">
                               <UIBadge
                                 variant="soft"
                                 color={
@@ -526,8 +528,8 @@ export const CustomerStatementLedgerDialog = ({
                               >
                                 {isOverdue ? "OVERDUE" : c.status}
                               </UIBadge>
-                            </td>
-                            <td className="p-3 text-right">
+                            </UITableCell>
+                            <UITableCell align="right" className="p-3">
                               {c.status !== "SETTLED" ? (
                                 <UIButton
                                   variant="outline"
@@ -539,102 +541,92 @@ export const CustomerStatementLedgerDialog = ({
                               ) : (
                                 <span className="text-xs text-text-muted font-medium">Settled</span>
                               )}
-                            </td>
-                          </tr>
+                            </UITableCell>
+                          </UITableRow>
                         );
                       })
                     )}
-                  </tbody>
-                </table>
-              </div>
+                  </UITableBody>
+                </UIScrollableTableCard>
             </div>
           )}
 
           {/* ── 5. Tab 2: Advance Receipts ─────────────────────────────────── */}
           {activeTab === "advances" && (
             <div className="flex flex-col h-full overflow-hidden">
-              <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-border bg-surface">
-                <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-surface-alt text-text-muted uppercase font-bold border-b border-border text-[11px]">
-                    <tr>
-                      <th className="p-3">Date</th>
-                      <th className="p-3">Transaction Type</th>
-                      <th className="p-3 text-right">Amount</th>
-                      <th className="p-3 text-right">Balance After</th>
-                      <th className="p-3">Payment Mode</th>
-                      <th className="p-3">Reference No</th>
-                      <th className="p-3">Narration</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {loading ? (
-                      <tr>
-                        <td colSpan={7} className="p-14 text-center text-text-muted">
-                          <div className="flex flex-col items-center justify-center gap-2">
-                            <RefreshCw className="size-5 animate-spin text-primary" />
-                            <span className="text-xs font-medium">Loading advance receipts...</span>
-                          </div>
-                        </td>
-                      </tr>
-                    ) : (data.advances || []).length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="p-14 text-center text-text-muted font-medium">
-                          No advance payment history found for this customer.
-                        </td>
-                      </tr>
-                    ) : (
-                      data.advances.map((adv) => (
-                        <tr key={adv._id} className="hover:bg-surface-hover/70 transition-colors">
-                          <td className="p-3 text-text-muted font-mono">
-                            {new Date(adv.createdAt).toLocaleDateString("en-IN", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })}
-                          </td>
-                          <td className="p-3">
-                            <UIBadge
-                              variant="soft"
-                              color={
-                                adv.type === "ADVANCE_RECEIVED"
-                                  ? "success"
-                                  : adv.type === "CREDIT_SETTLED"
-                                  ? "info"
-                                  : "warning"
-                              }
-                              className="font-semibold text-[10.5px]"
-                            >
-                              {adv.type}
-                            </UIBadge>
-                          </td>
-                          <td className="p-3 text-right font-mono font-bold tabular-nums">
-                            <span
-                              className={
-                                adv.type === "ADVANCE_RECEIVED"
-                                  ? "text-primary"
-                                  : "text-text"
-                              }
-                            >
-                              {adv.type === "ADVANCE_RECEIVED" ? "+" : "-"}₹
-                              {formatCurrency(adv.amount)}
-                            </span>
-                          </td>
-                          <td className="p-3 text-right font-mono font-bold text-text tabular-nums">
-                            ₹{formatCurrency(adv.balanceAfter)}
-                          </td>
-                          <td className="p-3 text-text-muted">{adv.paymentMethod || "N/A"}</td>
-                          <td className="p-3 font-mono text-text-muted">
-                            {adv.referenceNumber || "N/A"}
-                          </td>
-                          <td className="p-3 text-text-muted max-w-[200px] truncate">
-                            {adv.narration || "-"}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <UIScrollableTableCard className="flex-1 min-h-0 rounded-xl">
+                <UITableHeader sticky>
+                  <UITableRow hoverable={false} className="border-b-0">
+                    <UITableHead className="p-3 text-[11px]">Date</UITableHead>
+                    <UITableHead className="p-3 text-[11px]">Transaction Type</UITableHead>
+                    <UITableHead align="right" className="p-3 text-[11px]">Amount</UITableHead>
+                    <UITableHead align="right" className="p-3 text-[11px]">Balance After</UITableHead>
+                    <UITableHead className="p-3 text-[11px]">Payment Mode</UITableHead>
+                    <UITableHead className="p-3 text-[11px]">Reference No</UITableHead>
+                    <UITableHead className="p-3 text-[11px]">Narration</UITableHead>
+                  </UITableRow>
+                </UITableHeader>
+                <UITableBody>
+                  {loading ? (
+                    <UITableLoading colSpan={7} rows={5} />
+                  ) : (data.advances || []).length === 0 ? (
+                    <UITableEmpty
+                      colSpan={7}
+                      title="No advance payments found"
+                      description="No advance payment history found for this customer."
+                    />
+                  ) : (
+                    data.advances.map((adv) => (
+                      <UITableRow key={adv._id}>
+                        <UITableCell mono className="p-3 text-xs text-text-muted">
+                          {new Date(adv.createdAt).toLocaleDateString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </UITableCell>
+                        <UITableCell className="p-3 text-xs">
+                          <UIBadge
+                            variant="soft"
+                            color={
+                              adv.type === "ADVANCE_RECEIVED"
+                                ? "success"
+                                : adv.type === "CREDIT_SETTLED"
+                                ? "info"
+                                : "warning"
+                            }
+                            className="font-semibold text-[10.5px]"
+                          >
+                            {adv.type}
+                          </UIBadge>
+                        </UITableCell>
+                        <UITableCell align="right" mono className="p-3 text-xs font-bold">
+                          <span
+                            className={
+                              adv.type === "ADVANCE_RECEIVED" ? "text-primary" : "text-text"
+                            }
+                          >
+                            {adv.type === "ADVANCE_RECEIVED" ? "+" : "-"}₹
+                            {formatCurrency(adv.amount)}
+                          </span>
+                        </UITableCell>
+                        <UITableCell align="right" mono className="p-3 text-xs font-bold text-text">
+                          ₹{formatCurrency(adv.balanceAfter)}
+                        </UITableCell>
+                        <UITableCell className="p-3 text-xs text-text-muted">
+                          {adv.paymentMethod || "N/A"}
+                        </UITableCell>
+                        <UITableCell mono className="p-3 text-xs text-text-muted">
+                          {adv.referenceNumber || "N/A"}
+                        </UITableCell>
+                        <UITableCell className="p-3 text-xs text-text-muted max-w-[200px] truncate">
+                          {adv.narration || "-"}
+                        </UITableCell>
+                      </UITableRow>
+                    ))
+                  )}
+                </UITableBody>
+              </UIScrollableTableCard>
             </div>
           )}
 
@@ -672,66 +664,63 @@ export const CustomerStatementLedgerDialog = ({
                   {sortedLedgerData.length} Entries
                 </span>
               </div>
-              <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-border bg-surface">
-                <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-surface-alt text-text-muted uppercase font-bold border-b border-border text-[11px]">
-                    <tr>
-                      <th className="p-3">Date</th>
-                      <th className="p-3">Voucher Type</th>
-                      <th className="p-3">Voucher No</th>
-                      <th className="p-3 text-right">Debit (₹)</th>
-                      <th className="p-3 text-right">Credit (₹)</th>
-                      <th className="p-3 text-right">Balance (₹)</th>
-                      <th className="p-3">Narration</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {loading ? (
-                      <tr>
-                        <td colSpan={7} className="p-14 text-center text-text-muted">
-                          <div className="flex flex-col items-center justify-center gap-2">
-                            <RefreshCw className="size-5 animate-spin text-primary" />
-                            <span className="text-xs font-medium">Loading ledger entries...</span>
-                          </div>
-                        </td>
-                      </tr>
-                    ) : sortedLedgerData.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="p-14 text-center text-text-muted font-medium">
-                          No ledger entries recorded yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      sortedLedgerData.map((row, idx) => {
-                        const rowDate = row.voucherDate || row.date || row.createdAt;
-                        const rowVoucherType =
-                          row.voucherId?.voucherType || row.voucherType || row.type || "SALE";
-                        return (
-                          <tr key={row._id || idx} className="hover:bg-surface-hover/70 transition-colors">
-                            <td className="p-3 text-text-muted font-mono">
-                              {rowDate ? new Date(rowDate).toLocaleDateString("en-IN") : "-"}
-                            </td>
-                            <td className="p-3 font-semibold text-text">{rowVoucherType}</td>
-                            <td className="p-3 font-mono text-primary font-bold">{row.voucherNumber || row.refNo || "-"}</td>
-                            <td className="p-3 text-right font-mono text-error font-bold tabular-nums">
-                              {row.debit ? `₹${formatCurrency(row.debit)}` : "-"}
-                            </td>
-                            <td className="p-3 text-right font-mono text-primary font-bold tabular-nums">
-                              {row.credit ? `₹${formatCurrency(row.credit)}` : "-"}
-                            </td>
-                            <td className="p-3 text-right font-mono font-bold text-text tabular-nums">
-                              {row.runningBalance !== undefined
-                                ? `₹${formatCurrency(row.runningBalance)}`
-                                : "-"}
-                            </td>
-                            <td className="p-3 text-text-muted max-w-[220px] truncate">{row.narration || "-"}</td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <UIScrollableTableCard className="flex-1 min-h-0 rounded-xl">
+                <UITableHeader sticky>
+                  <UITableRow hoverable={false} className="border-b-0">
+                    <UITableHead className="p-3 text-[11px]">Date</UITableHead>
+                    <UITableHead className="p-3 text-[11px]">Voucher Type</UITableHead>
+                    <UITableHead className="p-3 text-[11px]">Voucher No</UITableHead>
+                    <UITableHead align="right" className="p-3 text-[11px]">Debit (₹)</UITableHead>
+                    <UITableHead align="right" className="p-3 text-[11px]">Credit (₹)</UITableHead>
+                    <UITableHead align="right" className="p-3 text-[11px]">Balance (₹)</UITableHead>
+                    <UITableHead className="p-3 text-[11px]">Narration</UITableHead>
+                  </UITableRow>
+                </UITableHeader>
+                <UITableBody>
+                  {loading ? (
+                    <UITableLoading colSpan={7} rows={5} />
+                  ) : sortedLedgerData.length === 0 ? (
+                    <UITableEmpty
+                      colSpan={7}
+                      title="No ledger entries recorded"
+                      description="No ledger entries recorded yet."
+                    />
+                  ) : (
+                    sortedLedgerData.map((row, idx) => {
+                      const rowDate = row.voucherDate || row.date || row.createdAt;
+                      const rowVoucherType =
+                        row.voucherId?.voucherType || row.voucherType || row.type || "SALE";
+                      return (
+                        <UITableRow key={row._id || idx}>
+                          <UITableCell mono className="p-3 text-xs text-text-muted">
+                            {rowDate ? new Date(rowDate).toLocaleDateString("en-IN") : "-"}
+                          </UITableCell>
+                          <UITableCell className="p-3 text-xs font-semibold text-text">
+                            {rowVoucherType}
+                          </UITableCell>
+                          <UITableCell mono className="p-3 text-xs text-primary font-bold">
+                            {row.voucherNumber || row.refNo || "-"}
+                          </UITableCell>
+                          <UITableCell align="right" mono className="p-3 text-xs text-error font-bold">
+                            {row.debit ? `₹${formatCurrency(row.debit)}` : "-"}
+                          </UITableCell>
+                          <UITableCell align="right" mono className="p-3 text-xs text-primary font-bold">
+                            {row.credit ? `₹${formatCurrency(row.credit)}` : "-"}
+                          </UITableCell>
+                          <UITableCell align="right" mono className="p-3 text-xs font-bold text-text">
+                            {row.runningBalance !== undefined
+                              ? `₹${formatCurrency(row.runningBalance)}`
+                              : "-"}
+                          </UITableCell>
+                          <UITableCell className="p-3 text-xs text-text-muted max-w-[220px] truncate">
+                            {row.narration || "-"}
+                          </UITableCell>
+                        </UITableRow>
+                      );
+                    })
+                  )}
+                </UITableBody>
+              </UIScrollableTableCard>
             </div>
           )}
           </div>

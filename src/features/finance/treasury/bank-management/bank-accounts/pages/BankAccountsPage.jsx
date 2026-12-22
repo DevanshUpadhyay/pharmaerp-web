@@ -376,6 +376,37 @@ const BankAccountsPage = () => {
     }
   }, [confirmState.accountId, deleteBankAccount, fetchAccountsData]);
 
+  const handleViewLedger = useCallback(
+    (account) => {
+      const ledgerAcc = account?.ledgerAccountId;
+      const ledgerAccountId =
+        ledgerAcc && typeof ledgerAcc === "object" ? ledgerAcc._id : ledgerAcc;
+      if (!ledgerAccountId) {
+        uiToast.error(
+          "Ledger Account Unavailable",
+          "This bank account does not have a linked General Ledger account."
+        );
+        return;
+      }
+      const nature =
+        (typeof ledgerAcc === "object" && ledgerAcc.accountNature) || "ASSET";
+      const rawGroup =
+        typeof ledgerAcc === "object" ? ledgerAcc.accountGroupId : null;
+      const groupId =
+        (rawGroup && typeof rawGroup === "object" ? rawGroup._id : rawGroup) || "all";
+      navigate(ROUTES.LEDGER_ACCOUNT_ENTRIES(nature, groupId, ledgerAccountId), {
+        state: {
+          account:
+            typeof ledgerAcc === "object"
+              ? ledgerAcc
+              : { _id: ledgerAccountId, accountName: account.displayName },
+          backTo: ROUTES.BANK_ACCOUNTS,
+        },
+      });
+    },
+    [navigate],
+  );
+
   const pageProps = {
     accounts: filteredAccounts,
     dashboardStats,
@@ -402,6 +433,7 @@ const BankAccountsPage = () => {
     handleAddAccount,
     handleEditAccount,
     handleViewDetails,
+    handleViewLedger,
     handleSetPrimary,
     handleDeleteAccount,
     companyFilter,

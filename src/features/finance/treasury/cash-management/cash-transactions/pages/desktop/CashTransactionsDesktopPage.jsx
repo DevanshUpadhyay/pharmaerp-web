@@ -9,6 +9,7 @@ import {
   Wallet,
   ArrowDownLeft,
   ArrowUpRight,
+  ArrowLeftRight,
   RotateCcw,
   SlidersHorizontal,
   CheckCircle2,
@@ -383,7 +384,13 @@ export const CashTransactionsDesktopPage = () => {
     setSelectedTransaction(null);
     const inv = txn.invoice || {};
     setSelectedInvoiceForDrawer({
-      id: inv._id || inv.id || txn.rawId || txn._id || txn.id,
+      id:
+        inv._id ||
+        inv.id ||
+        (txn.sourceType === "SALES_INVOICE" ? txn.sourceId : null) ||
+        txn.rawId ||
+        txn._id ||
+        txn.id,
       invoiceNo: inv.invoiceNo || txn.referenceNumber,
       amount: txn.amount,
       grandTotal: inv.grandTotal || txn.amount,
@@ -423,6 +430,41 @@ export const CashTransactionsDesktopPage = () => {
   };
 
   const renderSourceBadge = (txn) => {
+    if (txn.sourceType === "CASH_TRANSFER_SLIP") {
+      const isCredit =
+        String(txn.direction).toUpperCase() === "CREDIT" ||
+        String(txn.transactionType).toUpperCase() === "CASH_IN";
+      if (isCredit) {
+        const isFrozenReturn = txn.cashPartition === "frozen";
+        return (
+          <UIBadge
+            variant="soft"
+            color={isFrozenReturn ? "warning" : "success"}
+            icon={
+              isFrozenReturn ? (
+                <RotateCcw className="size-3 shrink-0" />
+              ) : (
+                <ArrowDownLeft className="size-3 shrink-0" />
+              )
+            }
+            className="inline-flex items-center whitespace-nowrap font-semibold text-xs"
+          >
+            {isFrozenReturn ? "Cash Slip Return" : "Cash Slip In"}
+          </UIBadge>
+        );
+      }
+      return (
+        <UIBadge
+          variant="soft"
+          color="info"
+          icon={<ArrowLeftRight className="size-3 shrink-0" />}
+          className="inline-flex items-center whitespace-nowrap font-semibold text-xs"
+        >
+          Cash Slip Out
+        </UIBadge>
+      );
+    }
+
     const narration = String(txn.narration || "");
     const ref = String(txn.referenceNumber || "");
     const isInv = txn.invoice || /Invoice/i.test(narration) || /^(INV|BILL|CTB|P[0-9]|SALE)/i.test(ref);

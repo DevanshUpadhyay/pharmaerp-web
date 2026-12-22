@@ -2,13 +2,19 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { API_STATUS } from "@/constants";
+import { useNavigate } from "react-router-dom";
+import { API_STATUS, ROUTES } from "@/constants";
 import {
   UIButton,
   UIAlert,
   UISkeleton,
+  PermissionGate,
+  uiToast,
 } from "@/components/ui";
 import { useBranchCash } from "../hooks/useBranchCash";
+import useCashTransferSlip from "@/features/finance/treasury/cash-transfer-slips/hooks/useCashTransferSlip";
+import CreateCashTransferSlipDialog from "@/features/finance/treasury/cash-transfer-slips/components/CreateCashTransferSlipDialog";
+import { ConfirmReceiptModal } from "@/features/finance/treasury/cash-transfer-slips/components/CashTransferSlipActionModals";
 import { deriveBranchCashViewState } from "../utils/branchCashViewState";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useBranchFilter } from "@/hooks";
@@ -32,6 +38,9 @@ import {
   BarChart2,
   Table as TableIcon,
   Building2,
+  ArrowLeftRight,
+  CheckCircle2,
+  ExternalLink,
 } from "lucide-react";
 import InitializeBranchCashModal from "../components/InitializeBranchCashModal";
 import DepositModal from "../components/DepositModal";
@@ -69,6 +78,7 @@ const countNotes = (denominations = []) =>
 
 export const BranchCashPage = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { currentBranch } = useBranch();
   const {
     isBusinessLevel,
@@ -101,6 +111,15 @@ export const BranchCashPage = () => {
   const [isInitModalOpen, setIsInitModalOpen] = useState(false);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
+  const [isCashSlipCreateOpen, setIsCashSlipCreateOpen] = useState(false);
+  const [incomingConfirmSlip, setIncomingConfirmSlip] = useState(null);
+
+  const {
+    pendingIncoming,
+    getPendingIncoming,
+    confirmCashTransferReceipt,
+    confirmReceiptStatus,
+  } = useCashTransferSlip();
 
   useEffect(() => {
     if (isAllBranches) {
@@ -109,8 +128,9 @@ export const BranchCashPage = () => {
       fetchBranchCash(effectiveBranchId);
       dispatch(getOpenBusinessDay(effectiveBranchId));
       refetchActiveShift?.();
+      getPendingIncoming?.({ branchId: effectiveBranchId }).catch(() => {});
     }
-  }, [isAllBranches, effectiveBranchId, listBranchCash, fetchBranchCash, dispatch, refetchActiveShift]);
+  }, [isAllBranches, effectiveBranchId, listBranchCash, fetchBranchCash, dispatch, refetchActiveShift, getPendingIncoming]);
 
   const {
     activeBranchCash,
@@ -543,6 +563,7 @@ export const BranchCashPage = () => {
                 fetchBranchCash(effectiveBranchId);
                 dispatch(getOpenBusinessDay(effectiveBranchId));
                 refetchActiveShift?.();
+                getPendingIncoming?.({ branchId: effectiveBranchId }).catch(() => {});
               }
             }}
             disabled={isLoading}
@@ -594,6 +615,66 @@ export const BranchCashPage = () => {
           )}
         </div>
       </div>
+
+      {/* ── Incoming Pending Branch Cash Transfer Slips Banner ── */}
+      {!isAllBranches && pendingIncoming?.count > 0 && (
+        <div className="shrink-0 rounded-xl border border-info/30 bg-info-soft/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-7 rounded-lg bg-info/15 text-info flex items-center justify-center shrink-0">
+              <ArrowLeftRight className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="font-bold text-text">
+                {pendingIncoming.count} Incoming Cash Slip
+                {pendingIncoming.count > 1 ? "s" : ""} Waiting in Transit (
+                {formatCurrency(pendingIncoming.totalAmount)})
+              </span>
+              <span className="text-text-muted ml-2 hidden sm:inline">
+                {isShiftActive
+                  ? "Ready to count and receive into today's Running Drawer."
+                  : "Open today's shift first before receiving into Running Drawer."}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {isShiftActive && !isBusinessLevel && pendingIncoming?.slips?.[0] && (
+              <PermissionGate permission="cash-transfer-slip:update">
+                <UIButton
+                  type="button"
+                  size="xs"
+                  variant="primary"
+                  startIcon={<CheckCircle2 className="size-3.5" />}
+                  onClick={() => setIncomingConfirmSlip(pendingIncoming.slips[0])}
+                >
+                  Receive First Slip
+                </UIButton>
+              </PermissionGate>
+            )}
+            {!isShiftActive && !isBusinessLevel && (
+              <UIButton
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() => navigate(ROUTES.SHIFTS)}
+              >
+                Open Shift First
+              </UIButton>
+            )}
+            <UIButton
+              type="button"
+              size="xs"
+              variant="outline"
+              endIcon={<ExternalLink className="size-3" />}
+              onClick={() =>
+                navigate(`${ROUTES.CASH_TRANSFER_SLIPS}?direction=incoming`)
+              }
+            >
+              View Slips
+            </UIButton>
+          </div>
+        </div>
+      )}
 
       {/* Main Content Area */}
       {isLoading && !activeBranchCash ? (
@@ -1083,7 +1164,7 @@ export const BranchCashPage = () => {
             </div>
 
             {/* Action */}
-            <div className="pt-3 border-t border-border/60 mt-3">
+            <div className={cn("pt-3 border-t border-border/60 mt-3 grid gap-2", !isAllBranches && frozenTotal > 0 ? "grid-cols-2" : "grid-cols-1")}>
               <UIButton
                 type="button"
                 variant="outline"
@@ -1094,6 +1175,20 @@ export const BranchCashPage = () => {
               >
                 View Vault Details
               </UIButton>
+              {!isAllBranches && frozenTotal > 0 && (
+                <PermissionGate permission="cash-transfer-slip:create">
+                  <UIButton
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsCashSlipCreateOpen(true)}
+                    startIcon={<ArrowLeftRight className="size-3.5 text-primary" />}
+                    className="w-full rounded-xl text-xs font-bold border-primary/25 text-primary hover:bg-primary-soft cursor-pointer"
+                  >
+                    Transfer Cash
+                  </UIButton>
+                </PermissionGate>
+              )}
             </div>
           </div>
 
@@ -1391,6 +1486,41 @@ export const BranchCashPage = () => {
         onClose={() => {
           setIsWithdrawModalOpen(false);
           if (currentBranch?._id) fetchBranchCash(currentBranch._id);
+        }}
+      />
+      <CreateCashTransferSlipDialog
+        isOpen={isCashSlipCreateOpen}
+        onClose={() => setIsCashSlipCreateOpen(false)}
+        defaultFromBranchId={effectiveBranchId}
+        onSuccess={() => {
+          if (effectiveBranchId) fetchBranchCash(effectiveBranchId);
+        }}
+      />
+      <ConfirmReceiptModal
+        isOpen={Boolean(incomingConfirmSlip)}
+        onClose={() => setIncomingConfirmSlip(null)}
+        slip={incomingConfirmSlip}
+        isLoading={confirmReceiptStatus === API_STATUS.LOADING}
+        onConfirm={async (payload) => {
+          if (!incomingConfirmSlip?._id) return;
+          try {
+            await confirmCashTransferReceipt(incomingConfirmSlip._id, payload);
+            uiToast.success(
+              "Cash Received",
+              "Cash slip added into active shift Running Drawer.",
+            );
+            setIncomingConfirmSlip(null);
+            if (effectiveBranchId) {
+              fetchBranchCash(effectiveBranchId);
+              getPendingIncoming?.({ branchId: effectiveBranchId }).catch(() => {});
+              refetchActiveShift?.();
+            }
+          } catch (err) {
+            uiToast.error(
+              "Confirmation Failed",
+              typeof err === "string" ? err : err?.message,
+            );
+          }
         }}
       />
     </div>

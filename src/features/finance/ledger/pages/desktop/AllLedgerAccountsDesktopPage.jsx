@@ -756,6 +756,9 @@ const AllLedgerAccountsDesktopPage = () => {
         onClose={() => setBalanceDialogAccountId(null)}
         accountId={balanceDialogAccountId}
         onRecalculateSuccess={() => fetchAllAccountsPage(1, false)}
+        onEditAccount={
+          canUpdateAccount ? (acc) => handleOpenAccountDialog("edit", acc) : undefined
+        }
       />
 
       {/* General Account Create / Edit Dialog */}
@@ -767,6 +770,10 @@ const AllLedgerAccountsDesktopPage = () => {
         mode={accountDialogState.mode}
         accountData={accountDialogState.accountData}
         accountGroups={accountGroups}
+        canEdit={canUpdateAccount}
+        onSwitchMode={(nextMode) =>
+          setAccountDialogState((prev) => ({ ...prev, mode: nextMode }))
+        }
         onSubmitCreate={createAccount}
         onSubmitUpdate={updateAccount}
         onSuccess={() => fetchAllAccountsPage(1, false)}

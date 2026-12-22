@@ -378,6 +378,9 @@ const LedgerGroupAccountsMobileView = () => {
         onClose={() => setBalanceDialogAccountId(null)}
         accountId={balanceDialogAccountId}
         onRecalculateSuccess={() => fetchGroupAccountsPage(1, false)}
+        onEditAccount={
+          canUpdateAccount ? (acc) => handleOpenAccountDialog("edit", acc) : undefined
+        }
       />
 
       <AccountDialog
@@ -391,6 +394,10 @@ const LedgerGroupAccountsMobileView = () => {
             : [pyramidSelectedGroup, ...(pyramidChildGroups || [])].filter(Boolean)
         }
         defaultGroupId={groupId}
+        canEdit={canUpdateAccount}
+        onSwitchMode={(nextMode) =>
+          setAccountDialogState((prev) => ({ ...prev, mode: nextMode }))
+        }
         onSubmitCreate={createAccount}
         onSubmitUpdate={updateAccount}
         onSuccess={() => fetchGroupAccountsPage(1, false)}

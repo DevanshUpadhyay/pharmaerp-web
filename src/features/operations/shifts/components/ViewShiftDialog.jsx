@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { apiClient } from "@/services";
 import { formatISTDate, formatISTTime } from "@/utils";
+import { IncomingCashTransfersSection } from "../../shared/components/IncomingCashTransfersSection";
 
 const DENOMINATIONS = [500, 200, 100, 50, 20, 10, 5, 2, 1];
 
@@ -143,9 +144,30 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
 
   const advanceCreditUpiBreakdown = summary?.advanceCreditUpiBreakdown || shift?.advanceCreditUpiBreakdown || [];
 
+  const cashTransferInTotal = Number(summary?.cashTransferInTotal ?? shift?.cashTransferInTotal ?? 0);
+  const cashTransferInCount = Number(summary?.cashTransferInCount ?? shift?.cashTransferInCount ?? 0);
+  const cashTransferInSlips = useMemo(
+    () => (Array.isArray(summary?.cashTransferInSlips) ? summary.cashTransferInSlips : []),
+    [summary],
+  );
+  const pendingIncomingCashSlips = useMemo(
+    () => (Array.isArray(summary?.pendingIncomingCashSlips) ? summary.pendingIncomingCashSlips : []),
+    [summary],
+  );
+  const pendingIncomingCashCount = Number(
+    summary?.pendingIncomingCashCount ?? pendingIncomingCashSlips.length ?? 0,
+  );
+  const pendingIncomingCashTotal = Number(summary?.pendingIncomingCashTotal || 0);
+
   const expectedClosingCash = Number(
-    summary?.expectedClosingCashAmount ||
-      (openingFloat + cashSales + advanceCashTotal + creditCashTotal + totalDeposits - totalWithdrawals)
+    summary?.expectedClosingCashAmount ??
+      (openingFloat +
+        cashSales +
+        advanceCashTotal +
+        creditCashTotal +
+        totalDeposits +
+        cashTransferInTotal -
+        totalWithdrawals)
   );
   const actualClosingCash = Number(summary?.actualClosingCashAmount || 0);
   const difference = isClosed ? actualClosingCash - expectedClosingCash : 0;
@@ -361,7 +383,21 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
       notes: w.narration || w.notes || w.remarks || "Withdrawal transfer",
     }));
 
-    return [...deposits, ...withdrawals].sort(
+    const cashSlipsIn = (summary?.cashTransferInSlips || []).map((c, i) => ({
+      id: c._id || `csl-${i}`,
+      type: "Cash Slip In",
+      refNo: c.slipNumber || `CSL-${String(i + 1).padStart(3, "0")}`,
+      amount: Number(c.amount) || 0,
+      date: c.receivedAt || c.slipDate || c.createdAt || summary?.openedAt,
+      createdBy:
+        c.receivedBy?.fullName ||
+        c.receivedBy?.name ||
+        c.receivedBy ||
+        "Cashier",
+      notes: `From ${c.fromBranchId?.name || "Sender Branch"}${c.bagSealReference ? ` · Seal: ${c.bagSealReference}` : ""}`,
+    }));
+
+    return [...deposits, ...withdrawals, ...cashSlipsIn].sort(
       (a, b) => new Date(b.date) - new Date(a.date)
     );
   }, [summary]);
@@ -373,12 +409,16 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
     if (fundFilter === "withdrawals") {
       return fundMovements.filter((m) => m.type === "Withdrawal");
     }
+    if (fundFilter === "cash_slips") {
+      return fundMovements.filter((m) => m.type === "Cash Slip In");
+    }
     return fundMovements;
   }, [fundMovements, fundFilter]);
 
   const depositCount = fundMovements.filter((m) => m.type === "Deposit").length;
   const withdrawalCount = fundMovements.filter((m) => m.type === "Withdrawal").length;
-  const netMovement = totalDeposits - totalWithdrawals;
+  const cashSlipInCount = fundMovements.filter((m) => m.type === "Cash Slip In").length;
+  const netMovement = totalDeposits - totalWithdrawals + cashTransferInTotal;
 
   return (
     <>
@@ -577,8 +617,8 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                   </div>
                 </div>
 
-                {/* Advance & Sales Return Summary Highlights */}
-                <div className={`grid grid-cols-1 ${returnBills > 0 ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-3`}>
+                {/* Advance, Sales Return & Incoming Cash Slip Highlights */}
+                <div className={`grid grid-cols-1 ${returnBills > 0 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"} gap-3`}>
                   {/* Total Advance Received in Shift */}
                   <div className="bg-surface rounded-xl border border-warning/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -681,6 +721,37 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       </UIBadge>
                     </div>
                   )}
+
+                  {/* Incoming Branch Cash Slips Received */}
+                  <div className="bg-surface rounded-xl border border-primary/30 p-3.5 shadow-xs flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                        <ArrowLeftRight className="size-4.5 stroke-[1.8]" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-medium text-text-muted">
+                          Branch Cash Transfers In
+                        </div>
+                        <div className="text-base font-bold text-primary font-mono mt-0.5 truncate">
+                          +{formatCurrency(cashTransferInTotal)}
+                        </div>
+                        <div className="text-[10px] text-text-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <span>{cashTransferInCount} {cashTransferInCount === 1 ? "slip received" : "slips received"}</span>
+                          {!isClosed && pendingIncomingCashCount > 0 && (
+                            <>
+                              <span>•</span>
+                              <span className="text-warning font-semibold">
+                                Waiting: {pendingIncomingCashCount} ({formatCurrency(pendingIncomingCashTotal)})
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <UIBadge variant="soft" intent="info" className="text-[10px] py-0 px-2 shrink-0">
+                      Cash Slips
+                    </UIBadge>
+                  </div>
                 </div>
 
                 {/* Bottom 2 Cards (Closing Summary & Quick Details) */}
@@ -746,6 +817,17 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                           <span className="text-text-muted font-medium">Customer Credit Settled ({creditCashCount} bills)</span>
                           <span className="font-mono font-bold text-primary">
                             + {formatCurrency(creditCashTotal)}
+                          </span>
+                        </div>
+                      )}
+
+                      {cashTransferInTotal > 0 && (
+                        <div className="flex justify-between items-center py-0.5">
+                          <span className="text-text-muted font-medium">
+                            Branch Cash Slips Received ({cashTransferInCount || 1} {cashTransferInCount === 1 ? "slip" : "slips"})
+                          </span>
+                          <span className="font-mono font-bold text-primary">
+                            + {formatCurrency(cashTransferInTotal)}
                           </span>
                         </div>
                       )}
@@ -927,6 +1009,19 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     </div>
                   </div>
                 </div>
+
+                {/* Dedicated Branch Cash Transfers Section */}
+                <IncomingCashTransfersSection
+                  title="Incoming Branch Cash Transfers in This Shift"
+                  subtitle="Frozen-vault cash slips physically confirmed into this shift's running drawer"
+                  receivedSlips={cashTransferInSlips}
+                  totalAmount={cashTransferInTotal}
+                  totalCount={cashTransferInCount}
+                  pendingSlips={pendingIncomingCashSlips}
+                  pendingAmount={pendingIncomingCashTotal}
+                  pendingCount={pendingIncomingCashCount}
+                  showPendingBanner={!isClosed}
+                />
               </div>
             )}
 
@@ -2095,6 +2190,19 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                     <span className="size-1.5 rounded-full bg-warning" />
                     Withdrawals ({withdrawalCount})
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFundFilter("cash_slips")}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      fundFilter === "cash_slips"
+                        ? "bg-primary text-primary-contrast shadow-xs"
+                        : "bg-surface-alt text-text-muted hover:text-text border border-border"
+                    }`}
+                  >
+                    <span className="size-1.5 rounded-full bg-primary" />
+                    Cash Slips In ({cashSlipInCount})
+                  </button>
                 </div>
 
                 {/* Transactions Table */}
@@ -2118,7 +2226,7 @@ export const ViewShiftDialog = ({ isOpen, onClose, shift }) => {
                       </thead>
                       <tbody className="divide-y divide-border/40">
                         {filteredFundMovements.map((item, index) => {
-                          const isDep = item.type === "Deposit";
+                          const isDep = item.type === "Deposit" || item.type === "Cash Slip In";
                           const creatorInitials = getInitials(item.createdBy);
 
                           return (

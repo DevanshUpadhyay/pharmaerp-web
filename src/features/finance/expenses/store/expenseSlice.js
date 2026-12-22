@@ -14,7 +14,6 @@ import {
   payExpense,
   cancelExpense,
   deleteDraftExpense,
-  fetchExpenseLedger,
 } from "./expenseThunk";
 
 export const mergeUniqueById = (existing = [], incoming = [], replace = false) => {
@@ -49,14 +48,6 @@ const initialSummary = {
   partialCount: 0,
 };
 
-const initialLedgerSummary = {
-  totalDebit: 0,
-  totalCredit: 0,
-  netExpense: 0,
-  entryCount: 0,
-  byCategory: [],
-};
-
 const initialState = {
   expenses: [],
   totalExpenses: 0,
@@ -73,19 +64,11 @@ const initialState = {
 
   paymentSources: null,
 
-  ledgerEntries: [],
-  ledgerTotal: 0,
-  ledgerPage: 1,
-  ledgerHasMore: false,
-  ledgerSummary: initialLedgerSummary,
-  ledgerAccounts: [],
-
   listStatus: API_STATUS.IDLE,
   detailStatus: API_STATUS.IDLE,
   mutateStatus: API_STATUS.IDLE,
   categoriesStatus: API_STATUS.IDLE,
   paymentSourcesStatus: API_STATUS.IDLE,
-  ledgerStatus: API_STATUS.IDLE,
 
   error: null,
   mutateError: null,
@@ -339,31 +322,6 @@ const expenseSlice = createSlice({
       .addCase(deleteDraftExpense.rejected, (state, action) => {
         state.mutateStatus = API_STATUS.ERROR;
         state.mutateError = action.payload || "Failed to delete draft expense";
-      })
-
-      // Expense Ledger (Infinite Scroll w/ dedup)
-      .addCase(fetchExpenseLedger.pending, (state) => {
-        state.ledgerStatus = API_STATUS.LOADING;
-        state.error = null;
-      })
-      .addCase(fetchExpenseLedger.fulfilled, (state, action) => {
-        const { data, page } = action.payload;
-        const incoming = data?.entries || [];
-        state.ledgerStatus = API_STATUS.SUCCESS;
-        state.ledgerEntries = mergeUniqueById(state.ledgerEntries, incoming, page <= 1);
-        state.ledgerTotal = data?.total ?? state.ledgerEntries.length;
-        state.ledgerPage = data?.page ?? page;
-        state.ledgerHasMore = Boolean(data?.hasMore);
-        if (data?.summary) {
-          state.ledgerSummary = { ...initialLedgerSummary, ...data.summary };
-        }
-        if (Array.isArray(data?.accounts)) {
-          state.ledgerAccounts = data.accounts;
-        }
-      })
-      .addCase(fetchExpenseLedger.rejected, (state, action) => {
-        state.ledgerStatus = API_STATUS.ERROR;
-        state.error = action.payload || "Failed to load expense ledger";
       });
   },
 });

@@ -208,6 +208,12 @@ export const ROUTE_POLICY_RULES = [
     levels: [PIPELINE_LEVELS.BUSINESS],
   },
   {
+    id: "salaries",
+    match: (p) =>
+      p === "/finance/salaries" || p.startsWith("/finance/salaries/"),
+    levels: ALL_LEVELS,
+  },
+  {
     id: "expenses",
     match: (p) =>
       p === "/finance/expenses" || p.startsWith("/finance/expenses/"),
@@ -311,7 +317,9 @@ export const ROUTE_POLICY_RULES = [
       p === "/finance/treasury/cash-exchanges" ||
       p.startsWith("/finance/treasury/cash-exchanges/") ||
       p === "/finance/treasury/bank-deposit-slips" ||
-      p.startsWith("/finance/treasury/bank-deposit-slips/"),
+      p.startsWith("/finance/treasury/bank-deposit-slips/") ||
+      p === "/finance/treasury/cash-transfer-slips" ||
+      p.startsWith("/finance/treasury/cash-transfer-slips/"),
     levels: ALL_LEVELS,
   },
   {
@@ -323,6 +331,13 @@ export const ROUTE_POLICY_RULES = [
       p.startsWith("/customers/") ||
       p === "/doctors" ||
       p.startsWith("/doctors/"),
+    levels: ALL_LEVELS,
+  },
+  {
+    id: "employees",
+    match: (p) =>
+      p === "/employees" ||
+      p.startsWith("/employees/"),
     levels: ALL_LEVELS,
   },
 ];

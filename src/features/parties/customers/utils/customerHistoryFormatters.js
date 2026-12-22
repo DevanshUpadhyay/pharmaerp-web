@@ -96,7 +96,7 @@ export const formatPurchaseRowForInvoiceDrawer = (inv = {}, fallbackCustomer = n
     shiftStatus: inv.shiftStatus || shiftObj?.status || null,
     issueDate: inv.issueDate || formatIssueDate(rawDate),
     rawDate: rawDate ? new Date(rawDate) : new Date(),
-    createdAt: inv.createdAt || rawDate,
+    createdAt: inv.createdAt || null,
     amount,
     grandTotal: Number(inv.grandTotal ?? amount),
     subtotal: Number(inv.subtotal ?? amount),

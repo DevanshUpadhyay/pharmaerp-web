@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { ViewShiftDialog } from "../../shifts/components/ViewShiftDialog";
 import useBranch from "@/features/branch/hooks/useBranch";
+import { IncomingCashTransfersSection } from "../../shared/components/IncomingCashTransfersSection";
 
 const fmt = (n) =>
   (Number(n) || 0).toLocaleString("en-US", {
@@ -227,7 +228,10 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
   const rawShifts = bd.shifts || [];
   const shiftSummaries = bd.shiftSummaries || [];
   const shifts = rawShifts.map((shift, idx) => {
-    const sSummary = shiftSummaries.find((s) => s.shiftId === shift._id) || {};
+    const sSummary =
+      shiftSummaries.find(
+        (s) => String(s.shiftId || s._id) === String(shift._id),
+      ) || {};
     const cashier =
       shift.openedBy?.fullName ||
       shift.openedBy?.name ||
@@ -252,10 +256,16 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
 
     const openingFloat = Number(shift.openingFloatAmount) || 0;
     const cashSales = Number(sSummary.cashNet || shift.cashNet || shift.netSales || 0);
+    const shiftCashTransferIn = Number(
+      sSummary.cashTransferInTotal ?? shift.cashTransferInTotal ?? 0,
+    );
+    const shiftCashTransferInCount = Number(
+      sSummary.cashTransferInCount ?? shift.cashTransferInCount ?? 0,
+    );
 
     const expectedCash =
       Number(sSummary.expectedClosingCashAmount || shift.expectedClosingCashAmount) ||
-      (openingFloat + cashSales + shiftDeposits - shiftWithdrawals);
+      (openingFloat + cashSales + shiftDeposits + shiftCashTransferIn - shiftWithdrawals);
 
     const actualCash =
       Number(shift.actualClosingCashAmount) ||
@@ -270,6 +280,8 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
       cashierInitials: getInitials(cashier),
       openingFloat,
       cashSales,
+      cashTransferInTotal: shiftCashTransferIn,
+      cashTransferInCount: shiftCashTransferInCount,
       deposits: shiftDeposits,
       withdrawals: shiftWithdrawals,
       netTransfer: shiftDeposits - shiftWithdrawals,
@@ -313,8 +325,31 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
   const otherCashOutTotal =
     Number(bd.otherCashOutTotal) ||
     shifts.reduce((acc, s) => acc + Number(s.otherCashOutTotal || 0), 0);
+  const cashTransferInTotal = Number(
+    bd.cashTransferInTotal ??
+      shifts.reduce((acc, s) => acc + Number(s.cashTransferInTotal || 0), 0),
+  );
+  const cashTransferInSlips = Array.isArray(bd.cashTransferInSlips)
+    ? bd.cashTransferInSlips
+    : [];
+  const cashTransferInCount = Number(
+    bd.cashTransferInCount ??
+      (cashTransferInSlips.length ||
+        shifts.reduce((acc, s) => acc + Number(s.cashTransferInCount || 0), 0)),
+  );
+  const pendingIncomingCashSlips = Array.isArray(bd.pendingIncomingCashSlips)
+    ? bd.pendingIncomingCashSlips
+    : [];
+  const pendingIncomingCashCount = Number(
+    bd.pendingIncomingCashCount ?? pendingIncomingCashSlips.length ?? 0,
+  );
+  const pendingIncomingCashTotal = Number(bd.pendingIncomingCashTotal || 0);
   const hasOperationalCash =
-    cashExpenseTotal > 0 || cashPurchaseTotal > 0 || otherCashInTotal > 0 || otherCashOutTotal > 0;
+    cashExpenseTotal > 0 ||
+    cashPurchaseTotal > 0 ||
+    cashTransferInTotal > 0 ||
+    otherCashInTotal > 0 ||
+    otherCashOutTotal > 0;
 
   const upiBankSummary = bd.upiBankSummary || [];
   const totalSettlementUpiAmount =
@@ -605,6 +640,16 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                     <span className="font-mono font-bold text-success">+ ₹ {fmt(otherCashInTotal)}</span>
                   </div>
                 )}
+                {cashTransferInTotal > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-text-muted font-medium">
+                      Cash Slips Received ({cashTransferInCount || 1}):
+                    </span>
+                    <span className="font-mono font-bold text-primary">
+                      + ₹ {fmt(cashTransferInTotal)}
+                    </span>
+                  </div>
+                )}
                 {otherCashOutTotal > 0 && (
                   <div className="flex items-center gap-1.5">
                     <span className="text-text-muted font-medium">Other Cash Out:</span>
@@ -643,6 +688,7 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                       <th className="py-2.5 px-3">Status</th>
                       <th className="py-2.5 px-3 text-right">Opening Float</th>
                       <th className="py-2.5 px-3 text-right">Cash Sales</th>
+                      <th className="py-2.5 px-3 text-right">Cash Slips In</th>
                       <th className="py-2.5 px-3 text-right">Net Transfers</th>
                       <th className="py-2.5 px-3 text-right">Expected Cash</th>
                       <th className="py-2.5 px-3 text-center">Actions</th>
@@ -651,13 +697,13 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                   <tbody className="divide-y divide-border/60">
                     {loading ? (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center text-text-muted text-xs">
+                        <td colSpan={9} className="py-8 text-center text-text-muted text-xs">
                           Loading shifts data...
                         </td>
                       </tr>
                     ) : shifts.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center">
+                        <td colSpan={9} className="py-8 text-center">
                           <UIEmptyState
                             icon={<Clock className="size-5" />}
                             title="No shifts recorded"
@@ -712,6 +758,18 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
                               ₱ {fmt(row.cashSales)}
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono whitespace-nowrap">
+                              {row.cashTransferInTotal > 0 ? (
+                                <span className="text-primary font-bold">
+                                  + ₹ {fmt(row.cashTransferInTotal)}
+                                  <span className="text-[9px] text-text-muted ml-1">
+                                    ({row.cashTransferInCount || 1})
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="text-text-muted">₹ 0.00</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3 text-right font-mono whitespace-nowrap">
                               {netTransfer > 0 ? (
                                 <span className="inline-flex items-center justify-end gap-0.5 text-primary font-bold">
                                   <Plus className="size-3 stroke-[2.5]" />
@@ -749,6 +807,21 @@ export const CloseBusinessDayDialog = ({ isOpen, onClose, businessDay }) => {
               </div>
             </div>
           </div>
+
+          {/* 2.4b Dedicated Incoming Branch Cash Transfers Section */}
+          <IncomingCashTransfersSection
+            compact
+            showShiftColumn
+            title="Incoming Branch Cash Transfers in Business Day"
+            subtitle="Per-shift cash transfer slips received into running drawers and any waiting slips"
+            receivedSlips={cashTransferInSlips}
+            totalAmount={cashTransferInTotal}
+            totalCount={cashTransferInCount}
+            pendingSlips={pendingIncomingCashSlips}
+            pendingAmount={pendingIncomingCashTotal}
+            pendingCount={pendingIncomingCashCount}
+            showPendingBanner
+          />
 
           {/* 2.5 Consolidated UPI Settlement Preview */}
           <div className="space-y-1.5">

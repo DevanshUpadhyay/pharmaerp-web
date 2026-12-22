@@ -15,7 +15,6 @@ import {
   payExpense,
   cancelExpense,
   deleteDraftExpense,
-  fetchExpenseLedger,
 } from "../store/expenseThunk";
 import {
   clearExpenseError,
@@ -44,10 +43,6 @@ export const useExpenses = () => {
     (id) => dispatch(fetchExpenseById(id)),
     [dispatch]
   );
-  const loadExpenseLedger = useCallback(
-    (params) => dispatch(fetchExpenseLedger(params)),
-    [dispatch]
-  );
 
   return {
     ...state,
@@ -56,13 +51,11 @@ export const useExpenses = () => {
     isMutating: state.mutateStatus === API_STATUS.LOADING,
     isLoadingCategories: state.categoriesStatus === API_STATUS.LOADING,
     isLoadingPaymentSources: state.paymentSourcesStatus === API_STATUS.LOADING,
-    isLoadingLedger: state.ledgerStatus === API_STATUS.LOADING,
 
     loadPaymentSources,
     loadCategories,
     loadExpenses,
     loadExpenseById,
-    loadExpenseLedger,
 
     createCategory: useCallback((payload) => dispatch(createExpenseCategory(payload)).unwrap(), [dispatch]),
     updateCategory: useCallback(

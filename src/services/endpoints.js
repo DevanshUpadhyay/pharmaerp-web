@@ -142,6 +142,22 @@ export const ENDPOINTS = {
     LIST: "/doctors",
     BY_ID: (doctorId) => `/doctors/${doctorId}`,
   },
+
+  EMPLOYEE: {
+    LIST: "/employees",
+    CREATE: "/employees",
+    LINKABLE_USERS: "/employees/linkable-users",
+    BY_ID: (employeeId) => `/employees/${employeeId}`,
+    STATUS: (employeeId) => `/employees/${employeeId}/status`,
+  },
+
+  SALARY: {
+    LIST: "/finance/salaries",
+    CREATE: "/finance/salaries",
+    BY_ID: (salaryId) => `/finance/salaries/${salaryId}`,
+    PAY: (salaryId) => `/finance/salaries/${salaryId}/pay`,
+    CANCEL: (salaryId) => `/finance/salaries/${salaryId}/cancel`,
+  },
   DOCTORS: {
     CREATE: "/doctors",
     LIST: "/doctors",
@@ -299,7 +315,6 @@ export const ENDPOINTS = {
     PAYMENT_SOURCES: "/finance/expenses/payment-sources",
     CATEGORIES: "/finance/expenses/categories",
     CATEGORY_BY_ID: (categoryId) => `/finance/expenses/categories/${categoryId}`,
-    LEDGER: "/finance/expenses/ledger",
     BY_ID: (expenseId) => `/finance/expenses/${expenseId}`,
     POST: (expenseId) => `/finance/expenses/${expenseId}/post`,
     PAY: (expenseId) => `/finance/expenses/${expenseId}/pay`,
@@ -417,6 +432,17 @@ export const ENDPOINTS = {
     CANCEL: (slipId) => `/finance/treasury/bank-deposit-slips/${slipId}/cancel`,
     WITHDRAW_FROM_SLIP: (slipId) => `/finance/treasury/bank-deposit-slips/${slipId}/withdraw`,
     CASH_IN_TRANSIT: "/finance/treasury/bank-deposit-slips/cash-in-transit",
+  },
+  CASH_TRANSFER_SLIP: {
+    CREATE: "/finance/treasury/cash-transfer-slips",
+    LIST: "/finance/treasury/cash-transfer-slips",
+    BY_ID: (slipId) => `/finance/treasury/cash-transfer-slips/${slipId}`,
+    CONFIRM_RECEIPT: (slipId) =>
+      `/finance/treasury/cash-transfer-slips/${slipId}/confirm-receipt`,
+    REJECT: (slipId) => `/finance/treasury/cash-transfer-slips/${slipId}/reject`,
+    CANCEL: (slipId) => `/finance/treasury/cash-transfer-slips/${slipId}/cancel`,
+    CASH_IN_TRANSIT: "/finance/treasury/cash-transfer-slips/cash-in-transit",
+    PENDING_INCOMING: "/finance/treasury/cash-transfer-slips/pending-incoming",
   },
 
   MARKETPLACE_STORE: {

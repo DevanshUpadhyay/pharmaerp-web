@@ -258,6 +258,18 @@ export const MARG_SHORTCUTS = [
     description: "Cash-in-transit deposits from counter to bank accounts",
   },
   {
+    id: "nav-cash-transfer-slips",
+    keyCombo: "Alt+Shift+KeyK",
+    displayKeys: ["Alt", "Shift", "K"],
+    label: "Cash Transfer Slips",
+    path: ROUTES.CASH_TRANSFER_SLIPS,
+    icon: ArrowLeftRight,
+    category: SHORTCUT_CATEGORIES.TREASURY,
+    permission: "cash-transfer-slip:view",
+    margLegacy: "Branch-to-Branch Cash Transfer Slip (Alt + Shift + K)",
+    description: "Transfer reserve vault cash between branches via physical slips",
+  },
+  {
     id: "nav-bank-accounts",
     keyCombo: "Alt+Shift+KeyB",
     displayKeys: ["Alt", "Shift", "B"],

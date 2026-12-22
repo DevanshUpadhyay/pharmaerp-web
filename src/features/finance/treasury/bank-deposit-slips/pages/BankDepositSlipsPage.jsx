@@ -1,6 +1,6 @@
 // src/features/finance/treasury/bank-deposit-slips/pages/BankDepositSlipsPage.jsx
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { API_STATUS } from "@/constants";
@@ -72,12 +72,7 @@ const BankDepositSlipsPage = () => {
   // Check URL query parameters for action=create or businessDayId
   const urlAction = searchParamsUrl.get("action");
   const prefillBusinessDayId = searchParamsUrl.get("businessDayId");
-
-  useEffect(() => {
-    if (urlAction === "create") {
-      setIsCreateOpen(true);
-    }
-  }, [urlAction]);
+  const effectiveIsCreateOpen = Boolean(isCreateOpen || urlAction === "create");
 
   const fetchSlipsData = useCallback(async () => {
     try {
@@ -142,8 +137,13 @@ const BankDepositSlipsPage = () => {
     [cancelBankDepositSlip, fetchSlipsData]
   );
 
-  const handleViewDetails = useCallback((slip) => {
-    setSelectedSlipForView(slip);
+  const handleViewDetails = useCallback((slipOrId) => {
+    if (!slipOrId) return;
+    if (typeof slipOrId === "string") {
+      setSelectedSlipForView({ _id: slipOrId });
+    } else {
+      setSelectedSlipForView(slipOrId);
+    }
   }, []);
 
   const handleCreateNew = useCallback(() => {
@@ -201,11 +201,10 @@ const BankDepositSlipsPage = () => {
 
       {/* Cash Counter Styled Create Bank Deposit Slip Dialog */}
       <CreateBankDepositSlipDialog
-        isOpen={isCreateOpen}
+        isOpen={effectiveIsCreateOpen}
         onClose={handleCloseCreate}
         onSuccess={() => {
           fetchSlipsData();
-          setActionMessage("Bank deposit slip created successfully.");
         }}
         prefillBusinessDayId={prefillBusinessDayId}
         defaultBranchId={isBusinessLevel && selectedBranchId !== "all" ? selectedBranchId : undefined}
@@ -216,8 +215,10 @@ const BankDepositSlipsPage = () => {
         isOpen={Boolean(selectedSlipForView)}
         onClose={() => setSelectedSlipForView(null)}
         slip={selectedSlipForView}
+        slipId={selectedSlipForView?._id}
         onConfirmDeposit={handleConfirmDeposit}
         onCancelSlip={handleCancelSlip}
+        onSuccess={fetchSlipsData}
       />
     </>
   );

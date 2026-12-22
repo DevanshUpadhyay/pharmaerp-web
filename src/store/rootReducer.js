@@ -12,6 +12,7 @@ import accessControlReducer from "@/features/access-control/store/accessControlS
 import customerReducer from "@/features/parties/customers/store/customerSlice";
 import supplierReducer from "@/features/parties/suppliers/store/supplierSlice";
 import doctorReducer from "@/features/doctors/store/doctorSlice";
+import employeeReducer from "@/features/employees/store/employeeSlice";
 
 import accountGroupReducer from "@/features/finance/chart-of-accounts/account-groups/store/accountGroupSlice";
 import accountReducer from "@/features/finance/chart-of-accounts/accounts/store/accountSlice";
@@ -21,6 +22,7 @@ import financialPeriodReducer from "@/features/finance/financial-periods/store/f
 import ledgerReducer from "@/features/finance/ledger/store/ledgerSlice";
 import journalVoucherReducer from "@/features/finance/journal-vouchers/store/journalVoucherSlice";
 import expenseReducer from "@/features/finance/expenses/store/expenseSlice";
+import salaryReducer from "@/features/finance/salaries/store/salarySlice";
 import reportsReducer from "@/features/finance/reports/store/reportsSlice";
 
 import bankAccountReducer from "@/features/finance/treasury/bank-management/bank-accounts/store/bankAccountSlice";
@@ -34,6 +36,7 @@ import cashExchangeReducer from "@/features/finance/treasury/cash-management/exc
 import paymentQrReducer from "@/features/finance/treasury/payment-qr/store/paymentQrSlice";
 import chequeReducer from "@/features/finance/treasury/cheque-management/store/chequeSlice";
 import bankDepositSlipReducer from "@/features/finance/treasury/bank-deposit-slips/store/bankDepositSlipSlice";
+import cashTransferSlipReducer from "@/features/finance/treasury/cash-transfer-slips/store/cashTransferSlipSlice";
 
 import planReducer from "@/features/subscription/plans/store/planSlice";
 import subscriptionReducer from "@/features/subscription/subscriptions/store/subscriptionSlice";
@@ -83,6 +86,9 @@ const appReducer = combineReducers({
   // Clinical / Doctor Reference
   doctor: doctorReducer,
 
+  // HR / Store Staff Directory
+  employee: employeeReducer,
+
   // Finance
   accountGroup: accountGroupReducer,
   account: accountReducer,
@@ -92,6 +98,7 @@ const appReducer = combineReducers({
   ledger: ledgerReducer,
   journalVoucher: journalVoucherReducer,
   expense: expenseReducer,
+  salary: salaryReducer,
   reports: reportsReducer,
 
   // Treasury
@@ -106,6 +113,7 @@ const appReducer = combineReducers({
   paymentQr: paymentQrReducer,
   cheque: chequeReducer,
   bankDepositSlip: bankDepositSlipReducer,
+  cashTransferSlip: cashTransferSlipReducer,
 
   // Subscription
   plan: planReducer,

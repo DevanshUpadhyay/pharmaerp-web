@@ -60,12 +60,15 @@ import marketplaceProductRoutes from "@/features/marketplace/products/routes/mar
 import customerRoutes from "@/features/parties/customers/routes/customerRoutes";
 import supplierRoutes from "@/features/parties/suppliers/routes/supplierRoutes";
 import doctorRoutes from "@/features/doctors/routes/doctorRoutes";
+import employeeRoutes from "@/features/employees/routes/employeeRoutes";
 import journalVoucherRoutes from "@/features/finance/journal-vouchers/routes/journalVoucherRoutes";
 import expenseRoutes from "@/features/finance/expenses/routes/expenseRoutes";
+import salaryRoutes from "@/features/finance/salaries/routes/salaryRoutes";
 import fundTransferRoutes from "@/features/finance/treasury/fund-transfers/routes/fundTransferRoutes";
 import cashExchangeRoutes from "@/features/finance/treasury/cash-management/exchange-cash/routes/cashExchangeRoutes";
 import chequeRoutes from "@/features/finance/treasury/cheque-management/routes/chequeRoutes";
 import bankDepositSlipRoutes from "@/features/finance/treasury/bank-deposit-slips/routes/bankDepositSlipRoutes";
+import cashTransferSlipRoutes from "@/features/finance/treasury/cash-transfer-slips/routes/cashTransferSlipRoutes";
 import bankAccountRoutes from "@/features/finance/treasury/bank-management/bank-accounts/routes/bankAccountRoutes";
 import branchCashRoutes from "@/features/finance/treasury/cash-management/branch-cash/routes/branchCashRoutes";
 
@@ -511,6 +514,7 @@ export const router = createBrowserRouter([
                   ...guardRouteList(workspaceProductRoutes, "product"),
                   ...guardRouteList(customerRoutes, "customer"),
                   ...guardRouteList(doctorRoutes, "doctor"),
+                  ...guardRouteList(employeeRoutes, "employee"),
 
                   // Reports Hub (Business & Store View)
                   {
@@ -541,6 +545,7 @@ export const router = createBrowserRouter([
                   // Branch Cash & Counter Payments
                   ...guardRouteList(branchCashRoutes, "branch-cash"),
                   ...guardRouteList(bankDepositSlipRoutes, "bank-deposit-slip"),
+                  ...guardRouteList(cashTransferSlipRoutes, "cash-transfer-slip"),
                   ...guardRouteList(cashExchangeRoutes, "cash-exchange"),
                   ...guardRouteList(paymentQrRoutes, "payment-qr"),
                   ...cashTransactionRoutes.map((route) => ({
@@ -554,6 +559,9 @@ export const router = createBrowserRouter([
 
                   // Expenses (Business HQ & Store Counter)
                   ...guardRouteList(expenseRoutes, "expense"),
+
+                  // Dedicated Staff Salaries & Payroll (Business HQ & Store Counter)
+                  ...guardRouteList(salaryRoutes, "salary"),
 
                   // Inventory & Stock
                   {

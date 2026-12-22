@@ -443,6 +443,21 @@ export const CreateExpensePage = () => {
                   onChange={(e) => setForMonth(e.target.value)}
                 />
               )}
+              {selectedCategory?.categoryKind === "SALARY" && (
+                <div className="sm:col-span-3 rounded-lg border border-info/30 bg-info-soft p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-info">
+                  <span>
+                    Need employee-wise payslips, salary advance adjustment, or Cash + Bank split payout?
+                  </span>
+                  <UIButton
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => navigate(`${ROUTES.SALARIES}?record=1`)}
+                  >
+                    Open Pay Salary Dialog →
+                  </UIButton>
+                </div>
+              )}
               {isGstApplied && (
                 <UIInput
                   label="Payee GSTIN"
@@ -588,6 +603,7 @@ export const CreateExpensePage = () => {
                 value={payment}
                 onChange={setPayment}
                 isBusinessLevel={isBusinessLevel}
+                allowDirectRunningCash={selectedCategory?.categoryKind === "SALARY"}
               />
             )}
           </div>

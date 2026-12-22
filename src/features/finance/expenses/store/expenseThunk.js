@@ -172,27 +172,3 @@ export const deleteDraftExpense = createAsyncThunk(
     }
   }
 );
-
-export const fetchExpenseLedger = createAsyncThunk(
-  "expense/fetchLedger",
-  async (params = {}, { rejectWithValue }) => {
-    try {
-      const res = await expenseService.getExpenseLedger(params);
-      return {
-        data: res.data?.data ?? {
-          entries: [],
-          total: 0,
-          page: 1,
-          limit: 20,
-          totalPages: 1,
-          hasMore: false,
-          summary: null,
-          accounts: [],
-        },
-        page: Number(params.page) || 1,
-      };
-    } catch (error) {
-      return rejectWithValue(getErrorMessage(error));
-    }
-  }
-);

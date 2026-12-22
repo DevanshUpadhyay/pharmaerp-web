@@ -25,6 +25,7 @@ export const ExpensePaymentSourcePicker = ({
   isBusinessLevel = false,
   disabled = false,
   loading = false,
+  allowDirectRunningCash = false,
 }) => {
   const sourceType = value.sourceType || EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER;
   const cashPartition = value.cashPartition || EXPENSE_CASH_PARTITION.RUNNING;
@@ -36,7 +37,14 @@ export const ExpensePaymentSourcePicker = ({
   const bankAccounts = paymentSources?.bankAccounts || [];
   const allowFrozenVault = Boolean(isBusinessLevel && paymentSources?.allowFrozenVault);
   const activeSession = cashCounter?.activeSession || null;
-  const canPayRunning = Boolean(activeSession?.canPayFromRunningCash);
+  const isShiftOpen = Boolean(activeSession?.canPayFromRunningCash);
+  const canPayRunning = allowDirectRunningCash
+    ? Boolean(
+        cashCounter &&
+          (activeSession?.canPayDirectRunningCash ??
+            (!activeSession?.isClosingInProgress && cashCounter?.isInitialized !== false))
+      )
+    : isShiftOpen;
 
   const availableDenoms =
     cashPartition === EXPENSE_CASH_PARTITION.FROZEN
@@ -182,14 +190,27 @@ export const ExpensePaymentSourcePicker = ({
                     </div>
                   </div>
                 </div>
-              ) : canPayRunning ? (
+              ) : isShiftOpen ? (
                 <div className="rounded-xl border border-success/20 bg-success-soft p-2.5 text-xs text-success flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>
                       Active Shift <strong className="font-mono">{activeSession.shiftNo}</strong> · Day{" "}
-                      <strong className="font-mono">{activeSession.businessDayNo}</strong> is open.
-                      Cash expense will reconcile cleanly in shift closing.
+                      <strong className="font-mono">{activeSession.businessDayNo}</strong> is open.{" "}
+                      {allowDirectRunningCash
+                        ? "Salary cash posts directly to Branch Cash Ledger."
+                        : "Cash expense will reconcile cleanly in shift closing."}
+                    </span>
+                  </div>
+                </div>
+              ) : allowDirectRunningCash && canPayRunning ? (
+                <div className="rounded-xl border border-info/25 bg-info-soft p-2.5 text-xs text-info flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 shrink-0" />
+                    <span>
+                      Direct Branch Cash Payout · Drawer:{" "}
+                      <strong className="font-mono">{formatCurrency(cashCounter.runningTotal)}</strong> ·
+                      Posts directly to Ledger without waiting for shift or business day close.
                     </span>
                   </div>
                 </div>

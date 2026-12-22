@@ -93,7 +93,13 @@ const CashTransactionsMobilePage = ({
     setSelectedTransaction(null);
     const inv = txn.invoice || {};
     setSelectedInvoiceForDrawer({
-      id: inv._id || inv.id || txn.rawId || txn._id || txn.id,
+      id:
+        inv._id ||
+        inv.id ||
+        (txn.sourceType === "SALES_INVOICE" ? txn.sourceId : null) ||
+        txn.rawId ||
+        txn._id ||
+        txn.id,
       invoiceNo: inv.invoiceNo || txn.referenceNumber,
       amount: txn.amount,
       grandTotal: inv.grandTotal || txn.amount,
@@ -325,7 +331,13 @@ const CashTransactionsMobilePage = ({
                             <span className="shrink-0">{getStatusBadge(tx.status)}</span>
                           </div>
                           <AppText variant="body2" sx={descriptionTextSx}>
-                            {tx.transactionType} ({cashLabel})
+                            {tx.sourceType === "CASH_TRANSFER_SLIP"
+                              ? isCredit
+                                ? tx.cashPartition === "frozen"
+                                  ? `Cash Slip Return (${cashLabel})`
+                                  : `Cash Slip In (${cashLabel})`
+                                : `Cash Slip Out (${cashLabel})`
+                              : `${tx.transactionType} (${cashLabel})`}
                           </AppText>
                         </div>
                       </AppStack>

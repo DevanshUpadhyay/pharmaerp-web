@@ -1,6 +1,5 @@
-// src/features/finance/account-balances/components/AccountBalanceDetailsDialog.jsx
-
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   BookOpen,
   RefreshCw,
@@ -14,43 +13,55 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
-  Hash,
-  Info,
   Layers,
-  Sparkles,
+  Info,
+  ReceiptText,
+  Lock,
+  ExternalLink,
+  Pencil,
 } from "lucide-react";
-import { UIModal, UIButton, UIBadge } from "@/components/ui";
+import {
+  UIModal,
+  UIModalHeader,
+  UIModalTitle,
+  UIModalDescription,
+  UIModalFooter,
+  UIButton,
+  UIBadge,
+  UITabs,
+  UIKeyValueList,
+  UISkeleton,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
+  UITableEmpty,
+  UITableLoading,
+  UIInfiniteScroll,
+  UIScrollableTableCard,
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/constants";
+import {
+  formatCurrency,
+  formatISTDate,
+  formatISTTime,
+  formatISTDateTime,
+} from "@/utils";
 import accountBalanceService from "../services/accountBalanceService";
+import ledgerService from "@/features/finance/ledger/services/ledgerService";
+import {
+  getAccountNatureMeta,
+  resolveEntityId,
+} from "@/features/finance/ledger/constants/accountNatureMeta";
 
-const formatCurrency = (val) => {
-  if (val === undefined || val === null || isNaN(Number(val))) return "0.00";
-  return Number(val).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-};
-
-const formatDate = (val) => {
-  if (!val) return "—";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
-
-const formatTime = (val) => {
-  if (!val) return "";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+const formatActor = (userObj, fallback = "System") => {
+  if (!userObj) return fallback;
+  if (typeof userObj === "object") {
+    return userObj.name || userObj.fullName || userObj.email || fallback;
+  }
+  return String(userObj);
 };
 
 export const AccountBalanceDetailsDialog = ({
@@ -58,91 +69,196 @@ export const AccountBalanceDetailsDialog = ({
   onClose,
   accountId,
   onRecalculateSuccess,
+  onEditAccount,
 }) => {
-  const [balanceDetails, setBalanceDetails] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
+  const { accountId: currentRouteAccountId } = useParams();
+
+  const entriesScrollRef = useRef(null);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [balanceState, setBalanceState] = useState({
+    targetId: null,
+    data: null,
+    error: null,
+  });
+  const [recentState, setRecentState] = useState({
+    targetId: null,
+    entries: [],
+    total: 0,
+    page: 1,
+    hasMore: false,
+    isLoadingMore: false,
+  });
   const [isRecalculating, setIsRecalculating] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
-  // Fetch balance details by account ID
-  const fetchDetails = useCallback(async () => {
-    if (!accountId || !isOpen) return;
-    setIsLoading(true);
-    setFeedback(null);
+  const loadAccountOverview = useCallback(async (targetAccId) => {
+    if (!targetAccId) return;
     try {
-      const res = await accountBalanceService.getAccountBalanceByAccountId(accountId);
-      const data = res.data?.data || res.data;
-      setBalanceDetails(data);
+      const [balRes, ledgerRes] = await Promise.all([
+        accountBalanceService.getAccountBalanceByAccountId(targetAccId),
+        ledgerService
+          .getLedger({
+            accountId: targetAccId,
+            page: 1,
+            limit: 25,
+            sort: "-updatedAt -createdAt",
+          })
+          .catch(() => null),
+      ]);
+
+      const balData = balRes.data?.data || balRes.data || null;
+      setBalanceState({ targetId: targetAccId, data: balData, error: null });
+
+      if (ledgerRes) {
+        const lData = ledgerRes.data?.data || ledgerRes.data || {};
+        const rows = Array.isArray(lData.entries) ? lData.entries : [];
+        const total = Number(lData.total || rows.length);
+        setRecentState({
+          targetId: targetAccId,
+          entries: rows,
+          total,
+          page: 1,
+          hasMore: rows.length < total,
+          isLoadingMore: false,
+        });
+      } else {
+        setRecentState({
+          targetId: targetAccId,
+          entries: [],
+          total: 0,
+          page: 1,
+          hasMore: false,
+          isLoadingMore: false,
+        });
+      }
     } catch (err) {
-      console.error("Failed to load account balance details:", err);
+      console.error("Failed to load account details:", err);
       const msg = err.response?.data?.message || "Failed to load account details.";
-      setFeedback({ type: "error", message: msg });
-    } finally {
-      setIsLoading(false);
+      setBalanceState({ targetId: targetAccId, data: null, error: msg });
     }
-  }, [accountId, isOpen]);
+  }, []);
+
+  const handleLoadMoreEntries = useCallback(async () => {
+    if (
+      !accountId ||
+      recentState.targetId !== accountId ||
+      recentState.isLoadingMore ||
+      !recentState.hasMore
+    ) {
+      return;
+    }
+    const nextPage = (recentState.page || 1) + 1;
+    setRecentState((prev) => ({ ...prev, isLoadingMore: true }));
+    try {
+      const res = await ledgerService.getLedger({
+        accountId,
+        page: nextPage,
+        limit: 25,
+        sort: "-updatedAt -createdAt",
+      });
+      const lData = res.data?.data || res.data || {};
+      const nextRows = Array.isArray(lData.entries) ? lData.entries : [];
+      const total = Number(lData.total || 0);
+      setRecentState((prev) => {
+        if (prev.targetId !== accountId) return prev;
+        const merged = [...prev.entries, ...nextRows];
+        return {
+          ...prev,
+          entries: merged,
+          total: total || merged.length,
+          page: nextPage,
+          hasMore: nextRows.length > 0 && merged.length < (total || merged.length),
+          isLoadingMore: false,
+        };
+      });
+    } catch {
+      setRecentState((prev) => ({ ...prev, isLoadingMore: false }));
+    }
+  }, [accountId, recentState]);
 
   useEffect(() => {
-    if (isOpen) {
-      fetchDetails();
-    } else {
-      setBalanceDetails(null);
-      setFeedback(null);
-    }
-  }, [isOpen, fetchDetails]);
+    if (!isOpen || !accountId) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadAccountOverview(accountId);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, accountId, loadAccountOverview]);
 
-  // Recalculate balance on-demand
   const handleRecalculate = async () => {
     if (!accountId || isRecalculating) return;
     setIsRecalculating(true);
     setFeedback(null);
     try {
-      const res = await accountBalanceService.recalculateAccountBalance(accountId);
-      const updated = res.data?.data || res.data;
-      if (updated) {
-        setBalanceDetails((prev) => ({
-          ...prev,
-          ...updated,
-        }));
-      } else {
-        await fetchDetails();
-      }
+      await accountBalanceService.recalculateAccountBalance(accountId);
+      await loadAccountOverview(accountId);
       setFeedback({
         type: "success",
-        message: "Account ledger sheet recalculated and verified successfully.",
+        message: "Account balance & running ledger recalculated and verified in IST.",
       });
-      if (onRecalculateSuccess) {
-        onRecalculateSuccess(accountId);
-      }
+      onRecalculateSuccess?.(accountId);
     } catch (err) {
       console.error("Recalculate balance error:", err);
       const msg = err.response?.data?.message || "Failed to recalculate balance.";
       setFeedback({ type: "error", message: msg });
     } finally {
       setIsRecalculating(false);
-      setTimeout(() => {
-        setFeedback((f) => (f?.type === "success" ? null : f));
-      }, 4000);
     }
   };
 
-  const handleCopyCode = (code) => {
-    if (!code) return;
-    navigator.clipboard.writeText(code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
+  const handleCopy = (val, key) => {
+    if (!val || !navigator?.clipboard) return;
+    navigator.clipboard.writeText(String(val));
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1800);
+  };
+
+  const handleClose = () => {
+    if (isRecalculating) return;
+    setActiveTab("overview");
+    setFeedback(null);
+    onClose?.();
   };
 
   if (!isOpen) return null;
 
-  const account = balanceDetails?.accountId || {};
+  const isLoading = Boolean(accountId && balanceState.targetId !== accountId);
+  const balanceDetails = balanceState.targetId === accountId ? balanceState.data : null;
+  const loadError = balanceState.targetId === accountId ? balanceState.error : null;
+
+  const recentEntries = recentState.targetId === accountId ? recentState.entries : [];
+  const totalTxns = recentState.targetId === accountId ? recentState.total : 0;
+  const hasMoreEntries = recentState.targetId === accountId ? recentState.hasMore : false;
+  const isLoadingMoreEntries =
+    recentState.targetId === accountId ? recentState.isLoadingMore : false;
+
+  const account =
+    balanceDetails?.accountId && typeof balanceDetails.accountId === "object"
+      ? balanceDetails.accountId
+      : {};
   const accName = account.accountName || "Account Details";
   const accCode = account.accountCode || "—";
   const accNature = String(account.accountNature || "ASSET").toUpperCase();
+  const natureMeta = getAccountNatureMeta(accNature);
+  const NatureIcon = natureMeta.icon || BookOpen;
   const accCategory = account.accountCategory || "GENERAL";
+  const accGroup =
+    account.accountGroupId && typeof account.accountGroupId === "object"
+      ? account.accountGroupId
+      : null;
+  const companyObj =
+    balanceDetails?.companyId && typeof balanceDetails.companyId === "object"
+      ? balanceDetails.companyId
+      : null;
+
   const openingBal = Number(account.openingBalance || 0);
   const openingType = String(account.openingBalanceType || "dr").toLowerCase();
+  const isSystemAccount = Boolean(account.isSystemAccount);
+  const accountStatus = String(account.status || "active").toLowerCase();
 
   const debitTotal = Number(balanceDetails?.debitTotal || 0);
   const creditTotal = Number(balanceDetails?.creditTotal || 0);
@@ -150,367 +266,603 @@ export const AccountBalanceDetailsDialog = ({
   const balanceType = String(balanceDetails?.balanceType || "dr").toLowerCase();
   const isDebit = balanceType === "dr";
 
-  const renderNatureBadge = (nature) => {
-    switch (nature) {
-      case "ASSET":
-        return <UIBadge variant="soft" color="info" className="font-semibold text-xs">ASSET</UIBadge>;
-      case "LIABILITY":
-        return <UIBadge variant="soft" color="warning" className="font-semibold text-xs">LIABILITY</UIBadge>;
-      case "INCOME":
-        return <UIBadge variant="soft" color="success" className="font-semibold text-xs">INCOME</UIBadge>;
-      case "EXPENSE":
-        return <UIBadge variant="soft" color="error" className="font-semibold text-xs">EXPENSE</UIBadge>;
-      case "EQUITY":
-        return <UIBadge variant="soft" color="primary" className="font-semibold text-xs">EQUITY</UIBadge>;
-      default:
-        return <UIBadge variant="soft" color="neutral" className="font-semibold text-xs">{nature}</UIBadge>;
-    }
-  };
+  const resolvedGroupId = resolveEntityId(account.accountGroupId) || "all";
+  const canOpenStatement = Boolean(
+    accountId && String(accountId) !== String(currentRouteAccountId || "")
+  );
 
-  const renderCategoryTag = (cat) => {
-    const c = String(cat || "").toUpperCase();
-    if (c.includes("CUSTOMER")) {
-      return (
-        <span className="text-[11px] font-semibold text-primary px-2 py-0.5 bg-primary/10 rounded-md">
-          Customer Ledger
-        </span>
-      );
-    }
-    if (c.includes("SUPPLIER")) {
-      return (
-        <span className="text-[11px] font-semibold text-warning px-2 py-0.5 bg-warning-soft rounded-md">
-          Supplier Ledger
-        </span>
-      );
-    }
-    if (c.includes("CASH") || c.includes("BANK")) {
-      return (
-        <span className="text-[11px] font-semibold text-primary px-2 py-0.5 bg-primary-soft rounded-md">
-          Treasury Account
-        </span>
-      );
-    }
-    if (c.includes("SALES")) {
-      return (
-        <span className="text-[11px] font-semibold text-primary px-2 py-0.5 bg-primary-soft rounded-md">
-          Revenue / Sales
-        </span>
-      );
-    }
-    return (
-      <span className="text-[11px] font-semibold text-text-muted px-2 py-0.5 bg-surface-alt rounded-md">
-        {cat}
-      </span>
-    );
+  const handleOpenStatement = () => {
+    if (!accountId) return;
+    handleClose();
+    navigate(ROUTES.LEDGER_ACCOUNT_ENTRIES(accNature, resolvedGroupId, accountId), {
+      state: { account, group: accGroup },
+    });
   };
 
   return (
     <UIModal
       isOpen={isOpen}
-      onClose={isRecalculating ? undefined : onClose}
+      onClose={handleClose}
       closeOnBackdrop={!isRecalculating}
       closeOnEsc={!isRecalculating}
       showCloseButton={!isRecalculating}
-      size="lg"
+      size="3xl"
+      mobileSheet
+      className="!w-[94vw] sm:!w-[90vw] !max-w-[90vw] !h-[90vh] !max-h-[90vh] min-h-0 flex flex-col rounded-3xl border border-border bg-surface shadow-2xl overflow-hidden font-sans"
     >
-      <div className="p-6 font-sans space-y-5 max-h-[88vh] overflow-y-auto">
-        {/* ── 1. Modal Header ───────────────────────────────────────────── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="size-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-              <BookOpen className="size-5.5 stroke-[2]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-bold tracking-tight text-text">
-                  {accName}
-                </h2>
-                {renderNatureBadge(accNature)}
-                {renderCategoryTag(accCategory)}
-              </div>
-              <div className="flex items-center gap-2 text-xs text-text-muted mt-1">
-                <span className="font-mono font-semibold text-primary flex items-center gap-1">
-                  <Hash className="size-3 text-text-muted" />
-                  {accCode}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleCopyCode(accCode)}
-                  className="text-text-muted hover:text-text transition-colors flex items-center gap-1 text-[11px] font-medium"
-                  title="Copy Account Code"
-                >
-                  {copiedCode ? (
-                    <Check className="size-3 text-primary" />
-                  ) : (
-                    <Copy className="size-3" />
-                  )}
-                  {copiedCode ? "Copied" : "Copy"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── 2. Feedback Alert ─────────────────────────────────────────── */}
-        {feedback && (
-          <div
-            className={cn(
-              "flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold",
-              feedback.type === "success"
-                ? "bg-primary-soft border-primary/30 text-primary"
-                : "bg-error-soft border-error/30 text-error"
-            )}
+      {/* Header matching Employee & Salary Dialog proportions */}
+      <UIModalHeader className="shrink-0 border-b border-border px-6 py-4">
+        <div className="flex flex-wrap items-center gap-2.5 pr-8">
+          <UIModalTitle>{accName}</UIModalTitle>
+          {accCode !== "—" && (
+            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md border border-border bg-surface-alt text-text">
+              {accCode}
+            </span>
+          )}
+          <UIBadge size="xs" color={natureMeta.badgeColor} variant="soft">
+            {accNature}
+          </UIBadge>
+          <UIBadge size="xs" color="neutral" variant="outline">
+            {accCategory}
+          </UIBadge>
+          <UIBadge
+            size="xs"
+            color={accountStatus === "inactive" ? "error" : "success"}
+            variant="dot"
           >
-            {feedback.type === "success" ? (
-              <CheckCircle2 className="size-4 shrink-0 text-primary" />
-            ) : (
-              <AlertCircle className="size-4 shrink-0 text-error" />
-            )}
-            <span>{feedback.message}</span>
-          </div>
-        )}
+            {accountStatus === "inactive" ? "Inactive" : "Active"}
+          </UIBadge>
+        </div>
+        <UIModalDescription>
+          {accGroup?.groupName
+            ? `Group: ${accGroup.groupName}${accGroup.groupCode ? ` (${accGroup.groupCode})` : ""}${
+                companyObj?.name ? ` · ${companyObj.name}` : ""
+              }`
+            : `Live ledger standing, double-entry turnover & reconciliation${
+                companyObj?.name ? ` · ${companyObj.name}` : ""
+              }`}
+        </UIModalDescription>
+      </UIModalHeader>
 
-        {/* ── 3. Loading Skeleton or Main Content ───────────────────────── */}
-        {isLoading ? (
-          <div className="py-16 flex flex-col items-center justify-center space-y-3">
-            <RefreshCw className="size-7 text-primary animate-spin" />
-            <p className="text-sm font-medium text-text-muted">Loading account details...</p>
-          </div>
-        ) : (
-          <>
-            {/* ── Hero Closing Balance Card ────────────────────────────── */}
-            <div
-              className={cn(
-                "rounded-2xl p-5 border shadow-sm transition-all relative overflow-hidden",
-                isDebit
-                  ? "bg-primary-soft/40 border-primary/30"
-                  : "bg-error-soft/40 border-error/30"
-              )}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-[11.5px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                    <Scale className="size-3.5" /> Effective Closing Balance
-                  </span>
-                  <div className="flex items-baseline gap-2.5 mt-1.5">
-                    <span className="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-text tabular-nums">
-                      ₹ {formatCurrency(balance)}
+      {/* Main 2-Column Landscape Body */}
+      <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-12">
+        {/* Left Locked Summary Column */}
+        <aside className="lg:col-span-4 xl:col-span-3 max-h-[30vh] lg:max-h-none border-b lg:border-b-0 lg:border-r border-border bg-surface-alt/30 p-4 sm:p-5 overflow-y-auto auto-hide-scrollbar min-h-0 space-y-4">
+          {isLoading ? (
+            <div className="space-y-3">
+              <UISkeleton className="h-44 rounded-2xl" />
+              <div className="grid grid-cols-2 gap-2.5">
+                <UISkeleton className="h-16 rounded-xl" />
+                <UISkeleton className="h-16 rounded-xl" />
+              </div>
+              <UISkeleton className="h-24 rounded-xl" />
+            </div>
+          ) : (
+            <>
+              {/* Account Identity Summary Card */}
+              <div className="rounded-2xl border border-border bg-surface p-4 space-y-3 shadow-2xs">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-contrast shadow-2xs">
+                    <NatureIcon className="size-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-bold text-text truncate leading-snug">
+                      {accName}
+                    </div>
+                    <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                      <span className="font-mono text-[10.5px] font-semibold text-text-muted px-1.5 py-0.5 rounded border border-border bg-surface-alt shrink-0">
+                        {accCode}
+                      </span>
+                      {isSystemAccount && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border bg-surface-alt text-[10px] font-semibold text-text-muted">
+                          <Lock className="size-2.5" />
+                          System
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/70 text-xs">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                      Nature
+                    </div>
+                    <div className="font-semibold text-text truncate mt-0.5">{accNature}</div>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                      Category
+                    </div>
+                    <div className="font-medium text-text truncate mt-0.5">{accCategory}</div>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                      Group
+                    </div>
+                    <div className="font-medium text-text truncate mt-0.5">
+                      {accGroup?.groupName || "General"}
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                      Entries
+                    </div>
+                    <div className="font-mono font-semibold text-text truncate mt-0.5">
+                      {totalTxns || recentEntries.length} Txn(s)
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-surface-alt/70 border border-border/80 px-3 py-2.5 space-y-1">
+                  <div className="text-[10.5px] font-medium text-text-muted">
+                    Effective Closing Balance
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-lg font-extrabold font-mono tabular-nums text-text">
+                      {formatCurrency(balance)}
                     </span>
                     <UIBadge
+                      size="xs"
                       variant="solid"
-                      color={isDebit ? "success" : "error"}
-                      className="text-xs font-black px-2 py-0.5 tracking-wider"
+                      color={isDebit ? "info" : "warning"}
                     >
-                      {isDebit ? "DEBIT (DR)" : "CREDIT (CR)"}
+                      {isDebit ? "DR" : "CR"}
                     </UIBadge>
                   </div>
-                  <p className="text-xs text-text-muted mt-1 font-medium">
-                    {accNature === "ASSET"
-                      ? isDebit
-                        ? "Asset Resource / Customer Receivable (Debit Balance - Debtor owes pharmacy)"
-                        : "Credit balance on asset account (Overpaid or advance position)"
-                      : accNature === "LIABILITY"
-                      ? !isDebit
-                        ? "Liability Obligation (Credit Balance - Pharmacy owes party/supplier)"
-                        : "Debit balance on liability account (Prepaid or advance deposited)"
-                      : `${accNature} normal standing: ${isDebit ? "Debit (Dr)" : "Credit (Cr)"}`}
-                  </p>
                 </div>
+              </div>
 
-                <div className="flex flex-col items-end justify-between gap-3">
-                  <UIButton
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={isRecalculating || isLoading}
-                    onClick={handleRecalculate}
-                    startIcon={
-                      <RefreshCw
-                        className={cn("size-3.5 text-primary", isRecalculating && "animate-spin")}
-                      />
-                    }
-                    className="h-8 px-3 text-xs font-semibold rounded-xl bg-surface/90 hover:bg-surface border-border shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer"
-                    title="Recalculate ledger balance sheet from posted vouchers"
-                  >
-                    {isRecalculating ? "Recalculating..." : "Recalculate Balance"}
-                  </UIButton>
+              {/* 2x2 Summary KPI Cards */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="text-[10.5px] font-medium text-text-muted">Debit Turnover</div>
+                  <div className="mt-1 text-sm font-bold font-mono tabular-nums text-primary">
+                    {formatCurrency(debitTotal)}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="text-[10.5px] font-medium text-text-muted">Credit Turnover</div>
+                  <div className="mt-1 text-sm font-bold font-mono tabular-nums text-warning">
+                    {formatCurrency(creditTotal)}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="text-[10.5px] font-medium text-text-muted">Opening Bal</div>
+                  <div className="mt-1 text-sm font-bold font-mono tabular-nums text-text">
+                    {formatCurrency(openingBal)}{" "}
+                    <span className="text-[10px] uppercase text-text-muted">{openingType}</span>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="text-[10.5px] font-medium text-text-muted">Last Activity</div>
+                  <div className="mt-1 text-xs font-semibold text-text truncate">
+                    {balanceDetails?.lastTransactionAt
+                      ? formatISTDate(balanceDetails.lastTransactionAt)
+                      : "No postings"}
+                  </div>
+                </div>
+              </div>
 
+              {/* Quick Copy Details */}
+              <div className="rounded-xl border border-border bg-surface p-3 space-y-2 text-xs">
+                <div className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted">
+                  Quick Copy Details
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {accCode && accCode !== "—" && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(accCode, "accCode")}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
+                    >
+                      {copiedKey === "accCode" ? (
+                        <Check className="size-3 text-success" />
+                      ) : (
+                        <Copy className="size-3" />
+                      )}
+                      <strong className="font-mono text-text">{accCode}</strong>
+                    </button>
+                  )}
+                  {accountId && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(accountId, "accId")}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
+                    >
+                      {copiedKey === "accId" ? (
+                        <Check className="size-3 text-success" />
+                      ) : (
+                        <Copy className="size-3" />
+                      )}
+                      <strong className="font-mono text-text">ID: {String(accountId).slice(-6)}</strong>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </aside>
+
+        {/* Right Fixed-Height Tab Column (Table tabs scroll strictly inside table) */}
+        <div className="lg:col-span-8 xl:col-span-9 min-h-0 h-full flex flex-col overflow-hidden p-5 sm:p-6 gap-4">
+          {feedback && (
+            <div
+              className={cn(
+                "shrink-0 flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold",
+                feedback.type === "success"
+                  ? "bg-success-soft/60 border-success/30 text-success"
+                  : "bg-error-soft/60 border-error/30 text-error"
+              )}
+            >
+              {feedback.type === "success" ? (
+                <CheckCircle2 className="size-4 shrink-0" />
+              ) : (
+                <AlertCircle className="size-4 shrink-0" />
+              )}
+              <span>{feedback.message}</span>
+            </div>
+          )}
+
+          {loadError && (
+            <div className="shrink-0 rounded-xl border border-error/30 bg-error-soft/50 p-3 text-xs text-error">
+              {loadError}
+            </div>
+          )}
+
+          {isLoading ? (
+            <div className="space-y-4 flex-1 min-h-0 overflow-hidden">
+              <UISkeleton className="h-10 w-80 rounded-xl" />
+              <UISkeleton className="h-36 rounded-2xl" />
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <UISkeleton className="h-52 rounded-xl" />
+                <UISkeleton className="h-52 rounded-xl" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden gap-4">
+              <UITabs
+                activeTab={activeTab}
+                onChange={setActiveTab}
+                size="sm"
+                className="shrink-0"
+                tabs={[
+                  {
+                    id: "overview",
+                    label: "Balance Sheet & Classification",
+                    icon: <Scale className="size-3.5" />,
+                  },
+                  {
+                    id: "entries",
+                    label: "Recent Ledger Entries",
+                    icon: <ReceiptText className="size-3.5" />,
+                    badge: totalTxns || recentEntries.length || undefined,
+                  },
+                ]}
+              />
+
+              {activeTab === "overview" ? (
+                <div className="flex-1 min-h-0 overflow-y-auto auto-hide-scrollbar space-y-4 pr-0.5">
+                  {/* Hero Standing Banner */}
                   <div
                     className={cn(
-                      "size-11 rounded-2xl flex items-center justify-center shadow-xs self-end",
+                      "rounded-2xl p-4 sm:p-5 border shadow-2xs",
                       isDebit
-                        ? "bg-primary-soft text-primary"
-                        : "bg-error-soft text-error"
+                        ? "bg-primary-soft/35 border-primary/25"
+                        : "bg-warning-soft/35 border-warning/25"
                     )}
                   >
-                    {isDebit ? (
-                      <ArrowUpRight className="size-5.5 stroke-[2.2]" />
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                          <Scale className="size-3.5" />
+                          Verified Ledger Standing
+                        </div>
+                        <div className="flex items-baseline gap-2.5 mt-1.5">
+                          <span className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-text tabular-nums">
+                            {formatCurrency(balance)}
+                          </span>
+                          <UIBadge
+                            variant="solid"
+                            color={isDebit ? "info" : "warning"}
+                            size="xs"
+                          >
+                            {isDebit ? "DEBIT (DR)" : "CREDIT (CR)"}
+                          </UIBadge>
+                        </div>
+                        <p className="text-xs text-text-muted mt-1.5">
+                          {accNature === "ASSET"
+                            ? isDebit
+                              ? "Asset balance held / Customer receivable (Dr)"
+                              : "Credit position on asset account (over-received / contra)"
+                            : accNature === "LIABILITY"
+                              ? !isDebit
+                                ? "Liability payable balance (Supplier or Tax owed Cr)"
+                                : "Debit position on liability account (advance paid / debit note)"
+                              : `${accNature} standing · Normal rule: ${natureMeta.normalLabel}`}
+                        </p>
+                      </div>
+
+                      <div className="size-11 rounded-2xl border border-border bg-surface flex items-center justify-center shrink-0">
+                        {isDebit ? (
+                          <ArrowUpRight className="size-5 text-primary" />
+                        ) : (
+                          <ArrowDownRight className="size-5 text-warning" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Two-Column Metadata & Audit Grid (matching Employee/Salary Dialog) */}
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <UIKeyValueList
+                      title="Chart of Accounts Model Details"
+                      layout="bordered"
+                      size="sm"
+                      items={[
+                        { label: "Account Name", value: accName },
+                        { label: "Account Code", value: accCode, mono: true, copyable: accCode !== "—" },
+                        {
+                          label: "Account Group",
+                          value: accGroup?.groupName
+                            ? `${accGroup.groupName}${accGroup.groupCode ? ` (${accGroup.groupCode})` : ""}`
+                            : "—",
+                        },
+                        { label: "Account Nature", value: accNature },
+                        { label: "Account Category", value: accCategory },
+                        {
+                          label: "Opening Balance",
+                          value: `${formatCurrency(openingBal)} ${openingType.toUpperCase()}`,
+                          mono: true,
+                        },
+                        {
+                          label: "Control Type",
+                          value: isSystemAccount
+                            ? "System Protected (Auto-Seeded)"
+                            : "Custom Chart Account",
+                        },
+                        {
+                          label: "Status",
+                          value: accountStatus === "inactive" ? "Inactive" : "Active",
+                        },
+                      ]}
+                    />
+
+                    <UIKeyValueList
+                      title="Turnover, Rule & IST Audit"
+                      layout="bordered"
+                      size="sm"
+                      items={[
+                        {
+                          label: "Debit Turnover (Dr)",
+                          value: formatCurrency(debitTotal),
+                          mono: true,
+                        },
+                        {
+                          label: "Credit Turnover (Cr)",
+                          value: formatCurrency(creditTotal),
+                          mono: true,
+                        },
+                        {
+                          label: "Normal Standing",
+                          value: natureMeta.normalLabel,
+                        },
+                        {
+                          label: "Last Transaction (IST)",
+                          value: balanceDetails?.lastTransactionAt
+                            ? formatISTDateTime(balanceDetails.lastTransactionAt)
+                            : "No transactions posted",
+                          icon: <Clock className="size-3 text-text-muted" />,
+                          mono: true,
+                        },
+                        {
+                          label: "Last Recalculated (IST)",
+                          value: balanceDetails?.updatedAt
+                            ? formatISTDateTime(balanceDetails.updatedAt)
+                            : "—",
+                          icon: <Calendar className="size-3 text-text-muted" />,
+                          mono: true,
+                        },
+                        {
+                          label: "Created By",
+                          value: formatActor(account.createdBy),
+                        },
+                        {
+                          label: "Created At (IST)",
+                          value: account.createdAt
+                            ? formatISTDateTime(account.createdAt)
+                            : "—",
+                          mono: true,
+                        },
+                        {
+                          label: "Account ID",
+                          value: account._id || accountId || "—",
+                          mono: true,
+                          copyable: Boolean(account._id || accountId),
+                        },
+                      ]}
+                    />
+                  </div>
+
+                  {/* Bookkeeping Explanation Callout */}
+                  <div className="rounded-xl border border-border bg-surface-alt/35 p-4 flex items-start gap-3 text-xs text-text-muted">
+                    <Info className="size-4 text-primary shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <div className="font-semibold text-text flex items-center gap-1.5">
+                        <Layers className="size-3.5 text-primary" />
+                        Double-Entry Bookkeeping Rule
+                      </div>
+                      <p className="leading-relaxed">
+                        {natureMeta.description}. Balances synchronize automatically from posted
+                        Journal Vouchers and can be re-sequenced anytime in IST using Recalculate
+                        Balance.
+                      </p>
+                      <div className="inline-flex items-center gap-1.5 text-[11px] text-success font-medium pt-0.5">
+                        <ShieldCheck className="size-3.5" />
+                        <span>Verified against Ledger & AccountBalance collections</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <UIScrollableTableCard
+                  scrollContainerRef={entriesScrollRef}
+                  className="flex-1 min-h-0"
+                  header={
+                    <>
+                      <span className="font-bold text-text flex items-center gap-2">
+                        <ReceiptText className="size-4 text-primary" />
+                        Latest Ledger Postings ({recentEntries.length}
+                        {totalTxns > recentEntries.length ? ` of ${totalTxns}` : ""})
+                      </span>
+                      {canOpenStatement && (
+                        <UIButton
+                          size="xs"
+                          variant="outline"
+                          onClick={handleOpenStatement}
+                          startIcon={<ExternalLink className="size-3" />}
+                        >
+                          Full Statement
+                        </UIButton>
+                      )}
+                    </>
+                  }
+                  afterTable={
+                    <UIInfiniteScroll
+                      onLoadMore={handleLoadMoreEntries}
+                      hasMore={hasMoreEntries}
+                      isLoading={isLoadingMoreEntries}
+                      rootRef={entriesScrollRef}
+                      endMessage={
+                        recentEntries.length > 0 ? (
+                          <span className="font-mono text-[11px] text-text-muted select-none">
+                            Showing {recentEntries.length} of {totalTxns || recentEntries.length} entry(ies)
+                          </span>
+                        ) : null
+                      }
+                    />
+                  }
+                >
+                  <UITableHeader
+                    sticky
+                    className="sticky top-0 z-20 bg-surface-alt/95 backdrop-blur-xs text-[10.5px]"
+                  >
+                    <UITableRow hoverable={false}>
+                      <UITableHead sticky className="min-w-[115px]">Date (IST)</UITableHead>
+                      <UITableHead sticky className="min-w-[130px]">Voucher #</UITableHead>
+                      <UITableHead sticky className="min-w-[200px]">Narration</UITableHead>
+                      <UITableHead sticky align="right" className="min-w-[110px]">Debit</UITableHead>
+                      <UITableHead sticky align="right" className="min-w-[110px]">Credit</UITableHead>
+                      <UITableHead sticky align="right" className="min-w-[125px]">Balance</UITableHead>
+                    </UITableRow>
+                  </UITableHeader>
+                  <UITableBody>
+                    {isLoading ? (
+                      <UITableLoading colSpan={6} rows={6} />
+                    ) : recentEntries.length === 0 ? (
+                      <UITableEmpty
+                        colSpan={6}
+                        title="No transactions posted yet"
+                        description="No ledger vouchers have been posted to this account."
+                      />
                     ) : (
-                      <ArrowDownRight className="size-5.5 stroke-[2.2]" />
+                      recentEntries.map((row) => (
+                        <UITableRow key={row._id} className="hover:bg-surface-alt/40">
+                          <UITableCell className="py-2.5 px-4 whitespace-nowrap text-text-muted font-mono text-xs">
+                            <div>{formatISTDate(row.voucherDate)}</div>
+                            <div className="text-[10px]">
+                              {formatISTTime(row.voucherDate)}
+                            </div>
+                          </UITableCell>
+                          <UITableCell className="py-2.5 px-4 whitespace-nowrap font-mono font-semibold text-text text-xs">
+                            {row.voucherNumber || "—"}
+                          </UITableCell>
+                          <UITableCell className="py-2.5 px-4 max-w-[260px] text-xs">
+                            <span className="line-clamp-2 text-text">
+                              {row.narration || "Posted voucher entry"}
+                            </span>
+                          </UITableCell>
+                          <UITableCell
+                            align="right"
+                            mono
+                            className="py-2.5 px-4 text-primary font-semibold whitespace-nowrap text-xs"
+                          >
+                            {Number(row.debit) > 0 ? formatCurrency(row.debit) : "—"}
+                          </UITableCell>
+                          <UITableCell
+                            align="right"
+                            mono
+                            className="py-2.5 px-4 text-warning font-semibold whitespace-nowrap text-xs"
+                          >
+                            {Number(row.credit) > 0 ? formatCurrency(row.credit) : "—"}
+                          </UITableCell>
+                          <UITableCell
+                            align="right"
+                            mono
+                            className="py-2.5 px-4 font-bold text-text whitespace-nowrap text-xs"
+                          >
+                            {formatCurrency(row.runningBalance ?? 0)}
+                          </UITableCell>
+                        </UITableRow>
+                      ))
                     )}
-                  </div>
-                </div>
-              </div>
+                  </UITableBody>
+                </UIScrollableTableCard>
+              )}
             </div>
+          )}
+        </div>
+      </div>
 
-            {/* ── 4. Detailed Turnover Breakdown (3 Columns) ───────────── */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* Debit Volume */}
-              <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-border/80">
-                <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                  <ArrowUpRight className="size-3.5 text-primary" />
-                  Debit Turnover (Dr)
-                </span>
-                <p className="text-lg font-bold font-mono text-primary mt-1 tabular-nums">
-                  ₹ {formatCurrency(debitTotal)}
-                </p>
-                <span className="text-[10.5px] text-text-muted">Total debited to ledger</span>
-              </div>
+      {/* Footer matching Employee & Salary Dialog proportions */}
+      <UIModalFooter className="shrink-0 justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          {canOpenStatement && (
+            <UIButton
+              variant="outline"
+              size="sm"
+              onClick={handleOpenStatement}
+              startIcon={<BookOpen className="size-3.5 text-primary" />}
+            >
+              Open Ledger Statement
+            </UIButton>
+          )}
+          {onEditAccount && account?._id && !isSystemAccount && (
+            <UIButton
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                handleClose();
+                onEditAccount(account);
+              }}
+              startIcon={<Pencil className="size-3.5" />}
+            >
+              Edit Account
+            </UIButton>
+          )}
+        </div>
 
-              {/* Credit Volume */}
-              <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-border/80">
-                <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                  <ArrowDownRight className="size-3.5 text-error" />
-                  Credit Turnover (Cr)
-                </span>
-                <p className="text-lg font-bold font-mono text-error mt-1 tabular-nums">
-                  ₹ {formatCurrency(creditTotal)}
-                </p>
-                <span className="text-[10.5px] text-text-muted">Total credited to ledger</span>
-              </div>
-
-              {/* Opening Balance */}
-              <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-border/80">
-                <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                  <Scale className="size-3.5 text-primary" />
-                  Opening Balance
-                </span>
-                <div className="flex items-center gap-1.5 mt-1">
-                  <p className="text-lg font-bold font-mono text-text tabular-nums">
-                    ₹ {formatCurrency(openingBal)}
-                  </p>
-                  <span className="text-[10.5px] font-bold uppercase text-text-muted">
-                    {openingType}
-                  </span>
-                </div>
-                <span className="text-[10.5px] text-text-muted">Carried forward baseline</span>
-              </div>
-            </div>
-
-            {/* ── 5. Account Classification & Accounting Rules ─────────── */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              {/* Classification Info */}
-              <div className="p-4 rounded-xl bg-surface border border-border/80 space-y-3">
-                <div className="flex items-center gap-1.5 font-bold text-text text-sm">
-                  <Layers className="size-4 text-primary" />
-                  <span>Chart of Accounts Classification</span>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center py-1 border-b border-border/50">
-                    <span className="text-text-muted">Nature Group:</span>
-                    <span className="font-bold text-text">{accNature}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-border/50">
-                    <span className="text-text-muted">Account Category:</span>
-                    <span className="font-semibold text-text">{accCategory}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-border/50">
-                    <span className="text-text-muted">System Controlled:</span>
-                    <span className="font-semibold text-text">
-                      {account.isSystem ? "Yes (Protected)" : "No (Custom User Account)"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-1">
-                    <span className="text-text-muted">Ledger Account ID:</span>
-                    <span className="font-mono text-[11px] text-text-muted truncate max-w-[180px]">
-                      {account._id || accountId}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Accounting Rules */}
-              <div className="p-4 rounded-xl bg-surface border border-border/80 space-y-3">
-                <div className="flex items-center gap-1.5 font-bold text-text text-sm">
-                  <Info className="size-4 text-primary" />
-                  <span>Double-Entry Bookkeeping Rule</span>
-                </div>
-
-                <p className="text-xs text-text-muted leading-relaxed">
-                  {accNature === "ASSET" && (
-                    <>
-                      <strong>Assets</strong> increase on the <strong>Debit</strong> side and decrease on the <strong>Credit</strong> side. For customer accounts, a debit closing balance indicates credit taken that is currently owed to the pharmacy.
-                    </>
-                  )}
-                  {accNature === "LIABILITY" && (
-                    <>
-                      <strong>Liabilities</strong> increase on the <strong>Credit</strong> side and decrease on the <strong>Debit</strong> side. A credit balance indicates an outstanding payable obligation to a supplier or customer advance.
-                    </>
-                  )}
-                  {accNature === "INCOME" && (
-                    <>
-                      <strong>Revenue & Income</strong> accounts normally hold a <strong>Credit</strong> balance representing cumulative earned revenue.
-                    </>
-                  )}
-                  {accNature === "EXPENSE" && (
-                    <>
-                      <strong>Expenses</strong> normally maintain a <strong>Debit</strong> balance reflecting cumulative operational costs.
-                    </>
-                  )}
-                  {accNature === "EQUITY" && (
-                    <>
-                      <strong>Equity</strong> accounts represent pharmacy capital and retain earnings, normally holding a <strong>Credit</strong> balance.
-                    </>
-                  )}
-                </p>
-
-                <div className="p-2.5 rounded-lg bg-surface-alt/60 text-[11px] text-text-muted flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-success shrink-0" />
-                  <span>Real-time balance derived from posted Journal & Settlement Vouchers.</span>
-                </div>
-              </div>
-            </div>
-
-            {/* ── 6. Audit & Timestamp Log ─────────────────────────────── */}
-            <div className="p-3.5 rounded-xl bg-surface-alt/30 border border-border text-xs flex flex-wrap items-center justify-between gap-3 text-text-muted">
-              <div className="flex items-center gap-2">
-                <Clock className="size-3.5 text-text-muted" />
-                <span>Last Transaction Posted:</span>
-                <strong className="text-text font-mono">
-                  {balanceDetails?.lastTransactionAt
-                    ? `${formatDate(balanceDetails.lastTransactionAt)} ${formatTime(balanceDetails.lastTransactionAt)}`
-                    : "No transactions posted"}
-                </strong>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Calendar className="size-3.5 text-text-muted" />
-                <span>Last Recalculated:</span>
-                <strong className="text-text font-mono">
-                  {balanceDetails?.updatedAt
-                    ? `${formatDate(balanceDetails.updatedAt)} ${formatTime(balanceDetails.updatedAt)}`
-                    : "—"}
-                </strong>
-              </div>
-            </div>
-          </>
-        )}
-
-        {/* ── 7. Modal Footer Actions ───────────────────────────────────── */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+        <div className="flex items-center gap-2">
           <UIButton
-            type="button"
-            variant="ghost"
-            size="md"
-            onClick={onClose}
+            variant="outline"
+            size="sm"
+            onClick={handleRecalculate}
+            isLoading={isRecalculating}
+            disabled={isLoading}
+            startIcon={<RefreshCw className="size-3.5 text-primary" />}
+          >
+            Recalculate Balance
+          </UIButton>
+          <UIButton
+            variant="primary"
+            size="sm"
+            onClick={handleClose}
             disabled={isRecalculating}
-            className="px-4"
           >
             Close
           </UIButton>
         </div>
-      </div>
+      </UIModalFooter>
     </UIModal>
   );
 };

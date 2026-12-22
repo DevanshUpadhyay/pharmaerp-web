@@ -10,7 +10,9 @@ import {
   getISTDateStringOffset,
   formatISTDate,
   formatISTTime,
+  formatISTTransactionTime,
   formatISTDateTime,
+  isDateOnlyOrUtcMidnight,
   getMsUntilNextISTMidnight,
 } from "../src/utils/formatDate.js";
 
@@ -65,6 +67,15 @@ const run = () => {
 
   // Formatting live post-midnight IST timestamps does NOT regress to 05:30 AM
   assert.match(formatISTTime(postMidnightIST), /12:05\s*am/i);
+
+  // Historical UTC-midnight bill dates use real createdAt clock time, never fake "05:30 am"
+  const utcMidnightDate = "2026-11-15T00:00:00.000Z";
+  const actualCreatedAt = "2026-11-15T11:15:22.000Z"; // 04:45 pm IST
+  assert.equal(isDateOnlyOrUtcMidnight(utcMidnightDate), true);
+  assert.equal(isDateOnlyOrUtcMidnight(actualCreatedAt), false);
+  assert.match(formatISTTransactionTime(actualCreatedAt, utcMidnightDate), /04:45\s*pm/i);
+  assert.equal(formatISTTransactionTime(null, utcMidnightDate), "");
+  assert.match(formatISTTransactionTime(null, postMidnightIST), /12:05\s*am/i);
 
   console.log("testIstDate.mjs passed");
 };

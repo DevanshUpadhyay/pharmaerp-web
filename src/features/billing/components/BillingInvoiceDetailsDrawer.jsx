@@ -1,42 +1,62 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   Printer,
-  CheckCircle2,
   AlertCircle,
-  FileText,
-  Building2,
-  Calendar,
   CreditCard,
-  User,
   Trash2,
   Tag,
-  Clock,
   ShieldCheck,
   Edit2,
-  AlertTriangle,
   Banknote,
   QrCode,
   ArrowLeftRight,
-  Layers,
   Receipt,
   Stethoscope,
   Lock,
   Unlock,
   Check,
+  Copy,
   Landmark,
   RotateCcw,
   Wallet,
+  Package,
+  Truck,
+  Scale,
 } from "lucide-react";
-import { UIModal, UIButton, UIBadge } from "@/components/ui";
+import {
+  UIModal,
+  UIModalHeader,
+  UIModalTitle,
+  UIModalDescription,
+  UIModalFooter,
+  UIButton,
+  UIBadge,
+  UITabs,
+  UIKeyValueList,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
+  UITableEmpty,
+  UIScrollableTableCard,
+} from "@/components/ui";
 import { PermissionGate } from "@/components/common/PermissionGate";
 import useBranch from "@/features/branch/hooks/useBranch";
 import shiftService from "@/features/operations/shifts/services/shiftService";
+import invoiceService from "@/features/sales/services/invoiceService";
 import { OrderInvoiceModal } from "@/features/sales/components";
 import CancelInvoiceRefundModal from "./CancelInvoiceRefundModal";
 import { cn } from "@/lib/utils";
-import { formatISTDate, formatISTTime } from "@/utils";
+import {
+  formatCurrency,
+  formatISTDate,
+  formatISTTime,
+  formatISTTransactionTime,
+  formatISTDateTime,
+} from "@/utils";
 
 const DENOM_CONFIG = {
   500: { label: "₹500", color: "text-primary bg-primary-soft border-primary/20" },
@@ -50,12 +70,34 @@ const DENOM_CONFIG = {
   1: { label: "₹1", color: "text-text-muted bg-surface-alt border-border" },
 };
 
-const formatCurrency = (val) => {
-  const num = Number(val) || 0;
-  return `₹${num.toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+const getInitials = (name = "") => {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "CU";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+const formatAddress = (addr) => {
+  if (!addr) return "—";
+  if (typeof addr === "string") return addr.trim() || "—";
+  const parts = [
+    addr.addressLine1 || addr.street || addr.line1,
+    addr.addressLine2 || addr.line2,
+    addr.city,
+    addr.district,
+    addr.state,
+    addr.pincode,
+  ]
+    .map((v) => (v ? String(v).trim() : ""))
+    .filter(Boolean);
+  return parts.length > 0 ? parts.join(", ") : "—";
+};
+
+const formatActor = (actor, fallbackName, fallbackEmail) => {
+  if (actor && typeof actor === "object") {
+    return actor.fullName || actor.name || actor.email || fallbackName || fallbackEmail || "—";
+  }
+  return fallbackName || fallbackEmail || "—";
 };
 
 const normalizeDenominations = (denoms) => {
@@ -98,12 +140,10 @@ const resolveUpiAccount = (sourceObj) => {
   const upiId = qr?.upiId || sourceObj.upiId || "";
   const provider = qr?.provider || sourceObj.provider || "";
 
-  let mainTitle = "";
-  if (bankName && label && !label.toLowerCase().includes(bankName.toLowerCase())) {
-    mainTitle = `${bankName} (${label})`;
-  } else {
-    mainTitle = bankName || label || provider || "UPI Linked Account";
-  }
+  const mainTitle =
+    bankName && label && !label.toLowerCase().includes(bankName.toLowerCase())
+      ? `${bankName} (${label})`
+      : bankName || label || provider || "UPI Linked Account";
 
   return {
     bankName,
@@ -114,139 +154,183 @@ const resolveUpiAccount = (sourceObj) => {
   };
 };
 
-// Global in-memory cache for shift statuses across invoice drawer clicks to eliminate network latency
+// Global in-memory cache for shift statuses across invoice dialog opens
 const shiftStatusCache = new Map();
 
-export const BillingInvoiceDetailsDrawer = ({
-  invoice,
-  isOpen,
+const STATUS_BADGE_MAP = {
+  Paid: { color: "success", label: "Paid" },
+  Pending: { color: "warning", label: "Pending" },
+  Overdue: { color: "error", label: "Overdue" },
+  Cancelled: { color: "error", label: "Cancelled" },
+};
+
+const BillingInvoiceDetailsContent = ({
+  invoice: propInvoice,
   onClose,
   onCancelInvoice,
+  isCancelling,
+  showConfirmCancel,
+  isPrintModalOpen,
+  onOpenConfirmCancel,
+  onCloseConfirmCancel,
+  onOpenPrintModal,
+  onClosePrintModal,
+  onConfirmCancel,
 }) => {
   const navigate = useNavigate();
   const reduxActiveShift = useSelector((state) => state.shift?.activeShift);
   const { currentBranch } = useBranch();
 
-  const [shiftData, setShiftData] = useState(null);
-  const [isCheckingShift, setIsCheckingShift] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
-  const [showConfirmCancel, setShowConfirmCancel] = useState(false);
-  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("items");
+  const [copiedKey, setCopiedKey] = useState("");
+  const [hydratedState, setHydratedState] = useState({ forId: null, data: null });
+  const [shiftFetchState, setShiftFetchState] = useState({ forId: null, data: null });
 
-  const invShiftId = invoice?.shiftId?._id || invoice?.shift?._id || invoice?.shiftId;
+  const lookupId = propInvoice?._id || propInvoice?.id || propInvoice?.invoiceNo || null;
 
-  // Immediate synchronous determination (0ms frame-0 resolution)
-  const immediateShiftStatus = useMemo(() => {
-    if (!invoice) return null;
-    if (invoice.shiftStatus) return invoice.shiftStatus;
-    if (invoice.shift?.status) return invoice.shift.status;
-    if (invShiftId && shiftStatusCache.has(String(invShiftId))) {
-      return shiftStatusCache.get(String(invShiftId)).status;
-    }
-    if (reduxActiveShift) {
-      if (invShiftId && String(invShiftId) === String(reduxActiveShift._id)) {
-        return reduxActiveShift.status || "open";
-      }
-      if (invShiftId && reduxActiveShift._id && String(invShiftId) !== String(reduxActiveShift._id)) {
-        return "closed";
-      }
-    }
-    return null;
-  }, [invoice, invShiftId, reduxActiveShift]);
-
-  const resolvedShiftStatus = shiftData?.status || immediateShiftStatus || null;
-  const isShiftOpen = resolvedShiftStatus === "open";
-  const canEditOrCancel = invoice && invoice.status !== "Cancelled" && isShiftOpen;
-
-  // Background shift fetch only if status is not already resolved
+  // Background fetch complete backend SalesInvoice doc (doctor, GST/PAN, returns, credit tx, audit)
   useEffect(() => {
-    setIsCancelling(false);
-    setShowConfirmCancel(false);
-
-    if (!isOpen || !invoice) {
-      setShiftData(null);
-      return;
-    }
-
-    if (!invShiftId) {
-      setShiftData(null);
-      return;
-    }
-
-    if (immediateShiftStatus) {
-      const entry = { status: immediateShiftStatus, _id: invShiftId };
-      shiftStatusCache.set(String(invShiftId), entry);
-      setShiftData(entry);
-      return;
-    }
-
-    if (shiftStatusCache.has(String(invShiftId))) {
-      setShiftData(shiftStatusCache.get(String(invShiftId)));
-      return;
-    }
-
+    if (!lookupId) return;
     let isSubscribed = true;
-    setIsCheckingShift(true);
 
-    shiftService
-      .getShiftById(invShiftId)
+    invoiceService
+      .getInvoiceById(lookupId)
       .then((res) => {
         if (!isSubscribed) return;
-        const s = res.data?.data;
-        const entry = s ? { status: s.status || "closed", _id: invShiftId } : { status: "closed", _id: invShiftId };
-        shiftStatusCache.set(String(invShiftId), entry);
-        setShiftData(entry);
+        const fullDoc = res?.data?.data || res?.data || null;
+        if (fullDoc) {
+          setHydratedState({ forId: lookupId, data: fullDoc });
+        }
       })
       .catch(() => {
-        if (!isSubscribed) return;
-        const fallback = { status: "closed", _id: invShiftId };
-        shiftStatusCache.set(String(invShiftId), fallback);
-        setShiftData(fallback);
-      })
-      .finally(() => {
-        if (isSubscribed) setIsCheckingShift(false);
+        // Keep passed prop summary cleanly if fetch fails
       });
 
     return () => {
       isSubscribed = false;
     };
-  }, [isOpen, invoice?.id, invShiftId, immediateShiftStatus]);
+  }, [lookupId]);
 
-  const handleConfirmCancel = async (cancelData = {}) => {
-    if (isCancelling || !invoice?.id || typeof onCancelInvoice !== "function") return;
-    setIsCancelling(true);
-    try {
-      await onCancelInvoice(invoice.id, cancelData);
-      setShowConfirmCancel(false);
-    } catch (err) {
-      console.error("Cancel invoice error:", err);
-    } finally {
-      setIsCancelling(false);
+  const doc = useMemo(() => {
+    if (!propInvoice) return null;
+    const hydrated =
+      hydratedState.forId === lookupId && hydratedState.data ? hydratedState.data : null;
+    if (!hydrated) return propInvoice;
+    return {
+      ...propInvoice,
+      ...hydrated,
+      // Respect optimistic immediate Cancelled state when user cancels inside dialog
+      status: propInvoice.status === "Cancelled" ? "Cancelled" : hydrated.status || propInvoice.status,
+      id: hydrated._id || propInvoice.id || propInvoice._id,
+      _id: hydrated._id || propInvoice._id || propInvoice.id,
+      amount: hydrated.grandTotal ?? propInvoice.amount ?? propInvoice.grandTotal ?? 0,
+    };
+  }, [propInvoice, hydratedState, lookupId]);
+
+  const invShiftObj =
+    doc?.shiftId && typeof doc.shiftId === "object"
+      ? doc.shiftId
+      : doc?.shift && typeof doc.shift === "object"
+        ? doc.shift
+        : null;
+  const invShiftId = invShiftObj?._id || doc?.shiftId || doc?.shift?._id || null;
+
+  const immediateShiftStatus = useMemo(() => {
+    if (!doc) return null;
+    if (invShiftObj?.status) return invShiftObj.status;
+    if (doc.shiftStatus) return doc.shiftStatus;
+    if (invShiftId && shiftStatusCache.has(String(invShiftId))) {
+      return shiftStatusCache.get(String(invShiftId)).status;
     }
-  };
-
-  const handlePrint = () => {
-    setIsPrintModalOpen(true);
-  };
-
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case "Paid":
-        return <UIBadge variant="soft" color="success">Paid</UIBadge>;
-      case "Pending":
-        return <UIBadge variant="soft" color="warning">Pending</UIBadge>;
-      case "Overdue":
-        return <UIBadge variant="soft" color="error">Overdue</UIBadge>;
-      case "Cancelled":
-        return <UIBadge variant="soft" color="error">Cancelled</UIBadge>;
-      default:
-        return <UIBadge variant="soft" color="neutral">{status}</UIBadge>;
+    if (reduxActiveShift && invShiftId) {
+      if (String(invShiftId) === String(reduxActiveShift._id)) {
+        return reduxActiveShift.status || "open";
+      }
+      if (reduxActiveShift._id) {
+        return "closed";
+      }
     }
-  };
+    return null;
+  }, [doc, invShiftObj, invShiftId, reduxActiveShift]);
 
-  // Parse detailed payment breakdown & denominations once per invoice
+  useEffect(() => {
+    if (!invShiftId) return;
+    if (immediateShiftStatus) {
+      shiftStatusCache.set(String(invShiftId), {
+        status: immediateShiftStatus,
+        _id: invShiftId,
+      });
+      return;
+    }
+    if (shiftStatusCache.has(String(invShiftId))) return;
+
+    let isSubscribed = true;
+    shiftService
+      .getShiftById(invShiftId)
+      .then((res) => {
+        if (!isSubscribed) return;
+        const s = res.data?.data;
+        const entry = s
+          ? { ...s, status: s.status || "closed", _id: invShiftId }
+          : { status: "closed", _id: invShiftId };
+        shiftStatusCache.set(String(invShiftId), entry);
+        setShiftFetchState({ forId: String(invShiftId), data: entry });
+      })
+      .catch(() => {
+        if (!isSubscribed) return;
+        const fallback = { status: "closed", _id: invShiftId };
+        shiftStatusCache.set(String(invShiftId), fallback);
+        setShiftFetchState({ forId: String(invShiftId), data: fallback });
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, [invShiftId, immediateShiftStatus]);
+
+  const resolvedShiftStatus =
+    (invShiftId && shiftFetchState.forId === String(invShiftId) && shiftFetchState.data?.status) ||
+    immediateShiftStatus ||
+    null;
+  const isShiftOpen = resolvedShiftStatus === "open";
+  const canEditOrCancel = Boolean(doc && doc.status !== "Cancelled" && isShiftOpen);
+
+  // Normalized entities from backend populated objects + fallback snapshots
+  const customerObj =
+    doc?.customerId && typeof doc.customerId === "object"
+      ? doc.customerId
+      : doc?.customerObj || null;
+  const customerName =
+    customerObj?.name || doc?.customerName || doc?.customer || "Walk-in Retail Customer";
+  const customerPhone =
+    customerObj?.mobile ||
+    customerObj?.phone ||
+    customerObj?.alternateMobile ||
+    doc?.customerPhone ||
+    (doc?.phone && doc.phone !== "—" ? doc.phone : "") ||
+    "—";
+
+  const branchObj =
+    doc?.branchId && typeof doc.branchId === "object" ? doc.branchId : doc?.branch || null;
+  const branchName = branchObj?.name || doc?.branchName || currentBranch?.name || "Main Branch";
+  const companyObj = doc?.companyId && typeof doc.companyId === "object" ? doc.companyId : null;
+  const doctorObj =
+    doc?.doctorId && typeof doc.doctorId === "object" ? doc.doctorId : doc?.doctorObj || null;
+  const doctorDisplayName = doctorObj?.name || doc?.doctor || doc?.doctorName || null;
+  const businessDayObj =
+    doc?.businessDayId && typeof doc.businessDayId === "object" ? doc.businessDayId : null;
+  const creditTxObj =
+    doc?.creditTransactionId && typeof doc.creditTransactionId === "object"
+      ? doc.creditTransactionId
+      : null;
+  const destCompanyObj =
+    doc?.destinationCompanyId && typeof doc.destinationCompanyId === "object"
+      ? doc.destinationCompanyId
+      : null;
+
+  // Payment & denomination parser
   const paymentBreakdown = useMemo(() => {
-    if (!invoice) {
+    if (!doc) {
       return {
         isB2B: false,
         items: [],
@@ -259,6 +343,7 @@ export const BillingInvoiceDetailsDrawer = ({
         otherTotal: 0,
         cashDenoms: [],
         returnedDenoms: [],
+        customerChangeDenoms: [],
         upiDetails: [],
         creditNoteAllocations: [],
         isSplit: false,
@@ -268,28 +353,36 @@ export const BillingInvoiceDetailsDrawer = ({
       };
     }
 
-    const isB2B = invoice.billingMode === "B2B";
-    const items = Array.isArray(invoice.items) ? invoice.items : [];
-    const paymentMethodUpper = String(invoice.paymentMode || invoice.paymentMethod || "").trim().toUpperCase();
-    const rawPayments = Array.isArray(invoice.payments) ? invoice.payments : [];
+    const isB2B = doc.billingMode === "B2B";
+    const items = Array.isArray(doc.items) ? doc.items : [];
+    const paymentMethodUpper = String(doc.paymentMode || doc.paymentMethod || "")
+      .trim()
+      .toUpperCase();
+    const rawPayments = Array.isArray(doc.payments) ? doc.payments : [];
+    const billGrand = Number(doc.grandTotal ?? doc.amount ?? 0);
 
     let cashTotal = 0;
     let upiTotal = 0;
-    let creditNoteTotal = Number(invoice.creditNoteTotal || 0);
+    let creditNoteTotal = Number(doc.creditNoteTotal || 0);
     let advanceTotal = 0;
     let creditTotal = 0;
     let cardTotal = 0;
     let otherTotal = 0;
-    let cashDenoms = normalizeDenominations(invoice.denominations);
-    let returnedDenoms = normalizeDenominations(invoice.returnedDenominations);
+    let cashDenoms = normalizeDenominations(doc.denominations);
+    let returnedDenoms = normalizeDenominations(doc.returnedDenominations);
+    const customerChangeDenoms = normalizeDenominations(doc.customerChangeDenominations);
     const upiDetails = [];
-    let creditNoteAllocations = Array.isArray(invoice.creditNoteAllocations) ? invoice.creditNoteAllocations : [];
+    let creditNoteAllocations = Array.isArray(doc.creditNoteAllocations)
+      ? doc.creditNoteAllocations
+      : [];
 
-    const invoiceQrAccount = resolveUpiAccount(invoice);
+    const invoiceQrAccount = resolveUpiAccount(doc);
 
     if (rawPayments.length > 0) {
       for (const p of rawPayments) {
-        const type = String(p.paymentType || p.paymentMode || p.type || "").toUpperCase().replace(/[\s_-]/g, "");
+        const type = String(p.paymentType || p.paymentMode || p.type || "")
+          .toUpperCase()
+          .replace(/[\s_-]/g, "");
         const amt = Number(p.amount || 0);
         if (type.includes("UPI") || type.includes("QR")) {
           upiTotal += amt;
@@ -301,10 +394,10 @@ export const BillingInvoiceDetailsDrawer = ({
           });
         } else if (type.includes("CASH")) {
           cashTotal += amt;
-          if (p.denominations && p.denominations.length > 0 && cashDenoms.length === 0) {
+          if (p.denominations?.length > 0 && cashDenoms.length === 0) {
             cashDenoms = normalizeDenominations(p.denominations);
           }
-          if (p.returnedDenominations && p.returnedDenominations.length > 0 && returnedDenoms.length === 0) {
+          if (p.returnedDenominations?.length > 0 && returnedDenoms.length === 0) {
             returnedDenoms = normalizeDenominations(p.returnedDenominations);
           }
         } else if (type.includes("CREDITNOTE")) {
@@ -323,53 +416,63 @@ export const BillingInvoiceDetailsDrawer = ({
         }
       }
     } else if (paymentMethodUpper === "SPLIT") {
-      const grand = Number(invoice.amount || 0);
-      const tendered = Number(invoice.cashTendered || 0);
+      const tendered = Number(doc.cashTendered || 0);
       if (tendered > 0) {
-        cashTotal = Math.min(grand, tendered);
-        upiTotal = Math.max(0, grand - cashTotal);
+        cashTotal = Math.min(billGrand, tendered);
+        upiTotal = Math.max(0, billGrand - cashTotal);
       }
       if (upiTotal > 0) {
         upiDetails.push({
           amount: upiTotal,
-          ref: invoice.txnRefNo || invoice.referenceNo || null,
+          ref: doc.txnRefNo || doc.referenceNo || null,
           account: invoiceQrAccount,
         });
       }
     } else if (paymentMethodUpper === "UPI") {
-      upiTotal = Number(invoice.amount || 0);
+      upiTotal = billGrand;
       upiDetails.push({
         amount: upiTotal,
-        ref: invoice.txnRefNo || invoice.referenceNo || null,
+        ref: doc.txnRefNo || doc.referenceNo || null,
         account: invoiceQrAccount,
       });
     } else if (paymentMethodUpper === "CASH") {
-      cashTotal = Number(invoice.amount || 0);
+      cashTotal = billGrand;
     } else if (paymentMethodUpper.replace(/[\s_-]/g, "") === "CREDITNOTE") {
-      creditNoteTotal = Number(invoice.amount || 0);
+      creditNoteTotal = billGrand;
     } else if (paymentMethodUpper === "ADVANCE") {
-      advanceTotal = Number(invoice.amount || 0);
+      advanceTotal = billGrand;
     } else if (paymentMethodUpper === "CREDIT") {
-      creditTotal = Number(invoice.amount || 0);
+      creditTotal = billGrand;
     } else if (paymentMethodUpper === "CARD") {
-      cardTotal = Number(invoice.amount || 0);
+      cardTotal = billGrand;
     } else {
-      otherTotal = Number(invoice.amount || 0);
+      otherTotal = billGrand;
     }
 
     if (upiTotal > 0 && upiDetails.length === 0) {
       upiDetails.push({
         amount: upiTotal,
-        ref: invoice.txnRefNo || invoice.referenceNo || null,
+        ref: doc.txnRefNo || doc.referenceNo || null,
         account: invoiceQrAccount,
       });
     }
 
-    const activeModes = [cashTotal, upiTotal, creditNoteTotal, advanceTotal, creditTotal, cardTotal, otherTotal].filter(a => a > 0);
-    const isSplit = paymentMethodUpper === "SPLIT" || rawPayments.length > 1 || activeModes.length > 1;
+    const activeModes = [
+      cashTotal,
+      upiTotal,
+      creditNoteTotal,
+      advanceTotal,
+      creditTotal,
+      cardTotal,
+      otherTotal,
+    ].filter((a) => a > 0);
+    const isSplit =
+      paymentMethodUpper === "SPLIT" || rawPayments.length > 1 || activeModes.length > 1;
 
-    const cashTendered = Number(invoice.cashTendered || invoice.paidAmount || (cashTotal > 0 ? cashTotal : 0));
-    const changeDue = Number(invoice.changeDue || 0);
+    const cashTendered = Number(
+      doc.cashTendered || doc.paidAmount || (cashTotal > 0 ? cashTotal : 0)
+    );
+    const changeDue = Number(doc.changeDue || 0);
 
     return {
       isB2B,
@@ -383,6 +486,7 @@ export const BillingInvoiceDetailsDrawer = ({
       otherTotal,
       cashDenoms,
       returnedDenoms,
+      customerChangeDenoms,
       upiDetails,
       creditNoteAllocations,
       isSplit,
@@ -390,7 +494,7 @@ export const BillingInvoiceDetailsDrawer = ({
       changeDue,
       paymentMethodUpper,
     };
-  }, [invoice]);
+  }, [doc]);
 
   const {
     isB2B,
@@ -404,6 +508,7 @@ export const BillingInvoiceDetailsDrawer = ({
     otherTotal,
     cashDenoms,
     returnedDenoms,
+    customerChangeDenoms,
     upiDetails,
     creditNoteAllocations,
     isSplit,
@@ -412,964 +517,1393 @@ export const BillingInvoiceDetailsDrawer = ({
     paymentMethodUpper,
   } = paymentBreakdown;
 
-  // Memoize GST tax slab calculations
   const gstSlabEntries = useMemo(() => {
     if (!items || items.length === 0) return [];
     const slabs = {};
     for (const item of items) {
-      const gstRate = Number(item.gst) || 5;
-      const lineSubtotal = Number(item.qty || 1) * Number(item.price || 0);
-      const lineTax = (lineSubtotal * gstRate) / 100;
+      const gstRate = Number(item.gst ?? item.gstRate ?? 5);
+      const qty = Number(item.qty || 1);
+      const unitRate = Number(item.price || item.rate || item.unitPrice || 0);
+      const lineTaxable =
+        item.taxableAmount !== undefined && item.taxableAmount !== null
+          ? Number(item.taxableAmount)
+          : qty * unitRate;
+      const lineTax =
+        item.gstAmount !== undefined && item.gstAmount !== null
+          ? Number(item.gstAmount)
+          : (lineTaxable * gstRate) / 100;
       if (!slabs[gstRate]) {
         slabs[gstRate] = { taxableAmount: 0, taxAmount: 0 };
       }
-      slabs[gstRate].taxableAmount += lineSubtotal;
+      slabs[gstRate].taxableAmount += lineTaxable;
       slabs[gstRate].taxAmount += lineTax;
     }
-    return Object.entries(slabs);
+    return Object.entries(slabs).sort((a, b) => Number(a[0]) - Number(b[0]));
   }, [items]);
 
-  if (!isOpen || !invoice) return null;
+  const handleCopy = (key, value) => {
+    if (!value || value === "—" || !navigator?.clipboard) return;
+    navigator.clipboard.writeText(String(value));
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(""), 1600);
+  };
+
+  if (!doc) return null;
+
+  const grandTotal = Number(doc.grandTotal ?? doc.amount ?? 0);
+  const subtotal = Number(doc.subtotal ?? grandTotal);
+  const totalTax = Number(doc.tax ?? 0);
+  const itemDiscAmt = Number(doc.itemDiscount || 0);
+  const schemeDiscAmt = Number(doc.schemeDiscount || 0);
+  const extraDiscAmt = Number(doc.extraDiscount || 0);
+  const flatDiscAmt = Number(doc.discount || 0);
+  const totalSavings =
+    itemDiscAmt + schemeDiscAmt + extraDiscAmt > 0
+      ? itemDiscAmt + schemeDiscAmt + extraDiscAmt
+      : flatDiscAmt;
+  const totalUnits = items.reduce((sum, it) => sum + Number(it.qty || 1), 0);
+  const totalReturnedAmount = Number(doc.totalReturnedAmount || 0);
+  const netAfterReturns = Math.max(0, grandTotal - totalReturnedAmount);
+  const returnInvoices = Array.isArray(doc.returnInvoices) ? doc.returnInvoices : [];
+  const returnStatus =
+    doc.returnStatus && doc.returnStatus !== "NONE"
+      ? doc.returnStatus
+      : doc.isFullyReturned
+        ? "FULL"
+        : returnInvoices.length > 0 || totalReturnedAmount > 0
+          ? "PARTIAL"
+          : "NONE";
+
+  const creditStatus = doc.creditStatus || creditTxObj?.status || "NA";
+  const creditPaidAmount = Number(creditTxObj?.paidAmount ?? doc.creditPaidAmount ?? 0);
+  const creditBalanceDue = Number(
+    creditTxObj?.balanceDue ??
+      (creditStatus === "PENDING" || creditStatus === "PARTIAL"
+        ? Math.max(0, (creditTotal || grandTotal) - creditPaidAmount)
+        : 0)
+  );
+
+  const statusMeta = STATUS_BADGE_MAP[doc.status] || {
+    color: "neutral",
+    label: doc.status || "Paid",
+  };
+  const shiftLabel =
+    invShiftObj?.shiftNo ||
+    (invShiftObj?.shiftNumber ? `SHF-${invShiftObj.shiftNumber}` : doc.shiftNo || "POS Shift");
+  const billedBy = formatActor(null, doc.createdByName, doc.createdByEmail);
+  const realCreatedAt = doc.createdAt || null;
+  const displayDate = doc.date
+    ? formatISTDate(doc.date)
+    : doc.issueDate || (realCreatedAt ? formatISTDate(realCreatedAt) : "—");
+  const displayTime = formatISTTransactionTime(realCreatedAt, doc.date);
+  const isEdited = Boolean(
+    doc.updatedAt &&
+      realCreatedAt &&
+      new Date(doc.updatedAt).getTime() - new Date(realCreatedAt).getTime() > 2000
+  );
 
   return (
     <>
-      <UIModal
-        isOpen={isOpen}
-        onClose={isCancelling ? undefined : onClose}
-        closeOnBackdrop={!isCancelling}
-        closeOnEsc={!isCancelling && !showConfirmCancel && !isPrintModalOpen}
-        showCloseButton={!isCancelling}
-        size="xl"
-      >
-        <div className="p-6 font-sans space-y-5 max-h-[88vh] overflow-y-auto">
-          {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-                <Receipt className="size-5.5 stroke-[2]" />
+      {/* Header matching Salary & Employee Dialogs */}
+      <UIModalHeader className="shrink-0 border-b border-border px-6 py-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <UIModalTitle>Sales Invoice</UIModalTitle>
+          {doc.invoiceNo && (
+            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md border border-border bg-surface-alt text-text">
+              {doc.invoiceNo}
+            </span>
+          )}
+          <UIBadge size="xs" color={isB2B ? "info" : "success"} variant="soft">
+            {isB2B ? "B2B TAX INVOICE" : "B2C RETAIL BILL"}
+          </UIBadge>
+          <UIBadge size="xs" color={statusMeta.color} variant="dot">
+            {statusMeta.label}
+          </UIBadge>
+          {returnStatus !== "NONE" && (
+            <UIBadge size="xs" color="warning" variant="soft">
+              <RotateCcw className="size-3" />
+              {returnStatus === "FULL" ? "Full Return" : "Partial Return"}
+            </UIBadge>
+          )}
+          {doc.isInterCompany && (
+            <UIBadge size="xs" color="info" variant="outline">
+              <Truck className="size-3" />
+              Inter-Company
+            </UIBadge>
+          )}
+          {doc.isSalesClearing && (
+            <UIBadge size="xs" color="neutral" variant="outline">
+              Sales Clearing
+            </UIBadge>
+          )}
+          {doc.isHistoricalImport && (
+            <UIBadge size="xs" color="neutral" variant="soft">
+              Imported
+            </UIBadge>
+          )}
+        </div>
+        <UIModalDescription>
+          {`${customerName}${customerObj?.customerCode ? ` (${customerObj.customerCode})` : ""} · ${displayDate}${
+            displayTime ? ` ${displayTime}` : ""
+          }${isEdited ? ` (Edited ${formatISTTime(doc.updatedAt)})` : ""} · ${branchName}`}
+        </UIModalDescription>
+      </UIModalHeader>
+
+      {/* Main 2-Column Landscape Body */}
+      <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-12">
+        {/* Left Locked Summary Column */}
+        <aside className="lg:col-span-4 xl:col-span-3 max-h-[30vh] lg:max-h-none border-b lg:border-b-0 lg:border-r border-border bg-surface-alt/30 p-4 sm:p-5 overflow-y-auto auto-hide-scrollbar min-h-0 space-y-4">
+          {/* Customer & Invoice Card */}
+          <div className="rounded-2xl border border-border bg-surface p-4 space-y-3 shadow-2xs">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-contrast font-bold text-base tracking-wide shadow-2xs">
+                {getInitials(customerName)}
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold font-mono tracking-tight text-text">
-                    {invoice.invoiceNo}
-                  </h2>
-                  <UIBadge
-                    variant="soft"
-                    color={isB2B ? "info" : "success"}
-                    className="text-[10px] font-bold uppercase tracking-wider"
-                  >
-                    {isB2B ? "B2B Tax Invoice" : "B2C Retail Bill"}
-                  </UIBadge>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-text truncate" title={customerName}>
+                  {customerName}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted mt-0.5">
-                  <span className="flex items-center gap-1 font-medium">
-                    <Calendar className="size-3 text-text-muted" /> {invoice.issueDate}
+                <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                  <span className="font-mono text-[10.5px] font-semibold text-text-muted px-1.5 py-0.5 rounded border border-border bg-surface-alt shrink-0">
+                    {customerPhone}
                   </span>
-                  {invoice.createdAt && (
-                    <span className="font-mono text-[11px] text-text-muted">
-                      • {formatISTTime(invoice.createdAt)}
-                    </span>
-                  )}
-                  {invoice.updatedAt && invoice.createdAt && (new Date(invoice.updatedAt).getTime() - new Date(invoice.createdAt).getTime() > 2000) && (
-                    <span className="text-warning font-semibold text-[10.5px]">
-                      • Edited: {formatISTTime(invoice.updatedAt)}
-                    </span>
+                  {customerObj?.customerCode && (
+                    <UIBadge size="xs" color="neutral" variant="soft">
+                      {customerObj.customerCode}
+                    </UIBadge>
                   )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
-              {getStatusBadge(invoice.status)}
-            </div>
-          </div>
-
-          {/* Clean Business Metadata Grid (No Technical IDs) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-surface-alt/40 border border-border/70 text-xs">
-            <div>
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                <User className="size-3 text-primary" /> Customer
-              </span>
-              <p className="font-bold text-text text-sm mt-0.5 truncate">{invoice.customer}</p>
-              <p className="text-text-muted font-mono text-[11px]">{invoice.phone}</p>
-            </div>
-
-            <div>
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                <Building2 className="size-3 text-primary" /> Branch
-              </span>
-              <p className="font-bold text-text mt-0.5 truncate">{invoice.branchName || "Main Branch"}</p>
-              <span className="text-[10.5px] text-text-muted">Retail Facility</span>
-            </div>
-
-            <div>
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                <ShieldCheck className="size-3 text-success" /> Billed By
-              </span>
-              <p className="font-bold text-text mt-0.5 truncate">
-                {invoice.createdByName
-                  ? (invoice.createdByName.includes("@") ? invoice.createdByName.split("@")[0] : invoice.createdByName)
-                  : "Cashier"}
-              </p>
-              <span className="text-[10.5px] text-text-muted truncate block">POS Terminal</span>
-            </div>
-
-            <div>
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
-                <Clock className="size-3 text-warning" /> Shift Session
-              </span>
-              <div className="mt-1 flex items-center gap-1.5">
-                {isShiftOpen ? (
-                  <UIBadge variant="dot" color="success" className="text-[10.5px] font-semibold">
-                    Shift Open
-                  </UIBadge>
-                ) : (
-                  <UIBadge variant="dot" color="neutral" className="text-[10.5px] font-semibold">
-                    Shift Closed
-                  </UIBadge>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Dedicated Payment & Denominations Breakdown Section */}
-          <div className="rounded-xl border border-border bg-surface-alt/30 p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <div className="flex items-center gap-2">
-                <span className="p-1 rounded-lg bg-surface border border-border">
-                  {isSplit ? (
-                    <ArrowLeftRight className="size-4 text-warning" />
-                  ) : paymentMethodUpper === "UPI" ? (
-                    <QrCode className="size-4 text-info" />
-                  ) : (
-                    <Banknote className="size-4 text-primary" />
-                  )}
-                </span>
-                <div>
-                  <h3 className="font-bold text-xs uppercase tracking-wider text-text">
-                    {isSplit ? "Split Payment Allocation" : "Payment & Settlement Details"}
-                  </h3>
-                  <span className="text-[11px] text-text-muted font-medium">
-                    Method: <strong className="text-text">{isSplit ? "Split (Multi-Mode)" : invoice.paymentMode}</strong>
-                  </span>
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/70 text-xs">
+              <div className="min-w-0">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                  Payment Mode
+                </div>
+                <div className="font-semibold text-text truncate mt-0.5">
+                  {isSplit ? "Split (Multi-Mode)" : doc.paymentMode || doc.paymentMethod || "Cash"}
                 </div>
               </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                  Branch
+                </div>
+                <div className="font-medium text-text truncate mt-0.5">{branchName}</div>
+              </div>
+              {doctorDisplayName && (
+                <div className="col-span-2 min-w-0">
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                    Prescribing Doctor
+                  </div>
+                  <div className="font-medium text-text truncate mt-0.5 inline-flex items-center gap-1 max-w-full">
+                    <Stethoscope className="size-3 shrink-0 text-primary" />
+                    <span className="truncate">{doctorDisplayName}</span>
+                  </div>
+                </div>
+              )}
+            </div>
 
-              <div className="text-right">
-                <span className="text-[10.5px] text-text-muted block">Settled Amount</span>
-                <span className="text-base font-bold font-mono text-primary tabular-nums">
-                  {formatCurrency(invoice.amount)}
+            {/* Primary Financial Highlight */}
+            <div className="rounded-xl bg-surface-alt/70 border border-border/80 px-3 py-2.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-text-muted">Grand Total</span>
+                <span className="text-base font-bold font-mono tabular-nums text-primary">
+                  {formatCurrency(grandTotal)}
                 </span>
               </div>
-            </div>
-
-            {/* If Split Payment: Show Amount-wise Breakdown */}
-            {isSplit ? (
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Cash Portion Card */}
-                  {cashTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-primary/20 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
-                          <Banknote className="size-4" /> Cash Portion
-                        </div>
-                        <span className="font-mono font-bold text-sm text-text tabular-nums">
-                          {formatCurrency(cashTotal)}
-                        </span>
-                      </div>
-
-                      {/* Cash Denomination List */}
-                      {cashDenoms.length > 0 ? (
-                        <div className="pt-2 border-t border-border/60 space-y-1.5">
-                          <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                            Cash Denominations Captured
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {cashDenoms.map((d, i) => {
-                              const config = DENOM_CONFIG[d.note] || { label: `₹${d.note}`, color: "text-text bg-surface-alt border-border" };
-                              return (
-                                <div
-                                  key={i}
-                                  className={cn(
-                                    "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-[11px] font-mono font-medium shadow-2xs",
-                                    config.color
-                                  )}
-                                >
-                                  <span className="font-bold">{config.label}</span>
-                                  <span className="text-text-muted">×</span>
-                                  <span className="font-bold text-text">{d.count}</span>
-                                  <span className="text-text-muted font-sans">=</span>
-                                  <span className="font-bold text-text">₹{d.total.toLocaleString("en-IN")}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : cashTendered > 0 ? (
-                        <div className="text-[11px] text-text-muted font-mono pt-1">
-                          Tendered: {formatCurrency(cashTendered)}
-                          {changeDue > 0 && <span className="ml-2 text-warning font-semibold">• Change: {formatCurrency(changeDue)}</span>}
-                        </div>
-                      ) : null}
-
-                      {/* Returned Denominations if any */}
-                      {returnedDenoms.length > 0 && (
-                        <div className="pt-1.5 border-t border-border/60">
-                          <span className="text-[9.5px] font-bold text-warning uppercase tracking-wider block mb-1">
-                            Change Returned Denominations
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {returnedDenoms.map((d, i) => (
-                              <div
-                                key={i}
-                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-warning/20 bg-warning-soft text-warning text-[10.5px] font-mono"
-                              >
-                                <span>₹{d.note} × {d.count} = ₹{d.total}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* UPI Portion Card */}
-                  {upiTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-info/20 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-info">
-                          <QrCode className="size-4" /> UPI / QR Portion
-                        </div>
-                        <span className="font-mono font-bold text-sm text-text tabular-nums">
-                          {formatCurrency(upiTotal)}
-                        </span>
-                      </div>
-
-                      <div className="pt-2 border-t border-border/60 space-y-2">
-                        {upiDetails.length > 0 ? (
-                          upiDetails.map((u, i) => {
-                            const acc = u.account;
-                            return (
-                              <div
-                                key={i}
-                                className="p-2.5 rounded-lg bg-surface-alt/70 border border-border/60 space-y-1.5 text-xs"
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <div className="flex items-center gap-1.5 min-w-0">
-                                    <Landmark className="size-3.5 text-info shrink-0" />
-                                    <span className="font-semibold text-text truncate">
-                                      {acc?.mainTitle || "UPI Merchant QR"}
-                                    </span>
-                                  </div>
-                                  {u.amount && u.amount !== upiTotal && (
-                                    <span className="font-mono font-bold text-text shrink-0">
-                                      {formatCurrency(u.amount)}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] font-mono text-text-muted pt-1 border-t border-border/40">
-                                  {acc?.upiId ? (
-                                    <div className="truncate">
-                                      UPI ID: <span className="text-text font-medium">{acc.upiId}</span>
-                                    </div>
-                                  ) : (
-                                    <div className="truncate text-text-muted">Dynamic QR Scan</div>
-                                  )}
-                                  {u.ref ? (
-                                    <div className="truncate">
-                                      Txn Ref: <span className="text-text font-bold">{u.ref}</span>
-                                    </div>
-                                  ) : (
-                                    <div>Settlement: <span className="text-primary font-medium">Reconciled</span></div>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })
-                        ) : (
-                          <div className="text-[11px] text-text-muted font-mono">
-                            Digital UPI reconciliation complete
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Credit Note Portion Card */}
-                  {creditNoteTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-primary/20 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
-                          <Receipt className="size-4" /> Credit Note Portion
-                        </div>
-                        <span className="font-mono font-bold text-sm text-text tabular-nums">
-                          {formatCurrency(creditNoteTotal)}
-                        </span>
-                      </div>
-
-                      <div className="pt-2 border-t border-border/60 space-y-1.5">
-                        <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                          Redeemed Credit Notes {creditNoteAllocations.length > 0 ? `(${creditNoteAllocations.length})` : ""}
-                        </span>
-                        {creditNoteAllocations.length > 0 ? (
-                          <div className="flex flex-wrap gap-1.5">
-                            {creditNoteAllocations.map((cn, i) => (
-                              <div
-                                key={i}
-                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border border-primary/20 bg-primary-soft text-primary text-[11px] font-mono font-medium shadow-2xs"
-                              >
-                                <span className="font-bold">{cn.creditNoteNumber || cn.creditNoteNo || `CN #${i + 1}`}</span>
-                                <span className="text-text-muted font-sans">:</span>
-                                <span className="font-bold">{formatCurrency(cn.amountApplied || cn.amount || 0)}</span>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="text-[11px] text-text-muted font-mono">
-                            Redeemed from customer credit note balance
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Customer Advance Portion Card */}
-                  {advanceTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-warning/20 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-warning">
-                          <Wallet className="size-4" /> Customer Advance Portion
-                        </div>
-                        <span className="font-mono font-bold text-sm text-text tabular-nums">
-                          {formatCurrency(advanceTotal)}
-                        </span>
-                      </div>
-                      <div className="pt-2 border-t border-border/60 text-[11px] text-text-muted font-mono">
-                        Adjusted from customer prepaid advance balance
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Credit (Udhar) Portion Card */}
-                  {creditTotal > 0 && (
-                    <div className="p-3 rounded-xl bg-surface border border-error/20 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-error">
-                          <CreditCard className="size-4" /> Credit (Udhar) Portion
-                        </div>
-                        <span className="font-mono font-bold text-sm text-text tabular-nums">
-                          {formatCurrency(creditTotal)}
-                        </span>
-                      </div>
-                      <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px]">
-                        <span className="text-text-muted font-mono">
-                          {invoice.creditDueDate
-                            ? `Due: ${formatISTDate(invoice.creditDueDate)}`
-                            : "Account receivable recorded"}
-                        </span>
-                        <UIBadge variant="soft" color="warning" size="xs">
-                          Pending Receivable
-                        </UIBadge>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Card / Other Portion */}
-                  {(cardTotal > 0 || otherTotal > 0) && (
-                    <div className="p-3 rounded-xl bg-surface border border-border space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-text">
-                          <CreditCard className="size-4 text-primary" /> Card / Other Portion
-                        </div>
-                        <span className="font-mono font-bold text-sm text-text tabular-nums">
-                          {formatCurrency(cardTotal || otherTotal)}
-                        </span>
-                      </div>
-                      <div className="pt-2 border-t border-border/60 text-[11px] text-text-muted font-mono">
-                        Processed via standard electronic payment
-                      </div>
-                    </div>
-                  )}
+              {totalReturnedAmount > 0 && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/60 text-[11px]">
+                  <span className="text-warning font-medium">Returned (-Net)</span>
+                  <span className="font-mono font-semibold text-text">
+                    {formatCurrency(netAfterReturns)}
+                  </span>
                 </div>
-              </div>
-            ) : paymentMethodUpper === "CASH" ? (
-              /* If Pure Cash: Show Full Tendered, Change & Denomination List */
-              <div className="p-3.5 rounded-xl bg-surface border border-border space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-3">
-                    <div>
-                      <span className="text-[10px] font-bold text-text-muted uppercase">Bill Amount</span>
-                      <p className="font-mono font-bold text-text text-sm">{formatCurrency(invoice.amount)}</p>
-                    </div>
-                    <div className="h-6 w-px bg-border" />
-                    <div>
-                      <span className="text-[10px] font-bold text-text-muted uppercase">Cash Tendered</span>
-                      <p className="font-mono font-bold text-primary text-sm">
-                        {formatCurrency(cashTendered)}
-                      </p>
-                    </div>
-                    {changeDue > 0 && (
-                      <>
-                        <div className="h-6 w-px bg-border" />
-                        <div>
-                          <span className="text-[10px] font-bold text-warning uppercase">Change Returned</span>
-                          <p className="font-mono font-bold text-warning text-sm">{formatCurrency(changeDue)}</p>
-                        </div>
-                      </>
+              )}
+              {creditStatus !== "NA" && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/60 text-[11px]">
+                  <span className="text-text-muted font-medium">Credit ({creditStatus})</span>
+                  <span
+                    className={cn(
+                      "font-mono font-bold",
+                      creditBalanceDue > 0 ? "text-error" : "text-success"
                     )}
-                  </div>
+                  >
+                    {creditBalanceDue > 0 ? `Due ${formatCurrency(creditBalanceDue)}` : "Settled"}
+                  </span>
                 </div>
-
-                {/* Received Denominations List */}
-                {cashDenoms.length > 0 ? (
-                  <div className="pt-2.5 border-t border-border space-y-1.5">
-                    <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                      Received Currency Denominations
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {cashDenoms.map((d, i) => {
-                        const config = DENOM_CONFIG[d.note] || { label: `₹${d.note}`, color: "text-text bg-surface-alt border-border" };
-                        return (
-                          <div
-                            key={i}
-                            className={cn(
-                              "inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs font-mono font-medium shadow-2xs",
-                              config.color
-                            )}
-                          >
-                            <span className="font-bold">{config.label}</span>
-                            <span className="text-text-muted">×</span>
-                            <span className="font-bold text-text">{d.count}</span>
-                            <span className="text-text-muted font-sans">=</span>
-                            <span className="font-bold text-text">₹{d.total.toLocaleString("en-IN")}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-[11px] text-text-muted font-mono pt-1">
-                    Standard cash tender recorded without individual note counts.
-                  </div>
-                )}
-
-                {/* Returned Denominations if change was given */}
-                {returnedDenoms.length > 0 && (
-                  <div className="pt-2 border-t border-border space-y-1">
-                    <span className="text-[10px] font-bold text-warning uppercase tracking-wider block">
-                      Change Returned Denominations
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {returnedDenoms.map((d, i) => (
-                        <div
-                          key={i}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-warning/20 bg-warning-soft text-warning text-xs font-mono"
-                        >
-                          <span className="font-bold">₹{d.note}</span>
-                          <span>×</span>
-                          <span>{d.count}</span>
-                          <span>=</span>
-                          <span className="font-bold">₹{d.total}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : paymentMethodUpper === "UPI" || (upiTotal > 0 && cashTotal === 0 && creditNoteTotal === 0 && advanceTotal === 0 && creditTotal === 0) ? (
-              /* Pure UPI Settlement with exact Bank / QR Account */
-              <div className="p-3.5 rounded-xl bg-surface border border-info/30 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 text-primary font-bold">
-                    <div className="size-8 rounded-lg bg-primary-soft flex items-center justify-center">
-                      <QrCode className="size-4.5 stroke-[2]" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-text">UPI Digital Payment</div>
-                      <span className="text-[10px] font-medium text-text-muted">
-                        Dynamic QR Settlement
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[10px] font-bold text-text-muted uppercase">Amount Paid</span>
-                    <p className="font-mono font-bold text-text text-base">
-                      {formatCurrency(invoice.amount || upiTotal)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Specific UPI Account & Bank Details */}
-                <div className="pt-2.5 border-t border-border/80">
-                  {upiDetails.length > 0 ? (
-                    upiDetails.map((u, i) => {
-                      const acc = u.account;
-                      return (
-                        <div
-                          key={i}
-                          className="p-3 rounded-xl bg-surface-alt/70 border border-border/70 space-y-2 text-xs"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <div className="size-7 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
-                                <Landmark className="size-4" />
-                              </div>
-                              <div>
-                                <span className="text-[10px] font-bold text-text-muted uppercase block">
-                                  UPI Account / Bank
-                                </span>
-                                <p className="font-bold text-text text-sm">
-                                  {acc?.mainTitle || "UPI Linked Bank Account"}
-                                </p>
-                              </div>
-                            </div>
-                            <UIBadge variant="soft" color="success" size="sm">
-                              Verified & Reconciled
-                            </UIBadge>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-2 border-t border-border/50">
-                            {acc?.upiId && (
-                              <div className="flex items-center justify-between sm:justify-start gap-2 bg-surface p-1.5 rounded-lg border border-border/40">
-                                <span className="text-text-muted text-[10.5px]">UPI ID:</span>
-                                <span className="font-semibold text-text truncate">{acc.upiId}</span>
-                              </div>
-                            )}
-                            {u.ref ? (
-                              <div className="flex items-center justify-between sm:justify-start gap-2 bg-surface p-1.5 rounded-lg border border-border/40">
-                                <span className="text-text-muted text-[10.5px]">Txn Ref:</span>
-                                <span className="font-bold text-text truncate">{u.ref}</span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center justify-between sm:justify-start gap-2 bg-surface p-1.5 rounded-lg border border-border/40">
-                                <span className="text-text-muted text-[10.5px]">Mode:</span>
-                                <span className="font-medium text-primary">Dynamic QR Scan</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <div className="p-3 rounded-xl bg-surface-alt/70 border border-border/70 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <Landmark className="size-4 text-info" />
-                        <div>
-                          <div className="font-semibold text-text">UPI Merchant Settlement</div>
-                          <div className="text-[10.5px] text-text-muted">Digital reconciliation completed</div>
-                        </div>
-                      </div>
-                      <UIBadge variant="soft" color="success" size="sm">
-                        Verified
-                      </UIBadge>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : paymentMethodUpper.replace(/[\s_-]/g, "") === "CREDITNOTE" || (creditNoteTotal > 0 && cashTotal === 0 && upiTotal === 0 && advanceTotal === 0 && creditTotal === 0) ? (
-              /* Pure Credit Note Settlement Card */
-              <div className="p-3.5 rounded-xl bg-surface border border-primary/30 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 text-primary font-bold">
-                    <div className="size-8 rounded-lg bg-primary-soft flex items-center justify-center">
-                      <Receipt className="size-4.5 stroke-[2]" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-text">Credit Note Redemption</div>
-                      <span className="text-[10px] font-medium text-text-muted">Settled via customer credit balance</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[10px] font-bold text-text-muted uppercase">Amount Settled</span>
-                    <p className="font-mono font-bold text-text text-base">
-                      {formatCurrency(invoice.amount || creditNoteTotal)}
-                    </p>
-                  </div>
-                </div>
-                {creditNoteAllocations.length > 0 && (
-                  <div className="pt-2.5 border-t border-border/80">
-                    <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1.5">
-                      Applied Credit Notes
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {creditNoteAllocations.map((cn, i) => (
-                        <div
-                          key={i}
-                          className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-primary/20 bg-primary-soft text-primary text-xs font-mono"
-                        >
-                          <span className="font-bold">{cn.creditNoteNumber || cn.creditNoteNo || `CN #${i + 1}`}</span>
-                          <span>:</span>
-                          <span className="font-bold">{formatCurrency(cn.amountApplied || cn.amount || 0)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : paymentMethodUpper === "ADVANCE" || (advanceTotal > 0 && cashTotal === 0 && upiTotal === 0 && creditNoteTotal === 0 && creditTotal === 0) ? (
-              /* Pure Customer Advance Settlement Card */
-              <div className="p-3.5 rounded-xl bg-warning-soft/60 border border-warning/30 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
-                    <Wallet className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-warning uppercase tracking-wider block">
-                      Customer Advance
-                    </span>
-                    <p className="font-bold text-text text-sm">Prepaid Balance Utilized</p>
-                  </div>
-                </div>
-                <div className="font-mono text-right">
-                  <span className="text-[10px] text-text-muted block">Settled Amount</span>
-                  <span className="text-base font-bold text-text">{formatCurrency(invoice.amount || advanceTotal)}</span>
-                </div>
-              </div>
-            ) : String(invoice.paymentMode || "").toUpperCase() === "CREDIT" || invoice.creditDueDate || (creditTotal > 0 && cashTotal === 0 && upiTotal === 0) ? (
-              /* Credit Sale Settlement Card */
-              <div className="p-3.5 rounded-xl bg-warning-soft/60 border border-warning/30 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
-                    <Calendar className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-warning uppercase tracking-wider block">
-                      Credit Sale • Due Date
-                    </span>
-                    <p className="font-mono font-bold text-text text-sm">
-                      {invoice.creditDueDate
-                        ? formatISTDate(invoice.creditDueDate)
-                        : "Term not specified"}
-                    </p>
-                  </div>
-                </div>
-                <div className="font-mono text-right">
-                  <span className="text-[10px] text-text-muted block">Settlement Status</span>
-                  <UIBadge variant="soft" color="warning" size="sm" className="font-semibold">
-                    Credit Outstanding
-                  </UIBadge>
-                </div>
-              </div>
-            ) : (
-              /* Other (Card / Other) */
-              <div className="p-3.5 rounded-xl bg-surface border border-border flex items-center justify-between text-xs">
-                <div>
-                  <span className="text-[10.5px] font-bold text-text-muted uppercase">Digital Settlement</span>
-                  <p className="font-semibold text-text mt-0.5">
-                    {invoice.paymentMode || "Standard Payment"}
-                  </p>
-                </div>
-                <div className="font-mono text-right">
-                  <span className="text-[10px] text-text-muted">Status</span>
-                  <p className="font-bold text-primary">Verified & Reconciled</p>
-                </div>
-              </div>
-            )}
-          </div>
-          {/* Purchased Line Items Table */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-xs uppercase tracking-wider text-text-muted">
-                Purchased Medicines & Products ({items.length})
-              </h3>
-              <span className="text-[11.5px] text-text-muted font-mono">
-                {items.reduce((sum, item) => sum + Number(item.qty || 1), 0)} Total Units
-              </span>
-            </div>
-
-            <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-2xs">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-surface-alt/70 text-[10.5px] font-bold text-text-muted uppercase select-none">
-                    <th className="py-2.5 px-3">Item Name & Brand</th>
-                    <th className="py-2.5 px-2 font-mono">Batch</th>
-                    <th className="py-2.5 px-2 font-mono">Expiry</th>
-                    <th className="py-2.5 px-2 font-mono text-center">Qty</th>
-                    <th className="py-2.5 px-2.5 font-mono text-right">MRP</th>
-                    <th className="py-2.5 px-2.5 font-mono text-right">Unit Rate</th>
-                    <th className="py-2.5 px-2 font-mono text-center">Disc %</th>
-                    <th className="py-2.5 px-2 font-mono text-center text-primary">Scheme %</th>
-                    <th className="py-2.5 px-2 font-mono text-center">GST %</th>
-                    <th className="py-2.5 px-3 font-mono text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {items.length > 0 ? (
-                    items.map((item, idx) => {
-                      const soldQty = Number(item.qty || 1);
-                      const mrp = Number(item.mrp || item.price || 0);
-                      const unitRate = Number(item.price || item.rate || item.unitPrice || 0);
-                      const itemDisc = Number(item.disc || item.discount || item.itemDiscount || 0);
-                      const schemePct = Number(item.schemeDiscountPercent || item.schemePercent || item.saleScheme || 0);
-                      const gstRate = Number(item.gst !== undefined && item.gst !== null ? item.gst : (item.gstRate || 5));
-                      const grossLineAmt = soldQty * unitRate;
-
-                      return (
-                        <tr key={idx} className="hover:bg-surface-hover/50">
-                          <td className="py-2.5 px-3">
-                            <span className="font-bold text-text block">
-                              {item.name}
-                            </span>
-                            <span className="text-[10px] text-text-muted">
-                              {[item.brand || "Pharma", item.category || "Medicine", item.pack ? `Pk:${item.pack}` : null, item.rack ? `Rk:${item.rack}` : null]
-                                .filter(Boolean)
-                                .join(" • ")}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-2 font-mono text-[11px] text-text-muted font-semibold">{item.batch || "—"}</td>
-                          <td className="py-2.5 px-2 font-mono text-[11px] text-text-muted">{item.expiry || item.expiryDate || item.expDate || "—"}</td>
-                          <td className="py-2.5 px-2 font-mono text-center font-bold text-text tabular-nums">
-                            <span className="inline-block px-1.5 py-0.5 rounded border bg-surface-alt border-border/80 text-[11px]">
-                              {soldQty}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-2.5 font-mono text-right text-[11px] text-text-muted tabular-nums">
-                            ₹{mrp.toFixed(2)}
-                          </td>
-                          <td className="py-2.5 px-2.5 font-mono text-right text-[11.5px] font-bold text-text tabular-nums">
-                            ₹{unitRate.toFixed(2)}
-                          </td>
-                          <td className="py-2.5 px-2 font-mono text-center text-[10.5px]">
-                            {itemDisc > 0 ? (
-                              <span className="text-success font-bold font-mono">
-                                {itemDisc}%
-                              </span>
-                            ) : (
-                              <span className="text-text-muted/50">—</span>
-                            )}
-                          </td>
-                          <td className="py-2.5 px-2 font-mono text-center text-[10.5px]">
-                            {schemePct > 0 ? (
-                              <span
-                                className="font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20"
-                                title={`Scheme ${schemePct}% applied`}
-                              >
-                                {schemePct}%
-                              </span>
-                            ) : (
-                              <span className="text-text-muted/50">—</span>
-                            )}
-                          </td>
-                          <td className="py-2.5 px-2 font-mono text-center font-bold text-primary">
-                            {gstRate}%
-                          </td>
-                          <td className="py-2.5 px-3 font-mono font-black text-right text-primary tabular-nums text-[12.5px]">
-                            ₹{grossLineAmt.toFixed(2)}
-                          </td>
-                        </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td colSpan={10} className="py-6 text-center text-text-muted">
-                        No line items recorded for this invoice.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+              )}
             </div>
           </div>
 
-          {/* Dynamic GST Tax Slab Breakdown Table */}
-          {gstSlabEntries.length > 0 && (
-            <div className="space-y-1.5">
-              <h3 className="font-bold text-xs uppercase tracking-wider text-text-muted">
-                GST Tax Slab Breakdown
-              </h3>
-              <div className="overflow-x-auto rounded-xl border border-border bg-surface-alt/20">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-border bg-surface-alt/70 text-[10.5px] font-bold text-text-muted uppercase select-none">
-                      <th className="py-2 px-3">GST Rate Slab</th>
-                      <th className="py-2 px-3 text-right">Taxable Amount</th>
-                      <th className="py-2 px-3 text-right font-mono">CGST</th>
-                      <th className="py-2 px-3 text-right font-mono">SGST</th>
-                      <th className="py-2 px-3 text-right">Total Tax</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60">
-                    {gstSlabEntries.map(([rate, data]) => {
-                      const halfTax = data.taxAmount / 2;
-                      return (
-                        <tr key={rate} className="hover:bg-surface-hover/30">
-                          <td className="py-2 px-3 font-bold text-primary">{rate}% Slab</td>
-                          <td className="py-2 px-3 text-right font-mono text-text">₹{data.taxableAmount.toFixed(2)}</td>
-                          <td className="py-2 px-3 text-right font-mono text-text-muted">₹{halfTax.toFixed(2)} ({Number(rate) / 2}%)</td>
-                          <td className="py-2 px-3 text-right font-mono text-text-muted">₹{halfTax.toFixed(2)} ({Number(rate) / 2}%)</td>
-                          <td className="py-2 px-3 text-right font-mono font-bold text-primary">₹{data.taxAmount.toFixed(2)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+          {/* 2x2 Summary KPI Grid */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Medicines / Qty</div>
+              <div className="mt-1 text-sm font-bold font-mono tabular-nums text-text">
+                {items.length} · {totalUnits}u
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Total GST Tax</div>
+              <div className="mt-1 text-sm font-bold font-mono tabular-nums text-primary">
+                {formatCurrency(totalTax)}
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Discounts</div>
+              <div className="mt-1 text-sm font-bold font-mono tabular-nums text-success">
+                {formatCurrency(totalSavings)}
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Shift Session</div>
+              <div className="mt-1 flex items-center gap-1.5 min-w-0">
+                <span className="text-xs font-bold font-mono text-text truncate">{shiftLabel}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Copy Identifiers */}
+          <div className="rounded-xl border border-border bg-surface p-3 space-y-2 text-xs">
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted">
+              Quick Copy Details
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {doc.invoiceNo && (
+                <button
+                  type="button"
+                  onClick={() => handleCopy("invNo", doc.invoiceNo)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
+                >
+                  {copiedKey === "invNo" ? (
+                    <Check className="size-3 text-success" />
+                  ) : (
+                    <Copy className="size-3" />
+                  )}
+                  <strong className="font-mono text-text">{doc.invoiceNo}</strong>
+                </button>
+              )}
+              {customerPhone && customerPhone !== "—" && (
+                <button
+                  type="button"
+                  onClick={() => handleCopy("phone", customerPhone)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
+                >
+                  {copiedKey === "phone" ? (
+                    <Check className="size-3 text-success" />
+                  ) : (
+                    <Copy className="size-3" />
+                  )}
+                  <strong className="font-mono text-text">{customerPhone}</strong>
+                </button>
+              )}
+              {customerObj?.gstNumber && (
+                <button
+                  type="button"
+                  onClick={() => handleCopy("gst", customerObj.gstNumber)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
+                >
+                  {copiedKey === "gst" ? (
+                    <Check className="size-3 text-success" />
+                  ) : (
+                    <Copy className="size-3" />
+                  )}
+                  <strong className="font-mono text-text">{customerObj.gstNumber}</strong>
+                </button>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* Right Detail Column */}
+        <div className="lg:col-span-8 xl:col-span-9 min-h-0 flex flex-col overflow-hidden p-5 sm:p-6 gap-4">
+          {doc.status === "Cancelled" && (
+            <div className="shrink-0 rounded-xl border border-error/30 bg-error-soft/60 p-3 text-xs text-error flex items-start gap-2.5">
+              <AlertCircle className="size-4 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <div className="font-semibold">
+                  Invoice Cancelled
+                  {doc.cancelledAt ? ` on ${formatISTDateTime(doc.cancelledAt)}` : ""}
+                  {doc.cancelledBy ? ` by ${formatActor(doc.cancelledBy)}` : ""}
+                </div>
+                {doc.cancelReason && <div className="mt-0.5">Reason: {doc.cancelReason}</div>}
               </div>
             </div>
           )}
 
-          {/* Financial Calculation Summary Box */}
-          <div className="p-4 rounded-xl border border-border bg-surface-alt/40 space-y-2 text-xs font-mono">
-            <div className="flex justify-between text-text">
-              <span className="text-text-muted font-sans font-medium">Subtotal Amount:</span>
-              <span className="font-bold">₹{Number(invoice.subtotal || invoice.amount || 0).toFixed(2)}</span>
-            </div>
-            {Number(invoice.itemDiscount || 0) > 0 && (
-              <div className="flex justify-between text-primary">
-                <span className="font-sans font-medium">Item Discount:</span>
-                <span>-₹{Number(invoice.itemDiscount).toFixed(2)}</span>
-              </div>
-            )}
-            {Number(invoice.schemeDiscount || 0) > 0 && (
-              <div className="flex justify-between text-primary font-bold bg-primary-soft px-2 py-1 rounded-lg border border-primary/20">
-                <span className="font-sans font-medium flex items-center gap-1.5">
-                  <Tag className="size-3.5" />
-                  Scheme Discount:
-                </span>
-                <span className="tabular-nums">-₹{Number(invoice.schemeDiscount).toFixed(2)}</span>
-              </div>
-            )}
-            {Number(invoice.discount || 0) > 0 && !invoice.itemDiscount && !invoice.schemeDiscount && (
-              <div className="flex justify-between text-primary">
-                <span className="font-sans font-medium">Total Discount Applied:</span>
-                <span>-₹{Number(invoice.discount || 0).toFixed(2)}</span>
-              </div>
-            )}
-            {Number(invoice.extraDiscount || 0) > 0 && (
-              <div className="flex justify-between text-primary">
-                <span className="font-sans font-medium">Extra Discount:</span>
-                <span>-₹{Number(invoice.extraDiscount).toFixed(2)}</span>
-              </div>
-            )}
-            {invoice.taxableAmount !== undefined && invoice.taxableAmount !== null && (
-              <div className="flex justify-between text-text-muted pt-1 border-t border-border/60">
-                <span className="font-sans font-medium">Taxable Subtotal:</span>
-                <span className="text-text font-bold">₹{Number(invoice.taxableAmount || 0).toFixed(2)}</span>
-              </div>
-            )}
-            <div className="flex justify-between text-primary">
-              <span className="font-sans font-medium">GST Tax Included:</span>
-              <span>₹{Number(invoice.tax || 0).toFixed(2)}</span>
-            </div>
-            {invoice.roundOff !== undefined && Number(invoice.roundOff || 0) !== 0 && (
-              <div className="flex justify-between text-text-muted text-[11px]">
-                <span className="font-sans font-medium">Round Off:</span>
-                <span>{Number(invoice.roundOff) > 0 ? "+" : "-"}₹{Math.abs(Number(invoice.roundOff)).toFixed(2)}</span>
-              </div>
-            )}
-            <div className="flex justify-between text-sm font-extrabold text-text pt-2 border-t border-border">
-              <span className="font-sans">Grand Total:</span>
-              <span className="text-primary font-mono text-base font-bold">
-                ₹{Number(invoice.grandTotal || invoice.amount || 0).toFixed(2)}
-              </span>
-            </div>
+          <div className="shrink-0">
+            <UITabs
+              activeTab={activeTab}
+              onChange={setActiveTab}
+              size="sm"
+              tabs={[
+                {
+                  id: "items",
+                  label: "Purchased Items & Totals",
+                  icon: <Package className="size-3.5" />,
+                  badge: items.length || undefined,
+                },
+                {
+                  id: "settlement",
+                  label: "Settlement & GST Tax",
+                  icon: <Wallet className="size-3.5" />,
+                },
+                {
+                  id: "returns",
+                  label: "Returns & Inward",
+                  icon: <RotateCcw className="size-3.5" />,
+                  badge: returnInvoices.length || undefined,
+                },
+                {
+                  id: "audit",
+                  label: "Customer, Doctor & Audit",
+                  icon: <ShieldCheck className="size-3.5" />,
+                },
+              ]}
+            />
           </div>
 
-          {/* Footer Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
-            {/* Left side actions */}
-            <div className="flex flex-wrap items-center gap-2">
-              <UIButton
-                variant="outline"
-                size="sm"
-                onClick={handlePrint}
-                disabled={isCancelling}
-                startIcon={<Printer className="size-4" />}
+          {activeTab === "items" ? (
+            <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
+              <UIScrollableTableCard
+                className="flex-1 min-h-0"
+                header={
+                  <>
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
+                      <Package className="size-3.5 text-primary" />
+                      <span>Purchased Medicines &amp; Products</span>
+                    </div>
+                    <span className="text-xs font-mono font-semibold text-text">
+                      {items.length} item(s) · {totalUnits} unit(s)
+                    </span>
+                  </>
+                }
               >
-                Print Invoice
-              </UIButton>
+                <UITableHeader sticky>
+                  <UITableRow hoverable={false} className="border-b-0 text-[10.5px]">
+                    <UITableHead align="center" className="py-2.5 px-2.5 w-10">
+                      #
+                    </UITableHead>
+                    <UITableHead className="py-2.5 px-3">Item Name &amp; Brand</UITableHead>
+                    <UITableHead className="py-2.5 px-2.5">Batch &amp; Exp</UITableHead>
+                    <UITableHead align="center" className="py-2.5 px-2">
+                      Qty
+                    </UITableHead>
+                    <UITableHead align="right" className="py-2.5 px-2.5">
+                      MRP
+                    </UITableHead>
+                    <UITableHead align="right" className="py-2.5 px-2.5">
+                      Rate
+                    </UITableHead>
+                    <UITableHead align="center" className="py-2.5 px-2">
+                      Disc / Sch
+                    </UITableHead>
+                    <UITableHead align="center" className="py-2.5 px-2">
+                      GST %
+                    </UITableHead>
+                    <UITableHead align="right" className="py-2.5 px-3">
+                      Amount
+                    </UITableHead>
+                  </UITableRow>
+                </UITableHeader>
+                <UITableBody>
+                  {items.length === 0 ? (
+                    <UITableEmpty
+                      colSpan={9}
+                      title="No line items found"
+                      description="No line items recorded for this invoice."
+                    />
+                  ) : (
+                    items.map((item, idx) => {
+                      const soldQty = Number(item.qty || 1);
+                      const returnedQty = Number(item.returnedQty || 0);
+                      const mrp = Number(item.mrp || item.price || 0);
+                      const unitRate = Number(item.price || item.rate || item.unitPrice || 0);
+                      const itemDisc = Number(item.disc || item.discount || item.itemDiscount || 0);
+                      const schemePct = Number(
+                        item.schemeDiscountPercent || item.schemePercent || item.saleScheme || 0
+                      );
+                      const gstRate = Number(
+                        item.gst !== undefined && item.gst !== null
+                          ? item.gst
+                          : item.gstRate ?? 5
+                      );
+                      const grossLineAmt = Number(
+                        item.totalAmount ?? item.total ?? soldQty * unitRate
+                      );
 
-              {/* Shift Audit Status Indicator */}
-              {isShiftOpen ? (
-                <span className="text-[11px] font-medium text-primary flex items-center gap-1.5 bg-primary-soft px-2.5 py-1.5 rounded-lg border border-primary/20">
-                  <Unlock className="size-3.5 text-primary" /> Shift Open (Editable)
-                </span>
-              ) : resolvedShiftStatus === "closing" ? (
-                <span className="text-[11px] font-medium text-warning flex items-center gap-1.5 bg-warning-soft px-2.5 py-1.5 rounded-lg border border-warning/20">
-                  <Lock className="size-3.5 text-warning" /> Shift Closing (Locked)
-                </span>
-              ) : invoice.status === "Cancelled" ? (
-                <span className="text-[11px] text-error font-medium flex items-center gap-1.5 bg-error-soft px-2.5 py-1.5 rounded-lg border border-error/30">
-                  <AlertCircle className="size-3.5 text-error" /> Bill Cancelled
-                </span>
-              ) : (
-                <span className="text-[11px] text-text-muted italic flex items-center gap-1.5 bg-surface-alt px-2.5 py-1.5 rounded-lg border border-border/60">
-                  <Lock className="size-3.5 text-text-muted" /> Shift closed (Edit & Cancel locked)
-                </span>
-              )}
+                      return (
+                        <UITableRow key={item._id || item.id || idx}>
+                          <UITableCell align="center" mono className="py-2.5 px-2.5 text-xs text-text-muted">
+                            {idx + 1}
+                          </UITableCell>
+                          <UITableCell className="py-2.5 px-3 text-xs">
+                            <div className="font-bold text-text">{item.name || item.productName}</div>
+                            <div className="text-[10.5px] text-text-muted">
+                              {[
+                                item.brand || "Pharma",
+                                item.category,
+                                item.pack ? `Pk:${item.pack}` : null,
+                                item.rack ? `Rk:${item.rack}` : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </div>
+                          </UITableCell>
+                          <UITableCell className="py-2.5 px-2.5 text-[11px] font-mono whitespace-nowrap">
+                            <div className="font-semibold text-text">
+                              {item.batch || item.batchNo || "—"}
+                            </div>
+                            <div className="text-[10px] text-text-muted">
+                              Exp: {item.expiry || item.expiryDate || item.expDate || "—"}
+                            </div>
+                          </UITableCell>
+                          <UITableCell align="center" mono className="py-2.5 px-2 text-xs whitespace-nowrap">
+                            <span className="inline-block px-1.5 py-0.5 rounded border bg-surface-alt border-border/80 font-bold text-text">
+                              {soldQty}
+                            </span>
+                            {returnedQty > 0 && (
+                              <span className="block text-[9.5px] font-semibold text-warning mt-0.5">
+                                Ret: {returnedQty}
+                              </span>
+                            )}
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2.5 px-2.5 text-[11px] text-text-muted">
+                            ₹{mrp.toFixed(2)}
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2.5 px-2.5 text-xs font-bold text-text">
+                            ₹{unitRate.toFixed(2)}
+                          </UITableCell>
+                          <UITableCell align="center" mono className="py-2.5 px-2 text-[10.5px]">
+                            <div className="flex flex-wrap items-center justify-center gap-1">
+                              {itemDisc > 0 && (
+                                <span className="text-success font-bold">{itemDisc}%</span>
+                              )}
+                              {schemePct > 0 && (
+                                <span className="font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded border border-primary/20">
+                                  Sch {schemePct}%
+                                </span>
+                              )}
+                              {itemDisc === 0 && schemePct === 0 && (
+                                <span className="text-text-muted/50">—</span>
+                              )}
+                            </div>
+                          </UITableCell>
+                          <UITableCell align="center" mono className="py-2.5 px-2 text-xs font-bold text-primary">
+                            {gstRate}%
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2.5 px-3 text-xs font-bold text-primary">
+                            ₹{grossLineAmt.toFixed(2)}
+                          </UITableCell>
+                        </UITableRow>
+                      );
+                    })
+                  )}
+                </UITableBody>
+                {items.length > 0 && (
+                  <tfoot className="sticky bottom-0 z-10 font-semibold text-xs">
+                    <tr>
+                      <td colSpan={3} className="py-2.5 px-3 border-t border-border bg-surface-alt text-text-muted">
+                        Totals ({items.length} items)
+                      </td>
+                      <td className="py-2.5 px-2 border-t border-border bg-surface-alt text-center font-mono text-text">
+                        {totalUnits}
+                      </td>
+                      <td colSpan={4} className="py-2.5 px-2 border-t border-border bg-surface-alt" />
+                      <td className="py-2.5 px-3 border-t border-border bg-surface-alt text-right font-mono font-bold text-primary">
+                        {formatCurrency(grandTotal)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                )}
+              </UIScrollableTableCard>
+
+              {/* Compact Pinned Calculation Strip */}
+              <div className="shrink-0 rounded-2xl border border-border bg-surface-alt/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11.5px]">
+                  <span className="text-text-muted">
+                    Subtotal: <strong className="text-text">{formatCurrency(subtotal)}</strong>
+                  </span>
+                  {itemDiscAmt > 0 && (
+                    <span className="text-primary">
+                      Item Disc: <strong>-{formatCurrency(itemDiscAmt)}</strong>
+                    </span>
+                  )}
+                  {schemeDiscAmt > 0 && (
+                    <span className="text-primary inline-flex items-center gap-1">
+                      <Tag className="size-3" />
+                      Scheme: <strong>-{formatCurrency(schemeDiscAmt)}</strong>
+                    </span>
+                  )}
+                  {flatDiscAmt > 0 && !itemDiscAmt && !schemeDiscAmt && (
+                    <span className="text-primary">
+                      Discount: <strong>-{formatCurrency(flatDiscAmt)}</strong>
+                    </span>
+                  )}
+                  {extraDiscAmt > 0 && (
+                    <span className="text-primary">
+                      Extra Disc: <strong>-{formatCurrency(extraDiscAmt)}</strong>
+                    </span>
+                  )}
+                  {doc.taxableAmount !== undefined && doc.taxableAmount !== null && (
+                    <span className="text-text-muted">
+                      Taxable: <strong className="text-text">{formatCurrency(doc.taxableAmount)}</strong>
+                    </span>
+                  )}
+                  <span className="text-primary">
+                    GST: <strong>{formatCurrency(totalTax)}</strong>
+                  </span>
+                  {doc.roundOff !== undefined && Number(doc.roundOff || 0) !== 0 && (
+                    <span className="text-text-muted">
+                      Round Off:{" "}
+                      <strong className="text-text">
+                        {Number(doc.roundOff) > 0 ? "+" : "-"}
+                        {formatCurrency(Math.abs(Number(doc.roundOff)))}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+                <div className="font-mono text-sm font-extrabold text-text ml-auto">
+                  Grand Total:{" "}
+                  <span className="text-primary text-base">{formatCurrency(grandTotal)}</span>
+                </div>
+              </div>
             </div>
+          ) : activeTab === "settlement" ? (
+            <div className="flex-1 min-h-0 overflow-y-auto auto-hide-scrollbar space-y-4 pr-0.5">
+              {/* Dedicated Payment & Denominations Breakdown Card */}
+              <div className="rounded-2xl border border-border bg-surface p-4 space-y-3 shadow-2xs">
+                <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-surface-alt border border-border">
+                      {isSplit ? (
+                        <ArrowLeftRight className="size-4 text-warning" />
+                      ) : paymentMethodUpper === "UPI" ? (
+                        <QrCode className="size-4 text-info" />
+                      ) : (
+                        <Banknote className="size-4 text-primary" />
+                      )}
+                    </span>
+                    <div>
+                      <h3 className="font-bold text-xs uppercase tracking-wider text-text">
+                        {isSplit ? "Split Payment Allocation" : "Payment & Settlement Details"}
+                      </h3>
+                      <span className="text-[11px] text-text-muted font-medium">
+                        Method:{" "}
+                        <strong className="text-text">
+                          {isSplit ? "Split (Multi-Mode)" : doc.paymentMode || doc.paymentMethod}
+                        </strong>
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[10.5px] text-text-muted block">Bill Value</span>
+                    <span className="text-base font-bold font-mono text-primary tabular-nums">
+                      {formatCurrency(grandTotal)}
+                    </span>
+                  </div>
+                </div>
 
-            {/* Right side actions */}
-            <div className="flex flex-wrap items-center gap-2">
-              {canEditOrCancel && (
-                <>
-                  <PermissionGate permission="bill:update">
-                    <UIButton
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const targetId = invoice._id || invoice.id || invoice.invoiceNo;
-                        navigate(`/sales/edit/${targetId}`, { state: { invoice } });
-                      }}
-                      disabled={isCancelling}
-                      startIcon={<Edit2 className="size-4 text-primary" />}
-                    >
-                      Edit Bill
-                    </UIButton>
-                  </PermissionGate>
+                {isSplit ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {cashTotal > 0 && (
+                      <div className="p-3 rounded-xl bg-surface-alt/40 border border-primary/20 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                            <Banknote className="size-4" /> Cash Portion
+                          </span>
+                          <span className="font-mono font-bold text-sm text-text">
+                            {formatCurrency(cashTotal)}
+                          </span>
+                        </div>
+                        {cashDenoms.length > 0 ? (
+                          <div className="pt-2 border-t border-border/60 flex flex-wrap gap-1.5">
+                            {cashDenoms.map((d, i) => {
+                              const cfg = DENOM_CONFIG[d.note] || {
+                                label: `₹${d.note}`,
+                                color: "text-text bg-surface border-border",
+                              };
+                              return (
+                                <span
+                                  key={i}
+                                  className={cn(
+                                    "inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-mono",
+                                    cfg.color
+                                  )}
+                                >
+                                  <strong>{cfg.label}</strong>×{d.count}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        ) : cashTendered > 0 ? (
+                          <div className="text-[11px] text-text-muted font-mono">
+                            Tendered: {formatCurrency(cashTendered)}
+                            {changeDue > 0 ? ` · Change: ${formatCurrency(changeDue)}` : ""}
+                          </div>
+                        ) : null}
+                        {returnedDenoms.length > 0 && (
+                          <div className="pt-1.5 border-t border-border/60 flex flex-wrap gap-1">
+                            <span className="text-[10px] font-semibold text-warning mr-1">
+                              Change Returned:
+                            </span>
+                            {returnedDenoms.map((d, i) => (
+                              <span
+                                key={i}
+                                className="px-1.5 py-0.5 rounded border border-warning/20 bg-warning-soft text-warning text-[10px] font-mono"
+                              >
+                                ₹{d.note}×{d.count}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
 
-                  <PermissionGate permission="bill:delete">
-                    <UIButton
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setShowConfirmCancel(true)}
-                      disabled={isCancelling}
-                      isLoading={isCancelling}
-                      loadingText="Cancelling..."
-                      className="text-error hover:bg-error-soft hover:border-error/30"
-                      startIcon={<Trash2 className="size-4" />}
-                    >
-                      Cancel Bill
-                    </UIButton>
-                  </PermissionGate>
-                </>
+                    {upiTotal > 0 && (
+                      <div className="p-3 rounded-xl bg-surface-alt/40 border border-info/20 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-info">
+                            <QrCode className="size-4" /> UPI / QR Portion
+                          </span>
+                          <span className="font-mono font-bold text-sm text-text">
+                            {formatCurrency(upiTotal)}
+                          </span>
+                        </div>
+                        {upiDetails.map((u, i) => (
+                          <div
+                            key={i}
+                            className="p-2 rounded-lg bg-surface border border-border/60 text-[11px] space-y-0.5"
+                          >
+                            <div className="font-semibold text-text truncate">
+                              {u.account?.mainTitle || "UPI Merchant QR"}
+                            </div>
+                            <div className="font-mono text-text-muted flex flex-wrap gap-x-3">
+                              {u.account?.upiId && <span>VPA: {u.account.upiId}</span>}
+                              {u.ref && <span>Ref: {u.ref}</span>}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {creditNoteTotal > 0 && (
+                      <div className="p-3 rounded-xl bg-surface-alt/40 border border-primary/20 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                            <Receipt className="size-4" /> Credit Note Portion
+                          </span>
+                          <span className="font-mono font-bold text-sm text-text">
+                            {formatCurrency(creditNoteTotal)}
+                          </span>
+                        </div>
+                        {creditNoteAllocations.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {creditNoteAllocations.map((cna, i) => (
+                              <span
+                                key={i}
+                                className="px-2 py-0.5 rounded border border-primary/20 bg-primary-soft text-primary text-[11px] font-mono"
+                              >
+                                {cna.creditNoteNumber || cna.creditNoteNo || `CN #${i + 1}`}:{" "}
+                                {formatCurrency(cna.amountApplied || cna.amount || 0)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {advanceTotal > 0 && (
+                      <div className="p-3 rounded-xl bg-surface-alt/40 border border-warning/20 flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-warning">
+                          <Wallet className="size-4" /> Customer Advance
+                        </span>
+                        <span className="font-mono font-bold text-sm text-text">
+                          {formatCurrency(advanceTotal)}
+                        </span>
+                      </div>
+                    )}
+
+                    {creditTotal > 0 && (
+                      <div className="p-3 rounded-xl bg-surface-alt/40 border border-error/20 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-error">
+                            <CreditCard className="size-4" /> Credit (Udhar)
+                          </span>
+                          <span className="font-mono font-bold text-sm text-text">
+                            {formatCurrency(creditTotal)}
+                          </span>
+                        </div>
+                        {doc.creditDueDate && (
+                          <div className="text-[11px] font-mono text-text-muted">
+                            Due: {formatISTDate(doc.creditDueDate)}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {(cardTotal > 0 || otherTotal > 0) && (
+                      <div className="p-3 rounded-xl bg-surface-alt/40 border border-border flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-text">
+                          <CreditCard className="size-4 text-primary" /> Card / Other
+                        </span>
+                        <span className="font-mono font-bold text-sm text-text">
+                          {formatCurrency(cardTotal || otherTotal)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : paymentMethodUpper === "CASH" ? (
+                  <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-border space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-4 text-xs">
+                      <div>
+                        <span className="text-[10px] font-bold text-text-muted uppercase block">
+                          Cash Tendered
+                        </span>
+                        <span className="font-mono font-bold text-primary text-sm">
+                          {formatCurrency(cashTendered)}
+                        </span>
+                      </div>
+                      {changeDue > 0 && (
+                        <div>
+                          <span className="text-[10px] font-bold text-warning uppercase block">
+                            Change Returned
+                          </span>
+                          <span className="font-mono font-bold text-warning text-sm">
+                            {formatCurrency(changeDue)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    {cashDenoms.length > 0 && (
+                      <div className="pt-2 border-t border-border/70 flex flex-wrap gap-1.5">
+                        {cashDenoms.map((d, i) => {
+                          const cfg = DENOM_CONFIG[d.note] || {
+                            label: `₹${d.note}`,
+                            color: "text-text bg-surface border-border",
+                          };
+                          return (
+                            <span
+                              key={i}
+                              className={cn(
+                                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-mono",
+                                cfg.color
+                              )}
+                            >
+                              <strong>{cfg.label}</strong>×{d.count} = ₹
+                              {d.total.toLocaleString("en-IN")}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {returnedDenoms.length > 0 && (
+                      <div className="pt-2 border-t border-border/70 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10.5px] font-bold text-warning uppercase mr-1">
+                          Change Notes:
+                        </span>
+                        {returnedDenoms.map((d, i) => (
+                          <span
+                            key={i}
+                            className="px-2 py-0.5 rounded border border-warning/20 bg-warning-soft text-warning text-[11px] font-mono"
+                          >
+                            ₹{d.note}×{d.count} = ₹{d.total}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : paymentMethodUpper === "UPI" ||
+                  (upiTotal > 0 &&
+                    cashTotal === 0 &&
+                    creditNoteTotal === 0 &&
+                    advanceTotal === 0 &&
+                    creditTotal === 0) ? (
+                  <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-info/30 space-y-2.5">
+                    {upiDetails.map((u, i) => (
+                      <div
+                        key={i}
+                        className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Landmark className="size-4 text-info" />
+                          <div>
+                            <div className="font-bold text-text">
+                              {u.account?.mainTitle || "UPI Merchant Account"}
+                            </div>
+                            <div className="font-mono text-[11px] text-text-muted">
+                              {u.account?.upiId ? `UPI: ${u.account.upiId}` : "Dynamic QR Settlement"}
+                              {u.ref ? ` · Ref: ${u.ref}` : ""}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="font-mono font-bold text-sm text-primary">
+                          {formatCurrency(u.amount || grandTotal)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : creditNoteTotal > 0 && cashTotal === 0 && upiTotal === 0 ? (
+                  <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-primary/25 space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-text flex items-center gap-2">
+                        <Receipt className="size-4 text-primary" /> Credit Note Redemption
+                      </span>
+                      <span className="font-mono font-bold text-primary">
+                        {formatCurrency(creditNoteTotal)}
+                      </span>
+                    </div>
+                    {creditNoteAllocations.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {creditNoteAllocations.map((cna, i) => (
+                          <span
+                            key={i}
+                            className="px-2 py-0.5 rounded border border-primary/20 bg-primary-soft text-primary font-mono text-[11px]"
+                          >
+                            {cna.creditNoteNumber || cna.creditNoteNo || `CN #${i + 1}`}:{" "}
+                            {formatCurrency(cna.amountApplied || cna.amount || 0)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl bg-surface-alt/40 border border-border flex items-center justify-between text-xs">
+                    <span className="font-semibold text-text">
+                      {doc.paymentMode || doc.paymentMethod || "Standard Settlement"}
+                    </span>
+                    <span className="font-mono font-bold text-primary">
+                      {formatCurrency(grandTotal)}
+                    </span>
+                  </div>
+                )}
+
+                {customerChangeDenoms.length > 0 && (
+                  <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="text-[10.5px] font-bold text-text-muted uppercase mr-1">
+                      Customer Change Denoms:
+                    </span>
+                    {customerChangeDenoms.map((d, i) => (
+                      <span
+                        key={i}
+                        className="px-2 py-0.5 rounded border border-border bg-surface-alt font-mono text-[11px]"
+                      >
+                        ₹{d.note}×{d.count}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Live Credit / Udhar Receivable Ledger Snapshot */}
+              {(creditStatus !== "NA" || creditTxObj) && (
+                <UIKeyValueList
+                  title="Customer Credit / Udhar Receivable Status"
+                  layout="bordered"
+                  size="sm"
+                  items={[
+                    { label: "Credit Status", value: creditStatus },
+                    {
+                      label: "Credit Principal",
+                      value: formatCurrency(creditTxObj?.invoiceAmount ?? (creditTotal || grandTotal)),
+                      mono: true,
+                    },
+                    {
+                      label: "Settled / Recovered",
+                      value: formatCurrency(creditPaidAmount),
+                      mono: true,
+                    },
+                    {
+                      label: "Remaining Balance Due",
+                      value: formatCurrency(creditBalanceDue),
+                      mono: true,
+                    },
+                    {
+                      label: "Credit Due Date",
+                      value:
+                        doc.creditDueDate || creditTxObj?.dueDate
+                          ? formatISTDate(doc.creditDueDate || creditTxObj?.dueDate)
+                          : "—",
+                      mono: true,
+                    },
+                  ]}
+                />
               )}
 
-
-              <UIButton variant="outline" size="sm" onClick={onClose} disabled={isCancelling}>
-                Close
-              </UIButton>
+              {/* GST Tax Slab Breakdown */}
+              <UIScrollableTableCard
+                bounded={false}
+                scrollClassName="max-h-[240px]"
+                header={
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
+                    <Scale className="size-3.5 text-primary" />
+                    <span>GST Tax Slab Breakdown</span>
+                  </div>
+                }
+              >
+                <UITableHeader sticky>
+                  <UITableRow hoverable={false} className="border-b-0 text-[10.5px]">
+                    <UITableHead className="py-2 px-3">GST Slab</UITableHead>
+                    <UITableHead align="right" className="py-2 px-3">
+                      Taxable Value
+                    </UITableHead>
+                    <UITableHead align="right" className="py-2 px-3">
+                      CGST
+                    </UITableHead>
+                    <UITableHead align="right" className="py-2 px-3">
+                      SGST
+                    </UITableHead>
+                    <UITableHead align="right" className="py-2 px-3">
+                      Total Tax
+                    </UITableHead>
+                  </UITableRow>
+                </UITableHeader>
+                <UITableBody>
+                  {gstSlabEntries.length === 0 ? (
+                    <UITableEmpty
+                      colSpan={5}
+                      title="No GST breakdown"
+                      description="No line items available for GST calculation."
+                    />
+                  ) : (
+                    gstSlabEntries.map(([rate, data]) => {
+                      const halfTax = data.taxAmount / 2;
+                      return (
+                        <UITableRow key={rate}>
+                          <UITableCell className="py-2 px-3 text-xs font-bold text-primary">
+                            {rate}% Slab
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2 px-3 text-xs text-text">
+                            {formatCurrency(data.taxableAmount)}
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2 px-3 text-xs text-text-muted">
+                            {formatCurrency(halfTax)} ({Number(rate) / 2}%)
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2 px-3 text-xs text-text-muted">
+                            {formatCurrency(halfTax)} ({Number(rate) / 2}%)
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2 px-3 text-xs font-bold text-primary">
+                            {formatCurrency(data.taxAmount)}
+                          </UITableCell>
+                        </UITableRow>
+                      );
+                    })
+                  )}
+                </UITableBody>
+              </UIScrollableTableCard>
             </div>
-          </div>
+          ) : activeTab === "returns" ? (
+            <div className="flex-1 min-h-0 flex flex-col gap-4 overflow-hidden">
+              {doc.isInterCompany && (
+                <div className="shrink-0">
+                  <UIKeyValueList
+                    title="Inter-Company Purchase Inward Tracking"
+                    layout="bordered"
+                    size="sm"
+                    items={[
+                      {
+                        label: "Destination Company",
+                        value: destCompanyObj?.name
+                          ? `${destCompanyObj.name}${destCompanyObj.companyCode ? ` (${destCompanyObj.companyCode})` : ""}`
+                          : "—",
+                      },
+                      { label: "Inward Status", value: doc.inwardStatus || "PENDING" },
+                      {
+                        label: "Purchase Bill #",
+                        value: doc.inwardPurchaseBillNo || "—",
+                        mono: Boolean(doc.inwardPurchaseBillNo),
+                        copyable: Boolean(doc.inwardPurchaseBillNo),
+                      },
+                      ...(doc.inwardAcceptedAt
+                        ? [
+                            {
+                              label: "Accepted At (IST)",
+                              value: formatISTDateTime(doc.inwardAcceptedAt),
+                              mono: true,
+                            },
+                          ]
+                        : []),
+                      ...(doc.inwardRejectedAt
+                        ? [
+                            {
+                              label: "Rejected At (IST)",
+                              value: formatISTDateTime(doc.inwardRejectedAt),
+                              mono: true,
+                            },
+                            {
+                              label: "Rejection Reason",
+                              value: doc.inwardRejectionReason || "—",
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />
+                </div>
+              )}
+
+              <UIScrollableTableCard
+                className="flex-1 min-h-0"
+                header={
+                  <>
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
+                      <RotateCcw className="size-3.5 text-warning" />
+                      <span>Linked Sales Returns ({returnStatus})</span>
+                    </div>
+                    <span className="text-xs font-mono font-semibold text-text">
+                      Returned: {formatCurrency(totalReturnedAmount)}
+                    </span>
+                  </>
+                }
+              >
+                <UITableHeader sticky>
+                  <UITableRow hoverable={false} className="border-b-0 text-[10.5px]">
+                    <UITableHead className="py-2.5 px-4">Return Memo #</UITableHead>
+                    <UITableHead className="py-2.5 px-4">Date (IST)</UITableHead>
+                    <UITableHead className="py-2.5 px-4">Return Type</UITableHead>
+                    <UITableHead className="py-2.5 px-4">Refund Method</UITableHead>
+                    <UITableHead align="center" className="py-2.5 px-4">
+                      Items
+                    </UITableHead>
+                    <UITableHead align="right" className="py-2.5 px-4">
+                      Return Amount
+                    </UITableHead>
+                  </UITableRow>
+                </UITableHeader>
+                <UITableBody>
+                  {returnInvoices.length === 0 ? (
+                    <UITableEmpty
+                      colSpan={6}
+                      title="No sales returns linked"
+                      description="No return memos or credit notes have been raised against this invoice."
+                    />
+                  ) : (
+                    returnInvoices.map((ret, idx) => (
+                      <UITableRow key={ret.returnId || ret._id || idx}>
+                        <UITableCell mono className="py-2.5 px-4 text-xs font-bold text-primary">
+                          {ret.returnNo || ret.invoiceNo || `RET #${idx + 1}`}
+                        </UITableCell>
+                        <UITableCell mono className="py-2.5 px-4 text-xs text-text-muted">
+                          {ret.date ? formatISTDate(ret.date) : "—"}
+                        </UITableCell>
+                        <UITableCell className="py-2.5 px-4 text-xs">
+                          <UIBadge size="xs" color="warning" variant="soft">
+                            {ret.returnType || "Return"}
+                          </UIBadge>
+                        </UITableCell>
+                        <UITableCell className="py-2.5 px-4 text-xs text-text">
+                          {ret.refundMethod || "—"}
+                        </UITableCell>
+                        <UITableCell align="center" mono className="py-2.5 px-4 text-xs text-text">
+                          {Array.isArray(ret.items) ? ret.items.length : "—"}
+                        </UITableCell>
+                        <UITableCell align="right" mono className="py-2.5 px-4 text-xs font-bold text-error">
+                          {formatCurrency(ret.returnAmount ?? ret.grandTotal ?? 0)}
+                        </UITableCell>
+                      </UITableRow>
+                    ))
+                  )}
+                </UITableBody>
+              </UIScrollableTableCard>
+            </div>
+          ) : (
+            <div className="flex-1 min-h-0 overflow-y-auto auto-hide-scrollbar pr-0.5">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 content-start">
+                <UIKeyValueList
+                  title="Customer Profile & Credit Standing"
+                  layout="bordered"
+                  size="sm"
+                  items={[
+                    { label: "Customer Name", value: customerName },
+                    {
+                      label: "Customer Code",
+                      value: customerObj?.customerCode || "—",
+                      mono: Boolean(customerObj?.customerCode),
+                    },
+                    { label: "Category", value: customerObj?.customerType || doc.billingMode || "B2C" },
+                    {
+                      label: "Mobile / Alternate",
+                      value:
+                        [customerObj?.mobile || customerPhone, customerObj?.alternateMobile]
+                          .filter((v) => v && v !== "—")
+                          .join(" / ") || "—",
+                      mono: true,
+                    },
+                    {
+                      label: "GSTIN / PAN",
+                      value:
+                        [customerObj?.gstNumber, customerObj?.panNumber].filter(Boolean).join(" · ") ||
+                        "—",
+                      mono: true,
+                    },
+                    {
+                      label: "Billing Address",
+                      value: formatAddress(customerObj?.billingAddress),
+                    },
+                    ...(customerObj
+                      ? [
+                          {
+                            label: "Advance Balance",
+                            value: formatCurrency(customerObj.advanceBalance || 0),
+                            mono: true,
+                          },
+                          {
+                            label: "Credit Limit / Outstanding",
+                            value: `${formatCurrency(customerObj.creditLimit || 0)} · Out: ${formatCurrency(
+                              customerObj.creditOutstanding || 0
+                            )}`,
+                            mono: true,
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+
+                <UIKeyValueList
+                  title="Prescribing Doctor & Clinical Reference"
+                  layout="bordered"
+                  size="sm"
+                  items={[
+                    { label: "Doctor Name", value: doctorDisplayName || "Walk-in / Self" },
+                    {
+                      label: "Doctor Code",
+                      value: doctorObj?.doctorCode || "—",
+                      mono: Boolean(doctorObj?.doctorCode),
+                    },
+                    { label: "Specialty", value: doctorObj?.specialty || "—" },
+                    { label: "Hospital / Clinic", value: doctorObj?.hospitalName || "—" },
+                    {
+                      label: "Registration #",
+                      value: doctorObj?.registrationNumber || "—",
+                      mono: Boolean(doctorObj?.registrationNumber),
+                    },
+                    { label: "Doctor Contact", value: doctorObj?.mobile || "—", mono: true },
+                  ]}
+                />
+
+                <UIKeyValueList
+                  title="Shift, Business Day & Operational Audit"
+                  layout="bordered"
+                  size="sm"
+                  className="xl:col-span-2"
+                  items={[
+                    {
+                      label: "Branch",
+                      value: `${branchName}${branchObj?.branchCode ? ` (${branchObj.branchCode})` : ""}`,
+                    },
+                    {
+                      label: "Company",
+                      value: companyObj?.name
+                        ? `${companyObj.name}${companyObj.gstin ? ` · GSTIN ${companyObj.gstin}` : ""}`
+                        : "—",
+                    },
+                    {
+                      label: "Business Day (IST)",
+                      value: businessDayObj
+                        ? `${businessDayObj.istDate || formatISTDate(businessDayObj.businessDate)} · ${
+                            businessDayObj.businessDayNo || ""
+                          } (${businessDayObj.status || "—"})`
+                        : displayDate,
+                      mono: true,
+                    },
+                    {
+                      label: "Shift Session",
+                      value: `${shiftLabel} (${
+                        resolvedShiftStatus === "open"
+                          ? "Open"
+                          : resolvedShiftStatus === "closing"
+                            ? "Closing"
+                            : "Closed"
+                      })`,
+                    },
+                    { label: "Billed By", value: billedBy },
+                    {
+                      label: "Created At (IST)",
+                      value: doc.createdAt ? formatISTDateTime(doc.createdAt) : "—",
+                      mono: true,
+                    },
+                    {
+                      label: "Last Updated (IST)",
+                      value: doc.updatedAt
+                        ? `${formatISTDateTime(doc.updatedAt)}${
+                            doc.updatedByName ? ` · ${doc.updatedByName}` : ""
+                          }`
+                        : "—",
+                      mono: true,
+                    },
+                    ...(doc.importSource || doc.migrationId
+                      ? [
+                          {
+                            label: "Import Source",
+                            value: `${doc.importSource || "Legacy"}${
+                              doc.migrationId ? ` (${doc.migrationId})` : ""
+                            }`,
+                            mono: true,
+                          },
+                        ]
+                      : []),
+                    { label: "Invoice Notes", value: doc.notes || "—" },
+                  ]}
+                />
+              </div>
+            </div>
+          )}
         </div>
-      </UIModal>
+      </div>
 
-      {/* Cancel Bill Confirmation Dialog */}
-      {/* ── Cancel Sale & Cash Refund Dialog ── */}
+      {/* Footer Action Bar */}
+      <UIModalFooter className="shrink-0 justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <UIButton
+            variant="outline"
+            size="sm"
+            onClick={onOpenPrintModal}
+            disabled={isCancelling}
+            startIcon={<Printer className="size-4" />}
+          >
+            Print Invoice
+          </UIButton>
+
+          {isShiftOpen ? (
+            <span className="text-[11px] font-medium text-primary flex items-center gap-1.5 bg-primary-soft px-2.5 py-1.5 rounded-lg border border-primary/20">
+              <Unlock className="size-3.5 text-primary" /> Shift Open (Editable)
+            </span>
+          ) : resolvedShiftStatus === "closing" ? (
+            <span className="text-[11px] font-medium text-warning flex items-center gap-1.5 bg-warning-soft px-2.5 py-1.5 rounded-lg border border-warning/20">
+              <Lock className="size-3.5 text-warning" /> Shift Closing (Locked)
+            </span>
+          ) : doc.status === "Cancelled" ? (
+            <span className="text-[11px] text-error font-medium flex items-center gap-1.5 bg-error-soft px-2.5 py-1.5 rounded-lg border border-error/30">
+              <AlertCircle className="size-3.5 text-error" /> Bill Cancelled
+            </span>
+          ) : (
+            <span className="text-[11px] text-text-muted italic flex items-center gap-1.5 bg-surface-alt px-2.5 py-1.5 rounded-lg border border-border/60">
+              <Lock className="size-3.5 text-text-muted" /> Shift closed (Edit &amp; Cancel locked)
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {canEditOrCancel && (
+            <>
+              <PermissionGate permission="bill:update">
+                <UIButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const targetId = doc._id || doc.id || doc.invoiceNo;
+                    navigate(`/sales/edit/${targetId}`, { state: { invoice: doc } });
+                  }}
+                  disabled={isCancelling}
+                  startIcon={<Edit2 className="size-4 text-primary" />}
+                >
+                  Edit Bill
+                </UIButton>
+              </PermissionGate>
+
+              {typeof onCancelInvoice === "function" && (
+                <PermissionGate permission="bill:delete">
+                  <UIButton
+                    variant="outline"
+                    size="sm"
+                    onClick={onOpenConfirmCancel}
+                    disabled={isCancelling}
+                    isLoading={isCancelling}
+                    loadingText="Cancelling..."
+                    className="text-error hover:bg-error-soft hover:border-error/30"
+                    startIcon={<Trash2 className="size-4" />}
+                  >
+                    Cancel Bill
+                  </UIButton>
+                </PermissionGate>
+              )}
+            </>
+          )}
+
+          <UIButton variant="primary" size="sm" onClick={onClose} disabled={isCancelling}>
+            Close
+          </UIButton>
+        </div>
+      </UIModalFooter>
+
       {showConfirmCancel && (
         <CancelInvoiceRefundModal
           isOpen={showConfirmCancel}
-          onClose={() => !isCancelling && setShowConfirmCancel(false)}
-          onConfirm={handleConfirmCancel}
-          invoice={invoice}
+          onClose={() => !isCancelling && onCloseConfirmCancel()}
+          onConfirm={onConfirmCancel}
+          invoice={doc}
           isCancelling={isCancelling}
         />
       )}
 
-      {/* Print Document Modal */}
       {isPrintModalOpen && (
         <OrderInvoiceModal
           isOpen={isPrintModalOpen}
-          onClose={() => setIsPrintModalOpen(false)}
-          saleData={invoice}
+          onClose={onClosePrintModal}
+          saleData={doc}
         />
       )}
     </>
   );
 };
 
+export const BillingInvoiceDetailsDrawer = ({
+  invoice,
+  isOpen,
+  onClose,
+  onCancelInvoice,
+}) => {
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [showConfirmCancel, setShowConfirmCancel] = useState(false);
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+
+  const handleConfirmCancel = async (cancelData = {}) => {
+    const targetId = invoice?._id || invoice?.id;
+    if (isCancelling || !targetId || typeof onCancelInvoice !== "function") return;
+    setIsCancelling(true);
+    try {
+      await onCancelInvoice(targetId, cancelData);
+      setShowConfirmCancel(false);
+    } catch (err) {
+      console.error("Cancel invoice error:", err);
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const modalKey = invoice
+    ? `${invoice._id || invoice.id || invoice.invoiceNo || "inv"}`
+    : "closed";
+
+  return (
+    <UIModal
+      isOpen={Boolean(isOpen && invoice)}
+      onClose={isCancelling ? undefined : onClose}
+      closeOnBackdrop={!isCancelling}
+      closeOnEsc={!isCancelling && !showConfirmCancel && !isPrintModalOpen}
+      showCloseButton={!isCancelling}
+      size="3xl"
+      mobileSheet
+      className="!w-[94vw] sm:!w-[90vw] !max-w-[90vw] !h-[90vh] !max-h-[90vh] min-h-0 flex flex-col rounded-3xl border border-border bg-surface shadow-2xl overflow-hidden font-sans"
+    >
+      {isOpen && invoice && (
+        <BillingInvoiceDetailsContent
+          key={modalKey}
+          invoice={invoice}
+          onClose={onClose}
+          onCancelInvoice={onCancelInvoice}
+          isCancelling={isCancelling}
+          showConfirmCancel={showConfirmCancel}
+          isPrintModalOpen={isPrintModalOpen}
+          onOpenConfirmCancel={() => setShowConfirmCancel(true)}
+          onCloseConfirmCancel={() => setShowConfirmCancel(false)}
+          onOpenPrintModal={() => setIsPrintModalOpen(true)}
+          onClosePrintModal={() => setIsPrintModalOpen(false)}
+          onConfirmCancel={handleConfirmCancel}
+        />
+      )}
+    </UIModal>
+  );
+};
+
 export default BillingInvoiceDetailsDrawer;
-
-
-

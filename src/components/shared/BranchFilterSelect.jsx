@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 export const BranchFilterSelect = ({
   value = "all",
   onChange,
+  companyId = null,
   size = "sm",
   className = "w-full",
   triggerClassName,
@@ -27,22 +28,47 @@ export const BranchFilterSelect = ({
 }) => {
   const { currentLevel } = useNavigationPipeline();
   const { currentCompany, companies = [] } = useCompany();
-  const { branches = [] } = useBranch();
+  const { branches = [], workspaceBranches = [] } = useBranch();
 
   const isBusinessLevel =
     currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
   const resolvedCompany =
     currentCompany || (companies?.length === 1 ? companies[0] : null);
+  const effectiveCompanyId =
+    companyId && companyId !== "all"
+      ? String(companyId)
+      : resolvedCompany?._id
+        ? String(resolvedCompany._id)
+        : null;
 
+  const scopedBranches = useMemo(() => {
+    if (!effectiveCompanyId) {
+      return workspaceBranches?.length > 0 ? workspaceBranches : branches || [];
+    }
+    const seen = new Set();
+    const filtered = [];
+    for (const b of [...(branches || []), ...(workspaceBranches || [])]) {
+      const bid = String(b?._id || b?.id || "");
+      const bc = String(b?.companyId?._id || b?.companyId || "");
+      if (!bid || seen.has(bid)) continue;
+      if (bc === effectiveCompanyId) {
+        seen.add(bid);
+        filtered.push(b);
+      }
+    }
+    return filtered;
+  }, [effectiveCompanyId, branches, workspaceBranches]);
+
+  const resolvedCompanyName = resolvedCompany?.name || "";
   const options = useMemo(() => {
     const list = [
       {
         value: "all",
         label: "All Branches",
-        description: resolvedCompany?.name ? `Across ${resolvedCompany.name}` : "All Stores",
+        description: resolvedCompanyName ? `Across ${resolvedCompanyName}` : "All Stores",
         icon: Store,
       },
-      ...(branches || []).map((b) => ({
+      ...(scopedBranches || []).map((b) => ({
         value: b._id,
         label: b.name || "Branch",
         description: b.branchCode ? `[${b.branchCode}]` : (b.address?.city || ""),
@@ -50,7 +76,7 @@ export const BranchFilterSelect = ({
       })),
     ];
     return list;
-  }, [branches, resolvedCompany?.name]);
+  }, [scopedBranches, resolvedCompanyName]);
 
   // If user is at Store level, render NOTHING to preserve counter UI
   if (!isBusinessLevel) {

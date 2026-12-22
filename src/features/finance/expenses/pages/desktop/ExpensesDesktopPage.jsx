@@ -70,6 +70,7 @@ export const ExpensesDesktopPage = ({
   onCreate,
   onCategories,
   onLedger,
+  onViewAccountLedger,
   onQuickView,
   onOpenDetails,
   onEdit,
@@ -279,15 +280,17 @@ export const ExpensesDesktopPage = ({
           startIcon={<RefreshCw className={cn("size-3.5", isLoading && "animate-spin")} />}
         />
 
-        <UIButton
-          type="button"
-          variant="outline"
-          size="md"
-          startIcon={<BookOpen className="size-3.5" />}
-          onClick={onLedger}
-        >
-          Ledger
-        </UIButton>
+        {isBusinessLevel && (
+          <UIButton
+            type="button"
+            variant="outline"
+            size="md"
+            startIcon={<BookOpen className="size-3.5" />}
+            onClick={onLedger}
+          >
+            Ledger
+          </UIButton>
+        )}
 
         {isBusinessLevel && (
           <UIButton
@@ -348,7 +351,7 @@ export const ExpensesDesktopPage = ({
                   <UITableEmpty
                     colSpan={10}
                     title="No expenses recorded"
-                    description="Create rent, salary, electricity, or petty cash expenses to reflect automatically in your Expense Ledger."
+                    description="Create rent, salary, electricity, or petty cash expenses to reflect automatically in your General Ledger."
                     actionLabel="Record Expense"
                     onAction={onCreate}
                   />
@@ -384,6 +387,9 @@ export const ExpensesDesktopPage = ({
                           </div>
                           <div className="text-[10.5px] text-text-muted truncate max-w-[260px]">
                             {exp.payeeName || "—"}
+                            {exp.salaryMeta?.employeeCodeSnapshot
+                              ? ` (${exp.salaryMeta.employeeCodeSnapshot})`
+                              : ""}
                             {exp.branchId?.name ? ` · ${exp.branchId.name}` : ""}
                             {exp.billReferenceNumber ? ` · Ref: ${exp.billReferenceNumber}` : ""}
                           </div>
@@ -401,9 +407,23 @@ export const ExpensesDesktopPage = ({
                               <div className="font-medium text-text truncate">
                                 {exp.categoryNameSnapshot}
                               </div>
-                              <div className="text-[10px] font-mono text-text-muted truncate">
-                                {exp.expenseAccountCodeSnapshot}
-                              </div>
+                              {isBusinessLevel && exp.expenseAccountId ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onViewAccountLedger?.(exp);
+                                  }}
+                                  className="text-[10px] font-mono text-primary hover:underline truncate cursor-pointer"
+                                  title="View account history in General Ledger"
+                                >
+                                  {exp.expenseAccountCodeSnapshot}
+                                </button>
+                              ) : (
+                                <div className="text-[10px] font-mono text-text-muted truncate">
+                                  {exp.expenseAccountCodeSnapshot}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </UITableCell>
@@ -508,6 +528,14 @@ export const ExpensesDesktopPage = ({
                               >
                                 Print Voucher
                               </UIDropdownItem>
+                              {exp.expenseAccountId && (
+                                <UIDropdownItem
+                                  icon={<BookOpen className="size-3.5 text-primary" />}
+                                  onClick={() => onViewAccountLedger?.(exp)}
+                                >
+                                  View Account Ledger
+                                </UIDropdownItem>
+                              )}
                               {canCancel && (
                                 <UIDropdownItem
                                   icon={<Ban className="size-3.5 text-error" />}

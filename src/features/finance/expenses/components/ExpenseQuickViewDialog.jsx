@@ -9,7 +9,16 @@ import {
   User,
   FileText,
 } from "lucide-react";
-import { UIModal, UIButton } from "@/components/ui";
+import {
+  UIModal,
+  UIButton,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
+  UIScrollableTableCard,
+} from "@/components/ui";
 import { formatCurrency, formatISTDate } from "@/utils";
 import { cn } from "@/lib/utils";
 import {
@@ -128,42 +137,46 @@ export const ExpenseQuickViewDialog = ({
         </div>
 
         {payments.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Payments ({payments.length})
-            </div>
-            <div className="rounded-lg border border-border overflow-hidden">
-              <table className="w-full text-[11px]">
-                <thead className="bg-surface-alt/70 border-b border-border text-text-muted">
-                  <tr>
-                    <th className="py-1.5 px-2.5 text-left">Date</th>
-                    <th className="py-1.5 px-2.5 text-left">Source</th>
-                    <th className="py-1.5 px-2.5 text-left">Mode / Ref</th>
-                    <th className="py-1.5 px-2.5 text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {payments.map((p, idx) => (
-                    <tr key={p._id || idx}>
-                      <td className="py-1.5 px-2.5">{formatISTDate(p.paidAt)}</td>
-                      <td className="py-1.5 px-2.5">
-                        {p.sourceType === "CASH_COUNTER"
-                          ? `Cash (${p.cashPartition || "running"})`
-                          : p.bankAccountSnapshot?.accountName || "Bank Account"}
-                      </td>
-                      <td className="py-1.5 px-2.5 font-mono">
-                        {p.paymentMode}{" "}
-                        {p.bankAccountSnapshot?.maskedAccountNumber || p.referenceNumber || ""}
-                      </td>
-                      <td className="py-1.5 px-2.5 text-right font-mono font-semibold">
-                        {formatCurrency(p.amount)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <UIScrollableTableCard
+            bounded={false}
+            scrollClassName="max-h-[240px]"
+            className="rounded-xl"
+            header={
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                Payments ({payments.length})
+              </span>
+            }
+          >
+            <UITableHeader sticky>
+              <UITableRow hoverable={false} className="border-b-0">
+                <UITableHead className="py-1.5 px-2.5 text-[10.5px]">Date</UITableHead>
+                <UITableHead className="py-1.5 px-2.5 text-[10.5px]">Source</UITableHead>
+                <UITableHead className="py-1.5 px-2.5 text-[10.5px]">Mode / Ref</UITableHead>
+                <UITableHead align="right" className="py-1.5 px-2.5 text-[10.5px]">Amount</UITableHead>
+              </UITableRow>
+            </UITableHeader>
+            <UITableBody>
+              {payments.map((p, idx) => (
+                <UITableRow key={p._id || idx}>
+                  <UITableCell className="py-1.5 px-2.5 text-[11px]">
+                    {formatISTDate(p.paidAt)}
+                  </UITableCell>
+                  <UITableCell className="py-1.5 px-2.5 text-[11px]">
+                    {p.sourceType === "CASH_COUNTER"
+                      ? `Cash (${p.cashPartition || "running"})`
+                      : p.bankAccountSnapshot?.accountName || "Bank Account"}
+                  </UITableCell>
+                  <UITableCell mono className="py-1.5 px-2.5 text-[11px]">
+                    {p.paymentMode}{" "}
+                    {p.bankAccountSnapshot?.maskedAccountNumber || p.referenceNumber || ""}
+                  </UITableCell>
+                  <UITableCell align="right" mono className="py-1.5 px-2.5 text-[11px] font-semibold">
+                    {formatCurrency(p.amount)}
+                  </UITableCell>
+                </UITableRow>
+              ))}
+            </UITableBody>
+          </UIScrollableTableCard>
         )}
 
         {jvs.length > 0 && (

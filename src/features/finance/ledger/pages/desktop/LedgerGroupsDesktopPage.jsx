@@ -603,6 +603,10 @@ const LedgerGroupsDesktopPage = () => {
         accountGroups={dialogGroupOptions}
         defaultNature={normalizedNature}
         lockNature
+        canEdit={canUpdateGroup}
+        onSwitchMode={(nextMode) =>
+          setDialogState((prev) => ({ ...prev, mode: nextMode }))
+        }
         onSubmitCreate={createAccountGroup}
         onSubmitUpdate={updateAccountGroup}
         onSuccess={() => fetchGroupsPage(1, false)}

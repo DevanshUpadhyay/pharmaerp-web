@@ -12,9 +12,13 @@ export const PayExpenseDialog = ({
   expense,
   isBusinessLevel = false,
   onSuccess,
+  onPaySubmit,
+  isSubmittingExternal = false,
+  modalTitle,
 }) => {
   const { paymentSources, isLoadingPaymentSources, loadPaymentSources, payExpense, isMutating } =
     useExpenses();
+  const isBusy = Boolean(isMutating || isSubmittingExternal);
 
   const dueAmount = round2(expense?.dueAmount || 0);
   const [amount, setAmount] = useState(dueAmount ? String(dueAmount) : "");
@@ -73,7 +77,8 @@ export const PayExpenseDialog = ({
     }
 
     try {
-      const updated = await payExpense(expense._id, {
+      const submitFn = onPaySubmit || payExpense;
+      const updated = await submitFn(expense._id, {
         amount: numericAmt,
         sourceType: payment.sourceType,
         cashPartition:
@@ -110,7 +115,7 @@ export const PayExpenseDialog = ({
     <UIModal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Pay Expense — ${expense.expenseNumber}`}
+      title={modalTitle || `Pay Expense — ${expense.expenseNumber}`}
       subtitle={`${expense.title} · Due: ${formatCurrency(dueAmount)}`}
       size="3xl"
     >
@@ -163,15 +168,18 @@ export const PayExpenseDialog = ({
           value={payment}
           onChange={setPayment}
           isBusinessLevel={isBusinessLevel}
+          allowDirectRunningCash={
+            expense?.categoryKind === "SALARY" || Boolean(expense?.employeeId)
+          }
         />
 
         <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-          <UIButton type="button" variant="outline" onClick={onClose} disabled={isMutating}>
+          <UIButton type="button" variant="outline" onClick={onClose} disabled={isBusy}>
             Cancel
           </UIButton>
           <UIButton
             type="submit"
-            isLoading={isMutating}
+            isLoading={isBusy}
             loadingText="Recording..."
             startIcon={<CreditCard className="size-4" />}
           >

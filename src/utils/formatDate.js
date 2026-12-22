@@ -133,6 +133,37 @@ export const formatISTDate = (value, options = {}, locale = "en-IN", fallback = 
 };
 
 /**
+ * Returns true if the input represents an exact UTC midnight instant ("...T00:00:00.000Z")
+ * or a date-only string ("YYYY-MM-DD") carrying a calendar date without a real clock time.
+ */
+export const isDateOnlyOrUtcMidnight = (value) => {
+  if (!value) return false;
+  if (typeof value === "string" && DATE_ONLY_REGEX.test(value.trim())) return true;
+  const instant = toISTInstant(value);
+  if (!instant) return false;
+  return (
+    instant.getUTCHours() === 0 &&
+    instant.getUTCMinutes() === 0 &&
+    instant.getUTCSeconds() === 0 &&
+    instant.getUTCMilliseconds() === 0
+  );
+};
+
+/**
+ * Formats the real actual IST time for a transaction, preferring `createdAt` over
+ * date fields so historical UTC-midnight business dates never render a fake "05:30 am".
+ */
+export const formatISTTransactionTime = (createdAt, fallbackDate, fallback = "") => {
+  if (createdAt) {
+    return formatISTTime(createdAt, {}, "en-IN", fallback);
+  }
+  if (fallbackDate && !isDateOnlyOrUtcMidnight(fallbackDate)) {
+    return formatISTTime(fallbackDate, {}, "en-IN", fallback);
+  }
+  return fallback;
+};
+
+/**
  * Formats a time in IST.
  */
 export const formatISTTime = (value, options = {}, locale = "en-IN", fallback = "") => {

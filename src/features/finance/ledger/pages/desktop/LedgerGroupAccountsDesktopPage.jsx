@@ -748,6 +748,9 @@ const LedgerGroupAccountsDesktopPage = () => {
         onClose={() => setBalanceDialogAccountId(null)}
         accountId={balanceDialogAccountId}
         onRecalculateSuccess={() => fetchGroupAccountsPage(1, false)}
+        onEditAccount={
+          canUpdateAccount ? (acc) => handleOpenAccountDialog("edit", acc) : undefined
+        }
       />
 
       {/* Pre-Contextualized Account Create / Edit Dialog */}
@@ -758,6 +761,10 @@ const LedgerGroupAccountsDesktopPage = () => {
         accountData={accountDialogState.accountData}
         accountGroups={dialogGroupOptions}
         defaultGroupId={groupId}
+        canEdit={canUpdateAccount}
+        onSwitchMode={(nextMode) =>
+          setAccountDialogState((prev) => ({ ...prev, mode: nextMode }))
+        }
         onSubmitCreate={createAccount}
         onSubmitUpdate={updateAccount}
         onSuccess={() => fetchGroupAccountsPage(1, false)}

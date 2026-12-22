@@ -4,8 +4,17 @@ import { UIModal, UIButton, uiToast } from "@/components/ui";
 import { formatCurrency } from "@/utils";
 import useExpenses from "../hooks/useExpenses";
 
-export const CancelExpenseDialog = ({ isOpen, onClose, expense, onSuccess }) => {
+export const CancelExpenseDialog = ({
+  isOpen,
+  onClose,
+  expense,
+  onSuccess,
+  onCancelSubmit,
+  isSubmittingExternal = false,
+  modalTitle,
+}) => {
   const { cancelExpense, isMutating } = useExpenses();
+  const isBusy = Boolean(isMutating || isSubmittingExternal);
   const [reason, setReason] = useState("");
   const [localError, setLocalError] = useState("");
 
@@ -29,9 +38,10 @@ export const CancelExpenseDialog = ({ isOpen, onClose, expense, onSuccess }) => 
     }
 
     try {
-      const updated = await cancelExpense(expense._id, reason.trim());
+      const submitFn = onCancelSubmit || cancelExpense;
+      const updated = await submitFn(expense._id, reason.trim());
       uiToast.success(
-        "Expense Cancelled",
+        modalTitle ? "Voucher Cancelled" : "Expense Cancelled",
         `${expense.expenseNumber} reversed cleanly with compensating journal entry.`
       );
       onSuccess?.(updated);
@@ -45,7 +55,7 @@ export const CancelExpenseDialog = ({ isOpen, onClose, expense, onSuccess }) => 
     <UIModal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Cancel Expense — ${expense.expenseNumber}`}
+      title={modalTitle || `Cancel Expense — ${expense.expenseNumber}`}
       subtitle={`${expense.title} · ${formatCurrency(expense.totalAmount)}`}
       size="md"
     >
@@ -91,13 +101,13 @@ export const CancelExpenseDialog = ({ isOpen, onClose, expense, onSuccess }) => 
         )}
 
         <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-          <UIButton type="button" variant="outline" onClick={onClose} disabled={isMutating}>
+          <UIButton type="button" variant="outline" onClick={onClose} disabled={isBusy}>
             Close
           </UIButton>
           {!isBlocked && (
             <UIButton
               type="submit"
-              isLoading={isMutating}
+              isLoading={isBusy}
               loadingText="Reversing..."
               className="border-error/40 bg-error-soft text-error hover:bg-error-soft/80 font-semibold"
               startIcon={<Ban className="size-4" />}

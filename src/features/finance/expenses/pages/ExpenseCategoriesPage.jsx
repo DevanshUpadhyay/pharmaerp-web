@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Tag,
@@ -11,6 +11,7 @@ import {
   Trash2,
   ArrowLeft,
   RefreshCw,
+  BookOpen,
 } from "lucide-react";
 import {
   UIButton,
@@ -266,12 +267,45 @@ export const ExpenseCategoriesPage = () => {
                       </UITableCell>
                       <UITableCell className="text-text-muted">{cat.categoryKind}</UITableCell>
                       <UITableCell>
-                        <div className="font-medium text-text">
-                          {cat.ledgerAccountId?.accountName || "—"}
-                        </div>
-                        <div className="text-[10px] font-mono text-text-muted">
-                          {cat.ledgerAccountId?.accountCode || ""}
-                        </div>
+                        {cat.ledgerAccountId?._id ? (
+                          isBusinessLevel ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate(
+                                  ROUTES.LEDGER_ACCOUNT_ENTRIES(
+                                    cat.ledgerAccountId.accountNature || "EXPENSE",
+                                    cat.ledgerAccountId.accountGroupId || "all",
+                                    cat.ledgerAccountId._id
+                                  )
+                                )
+                              }
+                              className="w-full flex items-center justify-between gap-2 text-left min-w-0 group cursor-pointer"
+                              title="Open Full Account Statement in General Ledger"
+                            >
+                              <div className="min-w-0">
+                                <div className="font-medium text-text group-hover:text-primary group-hover:underline truncate">
+                                  {cat.ledgerAccountId.accountName || "—"}
+                                </div>
+                                <div className="text-[10px] font-mono text-text-muted">
+                                  {cat.ledgerAccountId.accountCode || ""}
+                                </div>
+                              </div>
+                              <BookOpen className="size-3.5 text-text-muted group-hover:text-primary shrink-0" />
+                            </button>
+                          ) : (
+                            <div className="min-w-0">
+                              <div className="font-medium text-text truncate">
+                                {cat.ledgerAccountId.accountName || "—"}
+                              </div>
+                              <div className="text-[10px] font-mono text-text-muted">
+                                {cat.ledgerAccountId.accountCode || ""}
+                              </div>
+                            </div>
+                          )
+                        ) : (
+                          <span className="text-text-muted">—</span>
+                        )}
                       </UITableCell>
                       <UITableCell className="text-center">
                         <span
@@ -289,7 +323,7 @@ export const ExpenseCategoriesPage = () => {
                         {cat.isGstEligible ? "Yes" : "—"}
                       </UITableCell>
                       <UITableCell className="text-right font-mono tabular-nums">
-                        {cat.expenseCount || 0}
+                        {cat.entryCount ?? cat.expenseCount ?? 0}
                       </UITableCell>
                       <UITableCell className="text-right font-mono font-semibold tabular-nums">
                         {formatCurrency(cat.totalSpent || 0)}

@@ -147,7 +147,33 @@ const ExpensesPage = () => {
     onRefresh: handleRefresh,
     onCreate: () => navigate(ROUTES.EXPENSE_CREATE),
     onCategories: () => navigate(ROUTES.EXPENSE_CATEGORIES),
-    onLedger: () => navigate(ROUTES.EXPENSE_LEDGER),
+    onLedger: () => {
+      if (isBusinessLevel) {
+        navigate(ROUTES.LEDGER_TYPE_GROUPS("EXPENSE"));
+      }
+    },
+    onViewAccountLedger: (exp) => {
+      if (!isBusinessLevel) return;
+      const acc = exp?.expenseAccountId;
+      const accId = acc && typeof acc === "object" ? acc._id : acc;
+      if (!accId) {
+        navigate(ROUTES.LEDGER_TYPE_GROUPS("EXPENSE"));
+        return;
+      }
+      const nature = (typeof acc === "object" && acc.accountNature) || "EXPENSE";
+      const rawGroup = typeof acc === "object" ? acc.accountGroupId : null;
+      const groupId =
+        (rawGroup && typeof rawGroup === "object" ? rawGroup._id : rawGroup) || "all";
+      navigate(ROUTES.LEDGER_ACCOUNT_ENTRIES(nature, groupId, accId), {
+        state: {
+          account:
+            typeof acc === "object"
+              ? acc
+              : { _id: accId, accountName: exp.expenseAccountNameSnapshot },
+          backTo: ROUTES.EXPENSES,
+        },
+      });
+    },
     onQuickView: handleQuickView,
     onOpenDetails: (exp) => navigate(ROUTES.EXPENSE_DETAILS(exp._id)),
     onEdit: (exp) => navigate(ROUTES.EXPENSE_EDIT(exp._id)),

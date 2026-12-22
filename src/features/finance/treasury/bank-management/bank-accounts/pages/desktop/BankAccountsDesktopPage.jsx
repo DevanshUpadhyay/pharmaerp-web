@@ -21,6 +21,7 @@ import {
   ExternalLink,
   ShieldCheck,
   CreditCard,
+  BookOpen,
 } from "lucide-react";
 import {
   UIButton,
@@ -160,6 +161,7 @@ export const BankAccountsDesktopPage = ({
   handleAddAccount,
   handleEditAccount,
   handleViewDetails,
+  handleViewLedger,
   handleSetPrimary,
   handleDeleteAccount,
   companyFilter,
@@ -609,6 +611,15 @@ export const BankAccountsDesktopPage = ({
                             >
                               View Details
                             </UIDropdownItem>
+
+                            {account?.ledgerAccountId && (
+                              <UIDropdownItem
+                                icon={<BookOpen className="size-4 text-primary shrink-0" />}
+                                onClick={() => handleViewLedger?.(account)}
+                              >
+                                View Ledger History
+                              </UIDropdownItem>
+                            )}
 
                             {can("bank-account:update") && (
                               <UIDropdownItem

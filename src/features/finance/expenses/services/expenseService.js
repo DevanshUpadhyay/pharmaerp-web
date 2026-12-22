@@ -52,10 +52,6 @@ const expenseService = {
   deleteDraftExpense(expenseId) {
     return apiClient.delete(ENDPOINTS.EXPENSE.BY_ID(expenseId));
   },
-
-  getExpenseLedger(params = {}) {
-    return apiClient.get(ENDPOINTS.EXPENSE.LEDGER, { params });
-  },
 };
 
 export default expenseService;

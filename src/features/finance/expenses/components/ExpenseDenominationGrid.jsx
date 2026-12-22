@@ -27,6 +27,7 @@ export const ExpenseDenominationGrid = ({
   value = [],
   onChange,
   disabled = false,
+  compact = false,
 }) => {
   const availableMap = useMemo(() => {
     const map = new Map();
@@ -102,13 +103,20 @@ export const ExpenseDenominationGrid = ({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-surface-alt/40 p-3 space-y-2.5">
+    <div
+      className={cn(
+        "rounded-xl border border-border bg-surface-alt/40",
+        compact ? "p-2.5 space-y-2" : "p-3 space-y-2.5"
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-xs font-semibold text-text">Cash Note Denomination Breakdown</div>
-          <div className="text-[11px] text-text-muted">
-            Select exact notes handed out from drawer to keep physical cash count accurate.
-          </div>
+          {!compact && (
+            <div className="text-[11px] text-text-muted">
+              Select exact notes handed out from drawer to keep physical cash count accurate.
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <UIButton
@@ -134,7 +142,13 @@ export const ExpenseDenominationGrid = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2">
+      <div
+        className={cn(
+          compact
+            ? "grid grid-cols-3 sm:grid-cols-5 gap-1.5"
+            : "grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2"
+        )}
+      >
         {STANDARD_DENOMINATIONS.map((denom) => {
           const qty = currentMap.get(denom) || 0;
           const avail = availableMap.has(denom) ? availableMap.get(denom) : null;
@@ -143,7 +157,8 @@ export const ExpenseDenominationGrid = ({
             <div
               key={denom}
               className={cn(
-                "rounded-lg border p-2 bg-surface flex flex-col gap-1 transition-colors",
+                "rounded-lg border bg-surface flex flex-col transition-colors",
+                compact ? "p-1.5 gap-0.5" : "p-2 gap-1",
                 over ? "border-error bg-error-soft/40" : qty > 0 ? "border-primary/40" : "border-border"
               )}
             >
@@ -169,7 +184,10 @@ export const ExpenseDenominationGrid = ({
                 value={qty === 0 ? "" : qty}
                 placeholder="0"
                 onChange={(e) => handleQtyChange(denom, e.target.value)}
-                className="w-full h-8 px-1.5 text-center text-xs font-mono font-semibold rounded-md border border-border bg-bg text-text focus:outline-none focus:ring-1 focus:ring-primary"
+                className={cn(
+                  "w-full px-1.5 text-center text-xs font-mono font-semibold rounded-md border border-border bg-bg text-text focus:outline-none focus:ring-1 focus:ring-primary",
+                  compact ? "h-7" : "h-8"
+                )}
               />
               <div className="text-[10px] font-mono text-text-muted text-right truncate">
                 {qty > 0 ? `₹${(denom * qty).toLocaleString("en-IN")}` : "—"}

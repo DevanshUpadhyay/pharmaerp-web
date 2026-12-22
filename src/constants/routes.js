@@ -77,6 +77,9 @@ export const ROUTES = {
   DOCTOR_DETAILS: (doctorId = ":doctorId") => `/doctors/${doctorId}`,
   EDIT_DOCTOR: (doctorId = ":doctorId") => `/doctors/${doctorId}/edit`,
 
+  // HR & Store Staff - Employees (Branch-level payroll directory)
+  EMPLOYEES: "/employees",
+
   // Finance - Ledger (4-Tier Pyramid Hierarchy + General All-Accounts Directory)
   LEDGER: "/finance/ledger",
   LEDGER_ACCOUNTS: "/finance/ledger/accounts",
@@ -169,9 +172,12 @@ export const ROUTES = {
   EXPENSES: "/finance/expenses",
   EXPENSE_CREATE: "/finance/expenses/create",
   EXPENSE_CATEGORIES: "/finance/expenses/categories",
-  EXPENSE_LEDGER: "/finance/expenses/ledger",
   EXPENSE_DETAILS: (expenseId = ":expenseId") => `/finance/expenses/${expenseId}`,
   EXPENSE_EDIT: (expenseId = ":expenseId") => `/finance/expenses/${expenseId}/edit`,
+
+  // Finance - Dedicated Staff Salaries & Payroll
+  SALARIES: "/finance/salaries",
+  SALARY_DETAILS: (salaryId = ":salaryId") => `/finance/salaries/${salaryId}`,
 
   // Finance - Financial Periods
   FINANCIAL_PERIODS: "/finance/financial-periods",
@@ -249,6 +255,11 @@ export const ROUTES = {
   CREATE_BANK_DEPOSIT_SLIP: "/finance/treasury/bank-deposit-slips/create",
   BANK_DEPOSIT_SLIP_DETAILS: (slipId = ":slipId") =>
     `/finance/treasury/bank-deposit-slips/${slipId}`,
+
+  // Finance - Treasury - Cash Transfer Slips (Branch-to-Branch)
+  CASH_TRANSFER_SLIPS: "/finance/treasury/cash-transfer-slips",
+  CASH_TRANSFER_SLIP_DETAILS: (slipId = ":slipId") =>
+    `/finance/treasury/cash-transfer-slips/${slipId}`,
 
   // Catalog
   CATALOG: "/catalog",

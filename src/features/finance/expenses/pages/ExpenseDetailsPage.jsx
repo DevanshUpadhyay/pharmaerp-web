@@ -151,15 +151,29 @@ export const ExpenseDetailsPage = () => {
           >
             Print
           </UIButton>
-          <UIButton
-            type="button"
-            variant="outline"
-            size="sm"
-            startIcon={<BookOpen className="size-3.5" />}
-            onClick={() => navigate(ROUTES.EXPENSE_LEDGER)}
-          >
-            Expense Ledger
-          </UIButton>
+          {isBusinessLevel && (
+            <UIButton
+              type="button"
+              variant="outline"
+              size="sm"
+              startIcon={<BookOpen className="size-3.5" />}
+              onClick={() => {
+                const acc = exp.expenseAccountId;
+                const accId = acc && typeof acc === "object" ? acc._id : acc;
+                if (accId) {
+                  const nature = (typeof acc === "object" && acc.accountNature) || "EXPENSE";
+                  const rawGroup = typeof acc === "object" ? acc.accountGroupId : null;
+                  const groupId =
+                    (rawGroup && typeof rawGroup === "object" ? rawGroup._id : rawGroup) || "all";
+                  navigate(ROUTES.LEDGER_ACCOUNT_ENTRIES(nature, groupId, accId));
+                } else {
+                  navigate(ROUTES.LEDGER_TYPE_GROUPS("EXPENSE"));
+                }
+              }}
+            >
+              General Ledger
+            </UIButton>
+          )}
           {!isCancelled && (
             <UIButton
               type="button"

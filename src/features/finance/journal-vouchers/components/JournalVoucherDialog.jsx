@@ -29,6 +29,12 @@ import {
   UISelect,
   UIBadge,
   UIAlert,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
+  UIScrollableTableCard,
   uiToast,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -478,77 +484,86 @@ export function JournalVoucherDialog({
             </div>
 
             {/* Read-Only Entry Table */}
-            <div className="bg-surface border border-border rounded-2xl p-4 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Scale className="size-4 text-primary" />
-                  <h4 className="text-xs sm:text-sm font-bold text-text">
-                    Ledger Allocation Entries
-                  </h4>
-                </div>
-                <span className="text-xs text-text-muted font-medium">
-                  {(voucherData.lines || []).length} Lines Recorded
-                </span>
-              </div>
-
-              <div className="overflow-x-auto border border-border rounded-xl">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-surface-alt/70 border-b border-border text-text-muted font-bold uppercase tracking-wider text-[11px]">
-                    <tr>
-                      <th className="px-3.5 py-2.5 w-10 text-center">#</th>
-                      <th className="px-4 py-2.5">Account Head</th>
-                      <th className="px-4 py-2.5">Line Note</th>
-                      <th className="px-4 py-2.5 text-right">Debit (Dr)</th>
-                      <th className="px-4 py-2.5 text-right">Credit (Cr)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {(voucherData.lines || []).map((line, idx) => (
-                      <tr key={idx} className="hover:bg-surface-alt/40 transition-colors">
-                        <td className="px-3.5 py-2.5 text-center text-text-muted font-semibold">
-                          {idx + 1}
-                        </td>
-                        <td className="px-4 py-2.5 font-bold text-text">
-                          {getAccountName(line.accountId)}
-                        </td>
-                        <td className="px-4 py-2.5 text-text-muted italic">
-                          {line.narration || "—"}
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-mono font-bold text-primary">
-                          {line.debit > 0 ? formatCurrency(line.debit) : "—"}
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-mono font-bold text-primary">
-                          {line.credit > 0 ? formatCurrency(line.credit) : "—"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="bg-surface-alt/80 border-t border-border font-bold text-xs">
-                    <tr>
-                      <td colSpan={3} className="px-4 py-3 text-right uppercase tracking-wider text-text-muted text-[11px]">
-                        Total Ledger Balance:
-                      </td>
-                      <td className="px-4 py-3 text-right font-mono font-black text-primary">
-                        {formatCurrency(
-                          (voucherData.lines || []).reduce(
-                            (acc, l) => acc + (parseFloat(l.debit) || 0),
-                            0
-                          )
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right font-mono font-black text-primary">
-                        {formatCurrency(
-                          (voucherData.lines || []).reduce(
-                            (acc, l) => acc + (parseFloat(l.credit) || 0),
-                            0
-                          )
-                        )}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </div>
+            <UIScrollableTableCard
+              bounded={false}
+              scrollClassName="max-h-[320px]"
+              header={
+                <>
+                  <div className="flex items-center gap-2">
+                    <Scale className="size-4 text-primary" />
+                    <h4 className="text-xs sm:text-sm font-bold text-text">
+                      Ledger Allocation Entries
+                    </h4>
+                  </div>
+                  <span className="text-xs text-text-muted font-medium">
+                    {(voucherData.lines || []).length} Lines Recorded
+                  </span>
+                </>
+              }
+            >
+              <UITableHeader sticky>
+                <UITableRow hoverable={false} className="border-b-0 text-[11px]">
+                  <UITableHead align="center" className="px-3.5 py-2.5 w-10">
+                    #
+                  </UITableHead>
+                  <UITableHead className="px-4 py-2.5">Account Head</UITableHead>
+                  <UITableHead className="px-4 py-2.5">Line Note</UITableHead>
+                  <UITableHead align="right" className="px-4 py-2.5">
+                    Debit (Dr)
+                  </UITableHead>
+                  <UITableHead align="right" className="px-4 py-2.5">
+                    Credit (Cr)
+                  </UITableHead>
+                </UITableRow>
+              </UITableHeader>
+              <UITableBody>
+                {(voucherData.lines || []).map((line, idx) => (
+                  <UITableRow key={idx}>
+                    <UITableCell align="center" className="px-3.5 py-2.5 text-xs text-text-muted font-semibold">
+                      {idx + 1}
+                    </UITableCell>
+                    <UITableCell className="px-4 py-2.5 text-xs font-bold text-text">
+                      {getAccountName(line.accountId)}
+                    </UITableCell>
+                    <UITableCell className="px-4 py-2.5 text-xs text-text-muted italic">
+                      {line.narration || "—"}
+                    </UITableCell>
+                    <UITableCell align="right" mono className="px-4 py-2.5 text-xs font-bold text-primary">
+                      {line.debit > 0 ? formatCurrency(line.debit) : "—"}
+                    </UITableCell>
+                    <UITableCell align="right" mono className="px-4 py-2.5 text-xs font-bold text-primary">
+                      {line.credit > 0 ? formatCurrency(line.credit) : "—"}
+                    </UITableCell>
+                  </UITableRow>
+                ))}
+              </UITableBody>
+              <tfoot className="sticky bottom-0 z-10 font-bold text-xs">
+                <tr>
+                  <td
+                    colSpan={3}
+                    className="px-4 py-3 border-t border-border bg-surface-alt text-right uppercase tracking-wider text-text-muted text-[11px]"
+                  >
+                    Total Ledger Balance:
+                  </td>
+                  <td className="px-4 py-3 border-t border-border bg-surface-alt text-right font-mono font-black text-primary">
+                    {formatCurrency(
+                      (voucherData.lines || []).reduce(
+                        (acc, l) => acc + (parseFloat(l.debit) || 0),
+                        0
+                      )
+                    )}
+                  </td>
+                  <td className="px-4 py-3 border-t border-border bg-surface-alt text-right font-mono font-black text-primary">
+                    {formatCurrency(
+                      (voucherData.lines || []).reduce(
+                        (acc, l) => acc + (parseFloat(l.credit) || 0),
+                        0
+                      )
+                    )}
+                  </td>
+                </tr>
+              </tfoot>
+            </UIScrollableTableCard>
           </div>
         )}
 

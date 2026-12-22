@@ -1,12 +1,23 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   UIModal,
   UIModalHeader,
   UIModalTitle,
-  UIModalBody,
+  UIModalDescription,
   UIModalFooter,
   UIBadge,
   UIButton,
+  UITabs,
+  UIKeyValueList,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
+  UITableEmpty,
+  UITableLoading,
+  UIScrollableTableCard,
 } from "@/components/ui";
 import {
   Calendar,
@@ -16,53 +27,73 @@ import {
   TrendingUp,
   TrendingDown,
   Scale,
-  Landmark,
   Layers,
-  FileText,
   ShieldCheck,
-  RotateCcw,
   BookOpen,
+  FileText,
+  AlertTriangle,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/constants";
+import {
+  formatCurrency,
+  formatISTDate,
+  formatISTTime,
+  formatISTDateTime,
+} from "@/utils";
 import journalVoucherService from "@/features/finance/journal-vouchers/services/journalVoucherService";
+import {
+  getAccountNatureMeta,
+  resolveEntityId,
+} from "../constants/accountNatureMeta";
 
-const formatCurrency = (val) => {
-  if (val === undefined || val === null || isNaN(Number(val))) return "0.00";
-  return Number(val).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+const VOUCHER_TYPE_META = {
+  SALE: { label: "Sales", color: "success" },
+  SALES: { label: "Sales", color: "success" },
+  SALE_RETURN: { label: "Sales Return", color: "warning" },
+  PURCHASE: { label: "Purchase", color: "info" },
+  PURCHASE_RETURN: { label: "Purchase Return", color: "warning" },
+  RECEIPT: { label: "Receipt", color: "primary" },
+  CUSTOMER_RECEIPT: { label: "Customer Receipt", color: "primary" },
+  PAYMENT: { label: "Payment", color: "error" },
+  CONTRA: { label: "Contra Transfer", color: "info" },
+  EXPENSE: { label: "Expense", color: "error" },
+  CREDIT_NOTE: { label: "Credit Note", color: "warning" },
+  OPENING_BALANCE: { label: "Opening Balance", color: "neutral" },
+  JOURNAL: { label: "Journal", color: "neutral" },
 };
 
-const formatDate = (val) => {
-  if (!val) return "—";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+const VOUCHER_STATUS_META = {
+  POSTED: { label: "POSTED", color: "success" },
+  APPROVED: { label: "APPROVED", color: "info" },
+  PENDING_APPROVAL: { label: "PENDING", color: "warning" },
+  DRAFT: { label: "DRAFT", color: "neutral" },
+  CANCELLED: { label: "CANCELLED", color: "error" },
+  REVERSED: { label: "REVERSED", color: "warning" },
 };
 
-const formatTime = (val) => {
-  if (!val) return "";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+const formatActorLabel = (userObj, fallback = "System") => {
+  if (!userObj) return fallback;
+  if (typeof userObj === "object") {
+    return userObj.name || userObj.fullName || userObj.email || fallback;
+  }
+  return String(userObj);
 };
 
 export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
-  const [voucherDetails, setVoucherDetails] = useState(null);
-  const [isLoadingVoucher, setIsLoadingVoucher] = useState(false);
-  const [fetchError, setFetchError] = useState(null);
+  const navigate = useNavigate();
+  const { accountId: currentRouteAccountId } = useParams();
+
+  const [activeTab, setActiveTab] = useState("lines");
   const [copiedKey, setCopiedKey] = useState(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [voucherFetchState, setVoucherFetchState] = useState({
+    voucherId: null,
+    data: null,
+    error: null,
+  });
 
-  // Extract voucher ID from entry
   const voucherId = useMemo(() => {
     if (!entry) return null;
     if (entry.voucherId && typeof entry.voucherId === "object") {
@@ -71,32 +102,25 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
     return entry.voucherId || null;
   }, [entry]);
 
-  // Fetch full journal voucher details and its lines when modal opens
   useEffect(() => {
-    if (!isOpen || !voucherId) {
-      setVoucherDetails(null);
-      setFetchError(null);
-      return;
-    }
+    if (!isOpen || !voucherId) return;
 
     let isMounted = true;
-    setIsLoadingVoucher(true);
-    setFetchError(null);
-
     journalVoucherService
       .getJournalVoucherById(voucherId)
       .then((res) => {
         if (!isMounted) return;
         const data = res.data?.data || res.data || null;
-        setVoucherDetails(data);
+        setVoucherFetchState({ voucherId, data, error: null });
       })
       .catch((err) => {
         if (!isMounted) return;
         console.error("Failed to load journal voucher lines:", err);
-        setFetchError("Could not retrieve full voucher balancing lines.");
-      })
-      .finally(() => {
-        if (isMounted) setIsLoadingVoucher(false);
+        setVoucherFetchState({
+          voucherId,
+          data: null,
+          error: "Could not retrieve full voucher balancing lines.",
+        });
       });
 
     return () => {
@@ -104,7 +128,15 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
     };
   }, [isOpen, voucherId]);
 
-  if (!entry) return null;
+  if (!isOpen || !entry) return null;
+
+  const isLoadingVoucher = Boolean(
+    voucherId && voucherFetchState.voucherId !== voucherId
+  );
+  const voucherDetails =
+    voucherFetchState.voucherId === voucherId ? voucherFetchState.data : null;
+  const fetchError =
+    voucherFetchState.voucherId === voucherId ? voucherFetchState.error : null;
 
   const debitVal = Number(entry.debit) || 0;
   const creditVal = Number(entry.credit) || 0;
@@ -117,479 +149,699 @@ export const LedgerEntryDetailsDialog = ({ isOpen, onClose, entry }) => {
     entry.accountId && typeof entry.accountId === "object"
       ? entry.accountId
       : null;
-
   const voucherObj =
     voucherDetails ||
     (entry.voucherId && typeof entry.voucherId === "object"
       ? entry.voucherId
       : null);
+  const companyObj =
+    (voucherObj?.companyId && typeof voucherObj.companyId === "object"
+      ? voucherObj.companyId
+      : null) ||
+    (entry.companyId && typeof entry.companyId === "object"
+      ? entry.companyId
+      : null);
 
   const vNumber = entry.voucherNumber || voucherObj?.voucherNumber || "VCH-ENTRY";
-  const voucherType = voucherObj?.voucherType || "JOURNAL";
+  const rawVoucherType = String(voucherObj?.voucherType || "JOURNAL").toUpperCase();
+  const voucherTypeMeta =
+    VOUCHER_TYPE_META[rawVoucherType] || { label: rawVoucherType, color: "neutral" };
+  const voucherStatus = String(voucherObj?.status || "POSTED").toUpperCase();
+  const voucherStatusMeta =
+    VOUCHER_STATUS_META[voucherStatus] || { label: voucherStatus, color: "neutral" };
+
   const referenceNo = voucherObj?.referenceNumber || null;
-  const voucherStatus = voucherObj?.status || "POSTED";
   const voucherNarration = voucherObj?.narration || null;
   const entryNarration = entry.narration || null;
+  const natureMeta = getAccountNatureMeta(accountObj?.accountNature || "ASSET");
 
-  // Copy helper
-  const handleCopy = (e, text, key) => {
-    e?.stopPropagation();
-    if (!text) return;
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+  const linesList = Array.isArray(voucherDetails?.lines) ? voucherDetails.lines : [];
+  const totalDebit =
+    linesList.length > 0
+      ? linesList.reduce((acc, l) => acc + (Number(l.debit) || 0), 0)
+      : Number(voucherObj?.totalDebit || 0);
+  const totalCredit =
+    linesList.length > 0
+      ? linesList.reduce((acc, l) => acc + (Number(l.credit) || 0), 0)
+      : Number(voucherObj?.totalCredit || 0);
+  const isBalanced =
+    (linesList.length > 0 || totalDebit > 0 || totalCredit > 0) &&
+    Math.abs(totalDebit - totalCredit) < 0.01;
+
+  const targetAccountId = resolveEntityId(accountObj || entry.accountId);
+  const canOpenTargetAccount = Boolean(
+    targetAccountId && String(targetAccountId) !== String(currentRouteAccountId || "")
+  );
+
+  const handleNavigateAccount = (acc) => {
+    const accId = resolveEntityId(acc);
+    if (!accId) return;
+    const nat = (typeof acc === "object" && acc.accountNature) || "ASSET";
+    const grpId = (typeof acc === "object" && resolveEntityId(acc.accountGroupId)) || "all";
+    onClose?.();
+    navigate(ROUTES.LEDGER_ACCOUNT_ENTRIES(nat, grpId, accId), {
+      state: { account: typeof acc === "object" ? acc : { _id: accId } },
+    });
   };
 
-  // Copy full summary
+  const handleCopy = (e, text, key) => {
+    e?.stopPropagation();
+    if (!text || !navigator?.clipboard) return;
+    navigator.clipboard.writeText(String(text));
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1800);
+  };
+
   const handleCopySummary = () => {
+    if (!navigator?.clipboard) return;
     const lines = [
       `General Ledger Entry: ${vNumber}`,
-      `Date: ${formatDate(entry.voucherDate)} ${formatTime(entry.voucherDate)}`,
+      `Date (IST): ${formatISTDateTime(entry.voucherDate)}`,
       `Account: ${accountObj?.accountName || "Account"} (${accountObj?.accountCode || "—"})`,
-      `Type: ${voucherType} | Status: ${voucherStatus}`,
-      `Amount: ${isDebitEntry ? "Debit (Dr)" : "Credit (Cr)"} ₹${formatCurrency(entryAmount)}`,
-      `Running Balance: ₹${formatCurrency(Math.abs(runningBal))} ${isDebitBal ? "DR" : "CR"}`,
+      `Type: ${rawVoucherType} | Status: ${voucherStatus}`,
+      `Posting: ${isDebitEntry ? "Debit (Dr)" : "Credit (Cr)"} ${formatCurrency(entryAmount)}`,
+      `Running Balance: ${formatCurrency(Math.abs(runningBal))} ${isDebitBal ? "DR" : "CR"}`,
       referenceNo ? `Reference: ${referenceNo}` : null,
       entryNarration ? `Narration: ${entryNarration}` : null,
     ].filter(Boolean);
 
     navigator.clipboard.writeText(lines.join("\n"));
     setCopiedSummary(true);
-    setTimeout(() => setCopiedSummary(false), 2000);
+    setTimeout(() => setCopiedSummary(false), 1800);
   };
 
-  // Render voucher type badge
-  const renderVoucherTypeBadge = (vType) => {
-    const type = String(vType || "").toUpperCase();
-    switch (type) {
-      case "RECEIPT":
-      case "CUSTOMER_RECEIPT":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
-            Receipt
-          </span>
-        );
-      case "PAYMENT":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-error-soft text-error border border-error/20">
-            Payment
-          </span>
-        );
-      case "CONTRA":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
-            Contra
-          </span>
-        );
-      case "SALES":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-soft text-primary border border-primary/20">
-            Sales
-          </span>
-        );
-      case "PURCHASE":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-warning-soft text-warning border border-warning/20">
-            Purchase
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-surface-alt text-text-muted border border-border">
-            {type || "Journal"}
-          </span>
-        );
-    }
+  const handleClose = () => {
+    setActiveTab("lines");
+    onClose?.();
   };
-
-  // Double entry lines
-  const linesList = Array.isArray(voucherDetails?.lines) ? voucherDetails.lines : [];
-  const totalDebit = linesList.reduce((acc, l) => acc + (Number(l.debit) || 0), 0);
-  const totalCredit = linesList.reduce((acc, l) => acc + (Number(l.credit) || 0), 0);
-  const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01;
 
   return (
-    <UIModal isOpen={isOpen} onClose={onClose} size="lg" className="max-w-[780px]">
-      {/* Header */}
-      <UIModalHeader className="border-b border-border/80 pb-3">
-        <div className="flex items-center justify-between w-full pr-6">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <BookOpen className="size-4.5 stroke-[2]" />
-            </div>
-            <div>
-              <UIModalTitle className="text-base font-bold text-text flex items-center gap-2">
-                <span>General Ledger Entry</span>
-                {renderVoucherTypeBadge(voucherType)}
-                <UIBadge
-                  variant="soft"
-                  color={voucherStatus === "POSTED" ? "success" : "neutral"}
-                  className="text-[10px] font-extrabold px-1.5 py-0.2"
+    <UIModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="3xl"
+      mobileSheet
+      className="!w-[94vw] sm:!w-[90vw] !max-w-[90vw] !h-[90vh] !max-h-[90vh] min-h-0 flex flex-col rounded-3xl border border-border bg-surface shadow-2xl overflow-hidden font-sans"
+    >
+      {/* Header matching Employee & Salary Dialog proportions */}
+      <UIModalHeader className="shrink-0 border-b border-border px-6 py-4">
+        <div className="flex flex-wrap items-center gap-2.5 pr-8">
+          <UIModalTitle>General Ledger Entry</UIModalTitle>
+          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md border border-border bg-surface-alt text-text">
+            {vNumber}
+          </span>
+          <UIBadge size="xs" color={voucherTypeMeta.color} variant="soft">
+            {voucherTypeMeta.label}
+          </UIBadge>
+          <UIBadge size="xs" color={voucherStatusMeta.color} variant="dot">
+            {voucherStatusMeta.label}
+          </UIBadge>
+        </div>
+        <UIModalDescription>
+          {`${accountObj?.accountName || "Ledger Account"}${
+            accountObj?.accountCode ? ` (${accountObj.accountCode})` : ""
+          } · ${formatISTDate(entry.voucherDate)}${
+            companyObj?.name ? ` · ${companyObj.name}` : ""
+          }`}
+        </UIModalDescription>
+      </UIModalHeader>
+
+      {/* Main 2-Column Landscape Body */}
+      <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-12">
+        {/* Left Locked Summary Column */}
+        <aside className="lg:col-span-4 xl:col-span-3 max-h-[30vh] lg:max-h-none border-b lg:border-b-0 lg:border-r border-border bg-surface-alt/30 p-4 sm:p-5 overflow-y-auto auto-hide-scrollbar min-h-0 space-y-4">
+          {/* Identity & Posting Card */}
+          <div className="rounded-2xl border border-border bg-surface p-4 space-y-3 shadow-2xs">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-contrast shadow-2xs">
+                <BookOpen className="size-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div
+                  className="text-sm font-bold text-text truncate leading-snug"
+                  title={accountObj?.accountName || "Ledger Account"}
                 >
-                  {voucherStatus}
-                </UIBadge>
-              </UIModalTitle>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-xs font-mono font-semibold text-text-muted">
-                  Voucher: {vNumber}
+                  {accountObj?.accountName || "Ledger Account"}
+                </div>
+                <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                  <span className="font-mono text-[10.5px] font-semibold text-text-muted px-1.5 py-0.5 rounded border border-border bg-surface-alt shrink-0">
+                    {accountObj?.accountCode || "LEDGER"}
+                  </span>
+                  <UIBadge size="xs" color={natureMeta.badgeColor} variant="soft">
+                    {natureMeta.shortLabel}
+                  </UIBadge>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/70 text-xs">
+              <div className="min-w-0">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                  Date (IST)
+                </div>
+                <div className="font-mono font-semibold text-text truncate mt-0.5 inline-flex items-center gap-1">
+                  <Calendar className="size-3 shrink-0 text-text-muted" />
+                  <span>{formatISTDate(entry.voucherDate)}</span>
+                </div>
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                  Time (IST)
+                </div>
+                <div className="font-mono font-medium text-text truncate mt-0.5 inline-flex items-center gap-1">
+                  <Clock className="size-3 shrink-0 text-text-muted" />
+                  <span>{formatISTTime(entry.voucherDate) || "Recorded"}</span>
+                </div>
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                  Flow Side
+                </div>
+                <div
+                  className={cn(
+                    "font-semibold truncate mt-0.5 inline-flex items-center gap-1",
+                    isDebitEntry ? "text-primary" : "text-warning"
+                  )}
+                >
+                  {isDebitEntry ? (
+                    <TrendingUp className="size-3 shrink-0" />
+                  ) : (
+                    <TrendingDown className="size-3 shrink-0" />
+                  )}
+                  <span>{isDebitEntry ? "Debit (Dr)" : "Credit (Cr)"}</span>
+                </div>
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                  Category
+                </div>
+                <div className="font-medium text-text truncate mt-0.5">
+                  {accountObj?.accountCategory || "GENERAL"}
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-surface-alt/70 border border-border/80 px-3 py-2.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-text-muted">
+                  {isDebitEntry ? "Entry Debit (Dr)" : "Entry Credit (Cr)"}
                 </span>
+                <span
+                  className={cn(
+                    "text-base font-bold font-mono tabular-nums shrink-0",
+                    isDebitEntry ? "text-primary" : "text-warning"
+                  )}
+                >
+                  {formatCurrency(entryAmount)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/60 text-[11px]">
+                <span className="text-text-muted font-medium">Running Balance</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="font-mono font-bold tabular-nums text-text">
+                    {formatCurrency(Math.abs(runningBal))}
+                  </span>
+                  <UIBadge
+                    size="xs"
+                    variant="soft"
+                    color={isDebitBal ? "info" : "warning"}
+                  >
+                    {isDebitBal ? "DR" : "CR"}
+                  </UIBadge>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 2x2 Summary KPI Cards */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Debit (Dr)</div>
+              <div className="mt-1 text-sm font-bold font-mono tabular-nums text-primary">
+                {formatCurrency(debitVal)}
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Credit (Cr)</div>
+              <div className="mt-1 text-sm font-bold font-mono tabular-nums text-warning">
+                {formatCurrency(creditVal)}
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Voucher Total</div>
+              <div className="mt-1 text-sm font-bold font-mono tabular-nums text-text">
+                {formatCurrency(Math.max(totalDebit, totalCredit, entryAmount))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="text-[10.5px] font-medium text-text-muted">Journal Lines</div>
+              <div className="mt-1 text-sm font-bold font-mono tabular-nums text-text">
+                {isLoadingVoucher ? "..." : `${linesList.length} Row(s)`}
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Copy Identifiers */}
+          <div className="rounded-xl border border-border bg-surface p-3 space-y-2 text-xs">
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted">
+              Quick Copy Details
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={(e) => handleCopy(e, vNumber, "voucherNo")}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
+              >
+                {copiedKey === "voucherNo" ? (
+                  <Check className="size-3 text-success" />
+                ) : (
+                  <Copy className="size-3" />
+                )}
+                <strong className="font-mono text-text">{vNumber}</strong>
+              </button>
+              {referenceNo && (
                 <button
                   type="button"
-                  onClick={(e) => handleCopy(e, vNumber, "voucherNo")}
-                  className="p-0.5 rounded text-text-muted hover:text-text cursor-pointer transition-colors"
-                  title="Copy voucher number"
+                  onClick={(e) => handleCopy(e, referenceNo, "refNo")}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
                 >
-                  {copiedKey === "voucherNo" ? (
+                  {copiedKey === "refNo" ? (
                     <Check className="size-3 text-success" />
                   ) : (
                     <Copy className="size-3" />
                   )}
+                  <strong className="font-mono text-text">{referenceNo}</strong>
                 </button>
+              )}
+              {accountObj?.accountCode && (
+                <button
+                  type="button"
+                  onClick={(e) => handleCopy(e, accountObj.accountCode, "accCode")}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-alt/50 px-2.5 py-1 text-[11px] text-text-muted hover:text-text cursor-pointer"
+                >
+                  {copiedKey === "accCode" ? (
+                    <Check className="size-3 text-success" />
+                  ) : (
+                    <Copy className="size-3" />
+                  )}
+                  <strong className="font-mono text-text">{accountObj.accountCode}</strong>
+                </button>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* Right Detail Column — tabs/banner pinned, tables scroll internally */}
+        <div className="lg:col-span-8 xl:col-span-9 min-h-0 flex flex-col overflow-hidden p-5 sm:p-6 gap-4">
+          {/* Cancellation Warning Banner if Cancelled */}
+          {voucherStatus === "CANCELLED" && (
+            <div className="shrink-0 rounded-xl border border-error/30 bg-error-soft/60 p-3 text-xs text-error flex items-start gap-2.5">
+              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-semibold">
+                  Voucher Cancelled
+                  {voucherObj?.cancelledAt
+                    ? ` on ${formatISTDateTime(voucherObj.cancelledAt)}`
+                    : ""}
+                </div>
+                {voucherObj?.cancellationReason && (
+                  <div className="mt-0.5">{voucherObj.cancellationReason}</div>
+                )}
               </div>
             </div>
-          </div>
-        </div>
-      </UIModalHeader>
+          )}
 
-      {/* Body */}
-      <UIModalBody className="p-4 sm:p-5 space-y-4 max-h-[72vh] overflow-y-auto">
-        {/* ── 1. Hero 4-Stat Metric Cards ─────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {/* Card 1: Posting Date */}
-          <div className="bg-surface-alt/40 border border-border/70 rounded-xl p-2.5">
-            <div className="flex items-center gap-1.5 text-text-muted text-[11px] font-medium mb-1">
-              <Calendar className="size-3.5 text-text-muted" />
-              <span>Voucher Date</span>
-            </div>
-            <div className="text-[13px] font-bold text-text font-mono truncate">
-              {formatDate(entry.voucherDate)}
-            </div>
-            <div className="text-[10.5px] text-text-muted font-mono flex items-center gap-1 mt-0.5">
-              <Clock className="size-3" />
-              <span>{formatTime(entry.voucherDate) || "Recorded"}</span>
-            </div>
-          </div>
-
-          {/* Card 2: Line Amount & Flow */}
-          <div className="bg-surface-alt/40 border border-border/70 rounded-xl p-2.5">
-            <div className="flex items-center gap-1.5 text-text-muted text-[11px] font-medium mb-1">
-              {isDebitEntry ? (
-                <TrendingUp className="size-3.5 text-primary" />
-              ) : (
-                <TrendingDown className="size-3.5 text-error" />
-              )}
-              <span>{isDebitEntry ? "Debit (Dr)" : "Credit (Cr)"}</span>
-            </div>
-            <div
-              className={cn(
-                "text-[14px] font-extrabold font-mono tabular-nums truncate",
-                isDebitEntry
-                  ? "text-primary"
-                  : "text-error"
-              )}
-            >
-              {isDebitEntry ? "+" : "-"} ₹{formatCurrency(entryAmount)}
-            </div>
-            <div className="text-[10.5px] text-text-muted truncate mt-0.5">
-              {isDebitEntry ? "Inward / Debit flow" : "Outward / Credit flow"}
-            </div>
+          <div className="shrink-0">
+            <UITabs
+              activeTab={activeTab}
+              onChange={setActiveTab}
+              size="sm"
+              tabs={[
+                {
+                  id: "lines",
+                  label: "Double-Entry Journal",
+                  icon: <Layers className="size-3.5" />,
+                  badge: linesList.length || undefined,
+                },
+                {
+                  id: "context",
+                  label: "Voucher Context & Audit",
+                  icon: <FileText className="size-3.5" />,
+                },
+              ]}
+            />
           </div>
 
-          {/* Card 3: Post-Transaction Running Balance */}
-          <div className="bg-surface-alt/40 border border-border/70 rounded-xl p-2.5">
-            <div className="flex items-center gap-1.5 text-text-muted text-[11px] font-medium mb-1">
-              <Scale className="size-3.5 text-primary" />
-              <span>Running Balance</span>
-            </div>
-            <div className="text-[14px] font-extrabold text-text font-mono tabular-nums flex items-baseline gap-1 truncate">
-              <span>₹{formatCurrency(Math.abs(runningBal))}</span>
-              <UIBadge
-                variant="soft"
-                color={isDebitBal ? "success" : "error"}
-                className="text-[9px] font-black px-1 py-0"
-              >
-                {isDebitBal ? "DR" : "CR"}
-              </UIBadge>
-            </div>
-            <div className="text-[10.5px] text-text-muted truncate mt-0.5">
-              Post-entry balance
-            </div>
-          </div>
+          {activeTab === "lines" ? (
+            <div className="flex-1 min-h-0 flex flex-col gap-4 overflow-hidden">
+              {/* Narration Card */}
+              <div className="shrink-0 rounded-2xl border border-border bg-surface p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                    <FileText className="size-3.5" />
+                    Entry & Voucher Narration
+                  </span>
+                  {referenceNo && (
+                    <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-surface-alt border border-border text-text">
+                      Ref: {referenceNo}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs sm:text-[13px] text-text leading-relaxed bg-surface-alt/40 border border-border/60 rounded-xl px-3.5 py-2.5">
+                  {entryNarration || voucherNarration || "Direct General Ledger posting."}
+                </p>
+                {voucherNarration && entryNarration && voucherNarration !== entryNarration && (
+                  <div className="text-[11.5px] text-text-muted pt-1">
+                    <span className="font-semibold text-text">Voucher Memo: </span>
+                    <span>{voucherNarration}</span>
+                  </div>
+                )}
+              </div>
 
-          {/* Card 4: Ledger Account */}
-          <div className="bg-surface-alt/40 border border-border/70 rounded-xl p-2.5">
-            <div className="flex items-center gap-1.5 text-text-muted text-[11px] font-medium mb-1">
-              <Landmark className="size-3.5 text-primary" />
-              <span>Target Account</span>
-            </div>
-            <div
-              className="text-[13px] font-bold text-text truncate"
-              title={accountObj?.accountName || "Account"}
-            >
-              {accountObj?.accountName || "Operating Account"}
-            </div>
-            <div className="text-[10.5px] text-text-muted font-mono truncate mt-0.5">
-              {accountObj?.accountCode ? `(${accountObj.accountCode})` : "General"} · {accountObj?.accountNature || "ASSET"}
-            </div>
-          </div>
-        </div>
-
-        {/* ── 2. Reference & Narration Card ───────────────────────────────── */}
-        <div className="bg-surface border border-border rounded-xl p-3 space-y-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Reference Document */}
-            <div>
-              <span className="text-[11px] font-semibold text-text-muted block">
-                Reference Document
-              </span>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-xs font-mono font-bold text-text">
-                  {referenceNo || "Direct Ledger Posting"}
-                </span>
-                {referenceNo && (
-                  <button
-                    type="button"
-                    onClick={(e) => handleCopy(e, referenceNo, "refNo")}
-                    className="p-0.5 text-text-muted hover:text-text cursor-pointer transition-colors"
-                    title="Copy reference number"
-                  >
-                    {copiedKey === "refNo" ? (
-                      <Check className="size-3 text-success" />
-                    ) : (
-                      <Copy className="size-3" />
+              {/* Balanced Double-Entry Journal Lines (scrolls inside table with floating overlay scrollbar) */}
+              <UIScrollableTableCard
+                className="flex-1 min-h-0"
+                header={
+                  <>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Scale className="size-4 text-primary shrink-0" />
+                      <span className="font-bold text-text">
+                        Complete Double-Entry Journal Lines
+                      </span>
+                      <span className="text-text-muted font-mono hidden sm:inline">
+                        ({vNumber})
+                      </span>
+                    </div>
+                    {isBalanced && (
+                      <UIBadge size="xs" color="success" variant="soft">
+                        <ShieldCheck className="size-3" />
+                        Balanced (Dr = Cr)
+                      </UIBadge>
                     )}
-                  </button>
+                  </>
+                }
+              >
+                <UITableHeader sticky>
+                  <UITableRow hoverable={false} className="border-b-0">
+                    <UITableHead align="center" className="w-12 py-2.5 px-4 text-[10.5px]">
+                      #
+                    </UITableHead>
+                    <UITableHead className="py-2.5 px-4 text-[10.5px]">
+                      Ledger Account
+                    </UITableHead>
+                    <UITableHead align="right" className="w-32 py-2.5 px-4 text-[10.5px]">
+                      Debit (₹ Dr)
+                    </UITableHead>
+                    <UITableHead align="right" className="w-32 py-2.5 px-4 text-[10.5px]">
+                      Credit (₹ Cr)
+                    </UITableHead>
+                    <UITableHead className="min-w-[160px] py-2.5 px-4 text-[10.5px]">
+                      Line Memo
+                    </UITableHead>
+                  </UITableRow>
+                </UITableHeader>
+                <UITableBody>
+                  {isLoadingVoucher ? (
+                    <UITableLoading colSpan={5} rows={4} />
+                  ) : fetchError ? (
+                    <UITableRow hoverable={false}>
+                      <UITableCell colSpan={5} className="py-8 text-center text-xs text-warning">
+                        {fetchError}
+                      </UITableCell>
+                    </UITableRow>
+                  ) : linesList.length === 0 ? (
+                    <UITableEmpty
+                      colSpan={5}
+                      title="No journal lines found"
+                      description="No separate journal lines available for this entry."
+                    />
+                  ) : (
+                    linesList.map((line, idx) => {
+                      const lAcc =
+                        line.accountId && typeof line.accountId === "object"
+                          ? line.accountId
+                          : null;
+                      const lDebit = Number(line.debit) || 0;
+                      const lCredit = Number(line.credit) || 0;
+                      const lineAccId = resolveEntityId(line.accountId);
+                      const isCurrentAccount =
+                        Boolean(targetAccountId) &&
+                        String(lineAccId) === String(targetAccountId);
+                      const isNavigable = Boolean(
+                        lineAccId && String(lineAccId) !== String(currentRouteAccountId || "")
+                      );
+
+                      return (
+                        <UITableRow
+                          key={line._id || idx}
+                          selected={isCurrentAccount}
+                          className={cn(isCurrentAccount && "font-semibold")}
+                        >
+                          <UITableCell align="center" mono className="py-2.5 px-4 text-xs text-text-muted">
+                            {idx + 1}
+                          </UITableCell>
+                          <UITableCell className="py-2.5 px-4 text-xs">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {isNavigable ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleNavigateAccount(lAcc || lineAccId)}
+                                  className="inline-flex items-center gap-1.5 text-left group cursor-pointer"
+                                  title="Open Ledger Statement for this account"
+                                >
+                                  <span className="font-semibold text-text group-hover:text-primary group-hover:underline">
+                                    {lAcc?.accountName || "Account"}
+                                  </span>
+                                  {lAcc?.accountCode && (
+                                    <span className="font-mono text-[10.5px] text-text-muted font-normal">
+                                      ({lAcc.accountCode})
+                                    </span>
+                                  )}
+                                  <ExternalLink className="size-3 text-primary opacity-70 group-hover:opacity-100" />
+                                </button>
+                              ) : (
+                                <>
+                                  <span className="font-semibold text-text">
+                                    {lAcc?.accountName || "Account"}
+                                  </span>
+                                  {lAcc?.accountCode && (
+                                    <span className="font-mono text-[10.5px] text-text-muted font-normal">
+                                      ({lAcc.accountCode})
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                              {isCurrentAccount && (
+                                <UIBadge size="xs" color="primary" variant="soft">
+                                  Active Row
+                                </UIBadge>
+                              )}
+                            </div>
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2.5 px-4 text-xs">
+                            {lDebit > 0 ? (
+                              <span className="font-semibold text-primary">
+                                {formatCurrency(lDebit)}
+                              </span>
+                            ) : (
+                              <span className="text-text-muted/50">—</span>
+                            )}
+                          </UITableCell>
+                          <UITableCell align="right" mono className="py-2.5 px-4 text-xs">
+                            {lCredit > 0 ? (
+                              <span className="font-semibold text-warning">
+                                {formatCurrency(lCredit)}
+                              </span>
+                            ) : (
+                              <span className="text-text-muted/50">—</span>
+                            )}
+                          </UITableCell>
+                          <UITableCell className="py-2.5 px-4 text-text-muted text-[11px] max-w-[240px]">
+                            <span className="line-clamp-2">{line.narration || "—"}</span>
+                          </UITableCell>
+                        </UITableRow>
+                      );
+                    })
+                  )}
+                </UITableBody>
+                {!isLoadingVoucher && !fetchError && linesList.length > 0 && (
+                  <tfoot className="sticky bottom-0 z-10 font-semibold text-xs">
+                    <tr>
+                      <td colSpan={2} className="py-2.5 px-4 border-t border-border bg-surface-alt text-text-muted">
+                        Voucher Totals
+                      </td>
+                      <td className="py-2.5 px-4 border-t border-border bg-surface-alt text-right font-mono tabular-nums text-primary">
+                        {formatCurrency(totalDebit)}
+                      </td>
+                      <td className="py-2.5 px-4 border-t border-border bg-surface-alt text-right font-mono tabular-nums text-warning">
+                        {formatCurrency(totalCredit)}
+                      </td>
+                      <td className="py-2.5 px-4 border-t border-border bg-surface-alt text-[11px] text-text-muted">
+                        {isBalanced ? "Balanced (Dr = Cr)" : "Check totals"}
+                      </td>
+                    </tr>
+                  </tfoot>
                 )}
-              </div>
-            </div>
-
-            {/* Posting Status & Type */}
-            <div>
-              <span className="text-[11px] font-semibold text-text-muted block">
-                Voucher Type / Scope
-              </span>
-              <span className="text-xs font-semibold text-text block mt-0.5">
-                {voucherType} · {accountObj?.accountCategory || "General Ledger"}
-              </span>
-            </div>
-          </div>
-
-          {/* Line Narration */}
-          {entryNarration && (
-            <div className="pt-2 border-t border-border/60">
-              <span className="text-[11px] font-semibold text-text-muted block">
-                Entry Narration / Note
-              </span>
-              <p className="text-xs text-text leading-relaxed mt-0.5 italic">
-                &ldquo;{entryNarration}&rdquo;
-              </p>
-            </div>
-          )}
-
-          {/* Voucher Header Memo if distinct */}
-          {voucherNarration && voucherNarration !== entryNarration && (
-            <div className="pt-2 border-t border-border/60">
-              <span className="text-[11px] font-semibold text-text-muted block">
-                Voucher Header Memo
-              </span>
-              <p className="text-xs text-text-muted leading-relaxed mt-0.5 italic">
-                &ldquo;{voucherNarration}&rdquo;
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* ── 3. Complete Balanced Double-Entry Breakdown Table ───────────── */}
-        <div className="bg-surface border border-border rounded-xl overflow-hidden">
-          <div className="p-3 border-b border-border flex items-center justify-between bg-surface-alt/40">
-            <div className="flex items-center gap-2">
-              <Layers className="size-4 text-primary" />
-              <span className="text-xs font-bold text-text">
-                Complete Double-Entry Journal Lines
-              </span>
-            </div>
-            {isBalanced && linesList.length > 0 && (
-              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-success bg-success-soft px-2 py-0.5 rounded-full border border-success/20">
-                <ShieldCheck className="size-3" />
-                Balanced (Dr = Cr)
-              </span>
-            )}
-          </div>
-
-          {isLoadingVoucher ? (
-            <div className="p-6 text-center text-xs text-text-muted flex items-center justify-center gap-2">
-              <RotateCcw className="size-4 animate-spin text-primary" />
-              <span>Loading complete journal voucher lines...</span>
-            </div>
-          ) : fetchError ? (
-            <div className="p-4 text-center text-xs text-warning">
-              {fetchError}
-            </div>
-          ) : linesList.length === 0 ? (
-            <div className="p-4 text-center text-xs text-text-muted">
-              No additional journal lines available for this voucher.
+              </UIScrollableTableCard>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-surface-alt/20 text-text-muted font-bold text-[11px]">
-                    <th className="py-2 px-3 w-8 text-center">#</th>
-                    <th className="py-2 px-3">Ledger Account</th>
-                    <th className="py-2 px-3 w-28 text-right">Debit (₹ Dr)</th>
-                    <th className="py-2 px-3 w-28 text-right">Credit (₹ Cr)</th>
-                    <th className="py-2 px-3 min-w-[140px]">Line Memo</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  {linesList.map((line, idx) => {
-                    const lAcc =
-                      line.accountId && typeof line.accountId === "object"
-                        ? line.accountId
-                        : null;
-                    const lDebit = Number(line.debit) || 0;
-                    const lCredit = Number(line.credit) || 0;
-                    const isCurrentAccount =
-                      accountObj?._id &&
-                      (lAcc?._id === accountObj._id || line.accountId === accountObj._id);
-
-                    return (
-                      <tr
-                        key={line._id || idx}
-                        className={cn(
-                          "transition-colors",
-                          isCurrentAccount
-                            ? "bg-primary/5 font-semibold"
-                            : "hover:bg-surface-hover/60"
-                        )}
+            <div className="flex-1 min-h-0 overflow-y-auto auto-hide-scrollbar pr-0.5 grid grid-cols-1 xl:grid-cols-2 gap-4 content-start">
+              <UIKeyValueList
+                title="Ledger Entry & Classification"
+                layout="bordered"
+                size="sm"
+                items={[
+                  { label: "Voucher Number", value: vNumber, mono: true, copyable: true },
+                  { label: "Voucher Type", value: `${voucherTypeMeta.label} (${rawVoucherType})` },
+                  {
+                    label: "Reference Document",
+                    value: referenceNo || "Direct Ledger Posting",
+                    mono: Boolean(referenceNo),
+                    copyable: Boolean(referenceNo),
+                  },
+                  { label: "Posting Status", value: voucherStatus },
+                  {
+                    label: "Target Account",
+                    value: canOpenTargetAccount ? (
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateAccount(accountObj || targetAccountId)}
+                        className="inline-flex items-center gap-1.5 text-primary hover:underline font-medium cursor-pointer text-left"
                       >
-                        <td className="py-2 px-3 text-center text-text-muted font-mono text-[11px]">
-                          {idx + 1}
-                        </td>
-                        <td className="py-2 px-3">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-text font-bold">
-                              {lAcc?.accountName || "Account"}
-                            </span>
-                            {lAcc?.accountCode && (
-                              <span className="text-[10.5px] font-mono text-text-muted font-normal">
-                                ({lAcc.accountCode})
-                              </span>
-                            )}
-                            {isCurrentAccount && (
-                              <span className="text-[9px] font-black uppercase tracking-wider bg-primary/15 text-primary px-1.5 py-0.2 rounded">
-                                Active
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums">
-                          {lDebit > 0 ? (
-                            <span className="font-bold text-primary">
-                              ₹{formatCurrency(lDebit)}
-                            </span>
-                          ) : (
-                            <span className="text-text-muted/40 font-normal">—</span>
-                          )}
-                        </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums">
-                          {lCredit > 0 ? (
-                            <span className="font-bold text-error">
-                              ₹{formatCurrency(lCredit)}
-                            </span>
-                          ) : (
-                            <span className="text-text-muted/40 font-normal">—</span>
-                          )}
-                        </td>
-                        <td className="py-2 px-3 text-text-muted text-[11px] italic truncate max-w-[180px]">
-                          {line.narration || "—"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-                <tfoot>
-                  <tr className="bg-surface-alt/50 border-t-2 border-border font-bold text-xs">
-                    <td colSpan={2} className="py-2.5 px-3 text-right text-text-muted font-medium">
-                      Sum of Entries:
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-primary">
-                      ₹{formatCurrency(totalDebit)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-error">
-                      ₹{formatCurrency(totalCredit)}
-                    </td>
-                    <td className="py-2.5 px-3 text-[11px] text-text-muted font-normal">
-                      {isBalanced ? "✓ Balanced" : "⚠ Imbalance"}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
+                        <span>
+                          {accountObj?.accountName || "Account"} (
+                          {accountObj?.accountCode || "—"})
+                        </span>
+                        <ExternalLink className="size-3 shrink-0" />
+                      </button>
+                    ) : (
+                      `${accountObj?.accountName || "Account"} (${
+                        accountObj?.accountCode || "—"
+                      })`
+                    ),
+                  },
+                  {
+                    label: "Nature / Category",
+                    value: `${accountObj?.accountNature || "—"} · ${
+                      accountObj?.accountCategory || "GENERAL"
+                    }`,
+                  },
+                  {
+                    label: "Company Scope",
+                    value: companyObj?.name
+                      ? `${companyObj.name}${companyObj.code ? ` (${companyObj.code})` : ""}`
+                      : "—",
+                  },
+                  {
+                    label: "Voucher Date (IST)",
+                    value: formatISTDateTime(entry.voucherDate),
+                    icon: <Calendar className="size-3 text-text-muted" />,
+                    mono: true,
+                  },
+                ]}
+              />
+
+              <UIKeyValueList
+                title="Workflow Audit & Identifiers"
+                layout="bordered"
+                size="sm"
+                items={[
+                  {
+                    label: "Created By",
+                    value: formatActorLabel(voucherObj?.createdBy),
+                  },
+                  {
+                    label: "Voucher Created (IST)",
+                    value: voucherObj?.createdAt
+                      ? formatISTDateTime(voucherObj.createdAt)
+                      : formatISTDateTime(entry.createdAt),
+                    mono: true,
+                  },
+                  {
+                    label: "Posted By",
+                    value: formatActorLabel(voucherObj?.postedBy, "Auto-Posted"),
+                  },
+                  {
+                    label: "Posted At (IST)",
+                    value: voucherObj?.postedAt
+                      ? formatISTDateTime(voucherObj.postedAt)
+                      : "—",
+                    mono: true,
+                  },
+                  ...(voucherObj?.cancelledAt || voucherObj?.cancelledBy
+                    ? [
+                        {
+                          label: "Cancelled By / At",
+                          value: `${formatActorLabel(voucherObj.cancelledBy)} · ${formatISTDateTime(
+                            voucherObj.cancelledAt
+                          )}`,
+                        },
+                      ]
+                    : []),
+                  ...(voucherObj?.reversedFromVoucherId
+                    ? [
+                        {
+                          label: "Reversed From Voucher",
+                          value:
+                            typeof voucherObj.reversedFromVoucherId === "object"
+                              ? `${voucherObj.reversedFromVoucherId.voucherNumber} (${formatISTDate(
+                                  voucherObj.reversedFromVoucherId.voucherDate
+                                )})`
+                              : String(voucherObj.reversedFromVoucherId),
+                          mono: true,
+                        },
+                      ]
+                    : []),
+                  {
+                    label: "Ledger Entry ID",
+                    value: entry._id || "—",
+                    mono: true,
+                    copyable: Boolean(entry._id),
+                  },
+                  {
+                    label: "Voucher ID",
+                    value: voucherId || "—",
+                    mono: true,
+                    copyable: Boolean(voucherId),
+                  },
+                ]}
+              />
             </div>
           )}
         </div>
+      </div>
 
-        {/* ── 4. Audit & System Identifiers ───────────────────────────────── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-text-muted font-mono bg-surface-alt/20 border border-border/60 rounded-xl p-2.5">
-          <div className="flex items-center justify-between truncate">
-            <span>Entry ID: {entry._id || "—"}</span>
-            {entry._id && (
-              <button
-                type="button"
-                onClick={(e) => handleCopy(e, entry._id, "entryId")}
-                className="p-0.5 hover:text-text cursor-pointer ml-1"
-                title="Copy Entry ID"
-              >
-                {copiedKey === "entryId" ? (
-                  <Check className="size-3 text-success" />
-                ) : (
-                  <Copy className="size-3" />
-                )}
-              </button>
-            )}
-          </div>
-          <div className="flex items-center justify-between truncate">
-            <span>Voucher ID: {voucherId || "—"}</span>
-            {voucherId && (
-              <button
-                type="button"
-                onClick={(e) => handleCopy(e, voucherId, "vchId")}
-                className="p-0.5 hover:text-text cursor-pointer ml-1"
-                title="Copy Voucher ID"
-              >
-                {copiedKey === "vchId" ? (
-                  <Check className="size-3 text-success" />
-                ) : (
-                  <Copy className="size-3" />
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-      </UIModalBody>
+      {/* Footer matching Employee & Salary Dialog proportions */}
+      <UIModalFooter className="shrink-0 justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <UIButton
+            variant="outline"
+            size="sm"
+            onClick={handleCopySummary}
+            startIcon={
+              copiedSummary ? (
+                <Check className="size-3.5 text-success" />
+              ) : (
+                <Copy className="size-3.5" />
+              )
+            }
+          >
+            {copiedSummary ? "Copied Summary" : "Copy Summary"}
+          </UIButton>
 
-      {/* Footer */}
-      <UIModalFooter className="border-t border-border/80 pt-3 flex items-center justify-between">
-        <UIButton
-          variant="outline"
-          size="sm"
-          onClick={handleCopySummary}
-          className="gap-1.5 text-xs"
-        >
-          {copiedSummary ? (
-            <>
-              <Check className="size-3.5 text-success" />
-              <span>Copied!</span>
-            </>
-          ) : (
-            <>
-              <Copy className="size-3.5 text-text-muted" />
-              <span>Copy Summary</span>
-            </>
+          {canOpenTargetAccount && (
+            <UIButton
+              variant="outline"
+              size="sm"
+              onClick={() => handleNavigateAccount(accountObj || targetAccountId)}
+              startIcon={<BookOpen className="size-3.5 text-primary" />}
+            >
+              Open Account Statement
+            </UIButton>
           )}
-        </UIButton>
+        </div>
 
-        <UIButton variant="primary" size="sm" onClick={onClose}>
+        <UIButton variant="primary" size="sm" onClick={handleClose}>
           Close
         </UIButton>
       </UIModalFooter>

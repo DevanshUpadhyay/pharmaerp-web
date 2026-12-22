@@ -279,7 +279,7 @@ const SidebarCompanySelector = ({
             })
           );
         }
-        tasks.push(getCompanyBranches());
+        tasks.push(getCompanyBranches(company._id));
         tasks.push(new Promise(resolve => setTimeout(resolve, 800))); // Ensure loader is visible
         
         await Promise.all(tasks);

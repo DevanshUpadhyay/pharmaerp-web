@@ -1,128 +1,354 @@
-import React from "react";
-import { FiRefreshCw, FiChevronRight } from "react-icons/fi";
+import { useState, useMemo, useRef } from "react";
 import dayjs from "dayjs";
-import { AppText, AppEmptyState } from "@/components";
-import { Truck } from "lucide-react";
+import {
+  Landmark,
+  ArrowLeftRight,
+  RefreshCw,
+  ChevronRight,
+  Clock,
+  ArrowRight,
+  Truck,
+} from "lucide-react";
+import {
+  UIButton,
+  UIAlert,
+  UITabs,
+  UITable,
+  UITableHeader,
+  UITableBody,
+  UITableRow,
+  UITableHead,
+  UITableCell,
+  UITableEmpty,
+  UITableLoading,
+  UITableScrollArea,
+} from "@/components/ui";
+import { formatCurrency, formatISTDate } from "@/utils";
+import { cn } from "@/lib/utils";
+import { BranchBadge } from "@/components/shared";
 
 const CashInTransitDesktopPage = ({
-  cashInTransitSlips,
-  isLoading,
-  error,
+  cashInTransitSlips = [],
+  cashTransferInTransitSlips = [],
+  totalCashTransferCIT,
+  isLoading = false,
+  error = "",
   handleRefresh,
   handleViewDetails,
+  handleViewCashTransferDetails,
 }) => {
+  const [activeTab, setActiveTab] = useState("bank");
+  const tableContainerRef = useRef(null);
+
+  const bankTotal = useMemo(
+    () =>
+      (cashInTransitSlips || []).reduce(
+        (sum, s) => sum + Number(s?.remainingAmount ?? s?.amount ?? 0),
+        0,
+      ),
+    [cashInTransitSlips],
+  );
+
+  const branchTransferTotal = useMemo(() => {
+    if (typeof totalCashTransferCIT === "number" && totalCashTransferCIT > 0) {
+      return totalCashTransferCIT;
+    }
+    return (cashTransferInTransitSlips || []).reduce(
+      (sum, s) => sum + Number(s?.amount ?? 0),
+      0,
+    );
+  }, [cashTransferInTransitSlips, totalCashTransferCIT]);
+
+  const combinedTransit = bankTotal + branchTransferTotal;
+
   return (
-    <div className="h-full flex flex-col bg-background">
-      <div className="flex-none px-6 py-5 border-b border-border bg-surface">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-              <Truck className="w-5 h-5 text-primary" />
+    <div className="w-full h-full max-h-full flex-1 flex flex-col min-h-0 bg-bg px-2 sm:px-3 pt-0 pb-1 gap-2.5 text-text font-sans overflow-hidden">
+      {/* ── 1. Compact 4-Card Statistics Grid ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
+        <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
+          <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
+            <Truck className="size-4.5 stroke-[1.8]" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-medium text-warning truncate">
+              Total Cash in Transit
             </div>
-            <div>
-              <AppText variant="h6" className="font-bold text-text">
-                Cash In Transit
-              </AppText>
-              <AppText variant="body2" className="text-text-muted mt-1">
-                Company-wide view of all cash currently in transit to bank
-              </AppText>
+            <div className="text-xl sm:text-[22px] font-bold font-mono tabular-nums text-text leading-tight">
+              {formatCurrency(combinedTransit)}
+            </div>
+            <div className="text-[10px] text-text-muted truncate mt-0.5">
+              Bank + Branch transit
             </div>
           </div>
-          <div>
-            <button
-              onClick={handleRefresh}
-              className="p-2 text-text-muted hover:text-text hover:bg-surface-alt rounded-lg transition"
-              title="Refresh"
-            >
-              <FiRefreshCw size={18} className={isLoading ? "animate-spin" : ""} />
-            </button>
+        </div>
+
+        <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
+          <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
+            <Landmark className="size-4.5 stroke-[1.8]" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-medium text-text-muted truncate">
+              Bank Deposit Slips Transit
+            </div>
+            <div className="text-xl sm:text-[22px] font-bold font-mono tabular-nums text-text leading-tight">
+              {formatCurrency(bankTotal)}
+            </div>
+            <div className="text-[10px] text-text-muted truncate mt-0.5">
+              {cashInTransitSlips.length} slip(s) awaiting bank clear
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
+          <div className="size-9 rounded-lg bg-success-soft text-success flex items-center justify-center shrink-0">
+            <ArrowLeftRight className="size-4.5 stroke-[1.8]" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-medium text-success truncate">
+              Branch Cash Slips Transit
+            </div>
+            <div className="text-xl sm:text-[22px] font-bold font-mono tabular-nums text-primary leading-tight">
+              {formatCurrency(branchTransferTotal)}
+            </div>
+            <div className="text-[10px] text-text-muted truncate mt-0.5">
+              {cashTransferInTransitSlips.length} slip(s) awaiting receiver shift
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
+          <div className="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Clock className="size-4.5 stroke-[1.8]" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-medium text-primary truncate">
+              Pending Slips Count
+            </div>
+            <div className="text-xl sm:text-[22px] font-bold font-mono tabular-nums text-text leading-tight">
+              {cashInTransitSlips.length + cashTransferInTransitSlips.length}
+            </div>
+            <div className="text-[10px] text-text-muted truncate mt-0.5">
+              Unsettled physical cash bags
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto p-6">
-        {error && (
-          <div className="mb-4 p-3 bg-danger-soft text-danger border border-danger/20 rounded-lg text-[13px] flex justify-between items-center">
-            <span>{error}</span>
-          </div>
-        )}
+      {/* ── 2. Tabs & Refresh Toolbar ── */}
+      <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <UITabs
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          size="sm"
+          tabs={[
+            {
+              id: "bank",
+              label: "Bank Deposit Slips In Transit",
+              icon: <Landmark className="size-3.5" />,
+              badge: cashInTransitSlips.length || undefined,
+            },
+            {
+              id: "branch-transfer",
+              label: "Branch Cash Slips In Transit",
+              icon: <ArrowLeftRight className="size-3.5" />,
+              badge: cashTransferInTransitSlips.length || undefined,
+            },
+          ]}
+        />
 
-        <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-surface-alt border-b border-border text-[12px] text-text-muted font-medium uppercase tracking-wider">
-                <th className="px-5 py-3">Slip No & Date</th>
-                <th className="px-5 py-3">Source Branch</th>
-                <th className="px-5 py-3">To Bank A/c</th>
-                <th className="px-5 py-3 text-right">In Transit Amount</th>
-                <th className="px-5 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="text-[13px] text-text divide-y divide-border">
-              {isLoading && cashInTransitSlips.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-text-muted">
-                    Loading cash in transit records...
-                  </td>
-                </tr>
-              ) : cashInTransitSlips.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-5 py-8">
-                    <AppEmptyState
-                      title="No cash in transit"
-                      description="There are currently no prepared bank deposit slips in transit."
-                    />
-                  </td>
-                </tr>
-              ) : (
-                cashInTransitSlips.map((slip) => (
-                  <tr
-                    key={slip._id}
-                    onClick={() => handleViewDetails(slip._id)}
-                    className="hover:bg-surface-alt/50 transition cursor-pointer group"
-                  >
-                    <td className="px-5 py-3.5 align-top">
-                      <div className="font-medium text-text">{slip.slipNumber}</div>
-                      <div className="text-[11px] text-text-muted mt-0.5">
-                        {dayjs(slip.slipDate).format("DD MMM YYYY")}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 align-top">
-                      <div className="text-text font-medium">
-                        {slip.branchId?.name ? `${slip.branchId.name} Cash` : "Branch Cash"}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 align-top">
-                      <div className="text-text font-medium">
-                        {slip.toBankAccountId?.accountName ||
-                          slip.toBankAccountId?.bankMasterId?.name ||
-                          slip.toBankAccountId?.bankName ||
-                          slip.toBankAccount?.bankName ||
-                          "-"}
-                      </div>
-                      <div className="text-[11px] text-text-muted mt-0.5">
-                        A/c:{" "}
-                        {slip.toBankAccountId?.accountNumber
-                          ? `*${slip.toBankAccountId.accountNumber.slice(-4)}`
-                          : slip.toBankAccount?.accountNumber
-                            ? `*${slip.toBankAccount.accountNumber.slice(-4)}`
-                            : "-"}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 align-top text-right font-bold text-warning-dark">
-                      ₹{(slip.remainingAmount || slip.amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="px-5 py-3.5 align-top text-right">
-                      <div className="flex items-center justify-end gap-3">
-                        <FiChevronRight className="text-border group-hover:text-primary transition" size={18} />
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+        <UIButton
+          type="button"
+          variant="ghost"
+          size="md"
+          disabled={isLoading}
+          onClick={handleRefresh}
+          className="h-10 w-10 p-0 text-text-muted hover:text-text"
+          title="Refresh transit slips"
+        >
+          <RefreshCw
+            className={cn(
+              "size-4 text-text-muted hover:text-primary",
+              isLoading && "animate-spin text-primary",
+            )}
+          />
+        </UIButton>
+      </div>
+
+      {error && (
+        <div className="shrink-0">
+          <UIAlert intent="danger" title="Transit Fetch Error" description={error} />
         </div>
+      )}
+
+      {/* ── 3. Fixed-Height Scrollable Table Container ── */}
+      <div className="flex-1 min-h-0 rounded-2xl border border-border bg-surface shadow-2xs overflow-hidden flex flex-col">
+        <UITableScrollArea containerRef={tableContainerRef}>
+          {activeTab === "bank" ? (
+            <UITable
+              stickyHeader
+              containerClassName="static overflow-visible rounded-none border-0 shadow-none bg-transparent isolate-auto"
+              className="w-full"
+            >
+              <UITableHeader
+                sticky
+                className="sticky top-0 z-20 bg-surface-alt/95 backdrop-blur-xs select-none shadow-xs border-b border-border"
+              >
+                <UITableRow className="border-b border-border text-[11px] font-semibold text-text-muted uppercase tracking-wider bg-surface-alt/70 h-10">
+                  <UITableHead sticky>Slip No &amp; Date</UITableHead>
+                  <UITableHead sticky>Source Branch</UITableHead>
+                  <UITableHead sticky>To Bank A/c</UITableHead>
+                  <UITableHead sticky align="right">
+                    In Transit Amount
+                  </UITableHead>
+                  <UITableHead sticky align="right" className="w-[70px]">
+                    Open
+                  </UITableHead>
+                </UITableRow>
+              </UITableHeader>
+              <UITableBody>
+                {isLoading && cashInTransitSlips.length === 0 ? (
+                  <UITableLoading colSpan={5} rows={6} />
+                ) : cashInTransitSlips.length === 0 ? (
+                  <UITableEmpty
+                    colSpan={5}
+                    title="No bank deposit cash in transit"
+                    description="All prepared bank deposit slips have been confirmed or cancelled."
+                  />
+                ) : (
+                  cashInTransitSlips.map((slip) => (
+                    <UITableRow
+                      key={slip._id}
+                      onClick={() => handleViewDetails?.(slip._id)}
+                      className="cursor-pointer hover:bg-surface-hover/70 h-13 border-b border-border/60 last:border-b-0"
+                    >
+                      <UITableCell className="py-2.5">
+                        <div className="font-mono font-bold text-xs sm:text-sm text-text">
+                          {slip.slipNumber}
+                        </div>
+                        <div className="text-[11px] text-text-muted mt-0.5">
+                          {dayjs(slip.slipDate).format("DD MMM YYYY")}
+                        </div>
+                      </UITableCell>
+                      <UITableCell className="py-2">
+                        <BranchBadge branch={slip.branchId} />
+                      </UITableCell>
+                      <UITableCell className="py-2">
+                        <div className="text-xs font-semibold text-text">
+                          {slip.toBankAccountId?.accountName ||
+                            slip.toBankAccountId?.bankMasterId?.name ||
+                            slip.toBankAccountId?.bankName ||
+                            slip.toBankAccount?.bankName ||
+                            "-"}
+                        </div>
+                        <div className="text-[11px] font-mono text-text-muted mt-0.5">
+                          A/c:{" "}
+                          {slip.toBankAccountId?.accountNumber
+                            ? `*${slip.toBankAccountId.accountNumber.slice(-4)}`
+                            : "-"}
+                        </div>
+                      </UITableCell>
+                      <UITableCell
+                        align="right"
+                        mono
+                        className="font-bold text-xs sm:text-sm text-warning py-2"
+                      >
+                        {formatCurrency(slip.remainingAmount ?? slip.amount ?? 0)}
+                      </UITableCell>
+                      <UITableCell align="right" className="py-2">
+                        <ChevronRight className="size-4 text-text-muted inline" />
+                      </UITableCell>
+                    </UITableRow>
+                  ))
+                )}
+              </UITableBody>
+            </UITable>
+          ) : (
+            <UITable
+              stickyHeader
+              containerClassName="static overflow-visible rounded-none border-0 shadow-none bg-transparent isolate-auto"
+              className="w-full"
+            >
+              <UITableHeader
+                sticky
+                className="sticky top-0 z-20 bg-surface-alt/95 backdrop-blur-xs select-none shadow-xs border-b border-border"
+              >
+                <UITableRow className="border-b border-border text-[11px] font-semibold text-text-muted uppercase tracking-wider bg-surface-alt/70 h-10">
+                  <UITableHead sticky>Slip No &amp; Date</UITableHead>
+                  <UITableHead sticky>Route (From → To)</UITableHead>
+                  <UITableHead sticky>Carrier &amp; Bag Seal</UITableHead>
+                  <UITableHead sticky align="center">
+                    Status
+                  </UITableHead>
+                  <UITableHead sticky align="right">
+                    Amount in Transit
+                  </UITableHead>
+                  <UITableHead sticky align="right" className="w-[70px]">
+                    Open
+                  </UITableHead>
+                </UITableRow>
+              </UITableHeader>
+              <UITableBody>
+                {isLoading && cashTransferInTransitSlips.length === 0 ? (
+                  <UITableLoading colSpan={6} rows={6} />
+                ) : cashTransferInTransitSlips.length === 0 ? (
+                  <UITableEmpty
+                    colSpan={6}
+                    title="No branch cash transfers in transit"
+                    description="All branch-to-branch cash slips have been settled, rejected, or cancelled."
+                  />
+                ) : (
+                  cashTransferInTransitSlips.map((slip) => (
+                    <UITableRow
+                      key={slip._id}
+                      onClick={() => handleViewCashTransferDetails?.(slip._id)}
+                      className="cursor-pointer hover:bg-surface-hover/70 h-13 border-b border-border/60 last:border-b-0"
+                    >
+                      <UITableCell className="py-2.5">
+                        <div className="font-mono font-bold text-xs sm:text-sm text-text">
+                          {slip.slipNumber}
+                        </div>
+                        <div className="text-[11px] text-text-muted mt-0.5">
+                          {formatISTDate(slip.slipDate || slip.createdAt)}
+                        </div>
+                      </UITableCell>
+                      <UITableCell className="py-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <BranchBadge branch={slip.fromBranchId} />
+                          <ArrowRight className="size-3 text-text-muted shrink-0" />
+                          <BranchBadge branch={slip.toBranchId} />
+                        </div>
+                      </UITableCell>
+                      <UITableCell className="py-2">
+                        <div className="text-xs font-medium text-text">
+                          {slip.carrierName || "Direct Handover"}
+                        </div>
+                        <div className="text-[11px] font-mono text-text-muted mt-0.5">
+                          {slip.bagSealReference ? `Seal: ${slip.bagSealReference}` : "—"}
+                        </div>
+                      </UITableCell>
+                      <UITableCell align="center" className="py-2">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase border tracking-wider bg-warning-soft text-warning border-warning/30">
+                          <span className="size-1.5 rounded-full bg-warning" />
+                          <span>IN TRANSIT</span>
+                        </span>
+                      </UITableCell>
+                      <UITableCell
+                        align="right"
+                        mono
+                        className="font-bold text-xs sm:text-sm text-primary py-2"
+                      >
+                        {formatCurrency(slip.amount || 0)}
+                      </UITableCell>
+                      <UITableCell align="right" className="py-2">
+                        <ChevronRight className="size-4 text-text-muted inline" />
+                      </UITableCell>
+                    </UITableRow>
+                  ))
+                )}
+              </UITableBody>
+            </UITable>
+          )}
+        </UITableScrollArea>
       </div>
     </div>
   );

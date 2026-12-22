@@ -1,4 +1,4 @@
-// Standalone popup printer for Expense Vouchers and Expense Ledger Reports
+// Standalone popup printer for Expense Vouchers
 // (index.css @media print hides app shell except #pos-printable-receipt, so we print via popup window.)
 
 import { formatISTDate } from "@/utils";
@@ -145,56 +145,6 @@ export const printExpenseVoucher = (expense) => {
       <div class="sig">Payee Signature</div>
       <div class="sig">Authorized Signatory</div>
     </div>
-    <script>window.onload = () => { window.print(); };</script>
-  </body></html>`;
-
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
-};
-
-export const printExpenseLedgerReport = (entries = [], summary = {}, filters = {}) => {
-  const win = window.open("", "_blank", "width=960,height=720");
-  if (!win) {
-    alert("Please allow pop-ups to print the expense ledger.");
-    return;
-  }
-
-  const rowsHtml = entries
-    .map(
-      (e) => `<tr>
-        <td>${esc(formatISTDate(e.voucherDate))}</td>
-        <td class="mono">${esc(e.voucherNumber || "—")}</td>
-        <td>${esc(e.accountId?.accountName || "—")}</td>
-        <td>${esc(e.narration || "—")}</td>
-        <td class="num">${e.debit ? esc(fmtINR(e.debit)) : "—"}</td>
-        <td class="num">${e.credit ? esc(fmtINR(e.credit)) : "—"}</td>
-      </tr>`
-    )
-    .join("");
-
-  const html = `<!doctype html><html><head><meta charset="utf-8" /><title>Expense Ledger Report</title><style>${BASE_STYLES}</style></head><body>
-    <div class="header">
-      <div>
-        <h1>Expense Ledger Report</h1>
-        <div class="muted">Operating Expense Accounts (Excludes COGS / Inventory Purchases)</div>
-      </div>
-      <div style="text-align:right">
-        <div class="muted">Period: ${esc(filters.startDate || "Start")} to ${esc(filters.endDate || "Today")}</div>
-        <div class="muted">Entries: ${esc(entries.length)}</div>
-      </div>
-    </div>
-
-    <div class="grid" style="grid-template-columns: repeat(3, 1fr)">
-      <div class="box"><div class="label">Total Debit</div><strong class="mono">${esc(fmtINR(summary.totalDebit))}</strong></div>
-      <div class="box"><div class="label">Total Credit / Reversals</div><strong class="mono">${esc(fmtINR(summary.totalCredit))}</strong></div>
-      <div class="box"><div class="label">Net Operating Expense</div><strong class="mono">${esc(fmtINR(summary.netExpense))}</strong></div>
-    </div>
-
-    <table>
-      <thead><tr><th>Date</th><th>Voucher #</th><th>Expense Account</th><th>Narration</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
-      <tbody>${rowsHtml || '<tr><td colspan="6" style="text-align:center;color:#666">No ledger entries found</td></tr>'}</tbody>
-    </table>
     <script>window.onload = () => { window.print(); };</script>
   </body></html>`;
 

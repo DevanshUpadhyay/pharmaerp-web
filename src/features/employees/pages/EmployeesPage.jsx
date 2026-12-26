@@ -12,7 +12,11 @@ import {
 import useEmployees from "../hooks/useEmployees";
 import { EmployeesDesktopPage } from "./desktop/EmployeesDesktopPage";
 import { EmployeesMobilePage } from "./mobile/EmployeesMobilePage";
-import { EmployeeDialog, EmployeeFilterModal } from "../components";
+import {
+  EmployeeDialog,
+  EmployeeFilterModal,
+  EmployeeLedgerDialog,
+} from "../components";
 import { RecordSalaryDialog } from "@/features/finance/salaries/components";
 import { normalizeSalaryNatureParam } from "@/features/finance/salaries/constants/salary.constant";
 
@@ -20,6 +24,7 @@ const INITIAL_FILTERS = {
   designation: "all",
   employmentType: "all",
   hasErpAccess: "all",
+  balanceType: "all",
   status: "all",
   sort: "recent",
 };
@@ -77,6 +82,12 @@ const EmployeesPage = () => {
     nature: "SALARY",
     contextKey: "",
   });
+  const [ledgerDialogState, setLedgerDialogState] = useState({
+    isOpen: false,
+    employee: null,
+    contextKey: "",
+    refreshTick: 0,
+  });
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const fetchedBranchScopesRef = useRef(new Set());
@@ -91,6 +102,8 @@ const EmployeesPage = () => {
     Boolean(dialogState.isOpen) && dialogState.contextKey === currentContextKey;
   const isSalaryDialogOpen =
     Boolean(salaryDialogState.isOpen) && salaryDialogState.contextKey === currentContextKey;
+  const isLedgerDialogOpen =
+    Boolean(ledgerDialogState.isOpen) && ledgerDialogState.contextKey === currentContextKey;
 
   // Debounce search query cleanly (matches Sales & Sales Return pages)
   useEffect(() => {
@@ -162,6 +175,7 @@ const EmployeesPage = () => {
       designation: filters.designation === "all" ? undefined : filters.designation,
       employmentType: filters.employmentType === "all" ? undefined : filters.employmentType,
       hasErpAccess: filters.hasErpAccess === "all" ? undefined : filters.hasErpAccess,
+      balanceType: filters.balanceType === "all" ? undefined : filters.balanceType,
       status: filters.status === "all" ? undefined : filters.status,
       sort: filters.sort || "recent",
       companyId: companyFilter?.queryCompanyId,
@@ -314,6 +328,19 @@ const EmployeesPage = () => {
     [currentContextKey]
   );
 
+  const handleOpenLedger = useCallback(
+    (emp) => {
+      setDialogState({ isOpen: false, mode: "create", employee: null, contextKey: "" });
+      setLedgerDialogState((prev) => ({
+        isOpen: true,
+        employee: emp,
+        contextKey: currentContextKey,
+        refreshTick: (prev.refreshTick || 0) + 1,
+      }));
+    },
+    [currentContextKey]
+  );
+
   const handleOpenVoucher = useCallback(
     (voucher) => {
       setDialogState({ isOpen: false, mode: "create", employee: null });
@@ -350,6 +377,7 @@ const EmployeesPage = () => {
           onCreate={openCreateDialog}
           onView={openViewDialog}
           onEdit={openEditDialog}
+          onViewLedger={handleOpenLedger}
           onPaySalary={handlePaySalary}
         />
       ) : (
@@ -378,6 +406,7 @@ const EmployeesPage = () => {
           onCreate={openCreateDialog}
           onView={openViewDialog}
           onEdit={openEditDialog}
+          onViewLedger={handleOpenLedger}
           onPaySalary={handlePaySalary}
           onStatusChange={handleStatusChange}
           onDelete={setDeleteTarget}
@@ -404,7 +433,22 @@ const EmployeesPage = () => {
         onSubmit={handleSubmitDialog}
         onSwitchMode={(nextMode) => setDialogState((prev) => ({ ...prev, mode: nextMode }))}
         onPaySalary={handlePaySalary}
+        onViewLedger={handleOpenLedger}
         onOpenVoucher={handleOpenVoucher}
+      />
+
+      <EmployeeLedgerDialog
+        key={`emp-ledger-${ledgerDialogState.refreshTick}`}
+        isOpen={isLedgerDialogOpen}
+        onClose={() =>
+          setLedgerDialogState({ isOpen: false, employee: null, contextKey: "", refreshTick: 0 })
+        }
+        employee={ledgerDialogState.employee}
+        canPaySalary={canPaySalary}
+        onRecordSalary={(emp) => handlePaySalary(emp, "SALARY")}
+        onIssueAdvance={(emp) => handlePaySalary(emp, "ADVANCE")}
+        onOpenVoucher={handleOpenVoucher}
+        onSuccess={handleRefresh}
       />
 
       <EmployeeFilterModal
@@ -432,6 +476,10 @@ const EmployeesPage = () => {
             nature: "SALARY",
             contextKey: "",
           });
+          setLedgerDialogState((prev) => ({
+            ...prev,
+            refreshTick: (prev.refreshTick || 0) + 1,
+          }));
           handleRefresh();
         }}
         initialEmployee={salaryDialogState.employee}

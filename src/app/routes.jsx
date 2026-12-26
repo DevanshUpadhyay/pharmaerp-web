@@ -514,7 +514,6 @@ export const router = createBrowserRouter([
                   ...guardRouteList(workspaceProductRoutes, "product"),
                   ...guardRouteList(customerRoutes, "customer"),
                   ...guardRouteList(doctorRoutes, "doctor"),
-                  ...guardRouteList(employeeRoutes, "employee"),
 
                   // Reports Hub (Business & Store View)
                   {
@@ -556,12 +555,6 @@ export const router = createBrowserRouter([
                       </PermissionGuard>
                     ),
                   })),
-
-                  // Expenses (Business HQ & Store Counter)
-                  ...guardRouteList(expenseRoutes, "expense"),
-
-                  // Dedicated Staff Salaries & Payroll (Business HQ & Store Counter)
-                  ...guardRouteList(salaryRoutes, "salary"),
 
                   // Inventory & Stock
                   {
@@ -645,7 +638,7 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              // ── Store Level Only Routes (Daily Counter — Requires active branch selection) ──
+              // ── Store Level Only Routes (Branch Scope — Requires active branch selection) ──
               {
                 element: <ActiveBranchGuard />,
                 children: [
@@ -661,6 +654,11 @@ export const router = createBrowserRouter([
                         path: "/branch/operations",
                         element: <Navigate to={ROUTES.STORE_DASHBOARD} replace />,
                       },
+
+                      // Branch Staff, Expenses & Payroll (Strictly Branch / Store scope)
+                      ...guardRouteList(employeeRoutes, "employee"),
+                      ...guardRouteList(expenseRoutes, "expense"),
+                      ...guardRouteList(salaryRoutes, "salary"),
 
                       // Marketplace Orders & Catalog
                       ...guardRouteList(

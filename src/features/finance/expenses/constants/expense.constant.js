@@ -107,6 +107,10 @@ export const EXPENSE_CATEGORY_KIND_OPTIONS = [
   { value: "BANK_CHARGE", label: "Bank Charges" },
 ];
 
+export const EXPENSE_CATEGORY_FORM_KIND_OPTIONS = EXPENSE_CATEGORY_KIND_OPTIONS.filter(
+  (o) => o.value !== "SALARY"
+);
+
 export const EXPENSE_ICON_OPTIONS = [
   { value: "receipt", label: "Receipt" },
   { value: "building", label: "Building / Rent" },

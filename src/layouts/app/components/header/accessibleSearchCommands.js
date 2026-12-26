@@ -129,17 +129,9 @@ const COMMAND_META_BY_ID = {
     description: "Manual adjustment & double-entry journal vouchers",
     keywords: ["journal", "voucher", "jv", "adjustment", "accounting"],
   },
-  "business-expenses": {
-    description: "Track store rent, staff salaries, electricity & operating expenses",
-    keywords: ["expense", "expenses", "rent", "salary", "electricity", "bills", "voucher"],
-  },
   "store-expenses": {
     description: "Record daily store expenses via cash drawer or bank account",
     keywords: ["expense", "expenses", "petty cash", "rent", "salary", "electricity", "tea", "cleaning"],
-  },
-  "business-salaries": {
-    description: "Manage staff salary payouts, monthly branch payroll runs & advances",
-    keywords: ["salary", "salaries", "payroll", "wages", "advance", "payslip", "staff"],
   },
   "store-salaries": {
     description: "Pay branch staff salaries, weekly wages or cash advances",
@@ -180,10 +172,6 @@ const COMMAND_META_BY_ID = {
   "store-doctors": {
     description: "Prescribing doctors for counter bills",
     keywords: ["doctor", "doctors", "rx", "prescription"],
-  },
-  "business-employees": {
-    description: "Branch payroll employees, helpers, riders & ERP user links",
-    keywords: ["employee", "employees", "staff", "worker", "helper", "cleaner", "payroll"],
   },
   "store-employees": {
     description: "View or add employees in your active pharmacy branch",

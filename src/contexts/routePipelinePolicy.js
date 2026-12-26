@@ -208,18 +208,6 @@ export const ROUTE_POLICY_RULES = [
     levels: [PIPELINE_LEVELS.BUSINESS],
   },
   {
-    id: "salaries",
-    match: (p) =>
-      p === "/finance/salaries" || p.startsWith("/finance/salaries/"),
-    levels: ALL_LEVELS,
-  },
-  {
-    id: "expenses",
-    match: (p) =>
-      p === "/finance/expenses" || p.startsWith("/finance/expenses/"),
-    levels: ALL_LEVELS,
-  },
-  {
     id: "finance-accounting",
     match: (p) =>
       p === "/finance/reports" ||
@@ -239,7 +227,24 @@ export const ROUTE_POLICY_RULES = [
     levels: [PIPELINE_LEVELS.BUSINESS],
   },
 
-  // ── 5. Store-Only Daily Counter Routes (POS & Marketplace Orders) ───────────
+  // ── 5. Store-Only Daily Counter & Branch Routes (POS, Expenses, Salaries, Employees) ─
+  {
+    id: "salaries",
+    match: (p) =>
+      p === "/finance/salaries" || p.startsWith("/finance/salaries/"),
+    levels: [PIPELINE_LEVELS.STORE],
+  },
+  {
+    id: "expenses",
+    match: (p) =>
+      p === "/finance/expenses" || p.startsWith("/finance/expenses/"),
+    levels: [PIPELINE_LEVELS.STORE],
+  },
+  {
+    id: "employees",
+    match: (p) => p === "/employees" || p.startsWith("/employees/"),
+    levels: [PIPELINE_LEVELS.STORE],
+  },
   {
     id: "store-pos-sales",
     match: (p) =>
@@ -333,13 +338,6 @@ export const ROUTE_POLICY_RULES = [
       p.startsWith("/doctors/"),
     levels: ALL_LEVELS,
   },
-  {
-    id: "employees",
-    match: (p) =>
-      p === "/employees" ||
-      p.startsWith("/employees/"),
-    levels: ALL_LEVELS,
-  },
 ];
 
 export const resolveRoutePolicy = (pathname = "") => {
@@ -357,6 +355,12 @@ export const getLevelFromPathname = (pathname = "", currentContext = {}) => {
     p === "/dashboard/store" ||
     p === "/dashboard/branch" ||
     p.startsWith("/branch/operations") ||
+    p === "/employees" ||
+    p.startsWith("/employees/") ||
+    p === "/finance/salaries" ||
+    p.startsWith("/finance/salaries/") ||
+    p === "/finance/expenses" ||
+    p.startsWith("/finance/expenses/") ||
     (p.startsWith("/sales") && !p.startsWith("/sales/credit-notes")) ||
     p.startsWith("/sale/") ||
     p === "/sale" ||

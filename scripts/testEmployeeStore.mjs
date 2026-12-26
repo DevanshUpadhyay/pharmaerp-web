@@ -6,6 +6,10 @@ import {
   getEmployeeInitials,
   EMPLOYEE_STATUS_BADGE_MAP,
   EMPLOYEE_STATUS_OPTIONS,
+  EMPLOYEE_BALANCE_FILTER_OPTIONS,
+  OPENING_BALANCE_TYPE_OPTIONS,
+  EMPLOYEE_SORT_OPTIONS,
+  getEmployeeBalanceMeta,
   extractEntityId,
   filterBranchesByCompany,
   resolveEmployeeDialogBranchContext,
@@ -167,5 +171,40 @@ assert.equal(
   }),
   "Comp1 Annex"
 );
+
+// Balance meta helper & filter/sort constants
+assert.ok(EMPLOYEE_BALANCE_FILTER_OPTIONS.some((o) => o.value === "cr"));
+assert.ok(EMPLOYEE_BALANCE_FILTER_OPTIONS.some((o) => o.value === "dr"));
+assert.ok(EMPLOYEE_SORT_OPTIONS.some((o) => o.value === "balance_desc"));
+assert.equal(OPENING_BALANCE_TYPE_OPTIONS.length, 2);
+
+const crMeta = getEmployeeBalanceMeta({
+  totalDebit: 5000,
+  totalCredit: 12000,
+  outstandingAmount: 7000,
+  balanceType: "cr",
+  payableBalance: 7000,
+  advanceBalance: 0,
+});
+assert.equal(crMeta.shortTag, "CR");
+assert.equal(crMeta.outstandingAmount, 7000);
+assert.equal(crMeta.tone, "error");
+
+const drMeta = getEmployeeBalanceMeta({
+  totalDebit: 5000,
+  totalCredit: 0,
+  outstandingAmount: 5000,
+  balanceType: "dr",
+  payableBalance: 0,
+  advanceBalance: 5000,
+});
+assert.equal(drMeta.shortTag, "DR");
+assert.equal(drMeta.roleLabel, "Advance Held");
+assert.equal(drMeta.tone, "warning");
+
+const settledMeta = getEmployeeBalanceMeta({ totalDebit: 12000, totalCredit: 12000 });
+assert.equal(settledMeta.shortTag, "SETTLED");
+assert.equal(settledMeta.outstandingAmount, 0);
+assert.equal(settledMeta.tone, "success");
 
 console.log("PASS: testEmployeeStore assertions");

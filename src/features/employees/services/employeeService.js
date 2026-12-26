@@ -28,6 +28,18 @@ const employeeService = {
   deleteEmployee(employeeId) {
     return apiClient.delete(ENDPOINTS.EMPLOYEE.BY_ID(employeeId));
   },
+
+  getEmployeeLedger(employeeId, params = {}) {
+    return apiClient.get(ENDPOINTS.EMPLOYEE.LEDGER(employeeId), { params });
+  },
+
+  getEmployeeOutstanding(employeeId) {
+    return apiClient.get(ENDPOINTS.EMPLOYEE.OUTSTANDING(employeeId));
+  },
+
+  recalculateEmployeeLedger(employeeId) {
+    return apiClient.post(ENDPOINTS.EMPLOYEE.RECALCULATE_LEDGER(employeeId));
+  },
 };
 
 export default employeeService;

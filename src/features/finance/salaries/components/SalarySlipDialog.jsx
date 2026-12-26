@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import {
   Building2,
   Banknote,
-  CreditCard,
   Printer,
   Ban,
   BookOpen,
@@ -15,6 +14,7 @@ import {
   Landmark,
   Receipt,
   CheckCircle2,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   UIModal,
@@ -68,10 +68,9 @@ export const SalarySlipDialog = ({
   salary = null,
   isLoading = false,
   isMutating = false,
-  canPay = false,
   canCancel = false,
-  onPayDue,
   onCancel,
+  onViewEmployeeLedger,
 }) => {
   const navigate = useNavigate();
   const { currentLevel } = useNavigationPipeline();
@@ -139,7 +138,6 @@ export const SalarySlipDialog = ({
     ? Number(sal?.totalAmount || sal?.paidAmount || 0)
     : Math.max(0, grossSalary - advanceRecovered);
   const paidAmount = Number(sal?.paidAmount ?? 0);
-  const dueAmount = Number(sal?.dueAmount ?? 0);
   const cashPaid = Number(meta.cashAmount || 0);
   const bankPaid = Number(meta.bankAmount || 0);
 
@@ -151,7 +149,6 @@ export const SalarySlipDialog = ({
       empBankSnap.upiId
   );
 
-  const canPayNow = canPay && sal?.status === "POSTED" && dueAmount > 0.005;
   const canCancelNow = canCancel && Boolean(sal) && sal.status !== "CANCELLED";
 
   const handleCopy = (key, value) => {
@@ -189,9 +186,9 @@ export const SalarySlipDialog = ({
         </div>
         <UIModalDescription>
           {sal
-            ? `${empName} (${empCode}) · Period ${payPeriodLabel} · ${formatISTDate(
-                sal.expenseDate
-              )}${companyName ? ` · ${companyName}` : ""}`
+            ? `${empName} (${empCode}) · ${
+                payPeriodRaw ? `Period ${payPeriodLabel}` : "On-Account Advance"
+              } · ${formatISTDate(sal.expenseDate)}${companyName ? ` · ${companyName}` : ""}`
             : "Loading payslip, payment settlements, and accounting journal lines..."}
         </UIModalDescription>
       </UIModalHeader>
@@ -286,14 +283,6 @@ export const SalarySlipDialog = ({
                       {formatCurrency(paidAmount)}
                     </span>
                   </div>
-                  {dueAmount > 0.005 && (
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/60 text-[11px]">
-                      <span className="text-error font-medium">Balance Due</span>
-                      <span className="font-mono font-bold tabular-nums text-error">
-                        {formatCurrency(dueAmount)}
-                      </span>
-                    </div>
-                  )}
                 </div>
               </div>
 
@@ -514,11 +503,6 @@ export const SalarySlipDialog = ({
                             </span>
                           )}
                         </div>
-                        {dueAmount > 0.005 && (
-                          <div className="text-xs font-bold text-error font-mono tabular-nums">
-                            Balance Due: {formatCurrency(dueAmount)}
-                          </div>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -538,7 +522,11 @@ export const SalarySlipDialog = ({
                           value: formatISTDate(sal.expenseDate),
                           icon: <Calendar className="size-3 text-text-muted" />,
                         },
-                        { label: "Salary Month", value: payPeriodLabel, mono: true },
+                        {
+                          label: isAdvance && !payPeriodRaw ? "Advance Basis" : "Salary Month",
+                          value: payPeriodRaw ? payPeriodLabel : "On-Account Advance",
+                          mono: Boolean(payPeriodRaw),
+                        },
                         {
                           label: "Ledger Account",
                           value: sal?.expenseAccountId ? (
@@ -922,16 +910,15 @@ export const SalarySlipDialog = ({
               Print Payslip (A4)
             </UIButton>
           )}
-          {canPayNow && (
+          {sal?.employeeId && onViewEmployeeLedger && (
             <UIButton
               type="button"
-              variant="primary"
+              variant="outline"
               size="sm"
-              startIcon={<CreditCard className="size-3.5" />}
-              disabled={isMutating}
-              onClick={() => onPayDue?.(sal)}
+              startIcon={<FileSpreadsheet className="size-3.5 text-primary" />}
+              onClick={() => onViewEmployeeLedger(sal)}
             >
-              Pay Due ({formatCurrency(dueAmount)})
+              Employee Ledger
             </UIButton>
           )}
           {canCancelNow && (

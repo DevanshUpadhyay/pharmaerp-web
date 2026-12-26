@@ -47,18 +47,6 @@ export const recordSalary = createAsyncThunk(
   }
 );
 
-export const paySalaryDue = createAsyncThunk(
-  "salary/paySalaryDue",
-  async ({ salaryId, payload }, { rejectWithValue }) => {
-    try {
-      const res = await salaryService.paySalaryDue(salaryId, payload);
-      return res.data?.data ?? null;
-    } catch (error) {
-      return rejectWithValue(getErrorMessage(error));
-    }
-  }
-);
-
 export const cancelSalary = createAsyncThunk(
   "salary/cancelSalary",
   async ({ salaryId, reason }, { rejectWithValue }) => {

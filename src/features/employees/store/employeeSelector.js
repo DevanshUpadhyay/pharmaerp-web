@@ -14,6 +14,10 @@ export const selectEmployeesSummary = (state) =>
     nonErpCount: 0,
     estimatedMonthlyPayroll: 0,
     totalAdvanceHeld: 0,
+    totalPayableCr: 0,
+    totalAdvanceDr: 0,
+    netPayrollBalance: 0,
+    netPayrollBalanceType: "settled",
   };
 
 export const selectCurrentEmployee = (state) => state.employee?.currentEmployee || null;

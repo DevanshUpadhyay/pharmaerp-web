@@ -149,13 +149,15 @@ export const ENDPOINTS = {
     LINKABLE_USERS: "/employees/linkable-users",
     BY_ID: (employeeId) => `/employees/${employeeId}`,
     STATUS: (employeeId) => `/employees/${employeeId}/status`,
+    LEDGER: (employeeId) => `/employees/${employeeId}/ledger`,
+    OUTSTANDING: (employeeId) => `/employees/${employeeId}/outstanding`,
+    RECALCULATE_LEDGER: (employeeId) => `/employees/${employeeId}/ledger/recalculate`,
   },
 
   SALARY: {
     LIST: "/finance/salaries",
     CREATE: "/finance/salaries",
     BY_ID: (salaryId) => `/finance/salaries/${salaryId}`,
-    PAY: (salaryId) => `/finance/salaries/${salaryId}/pay`,
     CANCEL: (salaryId) => `/finance/salaries/${salaryId}/cancel`,
   },
   DOCTORS: {
@@ -283,6 +285,7 @@ export const ENDPOINTS = {
     GENERAL_LEDGER: "/finance/reports/general-ledger",
     CUSTOMER_LEDGER: "/finance/reports/customer-ledger",
     SUPPLIER_LEDGER: "/finance/reports/supplier-ledger",
+    EMPLOYEE_LEDGER: "/finance/reports/employee-ledger",
     CASH_BOOK: "/finance/reports/cash-book",
     BANK_BOOK: "/finance/reports/bank-book",
     PROFIT_LOSS: "/finance/reports/profit-loss",
@@ -672,6 +675,7 @@ export const ENDPOINTS = {
     GENERAL_LEDGER: "/finance/reports/general-ledger",
     CUSTOMER_LEDGER: "/finance/reports/customer-ledger",
     SUPPLIER_LEDGER: "/finance/reports/supplier-ledger",
+    EMPLOYEE_LEDGER: "/finance/reports/employee-ledger",
     CASH_BOOK: "/finance/reports/cash-book",
     BANK_BOOK: "/finance/reports/bank-book",
     PROFIT_LOSS: "/finance/reports/profit-loss",

@@ -191,7 +191,15 @@ export const EditExpensePage = () => {
                 label="Category"
                 value={form.categoryId}
                 onChange={(v) => set("categoryId", v)}
-                options={categories.map((c) => ({ value: c._id, label: c.categoryName }))}
+                isSearchable
+                options={categories
+                  .filter(
+                    (c) =>
+                      (c.categoryKind !== "SALARY" &&
+                        String(c.categoryCode || "").toUpperCase() !== "STAFF_SALARY") ||
+                      String(c._id) === String(form.categoryId)
+                  )
+                  .map((c) => ({ value: c._id, label: c.categoryName }))}
               />
               <UIInput
                 type="date"

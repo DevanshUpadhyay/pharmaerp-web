@@ -98,7 +98,13 @@ export const printSalarySlip = (salary) => {
         </div>
         <div style="text-align:right">
           <div style="font-size:15px;font-weight:700">${isAdvance ? "SALARY ADVANCE VOUCHER" : "SALARY PAYSLIP"}</div>
-          <div class="mono muted">${esc(salary.expenseNumber)} · Month: ${esc(meta.payPeriodMonth || "—")}</div>
+          <div class="mono muted">${esc(salary.expenseNumber)} · ${
+            meta.payPeriodMonth
+              ? `Month: ${esc(meta.payPeriodMonth)}`
+              : isAdvance
+                ? "On-Account Advance"
+                : "Month: —"
+          }</div>
           <div class="muted">Date: ${esc(formatISTDate(salary.expenseDate))}</div>
         </div>
       </div>

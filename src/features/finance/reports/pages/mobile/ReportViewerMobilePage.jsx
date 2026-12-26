@@ -58,6 +58,12 @@ const REPORT_MODULES = [
     icon: <FiTruck />,
   },
   {
+    key: "employee-ledger",
+    title: "Employee Ledger",
+    desc: "Personal account statement for each employee tracking advances, salaries earned, payouts and net Dr/Cr balance.",
+    icon: <FiUsers />,
+  },
+  {
     key: "cash-book",
     title: "Cash Book",
     desc: "All cash inflows and outflows. Daily and monthly cash position with running balance.",
@@ -99,6 +105,7 @@ const ReportViewerMobilePage = ({
   accountOptions = [],
   customerOptions = [],
   supplierOptions = [],
+  employeeOptions = [],
   handleFilterChange,
   handleFilterPreset,
   runReport,
@@ -262,7 +269,8 @@ const ReportViewerMobilePage = ({
               reportType === "cash-book" ||
               reportType === "bank-book" ||
               reportType === "customer-ledger" ||
-              reportType === "supplier-ledger") && (
+              reportType === "supplier-ledger" ||
+              reportType === "employee-ledger") && (
               <AppSelect
                 label="Account"
                 name="accountId"
@@ -301,6 +309,22 @@ const ReportViewerMobilePage = ({
                 value={filters.supplierId}
                 onChange={(e) => handleFilterChange("supplierId", e.target.value)}
                 options={supplierOptions}
+                size="small"
+                variant="bordered"
+                rounded="md"
+                fullWidth
+                labelSx={filterLabelSx}
+              />
+            )}
+
+            {/* Employee Selector */}
+            {reportType === "employee-ledger" && (
+              <AppSelect
+                label="Employee"
+                name="employeeId"
+                value={filters.employeeId}
+                onChange={(e) => handleFilterChange("employeeId", e.target.value)}
+                options={employeeOptions}
                 size="small"
                 variant="bordered"
                 rounded="md"
@@ -388,6 +412,7 @@ const ReportViewerMobilePage = ({
                 {(reportType === "general-ledger" ||
                   reportType === "customer-ledger" ||
                   reportType === "supplier-ledger" ||
+                  reportType === "employee-ledger" ||
                   reportType === "cash-book" ||
                   reportType === "bank-book") && (
                   <MobileLedger

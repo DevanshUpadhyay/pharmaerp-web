@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { AlertCircle, Save } from "lucide-react";
 import { UIModal, UIButton, UIInput, UISelect, UICheckbox, uiToast } from "@/components/ui";
 import {
-  EXPENSE_CATEGORY_KIND_OPTIONS,
+  EXPENSE_CATEGORY_FORM_KIND_OPTIONS,
   EXPENSE_ICON_OPTIONS,
   EXPENSE_MODE_FILTER_OPTIONS,
 } from "../constants/expense.constant";
@@ -156,7 +156,7 @@ export const ExpenseCategoryDialog = ({ isOpen, onClose, category = null, onSucc
             label="Kind"
             value={form.categoryKind}
             onChange={(val) => set("categoryKind", val)}
-            options={EXPENSE_CATEGORY_KIND_OPTIONS}
+            options={EXPENSE_CATEGORY_FORM_KIND_OPTIONS}
           />
           <UISelect
             label="Default Mode"

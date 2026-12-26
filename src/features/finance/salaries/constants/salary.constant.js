@@ -12,6 +12,10 @@ export const SALARY_PAYMENT_SPLIT_MODE = {
   SPLIT: "SPLIT",
 };
 
+export const SALARY_SETTLEMENT_MODE = {
+  FULL: "FULL",
+};
+
 export const SALARY_NATURE_OPTIONS = [
   { value: "all", label: "All Types" },
   { value: SALARY_PAYMENT_NATURE.SALARY, label: "Salary Payment" },
@@ -147,6 +151,9 @@ export const computeDirectSalaryPreview = ({
       earnedExpenseAmount: 0,
       advanceRecoveredAmount: 0,
       netPayable: gross,
+      paidNow: gross,
+      dueAmount: 0,
+      settlementMode: SALARY_SETTLEMENT_MODE.FULL,
       isAdvance: true,
     };
   }
@@ -160,6 +167,9 @@ export const computeDirectSalaryPreview = ({
     earnedExpenseAmount: gross,
     advanceRecoveredAmount: recovered,
     netPayable,
+    paidNow: netPayable,
+    dueAmount: 0,
+    settlementMode: SALARY_SETTLEMENT_MODE.FULL,
     isAdvance: false,
   };
 };
@@ -242,7 +252,15 @@ export const resolveSalaryEmployeeDefaults = ({
   const base = Math.max(0, round2(Number(employee?.salaryConfig?.baseSalary || 0)));
   const isAdvance = normalizedNature === SALARY_PAYMENT_NATURE.ADVANCE;
   const nextAmountStr = isAdvance ? "" : base > 0 ? String(base) : "";
-  const advBal = Math.max(0, round2(Number(employee?.advanceBalance || 0)));
+  const advBal = Math.max(
+    0,
+    round2(
+      Math.max(
+        Number(employee?.advanceBalance || 0),
+        Number(employee?.ledgerStanding?.advanceBalance || 0)
+      )
+    )
+  );
   const suggestedRec =
     !isAdvance && advBal > 0 && base > 0 ? String(round2(Math.min(advBal, base))) : "0";
 
@@ -280,7 +298,8 @@ export const resolveSalaryEmployeeDefaults = ({
 export const buildSalaryJournalPreviewLines = ({
   salaryAmount = 0,
   isAdvance = false,
-  advanceRecoveredAmount = 0,
+  employeeName = "Employee",
+  employeeCode = "EMP",
   cashShare = 0,
   bankShare = 0,
   cashPartition = "running",
@@ -292,13 +311,19 @@ export const buildSalaryJournalPreviewLines = ({
     return { lines: [], totalDebit: 0, totalCredit: 0, isBalanced: false };
   }
 
+  const empLabel = employeeName ? `${employeeName} (Personal Ledger)` : "Employee Personal Ledger";
+  const empCode = employeeCode || "EMP";
+  const cleanCash = Math.max(0, round2(cashShare));
+  const cleanBank = Math.max(0, round2(bankShare));
+  const totalPayout = round2(cleanCash + cleanBank);
+
   const lines = [];
   if (isAdvance) {
     lines.push({
-      label: "Staff Salary Advances",
-      code: "STAFF-SALARY-ADVANCE",
-      nature: "Asset",
-      debit: gross,
+      label: empLabel,
+      code: empCode,
+      nature: "Liability",
+      debit: totalPayout > 0.005 ? totalPayout : gross,
       credit: 0,
     });
   } else {
@@ -309,19 +334,24 @@ export const buildSalaryJournalPreviewLines = ({
       debit: gross,
       credit: 0,
     });
-    const recovered = Math.max(0, round2(advanceRecoveredAmount));
-    if (recovered > 0.005) {
+    lines.push({
+      label: empLabel,
+      code: empCode,
+      nature: "Liability",
+      debit: 0,
+      credit: gross,
+    });
+    if (totalPayout > 0.005) {
       lines.push({
-        label: "Staff Salary Advance Adjusted",
-        code: "STAFF-SALARY-ADVANCE",
-        nature: "Asset",
-        debit: 0,
-        credit: recovered,
+        label: `${employeeName || "Employee"} — Payout Settlement`,
+        code: empCode,
+        nature: "Liability",
+        debit: totalPayout,
+        credit: 0,
       });
     }
   }
 
-  const cleanCash = Math.max(0, round2(cashShare));
   if (cleanCash > 0.005) {
     lines.push({
       label: `Branch Cash (${cashPartition === "frozen" ? "Vault" : "Drawer"})`,
@@ -332,7 +362,6 @@ export const buildSalaryJournalPreviewLines = ({
     });
   }
 
-  const cleanBank = Math.max(0, round2(bankShare));
   if (cleanBank > 0.005) {
     lines.push({
       label: bankAccountName || "Company Bank Account",
@@ -351,5 +380,48 @@ export const buildSalaryJournalPreviewLines = ({
     totalDebit,
     totalCredit,
     isBalanced: lines.length > 0 && Math.abs(totalDebit - totalCredit) <= 0.01,
+  };
+};
+
+export const computeEmployeeLedgerImpact = ({
+  employee = null,
+  paymentNature = SALARY_PAYMENT_NATURE.SALARY,
+  salaryAmount = 0,
+  paidNow = 0,
+} = {}) => {
+  const standing = employee?.ledgerStanding || {};
+  const hasExplicitTotals =
+    Number(standing.totalDebit ?? employee?.totalDebit ?? 0) > 0 ||
+    Number(standing.totalCredit ?? employee?.totalCredit ?? 0) > 0;
+
+  const baseDebit = hasExplicitTotals
+    ? round2(standing.totalDebit ?? employee?.totalDebit ?? 0)
+    : round2(employee?.advanceBalance || 0);
+  const baseCredit = hasExplicitTotals
+    ? round2(standing.totalCredit ?? employee?.totalCredit ?? 0)
+    : 0;
+
+  const isAdvance =
+    paymentNature === SALARY_PAYMENT_NATURE.ADVANCE ||
+    paymentNature === "SALARY_ADVANCE";
+
+  const gross = Math.max(0, round2(salaryAmount));
+  const paid = Math.max(0, round2(paidNow));
+
+  const nextDebit = round2(baseDebit + paid);
+  const nextCredit = round2(baseCredit + (isAdvance ? 0 : gross));
+  const diff = round2(nextCredit - nextDebit);
+  const outstandingAmount = round2(Math.abs(diff));
+  const balanceType =
+    outstandingAmount <= 0.005 ? "settled" : diff > 0 ? "cr" : "dr";
+
+  return {
+    totalDebit: nextDebit,
+    totalCredit: nextCredit,
+    outstandingAmount,
+    balanceType,
+    shortTag: balanceType === "cr" ? "CR" : balanceType === "dr" ? "DR" : "SETTLED",
+    payableBalance: balanceType === "cr" ? outstandingAmount : 0,
+    advanceBalance: balanceType === "dr" ? outstandingAmount : 0,
   };
 };

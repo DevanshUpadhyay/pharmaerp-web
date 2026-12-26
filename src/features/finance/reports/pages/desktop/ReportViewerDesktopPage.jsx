@@ -61,6 +61,12 @@ const REPORT_MODULES = [
     icon: <FiTruck />,
   },
   {
+    key: "employee-ledger",
+    title: "Employee Ledger",
+    desc: "Personal account statement for each employee tracking advances, salaries earned, payouts and net Dr/Cr balance.",
+    icon: <FiUsers />,
+  },
+  {
     key: "cash-book",
     title: "Cash Book",
     desc: "All cash inflows and outflows. Daily and monthly cash position with running balance.",
@@ -103,6 +109,7 @@ const ReportViewerDesktopPage = ({
   accountOptions = [],
   customerOptions = [],
   supplierOptions = [],
+  employeeOptions = [],
   handleFilterChange,
   handleFilterPreset,
   runReport,
@@ -358,7 +365,8 @@ const ReportViewerDesktopPage = ({
                     reportType === "cash-book" ||
                     reportType === "bank-book" ||
                     reportType === "customer-ledger" ||
-                    reportType === "supplier-ledger") && (
+                    reportType === "supplier-ledger" ||
+                    reportType === "employee-ledger") && (
                     <AppSelect
                       label="Account Filter"
                       name="accountId"
@@ -409,6 +417,25 @@ const ReportViewerDesktopPage = ({
                       variant="bordered"
                       rounded="md"
                       formControlSx={{ width: 200 }}
+                      inputSx={compactFilterInputSx}
+                      labelSx={filterLabelSx}
+                    />
+                  )}
+
+                  {/* Employee Selector */}
+                  {reportType === "employee-ledger" && (
+                    <AppSelect
+                      label="Select Employee"
+                      name="employeeId"
+                      value={filters.employeeId}
+                      onChange={(e) =>
+                        handleFilterChange("employeeId", e.target.value)
+                      }
+                      options={employeeOptions}
+                      size="small"
+                      variant="bordered"
+                      rounded="md"
+                      formControlSx={{ width: 220 }}
                       inputSx={compactFilterInputSx}
                       labelSx={filterLabelSx}
                     />
@@ -609,6 +636,7 @@ const ReportViewerDesktopPage = ({
                   {(reportType === "general-ledger" ||
                     reportType === "customer-ledger" ||
                     reportType === "supplier-ledger" ||
+                    reportType === "employee-ledger" ||
                     reportType === "cash-book" ||
                     reportType === "bank-book") && (
                     <LedgerBookView

@@ -95,3 +95,39 @@ export const deleteEmployee = createAsyncThunk(
     }
   }
 );
+
+export const fetchEmployeeLedger = createAsyncThunk(
+  "employee/fetchLedger",
+  async ({ employeeId, params = {} }, { rejectWithValue }) => {
+    try {
+      const res = await employeeService.getEmployeeLedger(employeeId, params);
+      return res.data?.data ?? { entries: [], total: 0, page: 1, limit: 25 };
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
+);
+
+export const fetchEmployeeOutstanding = createAsyncThunk(
+  "employee/fetchOutstanding",
+  async (employeeId, { rejectWithValue }) => {
+    try {
+      const res = await employeeService.getEmployeeOutstanding(employeeId);
+      return res.data?.data ?? null;
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
+);
+
+export const recalculateEmployeeLedger = createAsyncThunk(
+  "employee/recalculateLedger",
+  async (employeeId, { rejectWithValue }) => {
+    try {
+      const res = await employeeService.recalculateEmployeeLedger(employeeId);
+      return res.data?.data ?? null;
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
+);

@@ -4,7 +4,6 @@ import {
   fetchSalaries,
   fetchSalaryById,
   recordSalary,
-  paySalaryDue,
   cancelSalary,
 } from "../store/salaryThunk";
 import {
@@ -43,10 +42,6 @@ export const useSalaries = () => {
     (payload) => dispatch(recordSalary(payload)).unwrap(),
     [dispatch]
   );
-  const handlePaySalaryDue = useCallback(
-    (salaryId, payload) => dispatch(paySalaryDue({ salaryId, payload })).unwrap(),
-    [dispatch]
-  );
   const handleCancelSalary = useCallback(
     (salaryId, reason) => dispatch(cancelSalary({ salaryId, reason })).unwrap(),
     [dispatch]
@@ -66,7 +61,6 @@ export const useSalaries = () => {
     loadSalaries,
     loadSalaryById,
     recordSalary: handleRecordSalary,
-    paySalaryDue: handlePaySalaryDue,
     cancelSalary: handleCancelSalary,
     setCurrentSalary: useCallback((s) => dispatch(setCurrentSalary(s)), [dispatch]),
     clearError: useCallback(() => dispatch(clearSalaryError()), [dispatch]),

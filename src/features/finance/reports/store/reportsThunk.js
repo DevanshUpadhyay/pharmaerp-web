@@ -20,6 +20,9 @@ export const getReport = createAsyncThunk(
         case "supplier-ledger":
           response = await reportsService.getSupplierLedger(params);
           break;
+        case "employee-ledger":
+          response = await reportsService.getEmployeeLedger(params);
+          break;
         case "cash-book":
           response = await reportsService.getCashBook(params);
           break;

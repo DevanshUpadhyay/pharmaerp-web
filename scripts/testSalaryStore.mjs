@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   SALARY_PAYMENT_NATURE,
   SALARY_PAYMENT_SPLIT_MODE,
+  SALARY_SETTLEMENT_MODE,
   computeDirectSalaryPreview,
   computeSplitAmounts,
   generateSalaryIdempotencyKey,
@@ -13,6 +14,7 @@ import {
   mapEmployeePaymentPrefToSplitMode,
   resolveSalaryEmployeeDefaults,
   buildSalaryJournalPreviewLines,
+  computeEmployeeLedgerImpact,
 } from "../src/features/finance/salaries/constants/salary.constant.js";
 
 // 1. Direct SALARY with advance adjustment
@@ -179,7 +181,8 @@ assert.ok(generateSalaryIdempotencyKey().startsWith("sal-"));
   const gl = buildSalaryJournalPreviewLines({
     salaryAmount: 16000,
     isAdvance: false,
-    advanceRecoveredAmount: 2500,
+    employeeName: "Priya Pharmacist",
+    employeeCode: "EMP-2026-00009",
     cashShare: 6750,
     bankShare: 6750,
     cashPartition: "running",
@@ -187,13 +190,59 @@ assert.ok(generateSalaryIdempotencyKey().startsWith("sal-"));
     paymentMode: "UPI",
   });
   assert.equal(gl.isBalanced, true);
-  assert.equal(gl.totalDebit, 16000);
-  assert.equal(gl.totalCredit, 16000);
-  assert.equal(gl.lines.length, 4);
+  assert.equal(gl.totalDebit, 29500);
+  assert.equal(gl.totalCredit, 29500);
+  assert.equal(gl.lines.length, 5);
   assert.equal(gl.lines[0].code, "SALARY-EXPENSE");
-  assert.equal(gl.lines[1].code, "STAFF-SALARY-ADVANCE");
-  assert.equal(gl.lines[2].code, "BRANCH-CASH");
-  assert.equal(gl.lines[3].label, "HDFC Main");
+  assert.equal(gl.lines[1].code, "EMP-2026-00009");
+  assert.equal(gl.lines[2].code, "EMP-2026-00009");
+  assert.equal(gl.lines[3].code, "BRANCH-CASH");
+  assert.equal(gl.lines[4].label, "HDFC Main");
+
+  // 9. UNPAID & PARTIAL settlement preview checks
+  const unpaid = computeDirectSalaryPreview({
+    paymentNature: SALARY_PAYMENT_NATURE.SALARY,
+    salaryAmount: 12000,
+    advanceRecoveredAmount: 5000,
+    employeeAdvanceBalance: 5000,
+    settlementMode: SALARY_SETTLEMENT_MODE.UNPAID,
+  });
+  assert.equal(unpaid.netPayable, 7000);
+  assert.equal(unpaid.paidNow, 0);
+  assert.equal(unpaid.dueAmount, 7000);
+
+  const partial = computeDirectSalaryPreview({
+    paymentNature: SALARY_PAYMENT_NATURE.SALARY,
+    salaryAmount: 12000,
+    advanceRecoveredAmount: 5000,
+    employeeAdvanceBalance: 5000,
+    settlementMode: SALARY_SETTLEMENT_MODE.PARTIAL,
+    paidAmount: 3000,
+  });
+  assert.equal(partial.netPayable, 7000);
+  assert.equal(partial.paidNow, 3000);
+  assert.equal(partial.dueAmount, 4000);
+
+  // 10. Personal ledger before/after impact calculation
+  const impactAfterUnpaid = computeEmployeeLedgerImpact({
+    employee: { ledgerStanding: { totalDebit: 5000, totalCredit: 0 } },
+    paymentNature: SALARY_PAYMENT_NATURE.SALARY,
+    salaryAmount: 12000,
+    paidNow: 0,
+  });
+  assert.equal(impactAfterUnpaid.balanceType, "cr");
+  assert.equal(impactAfterUnpaid.outstandingAmount, 7000);
+  assert.equal(impactAfterUnpaid.payableBalance, 7000);
+  assert.equal(impactAfterUnpaid.advanceBalance, 0);
+
+  const impactAfterPartial = computeEmployeeLedgerImpact({
+    employee: { ledgerStanding: { totalDebit: 5000, totalCredit: 0 } },
+    paymentNature: SALARY_PAYMENT_NATURE.SALARY,
+    salaryAmount: 12000,
+    paidNow: 3000,
+  });
+  assert.equal(impactAfterPartial.balanceType, "cr");
+  assert.equal(impactAfterPartial.outstandingAmount, 4000);
 }
 
 console.log("PASS: testSalaryStore assertions");

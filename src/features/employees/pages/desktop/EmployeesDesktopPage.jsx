@@ -1,8 +1,7 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import {
   Users,
   UserCheck,
-  UserX,
   Wallet,
   Search,
   SlidersHorizontal,
@@ -18,7 +17,7 @@ import {
   Building2,
   CheckCircle2,
   PauseCircle,
-  Ban,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   UIButton,
@@ -50,6 +49,7 @@ import {
   getEmploymentTypeLabel,
   getSalaryCycleShort,
   getEmployeeInitials,
+  getEmployeeBalanceMeta,
 } from "../../constants/employee.constant";
 
 export const EmployeesDesktopPage = ({
@@ -77,6 +77,7 @@ export const EmployeesDesktopPage = ({
   onCreate,
   onView,
   onEdit,
+  onViewLedger,
   onPaySalary,
   onStatusChange,
   onDelete,
@@ -87,6 +88,7 @@ export const EmployeesDesktopPage = ({
     filters.designation && filters.designation !== "all",
     filters.employmentType && filters.employmentType !== "all",
     filters.hasErpAccess && filters.hasErpAccess !== "all",
+    filters.balanceType && filters.balanceType !== "all",
     filters.sort && filters.sort !== "recent",
   ].filter(Boolean).length;
 
@@ -117,22 +119,28 @@ export const EmployeesDesktopPage = ({
       bg: "bg-success-soft border-success/20",
     },
     {
-      id: "erpSplit",
-      title: "Payroll-Only / ERP Staff",
-      value: `${summary.nonErpCount || 0} / ${summary.erpLinkedCount || 0}`,
-      subtitle: "No-login helpers vs ERP logins",
-      icon: UserX,
-      color: "text-info",
-      bg: "bg-info-soft border-info/20",
+      id: "balanceStanding",
+      title: "Staff Advances Held",
+      value: formatCurrency(summary.totalAdvanceDr ?? summary.totalAdvanceHeld ?? 0),
+      subtitle: "Recoverable on next salary payouts",
+      icon: Wallet,
+      color:
+        Number(summary.totalAdvanceDr ?? summary.totalAdvanceHeld ?? 0) > 0
+          ? "text-warning"
+          : "text-success",
+      bg:
+        Number(summary.totalAdvanceDr ?? summary.totalAdvanceHeld ?? 0) > 0
+          ? "bg-warning-soft border-warning/20"
+          : "bg-success-soft border-success/20",
     },
     {
       id: "payroll",
       title: "Est. Monthly Payroll",
       value: formatCurrency(summary.estimatedMonthlyPayroll || 0),
-      subtitle: `Advances held: ${formatCurrency(summary.totalAdvanceHeld || 0)}`,
+      subtitle: `Payroll-only: ${summary.nonErpCount || 0} · ERP: ${summary.erpLinkedCount || 0}`,
       icon: Wallet,
-      color: "text-warning",
-      bg: "bg-warning-soft border-warning/20",
+      color: "text-info",
+      bg: "bg-info-soft border-info/20",
     },
   ];
 
@@ -309,7 +317,7 @@ export const EmployeesDesktopPage = ({
                   <UITableHead sticky className="min-w-[165px]">Role & Type</UITableHead>
                   <UITableHead sticky className="min-w-[155px]">Contact & ERP Link</UITableHead>
                   <UITableHead sticky align="right" className="min-w-[125px]">Salary Rate</UITableHead>
-                  <UITableHead sticky align="right" className="min-w-[115px]">Advance Held</UITableHead>
+                  <UITableHead sticky align="right" className="min-w-[155px]">Account Balance</UITableHead>
                   <UITableHead sticky className="min-w-[110px]">Last Paid</UITableHead>
                   <UITableHead sticky align="center" className="min-w-[100px]">Status</UITableHead>
                   <UITableHead sticky align="center" className="w-[70px]">Actions</UITableHead>
@@ -358,7 +366,7 @@ export const EmployeesDesktopPage = ({
                     const statusMeta =
                       EMPLOYEE_STATUS_BADGE_MAP[emp.status] || EMPLOYEE_STATUS_BADGE_MAP.active;
                     const branchLabel = emp.branch?.name || emp.branchId?.name || "";
-                    const advanceBal = Number(emp.advanceBalance || 0);
+                    const balMeta = getEmployeeBalanceMeta(emp);
 
                     return (
                       <UITableRow
@@ -426,13 +434,32 @@ export const EmployeesDesktopPage = ({
                           </span>
                         </UITableCell>
 
-                        <UITableCell
-                          className={cn(
-                            "py-2.5 px-3 text-right font-mono font-semibold text-xs tabular-nums whitespace-nowrap",
-                            advanceBal > 0 ? "text-warning" : "text-text-muted"
+                        <UITableCell className="py-2.5 px-3 text-right whitespace-nowrap">
+                          {balMeta.balanceType === "settled" ? (
+                            <UIBadge size="xs" color="success" variant="soft">
+                              Clear
+                            </UIBadge>
+                          ) : (
+                            <div className="inline-flex flex-col items-end">
+                              <div className="inline-flex items-center gap-1 font-mono font-bold text-xs tabular-nums">
+                                <span
+                                  className={
+                                    balMeta.balanceType === "cr" ? "text-error" : "text-warning"
+                                  }
+                                >
+                                  {formatCurrency(balMeta.outstandingAmount)}
+                                </span>
+                                <UIBadge size="xs" color={balMeta.tone} variant="soft">
+                                  {balMeta.shortTag}
+                                </UIBadge>
+                              </div>
+                              <span className="text-[10px] text-text-muted">
+                                {balMeta.balanceType === "dr" && balMeta.configuredSalary > 0
+                                  ? `Left of salary: ${formatCurrency(balMeta.remainingOfSalary)}`
+                                  : balMeta.roleLabel}
+                              </span>
+                            </div>
                           )}
-                        >
-                          {advanceBal > 0 ? formatCurrency(advanceBal) : "—"}
                         </UITableCell>
 
                         <UITableCell className="py-2.5 px-3 whitespace-nowrap text-xs text-text-muted">
@@ -468,6 +495,13 @@ export const EmployeesDesktopPage = ({
                                 View Profile
                               </UIDropdownItem>
 
+                              <UIDropdownItem
+                                icon={<FileSpreadsheet className="size-3.5 text-primary" />}
+                                onClick={() => onViewLedger?.(emp)}
+                              >
+                                Account Ledger
+                              </UIDropdownItem>
+
                               {canUpdate && (
                                 <UIDropdownItem
                                   icon={<Edit3 className="size-3.5" />}
@@ -483,7 +517,7 @@ export const EmployeesDesktopPage = ({
                                     icon={<Banknote className="size-3.5" />}
                                     onClick={() => onPaySalary(emp, "SALARY")}
                                   >
-                                    Pay Salary
+                                    Record Salary
                                   </UIDropdownItem>
                                   <UIDropdownItem
                                     icon={<HandCoins className="size-3.5" />}

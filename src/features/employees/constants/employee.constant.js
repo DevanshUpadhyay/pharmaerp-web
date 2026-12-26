@@ -68,11 +68,18 @@ export const ERP_LINK_FILTER_OPTIONS = [
   { value: "true", label: "ERP Login Linked" },
 ];
 
+export const EMPLOYEE_BALANCE_FILTER_OPTIONS = [
+  { value: "all", label: "All Balances" },
+  { value: "dr", label: "Advance Taken (Dr)" },
+  { value: "settled", label: "Clear (₹0)" },
+];
+
 export const EMPLOYEE_SORT_OPTIONS = [
   { value: "recent", label: "Recently Updated" },
   { value: "name_asc", label: "Name (A-Z)" },
   { value: "name_desc", label: "Name (Z-A)" },
   { value: "salary_desc", label: "Salary (High-Low)" },
+  { value: "balance_desc", label: "Highest Balance" },
   { value: "code_asc", label: "Code (Ascending)" },
 ];
 
@@ -244,4 +251,78 @@ export const resolveDisplayedBranchName = ({
   }
 
   return "";
+};
+
+export const getEmployeeBalanceMeta = (emp = {}) => {
+  const standing = emp?.ledgerStanding || emp || {};
+  let balanceType = String(standing.balanceType || "").toLowerCase();
+  let outstandingAmount = Number(standing.outstandingAmount);
+  let payableBalance = Number(standing.payableBalance || 0);
+  let advanceBalance = Number(standing.advanceBalance ?? emp?.advanceBalance ?? 0);
+
+  if (!balanceType || Number.isNaN(outstandingAmount)) {
+    const cr = Number(standing.totalCredit || 0);
+    const dr = Number(standing.totalDebit || 0);
+    if (cr > 0 || dr > 0) {
+      const diff = Math.round((cr - dr) * 100) / 100;
+      outstandingAmount = Math.round(Math.abs(diff) * 100) / 100;
+      if (outstandingAmount <= 0.005) {
+        balanceType = "settled";
+        payableBalance = 0;
+        advanceBalance = 0;
+      } else if (diff > 0) {
+        balanceType = "cr";
+        payableBalance = outstandingAmount;
+        advanceBalance = 0;
+      } else {
+        balanceType = "dr";
+        payableBalance = 0;
+        advanceBalance = outstandingAmount;
+      }
+    } else if (advanceBalance > 0.005) {
+      balanceType = "dr";
+      outstandingAmount = advanceBalance;
+      payableBalance = 0;
+    } else {
+      const ob = Number(emp?.openingBalance || 0);
+      const obType = String(emp?.openingBalanceType || "cr").toLowerCase();
+      if (ob > 0.005) {
+        balanceType = obType === "dr" ? "dr" : "cr";
+        outstandingAmount = ob;
+        payableBalance = balanceType === "cr" ? ob : 0;
+        advanceBalance = balanceType === "dr" ? ob : 0;
+      } else {
+        balanceType = "settled";
+        outstandingAmount = 0;
+        payableBalance = 0;
+        advanceBalance = 0;
+      }
+    }
+  }
+
+  const configuredSalary = Math.round(Number(emp?.salaryConfig?.baseSalary || 0) * 100) / 100;
+  const normalizedAdvance = Math.round(advanceBalance * 100) / 100;
+  const remainingOfSalary =
+    balanceType === "dr" && configuredSalary > 0
+      ? Math.max(0, Math.round((configuredSalary - normalizedAdvance) * 100) / 100)
+      : configuredSalary;
+
+  return {
+    outstandingAmount: Math.round(outstandingAmount * 100) / 100,
+    balanceType,
+    payableBalance: Math.round(payableBalance * 100) / 100,
+    advanceBalance: normalizedAdvance,
+    configuredSalary,
+    remainingOfSalary,
+    totalDebit: Math.round((Number(standing.totalDebit) || 0) * 100) / 100,
+    totalCredit: Math.round((Number(standing.totalCredit) || 0) * 100) / 100,
+    shortTag: balanceType === "cr" ? "CR" : balanceType === "dr" ? "ADV" : "CLEAR",
+    roleLabel:
+      balanceType === "cr"
+        ? "Balance Due"
+        : balanceType === "dr"
+          ? "Advance Held"
+          : "Clear",
+    tone: balanceType === "cr" ? "error" : balanceType === "dr" ? "warning" : "success",
+  };
 };

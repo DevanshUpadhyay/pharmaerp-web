@@ -8,6 +8,7 @@ import {
   updateEmployee,
   updateEmployeeStatus,
   deleteEmployee,
+  recalculateEmployeeLedger,
 } from "./employeeThunk";
 
 export const mergeUniqueEmployees = (existing = [], incoming = [], replace = false) => {
@@ -37,6 +38,10 @@ const initialSummary = {
   nonErpCount: 0,
   estimatedMonthlyPayroll: 0,
   totalAdvanceHeld: 0,
+  totalPayableCr: 0,
+  totalAdvanceDr: 0,
+  netPayrollBalance: 0,
+  netPayrollBalanceType: "settled",
 };
 
 const initialState = {
@@ -199,6 +204,22 @@ const employeeSlice = createSlice({
       .addCase(deleteEmployee.rejected, (state, action) => {
         state.mutateStatus = API_STATUS.ERROR;
         state.mutateError = action.payload || "Failed to delete employee";
+      })
+
+      .addCase(recalculateEmployeeLedger.fulfilled, (state, action) => {
+        const payload = action.payload;
+        if (payload?.employeeId && payload?.standing) {
+          const patch = {
+            _id: payload.employeeId,
+            ledgerAccountId: payload.ledgerAccountId,
+            ledgerStanding: payload.standing,
+            ...payload.standing,
+          };
+          state.employees = upsertEmployeeInList(state.employees, patch);
+          if (String(state.currentEmployee?._id) === String(payload.employeeId)) {
+            state.currentEmployee = { ...state.currentEmployee, ...patch };
+          }
+        }
       })
 
       .addCase("APP/RESET_STATE", () => initialState);

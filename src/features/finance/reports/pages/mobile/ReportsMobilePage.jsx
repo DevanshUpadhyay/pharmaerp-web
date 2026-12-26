@@ -65,6 +65,15 @@ const REPORT_MODULES = [
     icon: <FiTruck />,
   },
   {
+    key: "employee-ledger",
+    index: 5,
+    title: "Employee Ledger",
+    desc: "Personal statement for any employee showing advances, salaries earned, payouts and net Dr/Cr balance.",
+    isCore: false,
+    color: "primary",
+    icon: <FiUsers />,
+  },
+  {
     key: "cash-book",
     index: 5,
     title: "Cash Book",

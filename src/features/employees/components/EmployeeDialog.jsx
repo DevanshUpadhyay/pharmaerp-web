@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   User,
   Wallet,
@@ -18,6 +18,7 @@ import {
   Phone,
   Mail,
   Landmark,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   UIModal,
@@ -56,6 +57,7 @@ import {
   getEmploymentTypeLabel,
   getSalaryCycleShort,
   getEmployeeInitials,
+  getEmployeeBalanceMeta,
   extractEntityId,
   resolveEmployeeFormBranchId,
   resolveDisplayedBranchName,
@@ -79,6 +81,8 @@ const EMPTY_FORM = {
   salaryCycle: "MONTHLY",
   baseSalary: "",
   defaultPaymentPreference: "CASH",
+  openingBalance: "",
+  openingBalanceType: "dr",
   upiId: "",
   accountHolderName: "",
   bankName: "",
@@ -135,6 +139,11 @@ const buildFormFromEmployee = (emp, defaultBranchId = "") => {
         ? String(emp.salaryConfig.baseSalary)
         : "",
     defaultPaymentPreference: emp.salaryConfig?.defaultPaymentPreference || "CASH",
+    openingBalance:
+      emp.openingBalance !== undefined && emp.openingBalance !== null && Number(emp.openingBalance) > 0
+        ? String(emp.openingBalance)
+        : "",
+    openingBalanceType: emp.openingBalanceType || "dr",
     upiId: emp.salaryConfig?.upiId || "",
     accountHolderName: bank.accountHolderName || "",
     bankName: bank.bankName || "",
@@ -258,6 +267,7 @@ export const EmployeeDialog = ({
   onSubmit,
   onSwitchMode,
   onPaySalary,
+  onViewLedger,
   onOpenVoucher,
 }) => {
   const isView = mode === "view";
@@ -443,6 +453,9 @@ export const EmployeeDialog = ({
     if (Number(form.baseSalary) < 0) {
       nextErrors.baseSalary = "Base salary cannot be negative";
     }
+    if (isCreate && Number(form.openingBalance) < 0) {
+      nextErrors.openingBalance = "Opening balance cannot be negative";
+    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -482,6 +495,12 @@ export const EmployeeDialog = ({
       employmentType: form.employmentType || "full_time",
       panNumber: form.panNumber.trim().toUpperCase() || null,
       aadhaarLast4: form.aadhaarLast4.trim() || null,
+      ...(isCreate
+        ? {
+            openingBalance: Number(form.openingBalance) || 0,
+            openingBalanceType: form.openingBalanceType || "dr",
+          }
+        : {}),
       salaryConfig: {
         salaryCycle: form.salaryCycle || "MONTHLY",
         baseSalary: Number(form.baseSalary) || 0,
@@ -524,7 +543,9 @@ export const EmployeeDialog = ({
 
   const modalDescription = isView
     ? "Review staff identity, KYC, bank payout account, optional ERP login, and salary history."
-    : "Create payroll-only store workers (helpers, delivery riders, cleaners) or link existing ERP accounts.";
+    : isEdit
+      ? "Update staff identity, role, KYC, base salary, and bank payout details."
+      : "Create payroll-only store workers (helpers, delivery riders, cleaners) or link existing ERP accounts.";
 
   return (
     <UIModal
@@ -560,30 +581,41 @@ export const EmployeeDialog = ({
             onBranchChange={(val) => handleField("branchId", val)}
           />
 
-          {isView && employee ? (
+          {isView && employee ? (() => {
+            const viewBal = getEmployeeBalanceMeta(employee);
+            return (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="text-[10.5px] font-medium text-text-muted">Account Balance</div>
+                  <div
+                    className={cn(
+                      "mt-1 text-sm font-bold font-mono tabular-nums",
+                      viewBal.balanceType === "cr"
+                        ? "text-error"
+                        : viewBal.balanceType === "dr"
+                          ? "text-warning"
+                          : "text-success"
+                    )}
+                  >
+                    {viewBal.balanceType === "settled"
+                      ? "₹0.00 Clear"
+                      : `${formatCurrency(viewBal.outstandingAmount)} ${viewBal.shortTag}`}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="text-[10.5px] font-medium text-text-muted">Earned / Paid</div>
+                  <div className="mt-1 text-[11px] font-mono font-semibold tabular-nums text-text">
+                    Cr: {formatCurrency(viewBal.totalCredit)}
+                  </div>
+                  <div className="text-[11px] font-mono text-text-muted tabular-nums">
+                    Dr: {formatCurrency(viewBal.totalDebit)}
+                  </div>
+                </div>
                 <div className="rounded-xl border border-border bg-surface p-3">
                   <div className="text-[10.5px] font-medium text-text-muted">Paid YTD</div>
                   <div className="mt-1 text-sm font-bold font-mono tabular-nums text-success">
                     {formatCurrency(employee.salaryStats?.totalPaidYtd || 0)}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-border bg-surface p-3">
-                  <div className="text-[10.5px] font-medium text-text-muted">Advance Held</div>
-                  <div
-                    className={cn(
-                      "mt-1 text-sm font-bold font-mono tabular-nums",
-                      Number(employee.advanceBalance || 0) > 0 ? "text-warning" : "text-text"
-                    )}
-                  >
-                    {formatCurrency(employee.advanceBalance || 0)}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-border bg-surface p-3">
-                  <div className="text-[10.5px] font-medium text-text-muted">All-Time Paid</div>
-                  <div className="mt-1 text-sm font-bold font-mono tabular-nums text-text">
-                    {formatCurrency(employee.salaryStats?.totalPaidAllTime || 0)}
                   </div>
                 </div>
                 <div className="rounded-xl border border-border bg-surface p-3">
@@ -639,7 +671,8 @@ export const EmployeeDialog = ({
                 </div>
               </div>
             </div>
-          ) : (
+            );
+          })() : (
             <div className="rounded-2xl border border-border bg-surface p-3.5 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2 min-w-0">
@@ -903,7 +936,7 @@ export const EmployeeDialog = ({
                         colSpan={onOpenVoucher ? 8 : 7}
                         icon={<Banknote className="size-8 text-text-muted/60" />}
                         title="No salary or advance vouchers recorded yet"
-                        description="Pay salary or issue an advance to inspect full Cash / Bank / Split history."
+                        description="Record salary or issue an advance to inspect full Cash / Bank / Split history."
                       />
                     ) : (
                       salaryHistory.map((item) => {
@@ -1257,6 +1290,29 @@ export const EmployeeDialog = ({
                     </div>
                   </div>
 
+                  {/* Prior Advance Opening Balance (Create Only) */}
+                  {isCreate && (
+                    <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
+                        <Wallet className="size-3.5" />
+                        Prior Advance Balance (Optional)
+                      </div>
+                      <div className="max-w-sm">
+                        <UIInput
+                          label="Prior Advance Taken Before Software (₹)"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={form.openingBalance}
+                          onChange={(e) => handleField("openingBalance", e.target.value)}
+                          placeholder="0.00"
+                          error={errors.openingBalance}
+                          helperText="Leave 0 if starting fresh. Enter only if employee already owes an advance."
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {/* Employee Bank Details */}
                   <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
@@ -1323,6 +1379,16 @@ export const EmployeeDialog = ({
         {isView ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
+              {employee && (
+                <UIButton
+                  variant="outline"
+                  size="sm"
+                  startIcon={<FileSpreadsheet className="size-3.5 text-primary" />}
+                  onClick={() => onViewLedger?.(employee)}
+                >
+                  Account Ledger
+                </UIButton>
+              )}
               {canPaySalary && employee && (
                 <>
                   <UIButton
@@ -1331,7 +1397,7 @@ export const EmployeeDialog = ({
                     startIcon={<Banknote className="size-3.5" />}
                     onClick={() => onPaySalary?.(employee, "SALARY")}
                   >
-                    Pay Salary
+                    Record Salary
                   </UIButton>
                   <UIButton
                     variant="outline"

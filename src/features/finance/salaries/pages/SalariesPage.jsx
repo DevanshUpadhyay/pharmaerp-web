@@ -2,13 +2,14 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useIsMobile, useCompanyFilter, useBranchFilter, usePermission } from "@/hooks";
 import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
-import { PayExpenseDialog, CancelExpenseDialog } from "../../expenses/components";
+import { CancelExpenseDialog } from "../../expenses/components";
 import {
   getDefaultSalaryMonthIST,
   getSalaryMonthFilterOptions,
   normalizeSalaryNatureParam,
 } from "../constants/salary.constant";
 import { RecordSalaryDialog, SalarySlipDialog } from "../components";
+import { EmployeeLedgerDialog } from "@/features/employees/components";
 import useSalaries from "../hooks/useSalaries";
 import { SalariesDesktopPage } from "./desktop/SalariesDesktopPage";
 import { SalariesMobilePage } from "./mobile/SalariesMobilePage";
@@ -42,7 +43,6 @@ const SalariesPage = () => {
     error,
     loadSalaries,
     loadSalaryById,
-    paySalaryDue,
     cancelSalary,
   } = useSalaries();
 
@@ -61,13 +61,18 @@ const SalariesPage = () => {
   const [filters, setFilters] = useState(() => createInitialFilters(defaultMonth));
   const [slipTarget, setSlipTarget] = useState(null);
   const [isSlipLoading, setIsSlipLoading] = useState(false);
-  const [payTarget, setPayTarget] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [recordDialogState, setRecordDialogState] = useState({
     isOpen: false,
     employeeId: "",
     nature: "SALARY",
     month: "",
+  });
+  const [ledgerTarget, setLedgerTarget] = useState({
+    isOpen: false,
+    employee: null,
+    employeeId: null,
+    refreshTick: 0,
   });
 
   const urlSalaryId = searchParams.get("salaryId") || "";
@@ -245,8 +250,27 @@ const SalariesPage = () => {
 
   const handleRecordSuccess = useCallback(() => {
     handleCloseRecordDialog();
+    setLedgerTarget((prev) => ({ ...prev, refreshTick: (prev.refreshTick || 0) + 1 }));
     handleRefresh();
   }, [handleCloseRecordDialog, handleRefresh]);
+
+  const handleViewEmployeeLedger = useCallback((salaryOrEmp) => {
+    const empObj =
+      salaryOrEmp?.employeeId && typeof salaryOrEmp.employeeId === "object"
+        ? salaryOrEmp.employeeId
+        : salaryOrEmp?.fullName
+          ? salaryOrEmp
+          : null;
+    const empId = empObj?._id || salaryOrEmp?.employeeId || salaryOrEmp?._id || null;
+    if (!empId) return;
+    setSlipTarget(null);
+    setLedgerTarget((prev) => ({
+      isOpen: true,
+      employee: empObj,
+      employeeId: empId,
+      refreshTick: (prev.refreshTick || 0) + 1,
+    }));
+  }, []);
 
   const isRecordOpen = Boolean(recordDialogState.isOpen || urlRecordFlag);
   const activeRecordEmployeeId = recordDialogState.employeeId || urlEmployeeId;
@@ -268,19 +292,17 @@ const SalariesPage = () => {
           summary={summary}
           hasMore={hasMore}
           isLoading={isLoading}
-          error={error}
           search={searchQuery}
           month={filters.month}
           defaultMonth={defaultMonth}
           monthOptions={monthOptions}
           canCreate={canCreate}
-          canPay={canPay}
           onSearchChange={setSearchQuery}
           onMonthChange={(val) => handleFilterChange("month", val)}
           onLoadMore={handleLoadMore}
           onCreate={handleOpenRecordDialog}
           onViewDetails={handleViewDetails}
-          onPayDue={setPayTarget}
+          onViewEmployeeLedger={handleViewEmployeeLedger}
         />
       ) : (
         <SalariesDesktopPage
@@ -298,7 +320,6 @@ const SalariesPage = () => {
           branchFilter={branchFilter}
           isBusinessLevel={isBusinessLevel}
           canCreate={canCreate}
-          canPay={canPay}
           canCancel={canCancel}
           onSearchChange={setSearchQuery}
           onFilterChange={handleFilterChange}
@@ -307,8 +328,8 @@ const SalariesPage = () => {
           onRefresh={handleRefresh}
           onCreate={handleOpenRecordDialog}
           onViewDetails={handleViewDetails}
-          onPayDue={setPayTarget}
           onCancel={handleOpenCancel}
+          onViewEmployeeLedger={handleViewEmployeeLedger}
         />
       )}
 
@@ -330,33 +351,43 @@ const SalariesPage = () => {
         salary={activeSlipSalary}
         isLoading={effectiveSlipLoading}
         isMutating={isMutating}
-        canPay={canPay}
         canCancel={canCancel}
-        onPayDue={setPayTarget}
         onCancel={handleOpenCancel}
+        onViewEmployeeLedger={handleViewEmployeeLedger}
       />
 
-      <PayExpenseDialog
-        isOpen={Boolean(payTarget)}
-        onClose={() => setPayTarget(null)}
-        expense={payTarget}
-        isBusinessLevel={isBusinessLevel}
-        modalTitle={payTarget ? `Pay Salary Due — ${payTarget.expenseNumber}` : undefined}
-        onPaySubmit={paySalaryDue}
-        isSubmittingExternal={isMutating}
-        onSuccess={async () => {
-          const paidId = payTarget?._id;
-          setPayTarget(null);
-          handleRefresh();
-          if (paidId && slipTarget?._id === paidId) {
-            try {
-              const updated = await loadSalaryById(paidId).unwrap();
-              if (updated) setSlipTarget(updated);
-            } catch {
-              // Refresh failed silently
-            }
-          }
+      <EmployeeLedgerDialog
+        key={`sal-emp-ledger-${ledgerTarget.refreshTick}`}
+        isOpen={ledgerTarget.isOpen}
+        onClose={() =>
+          setLedgerTarget({ isOpen: false, employee: null, employeeId: null, refreshTick: 0 })
+        }
+        employee={ledgerTarget.employee}
+        employeeId={ledgerTarget.employeeId}
+        canPaySalary={canPay}
+        onRecordSalary={(emp) => {
+          setLedgerTarget((prev) => ({ ...prev, isOpen: false }));
+          setRecordDialogState({
+            isOpen: true,
+            employeeId: emp?._id || "",
+            nature: "SALARY",
+            month: defaultMonth,
+          });
         }}
+        onIssueAdvance={(emp) => {
+          setLedgerTarget((prev) => ({ ...prev, isOpen: false }));
+          setRecordDialogState({
+            isOpen: true,
+            employeeId: emp?._id || "",
+            nature: "ADVANCE",
+            month: defaultMonth,
+          });
+        }}
+        onOpenVoucher={(voucher) => {
+          setLedgerTarget((prev) => ({ ...prev, isOpen: false }));
+          if (voucher?._id) handleViewDetails(voucher);
+        }}
+        onSuccess={handleRefresh}
       />
 
       <CancelExpenseDialog

@@ -13,6 +13,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Receipt,
+  Lock,
 } from "lucide-react";
 import {
   UIModal,
@@ -24,7 +25,6 @@ import {
   UIInput,
   UISelect,
   UIBadge,
-  UICheckbox,
   UITabs,
   UIKeyValueList,
   UITableHeader,
@@ -47,6 +47,7 @@ import {
   getEmploymentTypeLabel,
   getSalaryCycleShort,
   getEmployeeInitials,
+  getEmployeeBalanceMeta,
   extractEntityId,
   resolveEmployeeDialogBranchContext,
 } from "@/features/employees/constants/employee.constant";
@@ -57,6 +58,7 @@ import { SalarySplitPaymentPicker } from "./SalarySplitPaymentPicker";
 import {
   SALARY_PAYMENT_NATURE,
   SALARY_PAYMENT_SPLIT_MODE,
+  SALARY_SETTLEMENT_MODE,
   computeDirectSalaryPreview,
   computeSplitAmounts,
   generateSalaryIdempotencyKey,
@@ -65,6 +67,7 @@ import {
   normalizeSalaryNatureParam,
   resolveSalaryEmployeeDefaults,
   buildSalaryJournalPreviewLines,
+  computeEmployeeLedgerImpact,
 } from "../constants/salary.constant";
 
 const maskAcctShort = (acct = "") => {
@@ -169,14 +172,16 @@ const SalaryStaffSummaryCard = ({
 
         <div className="min-w-0">
           <div className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
-            Period
+            {isAdvance ? "Advance Date" : "Period"}
           </div>
           <div className="font-mono font-semibold text-text truncate mt-0.5">
-            {formatSalaryMonthLabel(payPeriodMonth)}
+            {isAdvance ? formatISTDate(expenseDate) : formatSalaryMonthLabel(payPeriodMonth)}
           </div>
-          <div className="text-[10px] text-text-muted truncate font-mono">
-            {formatISTDate(expenseDate)}
-          </div>
+          {!isAdvance && (
+            <div className="text-[10px] text-text-muted truncate font-mono">
+              {formatISTDate(expenseDate)}
+            </div>
+          )}
         </div>
       </div>
 
@@ -305,10 +310,6 @@ const RecordSalaryDialogContent = ({
 
   const [paymentNature, setPaymentNature] = useState(normalizedInitialNature);
   const [salaryAmount, setSalaryAmount] = useState(initialEmpDefaults.salaryAmount);
-  const [advanceRecoveredAmount, setAdvanceRecoveredAmount] = useState(
-    initialEmpDefaults.advanceRecoveredAmount
-  );
-  const [allowDuplicateMonth, setAllowDuplicateMonth] = useState(false);
   const [billReferenceNumber, setBillReferenceNumber] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState({});
@@ -330,7 +331,11 @@ const RecordSalaryDialogContent = ({
     note: "",
   });
 
-  const [paymentSourcesState, setPaymentSourcesState] = useState({ branchId: "", data: null });
+  const [paymentSourcesState, setPaymentSourcesState] = useState({
+    key: "",
+    data: null,
+    error: "",
+  });
   const [isLoadingSources, setIsLoadingSources] = useState(false);
 
   // Derive active branch cleanly in render so Store mode never touches another store
@@ -400,7 +405,6 @@ const RecordSalaryDialogContent = ({
             paymentNature: normalizedInitialNature,
           });
           setSalaryAmount(defaults.salaryAmount);
-          setAdvanceRecoveredAmount(defaults.advanceRecoveredAmount);
           setPaymentSplitMode(defaults.paymentSplitMode);
           setCashPayment((prev) => ({
             ...prev,
@@ -442,29 +446,39 @@ const RecordSalaryDialogContent = ({
     effectiveBranchFilterId ||
     extractEntityId(currentBranch);
 
-  const paymentSources = useMemo(
-    () =>
-      effectiveSourceBranchId &&
-      paymentSourcesState.branchId === String(effectiveSourceBranchId)
-        ? paymentSourcesState.data
-        : null,
-    [effectiveSourceBranchId, paymentSourcesState]
-  );
+  const effectiveSourceCompanyId =
+    extractEntityId(selectedEmployee?.companyId || selectedEmployee?.company) ||
+    resolvedTargetCompanyId;
 
-  // Load branch Cash Counter & Company Bank Accounts strictly for the active payout branch
+  const sourceCacheKey = effectiveSourceBranchId
+    ? `${effectiveSourceCompanyId || "auto"}:${effectiveSourceBranchId}`
+    : "";
+
+  const matchedSourcesState =
+    sourceCacheKey && paymentSourcesState.key === sourceCacheKey
+      ? paymentSourcesState
+      : null;
+
+  const paymentSources = matchedSourcesState?.data || null;
+  const paymentSourcesError = matchedSourcesState?.error || "";
+
+  // Load branch Cash Counter & Company Bank Accounts strictly for the active payout branch + company
   useEffect(() => {
     if (!effectiveSourceBranchId) return;
     let cancelled = false;
     const targetBranch = String(effectiveSourceBranchId);
+    const targetCompany = effectiveSourceCompanyId ? String(effectiveSourceCompanyId) : "";
+    const reqKey = `${targetCompany || "auto"}:${targetBranch}`;
     const fetchSources = async () => {
       setIsLoadingSources(true);
       try {
         const res = await expenseService.getPaymentSources({
           branchId: targetBranch,
+          ...(targetCompany ? { companyId: targetCompany } : {}),
         });
         const data = res.data?.data ?? null;
         if (cancelled) return;
-        setPaymentSourcesState({ branchId: targetBranch, data });
+        setPaymentSourcesState({ key: reqKey, data, error: "" });
         const banks = data?.bankAccounts || [];
         const primary = banks.find((b) => b.isPrimary) || banks[0];
         setBankPayment((prev) => {
@@ -472,8 +486,14 @@ const RecordSalaryDialogContent = ({
           if (currentStillValid) return prev;
           return { ...prev, bankAccountId: primary?._id ? String(primary._id) : "" };
         });
-      } catch {
-        if (!cancelled) setPaymentSourcesState({ branchId: targetBranch, data: null });
+      } catch (err) {
+        if (!cancelled) {
+          const errMsg =
+            err?.response?.data?.message ||
+            err?.message ||
+            "Unable to load Branch Cash and Bank sources.";
+          setPaymentSourcesState({ key: reqKey, data: null, error: errMsg });
+        }
       } finally {
         if (!cancelled) setIsLoadingSources(false);
       }
@@ -482,22 +502,48 @@ const RecordSalaryDialogContent = ({
     return () => {
       cancelled = true;
     };
-  }, [effectiveSourceBranchId]);
+  }, [effectiveSourceBranchId, effectiveSourceCompanyId]);
+
+  const existingAdvBal = round2(
+    Math.max(
+      Number(selectedEmployee?.advanceBalance || 0),
+      Number(selectedEmployee?.ledgerStanding?.advanceBalance || 0)
+    )
+  );
+
+  const profileBaseSalary = round2(Number(selectedEmployee?.salaryConfig?.baseSalary || 0));
+  const isAdvanceNature = paymentNature === SALARY_PAYMENT_NATURE.ADVANCE;
+  const effectiveSalaryAmountValue = isAdvanceNature
+    ? salaryAmount
+    : selectedEmployee
+      ? profileBaseSalary > 0
+        ? String(profileBaseSalary)
+        : "0"
+      : "";
+
+  const fixedAdvanceRecovery =
+    isAdvanceNature || !selectedEmployee || profileBaseSalary <= 0
+      ? 0
+      : round2(Math.min(existingAdvBal, profileBaseSalary));
+
+  const remainingAdvanceCarryForward = round2(
+    Math.max(0, existingAdvBal - fixedAdvanceRecovery)
+  );
 
   const preview = useMemo(
     () =>
       computeDirectSalaryPreview({
         paymentNature,
-        salaryAmount: Number(salaryAmount) || 0,
-        advanceRecoveredAmount: Number(advanceRecoveredAmount) || 0,
-        employeeAdvanceBalance: Number(selectedEmployee?.advanceBalance || 0),
+        salaryAmount: Number(effectiveSalaryAmountValue) || 0,
+        advanceRecoveredAmount: fixedAdvanceRecovery,
+        employeeAdvanceBalance: existingAdvBal,
       }),
-    [paymentNature, salaryAmount, advanceRecoveredAmount, selectedEmployee]
+    [paymentNature, effectiveSalaryAmountValue, fixedAdvanceRecovery, existingAdvBal]
   );
 
   const syncPaymentTargets = useCallback(
-    (nextNet, mode) => {
-      const target = round2(nextNet);
+    (nextPayNow, mode) => {
+      const target = round2(nextPayNow);
       const banks = paymentSources?.bankAccounts || [];
       const currentStillValid = banks.some((b) => String(b._id) === String(bankPayment.bankAccountId));
       const preferredBankId = currentStillValid
@@ -552,7 +598,6 @@ const RecordSalaryDialogContent = ({
 
     const defaults = resolveSalaryEmployeeDefaults({ employee: emp, paymentNature });
     setSalaryAmount(defaults.salaryAmount);
-    setAdvanceRecoveredAmount(defaults.advanceRecoveredAmount);
     setPaymentSplitMode(defaults.paymentSplitMode);
     syncPaymentTargets(defaults.netPayable, defaults.paymentSplitMode);
   };
@@ -566,38 +611,18 @@ const RecordSalaryDialogContent = ({
       if (empBranch && empBranch !== nextBranchId) {
         setEmployeeId("");
         setSalaryAmount("");
-        setAdvanceRecoveredAmount("0");
         syncPaymentTargets(0, paymentSplitMode);
       }
     }
   };
 
   const handleAmountChange = (val) => {
+    if (!isAdvanceNature) return;
     clearErrorField("salaryAmount");
     clearErrorField("settlement");
     setSalaryAmount(val);
     const numAmt = Math.max(0, round2(Number(val) || 0));
-    const rec =
-      paymentNature === SALARY_PAYMENT_NATURE.ADVANCE
-        ? 0
-        : Math.min(
-            numAmt,
-            round2(Number(advanceRecoveredAmount) || 0),
-            round2(selectedEmployee?.advanceBalance || 0)
-          );
-    syncPaymentTargets(round2(numAmt - rec), paymentSplitMode);
-  };
-
-  const handleAdvanceRecoveryChange = (val) => {
-    clearErrorField("settlement");
-    setAdvanceRecoveredAmount(val);
-    const numAmt = Math.max(0, round2(Number(salaryAmount) || 0));
-    const rec = Math.min(
-      numAmt,
-      Math.max(0, round2(Number(val) || 0)),
-      round2(selectedEmployee?.advanceBalance || 0)
-    );
-    syncPaymentTargets(round2(numAmt - rec), paymentSplitMode);
+    syncPaymentTargets(numAmt, paymentSplitMode);
   };
 
   const handleNatureChange = (nextNature) => {
@@ -609,7 +634,6 @@ const RecordSalaryDialogContent = ({
       paymentNature: nextNature,
     });
     setSalaryAmount(defaults.salaryAmount);
-    setAdvanceRecoveredAmount(defaults.advanceRecoveredAmount);
     if (selectedEmployee) {
       setPaymentSplitMode(defaults.paymentSplitMode);
       syncPaymentTargets(defaults.netPayable, defaults.paymentSplitMode);
@@ -621,7 +645,6 @@ const RecordSalaryDialogContent = ({
   const handleReset = () => {
     setErrors({});
     setLocalError("");
-    setAllowDuplicateMonth(false);
     setBillReferenceNumber("");
     setNotes("");
     setPayPeriodMonth(getDefaultSalaryMonthIST());
@@ -634,7 +657,6 @@ const RecordSalaryDialogContent = ({
       });
       setPaymentNature(SALARY_PAYMENT_NATURE.SALARY);
       setSalaryAmount(defaults.salaryAmount);
-      setAdvanceRecoveredAmount(defaults.advanceRecoveredAmount);
       setPaymentSplitMode(defaults.paymentSplitMode);
       syncPaymentTargets(defaults.netPayable, defaults.paymentSplitMode);
       return;
@@ -643,7 +665,6 @@ const RecordSalaryDialogContent = ({
     setEmployeeId("");
     setPaymentNature(SALARY_PAYMENT_NATURE.SALARY);
     setSalaryAmount("");
-    setAdvanceRecoveredAmount("0");
     setPaymentSplitMode(SALARY_PAYMENT_SPLIT_MODE.CASH);
     setCashPayment((prev) => ({ ...prev, amount: 0, denominations: [], note: "" }));
     setBankPayment((prev) => ({
@@ -690,19 +711,19 @@ const RecordSalaryDialogContent = ({
   );
 
   const cashShare =
-    preview.netPayable <= 0.005
+    preview.paidNow <= 0.005
       ? 0
       : paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH
-        ? preview.netPayable
+        ? preview.paidNow
         : paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT
           ? round2(cashPayment.amount || 0)
           : 0;
 
   const bankShare =
-    preview.netPayable <= 0.005
+    preview.paidNow <= 0.005
       ? 0
       : paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.BANK
-        ? preview.netPayable
+        ? preview.paidNow
         : paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT
           ? round2(bankPayment.amount || 0)
           : 0;
@@ -712,7 +733,8 @@ const RecordSalaryDialogContent = ({
       buildSalaryJournalPreviewLines({
         salaryAmount: preview.salaryAmount,
         isAdvance: preview.isAdvance,
-        advanceRecoveredAmount: preview.advanceRecoveredAmount,
+        employeeName: selectedEmployee?.fullName || "Employee",
+        employeeCode: selectedEmployee?.employeeCode || "EMP",
         cashShare,
         bankShare,
         cashPartition: cashPayment.cashPartition,
@@ -722,7 +744,8 @@ const RecordSalaryDialogContent = ({
     [
       preview.salaryAmount,
       preview.isAdvance,
-      preview.advanceRecoveredAmount,
+      selectedEmployee?.fullName,
+      selectedEmployee?.employeeCode,
       cashShare,
       bankShare,
       cashPayment.cashPartition,
@@ -731,12 +754,28 @@ const RecordSalaryDialogContent = ({
     ]
   );
 
+  const currentStanding = useMemo(
+    () => getEmployeeBalanceMeta(selectedEmployee || {}),
+    [selectedEmployee]
+  );
+
+  const postLedgerImpact = useMemo(
+    () =>
+      computeEmployeeLedgerImpact({
+        employee: selectedEmployee,
+        paymentNature,
+        salaryAmount: preview.salaryAmount,
+        paidNow: preview.paidNow,
+      }),
+    [selectedEmployee, paymentNature, preview.salaryAmount, preview.paidNow]
+  );
+
   const needCash =
-    preview.netPayable > 0.005 &&
+    preview.paidNow > 0.005 &&
     (paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH ||
       paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT);
   const needBank =
-    preview.netPayable > 0.005 &&
+    preview.paidNow > 0.005 &&
     (paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.BANK ||
       paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT);
 
@@ -766,7 +805,10 @@ const RecordSalaryDialogContent = ({
       nextErrors.employeeId = "Select an employee first.";
       msg = msg || "Please select an employee first.";
     }
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(payPeriodMonth || "").trim())) {
+    if (
+      paymentNature !== SALARY_PAYMENT_NATURE.ADVANCE &&
+      !/^\d{4}-(0[1-9]|1[0-2])$/.test(String(payPeriodMonth || "").trim())
+    ) {
       nextErrors.payPeriodMonth = "Select valid salary month (YYYY-MM).";
       msg = msg || "Please choose a valid salary period month.";
     }
@@ -775,12 +817,10 @@ const RecordSalaryDialogContent = ({
       msg = msg || "Please select a valid IST payment date.";
     }
     if (preview.salaryAmount <= 0) {
-      nextErrors.salaryAmount = "Enter amount greater than ₹0.";
-      msg = msg || "Enter a salary / advance amount greater than zero.";
-    }
-    if (alreadyPaidThisMonth && !allowDuplicateMonth) {
-      nextErrors.duplicateMonth = "Confirm additional payout for this month.";
-      msg = msg || `Salary already recorded for ${formatSalaryMonthLabel(payPeriodMonth)}.`;
+      nextErrors.salaryAmount = !preview.isAdvance
+        ? "Base salary is ₹0 on this employee's profile. Update Base Salary in Employees first."
+        : "Enter advance amount greater than ₹0.";
+      msg = msg || nextErrors.salaryAmount;
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -791,7 +831,7 @@ const RecordSalaryDialogContent = ({
       return false;
     }
 
-    if (preview.netPayable > 0.005) {
+    if (!msg && preview.paidNow > 0.005) {
       if (needCash) {
         if (cashShare <= 0) {
           msg = "Cash payout share must be greater than zero.";
@@ -815,18 +855,18 @@ const RecordSalaryDialogContent = ({
       if (
         !msg &&
         paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT &&
-        Math.abs(round2(cashShare + bankShare) - preview.netPayable) > 0.01
+        Math.abs(round2(cashShare + bankShare) - preview.paidNow) > 0.01
       ) {
-        msg = "Cash Counter + Bank Account shares must equal Net Payable.";
+        msg = "Cash Counter + Bank Account shares must equal Paid Now amount.";
       }
+    }
 
-      if (msg) {
-        setErrors({ settlement: msg });
-        setLocalError(msg);
-        setFormTab("settlement");
-        uiToast.error(msg);
-        return false;
-      }
+    if (msg) {
+      setErrors({ settlement: msg });
+      setLocalError(msg);
+      setFormTab("settlement");
+      uiToast.error(msg);
+      return false;
     }
 
     setErrors({});
@@ -841,12 +881,12 @@ const RecordSalaryDialogContent = ({
     const payload = {
       employeeId: selectedEmployee._id,
       paymentNature,
-      payPeriodMonth,
+      ...(preview.isAdvance ? {} : { payPeriodMonth }),
       expenseDate,
       salaryAmount: preview.salaryAmount,
       advanceRecoveredAmount: preview.advanceRecoveredAmount,
-      paymentSplitMode,
-      allowDuplicateMonth,
+      settlementMode: SALARY_SETTLEMENT_MODE.FULL,
+      ...(preview.paidNow > 0.005 ? { paymentSplitMode } : {}),
       billReferenceNumber: billReferenceNumber.trim() || undefined,
       notes: notes.trim(),
       idempotencyKey,
@@ -871,9 +911,13 @@ const RecordSalaryDialogContent = ({
 
     try {
       const created = await recordSalary(payload);
-      uiToast.success(
-        `Paid ${formatCurrency(preview.netPayable)} — ${created?.expenseNumber || "Recorded"}`
-      );
+      const toastMsg =
+        preview.paidNow <= 0.005
+          ? `Booked ${formatCurrency(preview.salaryAmount)} salary voucher — ${
+              created?.expenseNumber || "Recorded"
+            }`
+          : `Paid ${formatCurrency(preview.paidNow)} — ${created?.expenseNumber || "Recorded"}`;
+      uiToast.success(toastMsg);
       await onSuccess?.(created);
     } catch (err) {
       const msg =
@@ -898,28 +942,24 @@ const RecordSalaryDialogContent = ({
     currentBranch?.name ||
     "—";
 
-  const existingAdvBal = round2(Number(selectedEmployee?.advanceBalance || 0));
-  const projectedAdvBal = preview.isAdvance
-    ? round2(existingAdvBal + preview.salaryAmount)
-    : Math.max(0, round2(existingAdvBal - preview.advanceRecoveredAmount));
-  const maxAdvanceAdjustable = Math.min(existingAdvBal, Math.max(0, preview.salaryAmount));
-
   const settlementReady =
     preview.salaryAmount > 0 &&
-    (preview.netPayable <= 0.005 || (isCashMatched && isBankReady));
+    (preview.paidNow <= 0.005 || (isCashMatched && isBankReady));
 
   return (
     <>
       <UIModalHeader className="shrink-0 border-b border-border px-6 py-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <UIModalTitle>
-            {preview.isAdvance ? "Issue Staff Salary Advance" : "Pay Staff Salary & Advance"}
+            {preview.isAdvance ? "Issue Advance" : "Record Salary"}
           </UIModalTitle>
           <UIBadge size="xs" color={preview.isAdvance ? "warning" : "info"} variant="soft">
-            {preview.isAdvance ? "STAFF ADVANCE" : "SALARY PAYOUT"}
+            {preview.isAdvance ? "ISSUE ADVANCE" : "RECORD SALARY"}
           </UIBadge>
           <UIBadge size="xs" color="neutral" variant="outline">
-            {paymentSplitMode}
+            {preview.paidNow <= 0.005 && !preview.isAdvance
+              ? "ADVANCE ADJUSTED"
+              : paymentSplitMode}
           </UIBadge>
           {journalPreview.isBalanced && (
             <UIBadge size="xs" color="success" variant="dot">
@@ -967,22 +1007,39 @@ const RecordSalaryDialogContent = ({
 
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-text-muted">Pending Advance Held</span>
+              <span className="text-text-muted">Current Account Bal.</span>
               <span
                 className={cn(
                   "font-mono font-bold tabular-nums",
-                  existingAdvBal > 0 ? "text-warning" : "text-text"
+                  currentStanding.balanceType === "cr"
+                    ? "text-error"
+                    : currentStanding.balanceType === "dr"
+                      ? "text-warning"
+                      : "text-success"
                 )}
               >
-                {formatCurrency(existingAdvBal)}
+                {currentStanding.balanceType === "settled"
+                  ? "Settled"
+                  : `${formatCurrency(currentStanding.outstandingAmount)} ${currentStanding.shortTag}`}
               </span>
             </div>
 
-            {selectedEmployee && (preview.isAdvance || preview.advanceRecoveredAmount > 0) && (
+            {selectedEmployee && preview.salaryAmount > 0 && (
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60">
-                <span className="text-text-muted">Post-Payout Advance</span>
-                <span className="font-mono font-semibold tabular-nums text-text">
-                  {formatCurrency(projectedAdvBal)}
+                <span className="text-text-muted">After This Entry</span>
+                <span
+                  className={cn(
+                    "font-mono font-bold tabular-nums",
+                    postLedgerImpact.balanceType === "cr"
+                      ? "text-error"
+                      : postLedgerImpact.balanceType === "dr"
+                        ? "text-warning"
+                        : "text-success"
+                  )}
+                >
+                  {postLedgerImpact.balanceType === "settled"
+                    ? "Settled"
+                    : `${formatCurrency(postLedgerImpact.outstandingAmount)} ${postLedgerImpact.shortTag}`}
                 </span>
               </div>
             )}
@@ -1036,7 +1093,7 @@ const RecordSalaryDialogContent = ({
                 tabs={[
                   {
                     id: "details",
-                    label: "1. Staff & Salary Details",
+                    label: preview.isAdvance ? "1. Staff & Advance Details" : "1. Staff & Salary Details",
                     icon: <Users className="size-3.5" />,
                   },
                   {
@@ -1109,7 +1166,7 @@ const RecordSalaryDialogContent = ({
                               : "text-text-muted hover:text-text"
                           )}
                         >
-                          Salary Payment
+                          Record Salary
                         </button>
                         <button
                           type="button"
@@ -1122,7 +1179,7 @@ const RecordSalaryDialogContent = ({
                               : "text-text-muted hover:text-text"
                           )}
                         >
-                          Staff Advance
+                          Issue Advance
                         </button>
                       </div>
                     </div>
@@ -1131,40 +1188,61 @@ const RecordSalaryDialogContent = ({
 
                 {/* Amount, Period & Narration Card */}
                 <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
-                    <Receipt className="size-3.5 text-primary" />
-                    Payout Amount, Month & Notes
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
+                      <Receipt className="size-3.5 text-primary" />
+                      {preview.isAdvance ? "Advance Amount, Date & Notes" : "Salary Amount, Month & Notes"}
+                    </div>
+                    {!preview.isAdvance && (
+                      <UIBadge size="xs" color="info" variant="soft">
+                        <Lock className="size-2.5 mr-1" />
+                        Fixed from Profile
+                      </UIBadge>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div
+                    className={cn(
+                      "grid grid-cols-1 gap-3.5",
+                      preview.isAdvance ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"
+                    )}
+                  >
                     <div className="min-w-0">
                       <UIInput
-                        label={preview.isAdvance ? "Advance Amount (₹) *" : "Salary Amount (₹) *"}
+                        label={preview.isAdvance ? "Advance Amount (₹) *" : "Fixed Salary Amount (₹)"}
                         type="number"
                         size="sm"
                         min="0"
                         step="0.01"
-                        value={salaryAmount}
+                        value={effectiveSalaryAmountValue}
                         onChange={(e) => handleAmountChange(e.target.value)}
-                        placeholder="e.g. 15000"
-                        disabled={isMutating}
+                        placeholder={preview.isAdvance ? "e.g. 5000" : "Auto from employee profile"}
+                        readOnly={!preview.isAdvance}
+                        disabled={isMutating || !preview.isAdvance}
+                        helperText={
+                          !preview.isAdvance
+                            ? "Comes directly from Employee Profile and cannot be changed here."
+                            : undefined
+                        }
                         error={errors.salaryAmount}
                       />
                     </div>
-                    <div className="min-w-0">
-                      <UIInput
-                        label="Salary Period Month *"
-                        type="month"
-                        size="sm"
-                        value={payPeriodMonth}
-                        onChange={(e) => {
-                          clearErrorField("payPeriodMonth");
-                          setPayPeriodMonth(e.target.value);
-                        }}
-                        disabled={isMutating}
-                        error={errors.payPeriodMonth}
-                      />
-                    </div>
+                    {!preview.isAdvance && (
+                      <div className="min-w-0">
+                        <UIInput
+                          label="Salary Period Month *"
+                          type="month"
+                          size="sm"
+                          value={payPeriodMonth}
+                          onChange={(e) => {
+                            clearErrorField("payPeriodMonth");
+                            setPayPeriodMonth(e.target.value);
+                          }}
+                          disabled={isMutating}
+                          error={errors.payPeriodMonth}
+                        />
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <UIInput
                         label="Payment Date (IST) *"
@@ -1205,62 +1283,126 @@ const RecordSalaryDialogContent = ({
                   </div>
                 </div>
 
-                {/* Conditional Advance Deduction Card */}
-                {selectedEmployee && !preview.isAdvance && existingAdvBal > 0 && (
-                  <div className="rounded-xl border border-warning/35 bg-warning-soft/25 p-4 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div>
-                        <span className="font-bold text-text">Pending Staff Advance Held: </span>
-                        <span className="font-mono font-bold text-warning">
-                          {formatCurrency(existingAdvBal)}
-                        </span>
+                {/* Warning when employee has no configured Base Salary in Record Salary mode */}
+                {selectedEmployee && !preview.isAdvance && profileBaseSalary <= 0 && (
+                  <div className="rounded-xl border border-warning/35 bg-warning-soft/35 p-3 text-xs text-warning flex items-center gap-2">
+                    <AlertCircle className="size-4 shrink-0" />
+                    <span>
+                      <strong>{selectedEmployee.fullName}</strong> does not have a Base Salary set on their profile. Update Base Salary in{" "}
+                      <strong>Employees &rarr; Edit Profile</strong>, or switch to{" "}
+                      <strong>Issue Advance</strong>.
+                    </span>
+                  </div>
+                )}
+
+                {/* Step 1 Explicit Net Payout & Immutable Advance Adjustment Breakdown */}
+                {selectedEmployee && !preview.isAdvance && profileBaseSalary > 0 && (
+                  <div
+                    className={cn(
+                      "rounded-xl border p-4 space-y-3",
+                      existingAdvBal > 0
+                        ? "border-warning/40 bg-warning-soft/20"
+                        : "border-primary/25 bg-primary-soft/15"
+                    )}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted">
+                        <Scale className="size-3.5 text-primary" />
+                        <span>Salary &amp; Advance Payable Calculation</span>
                       </div>
-                      {maxAdvanceAdjustable > 0 && (
-                        <UIButton
-                          type="button"
-                          size="xs"
-                          variant="outline"
-                          disabled={isMutating}
-                          onClick={() => handleAdvanceRecoveryChange(String(maxAdvanceAdjustable))}
-                        >
-                          Adjust Max ({formatCurrency(maxAdvanceAdjustable)})
-                        </UIButton>
-                      )}
+                      <UIBadge
+                        size="xs"
+                        color={existingAdvBal > 0 ? "warning" : "neutral"}
+                        variant="soft"
+                      >
+                        <Lock className="size-2.5 mr-1" />
+                        {existingAdvBal > 0
+                          ? "Full Advance Auto-Applied (Immutable)"
+                          : "No Pending Advance"}
+                      </UIBadge>
                     </div>
-                    <div className="max-w-xs">
-                      <UIInput
-                        label="Deduct Advance Now (₹)"
-                        type="number"
-                        size="sm"
-                        min="0"
-                        max={maxAdvanceAdjustable}
-                        step="0.01"
-                        value={advanceRecoveredAmount}
-                        onChange={(e) => handleAdvanceRecoveryChange(e.target.value)}
-                        disabled={isMutating}
-                      />
+
+                    <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1.2fr] items-stretch gap-2.5">
+                      <div className="rounded-lg border border-border bg-surface p-3 flex flex-col justify-between">
+                        <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wide">
+                          Total Salary (Profile)
+                        </div>
+                        <div className="mt-1 text-base font-bold font-mono tabular-nums text-text">
+                          {formatCurrency(preview.salaryAmount)}
+                        </div>
+                        <div className="mt-0.5 text-[10.5px] text-text-muted">
+                          Fixed employee salary
+                        </div>
+                      </div>
+
+                      <div className="hidden md:flex items-center justify-center text-base font-bold font-mono text-text-muted px-0.5">
+                        −
+                      </div>
+
+                      <div
+                        className={cn(
+                          "rounded-lg border p-3 flex flex-col justify-between",
+                          fixedAdvanceRecovery > 0
+                            ? "border-warning/45 bg-warning-soft/45"
+                            : "border-border bg-surface"
+                        )}
+                      >
+                        <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wide">
+                          Advance Already Taken
+                        </div>
+                        <div
+                          className={cn(
+                            "mt-1 text-base font-bold font-mono tabular-nums",
+                            fixedAdvanceRecovery > 0 ? "text-warning" : "text-text-muted"
+                          )}
+                        >
+                          {fixedAdvanceRecovery > 0
+                            ? `− ${formatCurrency(fixedAdvanceRecovery)}`
+                            : formatCurrency(0)}
+                        </div>
+                        <div className="mt-0.5 text-[10.5px] text-text-muted">
+                          {fixedAdvanceRecovery > 0
+                            ? remainingAdvanceCarryForward > 0
+                              ? `Full salary covered · ${formatCurrency(remainingAdvanceCarryForward)} adv stays`
+                              : "100% pending advance deducted"
+                            : "No advance balance pending"}
+                        </div>
+                      </div>
+
+                      <div className="hidden md:flex items-center justify-center text-base font-bold font-mono text-primary px-0.5">
+                        =
+                      </div>
+
+                      <div className="rounded-lg border-2 border-primary/50 bg-primary-soft/60 p-3 flex flex-col justify-between shadow-2xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wide text-primary">
+                            You Pay Now
+                          </span>
+                          <UIBadge size="xs" color="primary" variant="solid">
+                            Payable
+                          </UIBadge>
+                        </div>
+                        <div className="mt-1 text-xl font-extrabold font-mono tabular-nums text-primary">
+                          {formatCurrency(preview.paidNow)}
+                        </div>
+                        <div className="mt-0.5 text-[10.5px] font-mono text-text">
+                          {formatCurrency(preview.salaryAmount)} −{" "}
+                          {formatCurrency(preview.advanceRecoveredAmount)} ={" "}
+                          <strong>{formatCurrency(preview.paidNow)}</strong>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
 
-                {/* Conditional Duplicate Month Confirmation */}
+                {/* Info Note when same month already has a payout (non-blocking) */}
                 {alreadyPaidThisMonth && (
-                  <div className="rounded-xl border border-warning/40 bg-warning-soft/35 p-3.5 space-y-2 text-xs">
-                    <div className="flex items-center gap-2 text-warning font-semibold">
-                      <AlertCircle className="size-4 shrink-0" />
-                      <span>
-                        A salary voucher already exists for {formatSalaryMonthLabel(payPeriodMonth)}.
-                      </span>
-                    </div>
-                    <UICheckbox
-                      size="sm"
-                      checked={allowDuplicateMonth}
-                      onChange={(checked) => {
-                        clearErrorField("duplicateMonth");
-                        setAllowDuplicateMonth(Boolean(checked));
-                      }}
-                      label="Confirm additional salary payout for this period"
-                    />
+                  <div className="rounded-xl border border-info/35 bg-info-soft/35 p-3 text-xs text-text flex items-center gap-2">
+                    <AlertCircle className="size-4 text-info shrink-0" />
+                    <span>
+                      A salary payout already exists for{" "}
+                      <strong>{formatSalaryMonthLabel(payPeriodMonth)}</strong> — submitting will record this as an additional payment for the same month.
+                    </span>
                   </div>
                 )}
 
@@ -1292,15 +1434,16 @@ const RecordSalaryDialogContent = ({
                 ) : (
                   <SalarySplitPaymentPicker
                     paymentSources={paymentSources}
+                    sourcesError={paymentSourcesError}
                     loading={isLoadingSources}
                     isBusinessLevel={isBusinessLevel}
-                    netPayable={preview.netPayable}
+                    netPayable={preview.paidNow}
                     employee={selectedEmployee}
                     paymentSplitMode={paymentSplitMode}
                     onSplitModeChange={(mode) => {
                       clearErrorField("settlement");
                       setPaymentSplitMode(mode);
-                      syncPaymentTargets(preview.netPayable, mode);
+                      syncPaymentTargets(preview.paidNow, mode);
                     }}
                     cashPayment={cashPayment}
                     onCashPaymentChange={(nextCash) => {
@@ -1371,13 +1514,21 @@ const RecordSalaryDialogContent = ({
                         mono: true,
                       },
                       {
-                        label: "Net Payable Now",
-                        value: formatCurrency(preview.netPayable),
+                        label: "Paid Now",
+                        value: formatCurrency(preview.paidNow),
                         mono: true,
                       },
                       {
-                        label: "Post-Payout Staff Advance",
-                        value: formatCurrency(projectedAdvBal),
+                        label: "Due After Entry",
+                        value: formatCurrency(preview.dueAmount),
+                        mono: true,
+                      },
+                      {
+                        label: "Post-Entry Ledger Bal.",
+                        value:
+                          postLedgerImpact.balanceType === "settled"
+                            ? "₹0.00 Settled"
+                            : `${formatCurrency(postLedgerImpact.outstandingAmount)} ${postLedgerImpact.shortTag}`,
                         mono: true,
                       },
                     ]}
@@ -1498,8 +1649,10 @@ const RecordSalaryDialogContent = ({
             startIcon={<Send className="size-3.5" />}
           >
             {preview.isAdvance
-              ? `Issue Advance (${formatCurrency(preview.netPayable)})`
-              : `Pay Salary (${formatCurrency(preview.netPayable)})`}
+              ? `Issue Advance (${formatCurrency(preview.paidNow)})`
+              : preview.paidNow <= 0.005
+                ? `Record Salary (${formatCurrency(preview.salaryAmount)})`
+                : `Record Salary (${formatCurrency(preview.paidNow)})`}
           </UIButton>
         </div>
       </UIModalFooter>

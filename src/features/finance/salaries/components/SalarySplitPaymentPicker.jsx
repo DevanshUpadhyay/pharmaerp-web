@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Wallet,
   Landmark,
@@ -17,7 +16,7 @@ import {
   EXPENSE_BANK_PAYMENT_MODES,
   round2,
 } from "../../expenses/constants/expense.constant";
-import { ExpenseDenominationGrid } from "../../expenses/components";
+import { SalaryCashDenominationPicker } from "./SalaryCashDenominationPicker";
 import {
   SALARY_PAYMENT_SPLIT_MODE,
   computeSplitAmounts,
@@ -31,6 +30,7 @@ const maskAcct = (acct = "") => {
 
 export const SalarySplitPaymentPicker = ({
   paymentSources = null,
+  sourcesError = "",
   loading = false,
   isBusinessLevel = false,
   netPayable = 0,
@@ -347,9 +347,22 @@ export const SalarySplitPaymentPicker = ({
             {cashPartition === "running" && (
               <>
                 {!cashCounter ? (
-                  <div className="rounded-xl border border-warning/30 bg-warning-soft p-2.5 text-xs text-warning flex items-start gap-2">
+                  <div
+                    className={cn(
+                      "rounded-xl border p-2.5 text-xs flex items-start gap-2",
+                      sourcesError
+                        ? "border-error/30 bg-error-soft text-error"
+                        : "border-warning/30 bg-warning-soft text-warning"
+                    )}
+                  >
                     <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-                    <span>Select a branch employee above to load Branch Cash drawer denominations.</span>
+                    <span>
+                      {sourcesError
+                        ? sourcesError
+                        : !employee
+                          ? "Select a branch employee above to load Branch Cash drawer denominations."
+                          : "Unable to load Branch Cash drawer denominations for this employee's branch."}
+                    </span>
                   </div>
                 ) : isShiftOpen ? (
                   <div className="rounded-xl border border-success/20 bg-success-soft px-3 py-2 text-[11.5px] text-success flex items-center justify-between gap-2">
@@ -377,10 +390,19 @@ export const SalarySplitPaymentPicker = ({
             )}
 
             {cashCounter && (
-              <ExpenseDenominationGrid
-                compact
+              <SalaryCashDenominationPicker
                 targetAmount={cashTarget}
                 availableDenominations={availableDenoms}
+                availableBalance={
+                  cashPartition === EXPENSE_CASH_PARTITION.FROZEN
+                    ? cashCounter?.frozenTotal || 0
+                    : cashCounter?.runningTotal || 0
+                }
+                partitionLabel={
+                  cashPartition === EXPENSE_CASH_PARTITION.FROZEN
+                    ? "Frozen Vault"
+                    : "Running Drawer"
+                }
                 value={cashPayment.denominations || []}
                 onChange={(rows) => onCashPaymentChange?.({ ...cashPayment, denominations: rows })}
                 disabled={disabled || (cashPartition === "running" && !canPayDirect)}

@@ -351,7 +351,7 @@ export const ExpensesDesktopPage = ({
                   <UITableEmpty
                     colSpan={10}
                     title="No expenses recorded"
-                    description="Create rent, salary, electricity, or petty cash expenses to reflect automatically in your General Ledger."
+                    description="Create rent, electricity, utility, or petty cash expenses to reflect automatically in your General Ledger."
                     actionLabel="Record Expense"
                     onAction={onCreate}
                   />

@@ -15,10 +15,11 @@ import {
   EXPENSE_CASH_PARTITION,
   EXPENSE_BANK_PAYMENT_MODES,
 } from "../constants/expense.constant";
-import { ExpenseDenominationGrid } from "./ExpenseDenominationGrid";
+import { CashDenominationPicker } from "./CashDenominationPicker";
 
 export const ExpensePaymentSourcePicker = ({
   paymentSources = null,
+  sourcesError = "",
   amount = 0,
   value = {},
   onChange,
@@ -181,12 +182,22 @@ export const ExpensePaymentSourcePicker = ({
           {cashPartition === "running" && (
             <>
               {!cashCounter ? (
-                <div className="rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs text-warning flex items-start gap-2">
+                <div
+                  className={cn(
+                    "rounded-xl border p-3 text-xs flex items-start gap-2",
+                    sourcesError
+                      ? "border-error/30 bg-error-soft text-error"
+                      : "border-warning/30 bg-warning-soft text-warning"
+                  )}
+                >
                   <AlertTriangle className="size-4 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold">No store branch selected</div>
+                    <div className="font-semibold">
+                      {sourcesError ? "Cash Counter unavailable" : "No store branch cash counter loaded"}
+                    </div>
                     <div className="mt-0.5">
-                      Pick a store branch above to pay from its Cash Counter, or switch to Bank Account.
+                      {sourcesError ||
+                        "Active branch Cash Counter is not ready yet. Initialize Branch Cash or pay via Bank Account."}
                     </div>
                   </div>
                 </div>
@@ -227,9 +238,19 @@ export const ExpensePaymentSourcePicker = ({
           )}
 
           {cashCounter && (
-            <ExpenseDenominationGrid
+            <CashDenominationPicker
               targetAmount={amount}
               availableDenominations={availableDenoms}
+              availableBalance={
+                cashPartition === EXPENSE_CASH_PARTITION.FROZEN
+                  ? cashCounter?.frozenTotal || 0
+                  : cashCounter?.runningTotal || 0
+              }
+              partitionLabel={
+                cashPartition === EXPENSE_CASH_PARTITION.FROZEN
+                  ? "Frozen Vault"
+                  : "Running Drawer"
+              }
               value={denominations}
               onChange={(rows) => update({ denominations: rows })}
               disabled={disabled || (cashPartition === "running" && !canPayRunning)}

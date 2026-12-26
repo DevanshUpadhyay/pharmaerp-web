@@ -17,6 +17,10 @@ const reportsService = {
     return apiClient.get(ENDPOINTS.REPORTS.SUPPLIER_LEDGER, { params });
   },
 
+  getEmployeeLedger(params = {}) {
+    return apiClient.get(ENDPOINTS.REPORTS.EMPLOYEE_LEDGER, { params });
+  },
+
   getCashBook(params = {}) {
     return apiClient.get(ENDPOINTS.REPORTS.CASH_BOOK, { params });
   },

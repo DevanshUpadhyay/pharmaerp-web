@@ -14,6 +14,7 @@ import {
   MoreVertical,
   Building2,
   Calendar,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   UIButton,
@@ -38,7 +39,6 @@ import {
 import { CompanyFilterSelect, BranchFilterSelect } from "@/components/shared";
 import { formatCurrency, formatISTDate } from "@/utils";
 import { cn } from "@/lib/utils";
-import { EXPENSE_PAYMENT_STATUS_OPTIONS } from "../../../expenses/constants/expense.constant";
 import {
   SALARY_NATURE_OPTIONS,
   SALARY_NATURE_BADGE_MAP,
@@ -62,7 +62,6 @@ export const SalariesDesktopPage = ({
   branchFilter,
   isBusinessLevel = false,
   canCreate = false,
-  canPay = false,
   canCancel = false,
   onSearchChange,
   onFilterChange,
@@ -71,8 +70,8 @@ export const SalariesDesktopPage = ({
   onRefresh,
   onCreate,
   onViewDetails,
-  onPayDue,
   onCancel,
+  onViewEmployeeLedger,
 }) => {
   const tableContainerRef = useRef(null);
 
@@ -83,7 +82,6 @@ export const SalariesDesktopPage = ({
     search?.trim() ||
       isMonthNonDefault ||
       (filters.paymentNature && filters.paymentNature !== "all") ||
-      (filters.paymentStatus && filters.paymentStatus !== "all") ||
       (filters.status && filters.status !== "all") ||
       (isBusinessLevel && branchFilter?.selectedBranchId && branchFilter.selectedBranchId !== "all")
   );
@@ -249,17 +247,6 @@ export const SalariesDesktopPage = ({
           />
         </div>
 
-        <div className="w-[125px] sm:w-[135px]">
-          <UISelect
-            name="paymentStatus"
-            value={filters.paymentStatus || "all"}
-            onChange={(val) => onFilterChange("paymentStatus", val)}
-            options={EXPENSE_PAYMENT_STATUS_OPTIONS}
-            placeholder="All Payment"
-            size="md"
-          />
-        </div>
-
         {hasActiveFilters && (
           <UIButton
             type="button"
@@ -333,9 +320,8 @@ export const SalariesDesktopPage = ({
                   <UITableHead sticky className="min-w-[200px]">Employee & Branch</UITableHead>
                   <UITableHead sticky className="min-w-[145px]">Period & Nature</UITableHead>
                   <UITableHead sticky className="min-w-[135px]">Source</UITableHead>
-                  <UITableHead sticky align="right" className="min-w-[115px]">Net Payable</UITableHead>
-                  <UITableHead sticky align="right" className="min-w-[115px]">Paid / Adv. Adj.</UITableHead>
-                  <UITableHead sticky align="right" className="min-w-[95px]">Due</UITableHead>
+                  <UITableHead sticky align="right" className="min-w-[115px]">Net Payout</UITableHead>
+                  <UITableHead sticky align="right" className="min-w-[125px]">Paid / Adv. Adj.</UITableHead>
                   <UITableHead sticky align="center" className="min-w-[95px]">Status</UITableHead>
                   <UITableHead sticky align="center" className="w-[70px]">Actions</UITableHead>
                 </UITableRow>
@@ -343,10 +329,10 @@ export const SalariesDesktopPage = ({
 
               <UITableBody>
                 {isLoading && salaries.length === 0 ? (
-                  <UITableLoading colSpan={9} rows={6} />
+                  <UITableLoading colSpan={8} rows={6} />
                 ) : salaries.length === 0 ? (
                   <UITableEmpty
-                    colSpan={9}
+                    colSpan={8}
                     title={
                       error
                         ? "Unable to load salary records"
@@ -411,8 +397,6 @@ export const SalariesDesktopPage = ({
                     const paySource = getPaymentSourceLabel(sal);
                     const displayStatus = resolveSalaryDisplayStatus(sal);
                     const advRecovered = Number(meta.advanceRecoveredAmount || 0);
-                    const canPayDueNow =
-                      canPay && sal.status === "POSTED" && Number(sal.dueAmount || 0) > 0.005;
                     const canCancelNow = canCancel && sal.status !== "CANCELLED";
 
                     return (
@@ -450,7 +434,12 @@ export const SalariesDesktopPage = ({
                           </UIBadge>
                           <div className="mt-0.5 flex items-center gap-1 text-[10.5px] text-text-muted font-mono">
                             <Calendar className="size-2.5" />
-                            {meta.payPeriodMonth || sal.periodMeta?.forMonth || "—"}
+                            {meta.payPeriodMonth ||
+                              sal.periodMeta?.forMonth ||
+                              (meta.paymentNature === "ADVANCE" ||
+                              meta.paymentNature === "SALARY_ADVANCE"
+                                ? "On-Account"
+                                : "—")}
                           </div>
                         </UITableCell>
 
@@ -476,17 +465,6 @@ export const SalariesDesktopPage = ({
                               Adv: -{formatCurrency(advRecovered)}
                             </div>
                           )}
-                        </UITableCell>
-
-                        <UITableCell
-                          className={cn(
-                            "py-2.5 px-3 text-right font-mono font-semibold text-xs tabular-nums whitespace-nowrap",
-                            Number(sal.dueAmount || 0) > 0.005 ? "text-error" : "text-text-muted"
-                          )}
-                        >
-                          {Number(sal.dueAmount || 0) > 0.005
-                            ? formatCurrency(sal.dueAmount)
-                            : "—"}
                         </UITableCell>
 
                         <UITableCell className="py-2.5 px-3 text-center">
@@ -521,21 +499,21 @@ export const SalariesDesktopPage = ({
                                 View Voucher & Slip
                               </UIDropdownItem>
 
+                              {sal.employeeId && onViewEmployeeLedger && (
+                                <UIDropdownItem
+                                  icon={<FileSpreadsheet className="size-3.5 text-primary" />}
+                                  onClick={() => onViewEmployeeLedger(sal)}
+                                >
+                                  Employee Account Ledger
+                                </UIDropdownItem>
+                              )}
+
                               <UIDropdownItem
                                 icon={<Printer className="size-3.5" />}
                                 onClick={() => printSalarySlip(sal)}
                               >
                                 Print Payslip (A4)
                               </UIDropdownItem>
-
-                              {canPayDueNow && (
-                                <UIDropdownItem
-                                  icon={<CreditCard className="size-3.5" />}
-                                  onClick={() => onPayDue(sal)}
-                                >
-                                  Pay Due ({formatCurrency(sal.dueAmount)})
-                                </UIDropdownItem>
-                              )}
 
                               {canCancelNow && (
                                 <UIDropdownItem

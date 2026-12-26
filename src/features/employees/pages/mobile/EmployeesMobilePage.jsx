@@ -1,13 +1,12 @@
-import React from "react";
-import { Plus, Search, Filter, Banknote, Building2, Edit3, HandCoins } from "lucide-react";
+import { Plus, Search, Filter, Banknote, Building2, Edit3, HandCoins, FileSpreadsheet } from "lucide-react";
 import { UIButton, UIInput, UIBadge, UIInfiniteScroll, UIEmptyState } from "@/components/ui";
 import { formatCurrency } from "@/utils";
-import { cn } from "@/lib/utils";
 import {
   EMPLOYEE_STATUS_BADGE_MAP,
   getDesignationLabel,
   getSalaryCycleShort,
   getEmployeeInitials,
+  getEmployeeBalanceMeta,
 } from "../../constants/employee.constant";
 
 export const EmployeesMobilePage = ({
@@ -26,6 +25,7 @@ export const EmployeesMobilePage = ({
   onCreate,
   onView,
   onEdit,
+  onViewLedger,
   onPaySalary,
 }) => {
   return (
@@ -94,7 +94,7 @@ export const EmployeesMobilePage = ({
               const statusMeta =
                 EMPLOYEE_STATUS_BADGE_MAP[emp.status] || EMPLOYEE_STATUS_BADGE_MAP.active;
               const branchLabel = emp.branch?.name || emp.branchId?.name || "";
-              const advanceBal = Number(emp.advanceBalance || 0);
+              const balMeta = getEmployeeBalanceMeta(emp);
 
               return (
                 <div
@@ -141,51 +141,60 @@ export const EmployeesMobilePage = ({
                     </div>
                   </div>
 
-                  {(advanceBal > 0 || canUpdate || canPaySalary) && (
-                    <div
-                      className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/60"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <span
-                        className={cn(
-                          "text-[11px] font-mono",
-                          advanceBal > 0 ? "text-warning font-semibold" : "text-text-muted"
-                        )}
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-border/60"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                      {balMeta.balanceType === "settled" ? (
+                        <UIBadge size="xs" color="success" variant="soft">
+                          Clear
+                        </UIBadge>
+                      ) : (
+                        <UIBadge size="xs" color={balMeta.tone} variant="soft">
+                          {formatCurrency(balMeta.outstandingAmount)} {balMeta.shortTag}
+                        </UIBadge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <UIButton
+                        size="xs"
+                        variant="outline"
+                        startIcon={<FileSpreadsheet className="size-3" />}
+                        onClick={() => onViewLedger?.(emp)}
                       >
-                        {advanceBal > 0 ? `Advance: ${formatCurrency(advanceBal)}` : emp.phone || ""}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        {canPaySalary && emp.status !== "inactive" && emp.status !== "resigned" && (
-                          <>
-                            <UIButton
-                              size="xs"
-                              variant="outline"
-                              startIcon={<HandCoins className="size-3" />}
-                              onClick={() => onPaySalary(emp, "ADVANCE")}
-                            >
-                              Advance
-                            </UIButton>
-                            <UIButton
-                              size="xs"
-                              variant="primary"
-                              startIcon={<Banknote className="size-3" />}
-                              onClick={() => onPaySalary(emp, "SALARY")}
-                            >
-                              Salary
-                            </UIButton>
-                          </>
-                        )}
-                        {canUpdate && (
+                        Ledger
+                      </UIButton>
+                      {canPaySalary && emp.status !== "inactive" && emp.status !== "resigned" && (
+                        <>
                           <UIButton
                             size="xs"
-                            variant="ghost"
-                            startIcon={<Edit3 className="size-3" />}
-                            onClick={() => onEdit(emp)}
-                          />
-                        )}
-                      </div>
+                            variant="outline"
+                            startIcon={<HandCoins className="size-3" />}
+                            onClick={() => onPaySalary(emp, "ADVANCE")}
+                          >
+                            Advance
+                          </UIButton>
+                          <UIButton
+                            size="xs"
+                            variant="outline"
+                            startIcon={<Banknote className="size-3" />}
+                            onClick={() => onPaySalary(emp, "SALARY")}
+                          >
+                            Salary
+                          </UIButton>
+                        </>
+                      )}
+                      {canUpdate && (
+                        <UIButton
+                          size="xs"
+                          variant="ghost"
+                          startIcon={<Edit3 className="size-3" />}
+                          onClick={() => onEdit(emp)}
+                        />
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

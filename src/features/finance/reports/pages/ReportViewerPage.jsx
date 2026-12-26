@@ -5,6 +5,7 @@ import useReports from "../hooks/useReports";
 import useAccount from "@/features/finance/chart-of-accounts/accounts/hooks/useAccount";
 import useCustomer from "@/features/parties/customers/hooks/useCustomer";
 import useSupplier from "@/features/parties/suppliers/hooks/useSupplier";
+import useEmployees from "@/features/employees/hooks/useEmployees";
 
 import ReportViewerDesktopPage from "./desktop/ReportViewerDesktopPage";
 import ReportViewerMobilePage from "./mobile/ReportViewerMobilePage";
@@ -47,6 +48,7 @@ const ReportViewerPage = () => {
   const { accounts = [], getAccounts } = useAccount();
   const { customers = [], getCustomers } = useCustomer();
   const { suppliers = [], getSuppliers } = useSupplier();
+  const { employees = [], loadEmployees } = useEmployees();
 
   // Set default filters (pre-fill from URL query params if present)
   const [filters, setFilters] = useState(() => {
@@ -58,6 +60,7 @@ const ReportViewerPage = () => {
       accountId: searchParams.get("accountId") || "",
       customerId: searchParams.get("customerId") || "",
       supplierId: searchParams.get("supplierId") || "",
+      employeeId: searchParams.get("employeeId") || "",
       gstType: searchParams.get("gstType") || "SUMMARY",
       includeZeroBalances: false,
     };
@@ -71,12 +74,14 @@ const ReportViewerPage = () => {
     const qSupplierId = searchParams.get("supplierId");
     const qAccountId = searchParams.get("accountId");
     const qCustomerId = searchParams.get("customerId");
-    if (qSupplierId || qAccountId || qCustomerId) {
+    const qEmployeeId = searchParams.get("employeeId");
+    if (qSupplierId || qAccountId || qCustomerId || qEmployeeId) {
       setFilters((prev) => ({
         ...prev,
         supplierId: qSupplierId !== null ? qSupplierId : prev.supplierId,
         accountId: qAccountId !== null ? qAccountId : prev.accountId,
         customerId: qCustomerId !== null ? qCustomerId : prev.customerId,
+        employeeId: qEmployeeId !== null ? qEmployeeId : prev.employeeId,
       }));
     }
   }, [searchParams]);
@@ -86,6 +91,7 @@ const ReportViewerPage = () => {
     getAccounts({ all: true }).catch((err) => console.error("Accounts fetch failed:", err));
     getCustomers({ all: true }).catch((err) => console.error("Customers fetch failed:", err));
     getSuppliers({ all: true }).catch((err) => console.error("Suppliers fetch failed:", err));
+    loadEmployees({ all: true }).catch((err) => console.error("Employees fetch failed:", err));
   }, []);
 
   // Clear report data and reset state on report type change
@@ -140,6 +146,12 @@ const ReportViewerPage = () => {
       params.all = true;
     } else if (reportType === "supplier-ledger") {
       if (filters.supplierId) params.supplierId = filters.supplierId;
+      if (filters.accountId) params.accountId = filters.accountId;
+      if (filters.startDate) params.startDate = filters.startDate;
+      if (filters.endDate) params.endDate = filters.endDate;
+      params.all = true;
+    } else if (reportType === "employee-ledger") {
+      if (filters.employeeId) params.employeeId = filters.employeeId;
       if (filters.accountId) params.accountId = filters.accountId;
       if (filters.startDate) params.startDate = filters.startDate;
       if (filters.endDate) params.endDate = filters.endDate;
@@ -203,6 +215,16 @@ const ReportViewerPage = () => {
     ];
   }, [suppliers]);
 
+  const employeeOptions = useMemo(() => {
+    return [
+      { label: "All / Select Employee", value: "" },
+      ...employees.map((e) => ({
+        label: `${e.fullName}${e.employeeCode ? ` (${e.employeeCode})` : ""}`,
+        value: e._id,
+      })),
+    ];
+  }, [employees]);
+
   const pageProps = {
     reportType,
     reportData,
@@ -214,6 +236,7 @@ const ReportViewerPage = () => {
     accountOptions,
     customerOptions,
     supplierOptions,
+    employeeOptions,
     handleFilterChange,
     handleFilterPreset,
     runReport,

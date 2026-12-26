@@ -8,6 +8,9 @@ import {
   updateEmployee,
   updateEmployeeStatus,
   deleteEmployee,
+  fetchEmployeeLedger,
+  fetchEmployeeOutstanding,
+  recalculateEmployeeLedger,
 } from "../store/employeeThunk";
 import {
   selectEmployees,
@@ -64,6 +67,18 @@ export const useEmployees = () => {
     (employeeId) => dispatch(deleteEmployee(employeeId)).unwrap(),
     [dispatch]
   );
+  const loadEmployeeLedger = useCallback(
+    (employeeId, params = {}) => dispatch(fetchEmployeeLedger({ employeeId, params })).unwrap(),
+    [dispatch]
+  );
+  const loadEmployeeOutstanding = useCallback(
+    (employeeId) => dispatch(fetchEmployeeOutstanding(employeeId)).unwrap(),
+    [dispatch]
+  );
+  const handleRecalculateLedger = useCallback(
+    (employeeId) => dispatch(recalculateEmployeeLedger(employeeId)).unwrap(),
+    [dispatch]
+  );
 
   const selectEmployee = useCallback(
     (emp) => dispatch(setCurrentEmployee(emp)),
@@ -91,6 +106,9 @@ export const useEmployees = () => {
     updateEmployee: handleUpdateEmployee,
     updateEmployeeStatus: handleUpdateStatus,
     deleteEmployee: handleDeleteEmployee,
+    loadEmployeeLedger,
+    loadEmployeeOutstanding,
+    recalculateEmployeeLedger: handleRecalculateLedger,
     selectEmployee,
     clearError,
   };

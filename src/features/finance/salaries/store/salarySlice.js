@@ -5,7 +5,6 @@ import {
   fetchSalaries,
   fetchSalaryById,
   recordSalary,
-  paySalaryDue,
   cancelSalary,
 } from "./salaryThunk";
 
@@ -112,22 +111,6 @@ const salarySlice = createSlice({
         }
       })
       .addCase(recordSalary.rejected, (state, action) => {
-        state.mutateStatus = API_STATUS.ERROR;
-        state.mutateError = action.payload || "Failed to record salary payment";
-      })
-
-      .addCase(paySalaryDue.pending, (state) => {
-        state.mutateStatus = API_STATUS.LOADING;
-        state.mutateError = null;
-      })
-      .addCase(paySalaryDue.fulfilled, (state, action) => {
-        state.mutateStatus = API_STATUS.SUCCESS;
-        if (action.payload) {
-          state.salaries = upsertSalaryInList(state.salaries, action.payload);
-          state.currentSalary = action.payload;
-        }
-      })
-      .addCase(paySalaryDue.rejected, (state, action) => {
         state.mutateStatus = API_STATUS.ERROR;
         state.mutateError = action.payload || "Failed to record salary payment";
       })

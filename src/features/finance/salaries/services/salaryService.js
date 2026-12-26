@@ -13,10 +13,6 @@ const salaryService = {
     return apiClient.post(ENDPOINTS.SALARY.CREATE, payload);
   },
 
-  paySalaryDue(salaryId, payload) {
-    return apiClient.post(ENDPOINTS.SALARY.PAY(salaryId), payload);
-  },
-
   cancelSalary(salaryId, reason) {
     return apiClient.post(ENDPOINTS.SALARY.CANCEL(salaryId), { reason });
   },

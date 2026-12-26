@@ -24,7 +24,13 @@ export const ExpenseFilterModal = ({
 
   const categoryOptions = [
     { value: "all", label: "All Categories" },
-    ...categories.map((c) => ({ value: c._id, label: c.categoryName })),
+    ...categories
+      .filter(
+        (c) =>
+          c.categoryKind !== "SALARY" &&
+          String(c.categoryCode || "").toUpperCase() !== "STAFF_SALARY"
+      )
+      .map((c) => ({ value: c._id, label: c.categoryName })),
   ];
 
   const set = (k, v) => setDraft((prev) => ({ ...prev, [k]: v }));

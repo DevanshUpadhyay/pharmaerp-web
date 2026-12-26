@@ -1,8 +1,7 @@
-import React from "react";
+import { Navigate } from "react-router-dom";
 import { ROUTES } from "@/constants";
 import {
   ExpensesPage,
-  CreateExpensePage,
   EditExpensePage,
   ExpenseDetailsPage,
   ExpenseCategoriesPage,
@@ -16,7 +15,7 @@ const expenseRoutes = [
   },
   {
     path: ROUTES.EXPENSE_CREATE,
-    element: <CreateExpensePage />,
+    element: <Navigate to={`${ROUTES.EXPENSES}?record=1`} replace />,
   },
   {
     path: ROUTES.EXPENSE_CATEGORIES,

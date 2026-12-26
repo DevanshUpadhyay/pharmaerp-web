@@ -1,4 +1,5 @@
 export * from "./ExpenseCategoryIcon";
+export * from "./CashDenominationPicker";
 export * from "./ExpenseDenominationGrid";
 export * from "./ExpensePaymentSourcePicker";
 export * from "./ExpenseJournalPreviewCard";
@@ -7,3 +8,4 @@ export * from "./PayExpenseDialog";
 export * from "./CancelExpenseDialog";
 export * from "./ExpenseCategoryDialog";
 export * from "./ExpenseFilterModal";
+export * from "./RecordExpenseDialog";

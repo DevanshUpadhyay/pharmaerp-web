@@ -1,4 +1,4 @@
-import { Plus, Search, Printer, CreditCard } from "lucide-react";
+import { Plus, Search, Printer, FileSpreadsheet } from "lucide-react";
 import {
   UIButton,
   UIInput,
@@ -25,13 +25,12 @@ export const SalariesMobilePage = ({
   defaultMonth = "",
   monthOptions = [],
   canCreate = false,
-  canPay = false,
   onSearchChange,
   onMonthChange,
   onLoadMore,
   onCreate,
   onViewDetails,
-  onPayDue,
+  onViewEmployeeLedger,
 }) => {
   return (
     <div className="flex flex-col gap-3 p-3 pb-20 text-text bg-bg min-h-full">
@@ -78,7 +77,7 @@ export const SalariesMobilePage = ({
             startIcon={<Plus className="size-3.5" />}
             onClick={onCreate}
           >
-            Pay
+            Record
           </UIButton>
         )}
       </div>
@@ -156,13 +155,18 @@ export const SalariesMobilePage = ({
                       <span className="font-mono font-bold text-text">
                         {formatCurrency(sal.totalAmount || 0)}
                       </span>
-                      {Number(sal.dueAmount || 0) > 0.005 && (
-                        <span className="ml-2 text-[11px] text-error font-mono">
-                          Due: {formatCurrency(sal.dueAmount)}
-                        </span>
-                      )}
                     </div>
                     <div className="flex items-center gap-1">
+                      {sal.employeeId && onViewEmployeeLedger && (
+                        <UIButton
+                          size="xs"
+                          variant="ghost"
+                          startIcon={<FileSpreadsheet className="size-3 text-primary" />}
+                          onClick={() => onViewEmployeeLedger(sal)}
+                        >
+                          Ledger
+                        </UIButton>
+                      )}
                       <UIButton
                         size="xs"
                         variant="ghost"
@@ -171,16 +175,6 @@ export const SalariesMobilePage = ({
                       >
                         Slip
                       </UIButton>
-                      {canPay && sal.status === "POSTED" && Number(sal.dueAmount || 0) > 0.005 && (
-                        <UIButton
-                          size="xs"
-                          variant="primary"
-                          startIcon={<CreditCard className="size-3" />}
-                          onClick={() => onPayDue(sal)}
-                        >
-                          Pay Due
-                        </UIButton>
-                      )}
                     </div>
                   </div>
                 </div>

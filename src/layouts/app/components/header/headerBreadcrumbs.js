@@ -401,6 +401,24 @@ export const getHeaderBreadcrumbs = (pathname = "") => {
       { label: "Slip Details", to: null },
     ];
   }
+  if (path === "/finance/treasury/company-cash") {
+    return [
+      { label: "Finance & Treasury", to: null },
+      { label: "Company Cash", to: null },
+    ];
+  }
+  if (path === "/finance/treasury/company-cash-transfer-slips") {
+    return [
+      { label: "Company Cash", to: "/finance/treasury/company-cash" },
+      { label: "Company Cash Transfers", to: null },
+    ];
+  }
+  if (path.startsWith("/finance/treasury/company-cash-transfer-slips/")) {
+    return [
+      { label: "Company Cash Transfers", to: "/finance/treasury/company-cash-transfer-slips" },
+      { label: "Transfer Slip Details", to: null },
+    ];
+  }
 
   // 10. Sales, Purchases, Custom Products, Transfer Orders
   if (path.startsWith("/sales/edit/") || path.startsWith("/sale/edit/")) {

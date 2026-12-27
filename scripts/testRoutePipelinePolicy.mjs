@@ -37,7 +37,9 @@ const BUSINESS_ROUTES = [
   "/finance/treasury/fund-transfers",
   "/finance/treasury/cheque-management",
   "/finance/treasury/bank-deposit-slips",
+  "/finance/treasury/cash-in-transit",
   "/finance/treasury/branch-cash",
+  "/finance/treasury/company-cash",
   "/finance/expenses",
   "/finance/expenses/create",
   "/finance/expenses/categories",
@@ -70,6 +72,8 @@ const STORE_ROUTES = [
   "/finance/treasury/cash-transactions",
   "/finance/treasury/cash-exchanges",
   "/finance/treasury/bank-deposit-slips",
+  "/finance/treasury/cash-in-transit",
+  "/finance/treasury/company-cash-transfer-slips",
   "/finance/expenses",
   "/finance/expenses/create",
   "/finance/expenses/exp-123",
@@ -124,6 +128,7 @@ const run = () => {
     "/finance/treasury/bank-accounts",
     "/finance/treasury/fund-transfers",
     "/finance/treasury/cheque-management",
+    "/finance/treasury/company-cash",
   ]) {
     const storeBlocked = isRouteAllowedForPipeline(path, {
       currentLevel: PIPELINE_LEVELS.STORE,
@@ -135,8 +140,13 @@ const run = () => {
     assert.equal(storeBlocked.redirectTo, "/dashboard/store");
   }
 
-  // 4. POS / Store Dashboard blocked when in Business level without entering a store
-  for (const path of ["/dashboard/store", "/sales", "/marketplace"]) {
+  // 4. POS / Store Dashboard & Store-only Slips blocked when in Business level without entering a store
+  for (const path of [
+    "/dashboard/store",
+    "/sales",
+    "/marketplace",
+    "/finance/treasury/company-cash-transfer-slips",
+  ]) {
     const bizCheck = isRouteAllowedForPipeline(path, {
       currentLevel: PIPELINE_LEVELS.BUSINESS,
       isSetupComplete: true,

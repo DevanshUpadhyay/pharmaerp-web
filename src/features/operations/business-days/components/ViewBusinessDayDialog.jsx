@@ -48,7 +48,6 @@ import { CloseBusinessDayDialog } from "./CloseBusinessDayDialog";
 import useBranch from "@/features/branch/hooks/useBranch";
 import { useBranchCash } from "@/features/finance/treasury/cash-management/branch-cash/hooks/useBranchCash";
 import { formatISTDate, formatISTTime, formatISTDateTime } from "@/utils";
-import { IncomingCashTransfersSection } from "../../shared/components/IncomingCashTransfersSection";
 
 const fmt = (n) =>
   (Number(n) || 0).toLocaleString("en-US", {
@@ -164,16 +163,7 @@ export const ViewBusinessDayDialog = ({
             amount: Number(b.amount) || 0,
             toAccountName: b.toBankAccountId?.accountName || b.bankName || "Bank Account",
           }));
-          const cashSlipsIn = (data?.cashTransferInSlips || []).map((c, idx) => ({
-            ...c,
-            type: "Cash Slip In",
-            transferType: "cash_transfer_slip",
-            refNo: c.slipNumber || `CSL-${String(idx + 1).padStart(3, "0")}`,
-            date: c.receivedAt || c.slipDate || c.createdAt || data.businessDate,
-            amount: Number(c.amount) || 0,
-            toAccountName: c.fromBranchId?.name ? `From ${c.fromBranchId.name}` : "Sender Branch",
-          }));
-          const all = [...deposits, ...withdrawals, ...slips, ...cashSlipsIn].sort(
+          const all = [...deposits, ...withdrawals, ...slips].sort(
             (a, b) => new Date(b.date) - new Date(a.date)
           );
           if (all.length > 0) {
@@ -264,26 +254,6 @@ export const ViewBusinessDayDialog = ({
   const totalDeposits = Number(bd.totalDeposits) || totalShiftDeposits || 0;
   const totalWithdrawals = Number(bd.totalWithdrawals) || totalShiftWithdrawals || 0;
 
-  const cashTransferInSlips = useMemo(
-    () => (Array.isArray(bd.cashTransferInSlips) ? bd.cashTransferInSlips : []),
-    [bd.cashTransferInSlips],
-  );
-  const cashTransferInTotal = Number(
-    bd.cashTransferInTotal ??
-      shifts.reduce((acc, s) => acc + (Number(s.cashTransferInTotal) || 0), 0),
-  );
-  const cashTransferInCount = Number(
-    bd.cashTransferInCount ??
-      (cashTransferInSlips.length ||
-        shifts.reduce((acc, s) => acc + (Number(s.cashTransferInCount) || 0), 0)),
-  );
-  const pendingIncomingCashSlips = Array.isArray(bd.pendingIncomingCashSlips)
-    ? bd.pendingIncomingCashSlips
-    : [];
-  const pendingIncomingCashCount = Number(
-    bd.pendingIncomingCashCount ?? pendingIncomingCashSlips.length ?? 0,
-  );
-  const pendingIncomingCashTotal = Number(bd.pendingIncomingCashTotal || 0);
   const cashExpenseTotal = Number(bd.cashExpenseTotal || 0);
   const cashPurchaseTotal = Number(bd.cashPurchaseTotal || 0);
   const otherCashInTotal = Number(bd.otherCashInTotal || 0);
@@ -365,7 +335,6 @@ export const ViewBusinessDayDialog = ({
       totalCash +
       totalDeposits -
       totalWithdrawals +
-      cashTransferInTotal +
       otherCashInTotal -
       otherCashOutTotal -
       cashExpenseTotal -
@@ -444,51 +413,17 @@ export const ViewBusinessDayDialog = ({
     };
   });
 
-  const rawCashTransferSlips = useMemo(
-    () =>
-      cashTransferInSlips.map((c, i) => {
-        const receiver =
-          c.receivedBy?.fullName ||
-          c.receivedBy?.name ||
-          c.receivedBy?.email ||
-          c.receivedBy ||
-          "—";
-        const fromName = c.fromBranchId?.name || "Sender Branch";
-        const shiftLabel = c.toShiftId?.shiftNo || c.toShiftId?.shiftName || "Active Shift";
-        return {
-          ...c,
-          id: c._id || `csl-${i}`,
-          type: "Cash Slip In",
-          transferType: "cash_transfer_slip",
-          refNo: c.slipNumber || `CSL-${String(i + 1).padStart(3, "0")}`,
-          amount: Number(c.amount) || 0,
-          date: c.receivedAt || c.slipDate || c.createdAt || bd.businessDate,
-          shiftName: shiftLabel,
-          creatorName: receiver,
-          creatorRole: c.receivedBy?.role || "Cashier",
-          creatorInitials: getInitials(receiver),
-          toAccountName: `From ${fromName}`,
-          notes:
-            c.receiptNote ||
-            c.narration ||
-            `Received from ${fromName} (Frozen Reserve → Running Counter)`,
-        };
-      }),
-    [cashTransferInSlips, bd.businessDate],
-  );
-
   const allTransfers = useMemo(() => {
-    return [...rawDeposits, ...rawWithdrawals, ...rawBankSlips, ...rawCashTransferSlips].sort(
+    return [...rawDeposits, ...rawWithdrawals, ...rawBankSlips].sort(
       (a, b) => new Date(b.date) - new Date(a.date)
     );
-  }, [rawDeposits, rawWithdrawals, rawBankSlips, rawCashTransferSlips]);
+  }, [rawDeposits, rawWithdrawals, rawBankSlips]);
 
   const filteredTransfers = useMemo(() => {
     return allTransfers.filter((t) => {
       if (transferFilter === "deposit" && t.type !== "Deposit") return false;
       if (transferFilter === "withdrawal" && t.type !== "Withdrawal") return false;
       if (transferFilter === "bank_slip" && t.type !== "Bank Slip") return false;
-      if (transferFilter === "cash_slip_in" && t.type !== "Cash Slip In") return false;
       if (transferSearch.trim()) {
         const q = transferSearch.toLowerCase();
         const matchesRef = t.refNo?.toLowerCase().includes(q);
@@ -504,7 +439,7 @@ export const ViewBusinessDayDialog = ({
   const activeTransferItem =
     selectedTransfer || (filteredTransfers.length > 0 ? filteredTransfers[0] : null);
 
-  const netTransferAmount = totalDeposits - totalWithdrawals + cashTransferInTotal;
+  const netTransferAmount = totalDeposits - totalWithdrawals;
 
   return (
     <>
@@ -920,22 +855,7 @@ export const ViewBusinessDayDialog = ({
                           </div>
                         </div>
 
-                        {/* 7. Cash Slips Received */}
-                        <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
-                            <ArrowLeftRight className="size-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="text-[10px] text-text-muted font-medium block leading-none">
-                              Cash Slips In ({cashTransferInCount})
-                            </span>
-                            <span className="font-bold text-xs text-primary font-mono block mt-0.5 truncate">
-                              + ₹ {fmt(cashTransferInTotal)}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* 8. Expected Closing Cash */}
+                        {/* 7. Expected Closing Cash */}
                         <div className="bg-surface-alt/40 border border-border/60 rounded-xl p-2 flex items-center gap-2">
                           <div className="size-7 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
                             <Percent className="size-3.5" />
@@ -1114,21 +1034,6 @@ export const ViewBusinessDayDialog = ({
                     )}
                   </div>
 
-                  {/* Dedicated Branch Cash Transfers Received Section */}
-                  <IncomingCashTransfersSection
-                    compact
-                    showShiftColumn
-                    title="Incoming Branch Cash Transfers in Business Day"
-                    subtitle="Received slips across shifts and waiting slips in transit for this branch"
-                    receivedSlips={cashTransferInSlips}
-                    totalAmount={cashTransferInTotal}
-                    totalCount={cashTransferInCount}
-                    pendingSlips={pendingIncomingCashSlips}
-                    pendingAmount={pendingIncomingCashTotal}
-                    pendingCount={pendingIncomingCashCount}
-                    showPendingBanner={isOpen_}
-                  />
-
                   {/* Bottom Workflow & Rules Strip */}
                   <div className="bg-primary-soft/30 dark:bg-surface-alt/30 border border-border/80 rounded-xl p-2.5 sm:p-3">
                     <div className="flex items-center gap-2 mb-1.5">
@@ -1263,7 +1168,6 @@ export const ViewBusinessDayDialog = ({
                             <th className="py-2 px-3">Timeline</th>
                             <th className="py-2 px-3 text-right">Opening Float</th>
                             <th className="py-2 px-3 text-right">Cash Sales</th>
-                            <th className="py-2 px-3 text-right">Cash Slips In</th>
                             <th className="py-2 px-3 text-right">Net Transfers</th>
                             <th className="py-2 px-3 text-right">Expected Cash</th>
                             <th className="py-2 px-3 text-center">Actions</th>
@@ -1272,7 +1176,7 @@ export const ViewBusinessDayDialog = ({
                         <tbody className="divide-y divide-border/60">
                           {shifts.length === 0 ? (
                             <tr>
-                              <td colSpan={10} className="py-10 text-center">
+                              <td colSpan={9} className="py-10 text-center">
                                 <UIEmptyState
                                   icon={<Clock className="size-5" />}
                                   title="No shifts recorded"
@@ -1297,8 +1201,6 @@ export const ViewBusinessDayDialog = ({
                               const deposits = Number(row.totalFundDeposits) || 0;
                               const withdrawals = Number(row.totalFundWithdrawals) || 0;
                               const netTransfer = deposits - withdrawals;
-                              const shiftCashInSlips = Number(row.cashTransferInTotal) || 0;
-                              const shiftCashInCount = Number(row.cashTransferInCount) || 0;
 
                               return (
                                 <tr key={row._id || idx} className="hover:bg-surface-alt/30 transition-colors">
@@ -1342,18 +1244,6 @@ export const ViewBusinessDayDialog = ({
                                   </td>
                                   <td className="py-2 px-3 text-right font-mono text-text whitespace-nowrap">
                                     ₱ {fmt(row.cashNet || row.netSales || 0)}
-                                  </td>
-                                  <td className="py-2 px-3 text-right font-mono whitespace-nowrap">
-                                    {shiftCashInSlips > 0 ? (
-                                      <span className="text-primary font-bold">
-                                        + ₹ {fmt(shiftCashInSlips)}
-                                        <span className="text-[9px] text-text-muted ml-1">
-                                          ({shiftCashInCount || 1})
-                                        </span>
-                                      </span>
-                                    ) : (
-                                      <span className="text-text-muted">₹ 0.00</span>
-                                    )}
                                   </td>
                                   <td className="py-2 px-3 text-right font-mono whitespace-nowrap">
                                     {netTransfer > 0 ? (
@@ -1460,18 +1350,6 @@ export const ViewBusinessDayDialog = ({
                           </span>
                           <span className="text-[8px] text-text-muted block mt-0.5 leading-tight truncate">
                             Bank Slips
-                          </span>
-                        </div>
-
-                        <div className="bg-surface-alt/40 border border-border/50 rounded-lg p-1.5">
-                          <div className="size-5 rounded-full bg-primary-soft text-primary mx-auto flex items-center justify-center mb-1">
-                            <ArrowLeftRight className="size-3" />
-                          </div>
-                          <span className="font-mono font-bold text-[10px] text-primary block leading-none truncate">
-                            + ₹ {fmt(cashTransferInTotal)}
-                          </span>
-                          <span className="text-[8px] text-text-muted block mt-0.5 leading-tight truncate">
-                            Cash Slips ({cashTransferInCount})
                           </span>
                         </div>
                       </div>
@@ -1667,14 +1545,6 @@ export const ViewBusinessDayDialog = ({
                         className={transferFilter === "bank_slip" ? "bg-primary hover:bg-primary-hover text-primary-contrast font-bold" : ""}
                       >
                         Bank Slips ({rawBankSlips.length})
-                      </UIButton>
-                      <UIButton
-                        variant={transferFilter === "cash_slip_in" ? "primary" : "outline"}
-                        size="xs"
-                        onClick={() => setTransferFilter("cash_slip_in")}
-                        className={transferFilter === "cash_slip_in" ? "bg-primary hover:bg-primary-hover text-primary-contrast font-bold" : ""}
-                      >
-                        Cash Slips In ({rawCashTransferSlips.length})
                       </UIButton>
                     </div>
 

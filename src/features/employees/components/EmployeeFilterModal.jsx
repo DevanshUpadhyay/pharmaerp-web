@@ -102,7 +102,7 @@ export const EmployeeFilterModal = ({ isOpen, onClose, filters = {}, onApply, on
       onClose={onClose}
       size="md"
       title="Filter Employees"
-      description="Narrow branch staff directory by designation, employment type, ERP login access, balance standing, or status."
+      description="Narrow staff directory by designation, employment type, ERP login access, balance standing, or status."
     >
       {isOpen && (
         <EmployeeFilterModalBody

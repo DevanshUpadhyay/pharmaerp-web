@@ -430,7 +430,7 @@ export const CashTransactionsDesktopPage = () => {
   };
 
   const renderSourceBadge = (txn) => {
-    if (txn.sourceType === "CASH_TRANSFER_SLIP") {
+    if (txn.sourceType === "COMPANY_CASH_TRANSFER_SLIP") {
       const isCredit =
         String(txn.direction).toUpperCase() === "CREDIT" ||
         String(txn.transactionType).toUpperCase() === "CASH_IN";
@@ -449,7 +449,7 @@ export const CashTransactionsDesktopPage = () => {
             }
             className="inline-flex items-center whitespace-nowrap font-semibold text-xs"
           >
-            {isFrozenReturn ? "Cash Slip Return" : "Cash Slip In"}
+            {isFrozenReturn ? "Company Slip Return" : "Company Slip In"}
           </UIBadge>
         );
       }
@@ -460,7 +460,7 @@ export const CashTransactionsDesktopPage = () => {
           icon={<ArrowLeftRight className="size-3 shrink-0" />}
           className="inline-flex items-center whitespace-nowrap font-semibold text-xs"
         >
-          Cash Slip Out
+          Company Slip Out
         </UIBadge>
       );
     }

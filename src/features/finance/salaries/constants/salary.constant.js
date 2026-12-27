@@ -8,6 +8,7 @@ export const SALARY_PAYMENT_NATURE = {
 
 export const SALARY_PAYMENT_SPLIT_MODE = {
   CASH: "CASH",
+  COMPANY_CASH: "COMPANY_CASH",
   BANK: "BANK",
   SPLIT: "SPLIT",
 };
@@ -219,23 +220,27 @@ export const normalizeSalaryNatureParam = (rawNature) => {
   return SALARY_PAYMENT_NATURE.SALARY;
 };
 
-export const mapEmployeePaymentPrefToSplitMode = (pref) => {
+export const mapEmployeePaymentPrefToSplitMode = (pref, isBusinessLevel = false) => {
   if (pref === SALARY_PAYMENT_SPLIT_MODE.SPLIT) {
     return SALARY_PAYMENT_SPLIT_MODE.SPLIT;
   }
   if (pref === "BANK_TRANSFER" || pref === "UPI" || pref === "CHEQUE") {
     return SALARY_PAYMENT_SPLIT_MODE.BANK;
   }
-  return SALARY_PAYMENT_SPLIT_MODE.CASH;
+  return isBusinessLevel
+    ? SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+    : SALARY_PAYMENT_SPLIT_MODE.CASH;
 };
 
 export const resolveSalaryEmployeeDefaults = ({
   employee = null,
   paymentNature = SALARY_PAYMENT_NATURE.SALARY,
+  isBusinessLevel = false,
 } = {}) => {
   const normalizedNature = normalizeSalaryNatureParam(paymentNature);
   const splitMode = mapEmployeePaymentPrefToSplitMode(
-    employee?.salaryConfig?.defaultPaymentPreference
+    employee?.salaryConfig?.defaultPaymentPreference,
+    isBusinessLevel
   );
 
   if (!employee) {
@@ -274,7 +279,10 @@ export const resolveSalaryEmployeeDefaults = ({
   let cashAmount = 0;
   let bankAmount = 0;
   if (preview.netPayable > 0.005) {
-    if (splitMode === SALARY_PAYMENT_SPLIT_MODE.CASH) {
+    if (
+      splitMode === SALARY_PAYMENT_SPLIT_MODE.CASH ||
+      splitMode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+    ) {
       cashAmount = preview.netPayable;
     } else if (splitMode === SALARY_PAYMENT_SPLIT_MODE.BANK) {
       bankAmount = preview.netPayable;
@@ -353,9 +361,16 @@ export const buildSalaryJournalPreviewLines = ({
   }
 
   if (cleanCash > 0.005) {
+    const isCompanyCash = cashPartition === "company";
     lines.push({
-      label: `Branch Cash (${cashPartition === "frozen" ? "Vault" : "Drawer"})`,
-      code: cashPartition === "frozen" ? "CASH-VAULT" : "BRANCH-CASH",
+      label: isCompanyCash
+        ? "Company Cash (HQ Pool)"
+        : `Branch Cash (${cashPartition === "frozen" ? "Vault" : "Drawer"})`,
+      code: isCompanyCash
+        ? "CCASH"
+        : cashPartition === "frozen"
+          ? "CASH-VAULT"
+          : "BRANCH-CASH",
       nature: "Asset",
       debit: 0,
       credit: cleanCash,

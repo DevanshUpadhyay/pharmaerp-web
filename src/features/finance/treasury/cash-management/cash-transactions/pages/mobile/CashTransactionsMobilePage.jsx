@@ -331,12 +331,12 @@ const CashTransactionsMobilePage = ({
                             <span className="shrink-0">{getStatusBadge(tx.status)}</span>
                           </div>
                           <AppText variant="body2" sx={descriptionTextSx}>
-                            {tx.sourceType === "CASH_TRANSFER_SLIP"
+                            {tx.sourceType === "COMPANY_CASH_TRANSFER_SLIP"
                               ? isCredit
                                 ? tx.cashPartition === "frozen"
-                                  ? `Cash Slip Return (${cashLabel})`
-                                  : `Cash Slip In (${cashLabel})`
-                                : `Cash Slip Out (${cashLabel})`
+                                  ? `Company Slip Return (${cashLabel})`
+                                  : `Company Slip In (${cashLabel})`
+                                : `Company Slip Out (${cashLabel})`
                               : `${tx.transactionType} (${cashLabel})`}
                           </AppText>
                         </div>

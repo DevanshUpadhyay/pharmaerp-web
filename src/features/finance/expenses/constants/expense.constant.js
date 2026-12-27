@@ -12,6 +12,7 @@ export const EXPENSE_PAYMENT_STATUS = {
 
 export const EXPENSE_PAYMENT_SOURCE_TYPE = {
   CASH_COUNTER: "CASH_COUNTER",
+  COMPANY_CASH: "COMPANY_CASH",
   BANK_ACCOUNT: "BANK_ACCOUNT",
 };
 
@@ -70,6 +71,7 @@ export const EXPENSE_PAYMENT_STATUS_OPTIONS = [
 
 export const EXPENSE_SOURCE_FILTER_OPTIONS = [
   { value: "all", label: "All Sources" },
+  { value: "COMPANY_CASH", label: "Company Cash (HQ)" },
   { value: "CASH_COUNTER", label: "Cash Counter" },
   { value: "BANK_ACCOUNT", label: "Bank Account" },
 ];

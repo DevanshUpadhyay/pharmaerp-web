@@ -1,5 +1,6 @@
 import { Plus, Search, Filter, Banknote, Building2, Edit3, HandCoins, FileSpreadsheet } from "lucide-react";
 import { UIButton, UIInput, UIBadge, UIInfiniteScroll, UIEmptyState } from "@/components/ui";
+import { CompanyFilterSelect, BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { formatCurrency } from "@/utils";
 import {
   EMPLOYEE_STATUS_BADGE_MAP,
@@ -16,6 +17,9 @@ export const EmployeesMobilePage = ({
   hasMore = false,
   isLoading = false,
   search = "",
+  companyFilter,
+  branchFilter,
+  isBusinessLevel = false,
   canCreate = false,
   canUpdate = false,
   canPaySalary = false,
@@ -79,12 +83,34 @@ export const EmployeesMobilePage = ({
         )}
       </div>
 
+      {isBusinessLevel && (
+        <div className="flex flex-wrap items-center gap-2">
+          <CompanyFilterSelect
+            value={companyFilter?.selectedCompanyId || "all"}
+            onChange={companyFilter?.setSelectedCompanyId}
+            size="sm"
+            className="flex-1 min-w-[140px]"
+          />
+          <BranchFilterSelect
+            value={branchFilter?.selectedBranchId || "all"}
+            onChange={branchFilter?.setSelectedBranchId}
+            companyId={companyFilter?.queryCompanyId || companyFilter?.activeCompanyId}
+            size="sm"
+            className="flex-1 min-w-[150px]"
+          />
+        </div>
+      )}
+
       {/* Mobile Staff Card List */}
       <UIInfiniteScroll onLoadMore={onLoadMore} hasMore={hasMore} isLoading={isLoading}>
         {!isLoading && employees.length === 0 ? (
           <UIEmptyState
-            title="No branch employees"
-            description="Add branch staff such as helpers, cleaners, riders, or ERP counter users."
+            title={isBusinessLevel ? "No company employees" : "No branch employees"}
+            description={
+              isBusinessLevel
+                ? "Add company or branch staff such as helpers, pharmacists, riders, or ERP counter users."
+                : "Add branch staff such as helpers, cleaners, riders, or ERP counter users."
+            }
             actionLabel={canCreate ? "Add Employee" : undefined}
             onAction={canCreate ? onCreate : undefined}
           />
@@ -123,11 +149,15 @@ export const EmployeesMobilePage = ({
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-border/60">
                     <div className="flex items-center gap-2 text-text-muted">
-                      {branchLabel && (
-                        <span className="inline-flex items-center gap-1">
-                          <Building2 className="size-3" />
-                          {branchLabel}
-                        </span>
+                      {isBusinessLevel ? (
+                        <BranchBadge branch={emp.branch} branchId={emp.branchId} />
+                      ) : (
+                        branchLabel && (
+                          <span className="inline-flex items-center gap-1">
+                            <Building2 className="size-3" />
+                            {branchLabel}
+                          </span>
+                        )
                       )}
                       <UIBadge size="xs" color={emp.hasErpAccess ? "info" : "neutral"} variant="outline">
                         {emp.hasErpAccess ? "ERP User" : "Payroll Only"}

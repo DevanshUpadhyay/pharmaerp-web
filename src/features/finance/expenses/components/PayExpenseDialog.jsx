@@ -63,7 +63,10 @@ export const PayExpenseDialog = ({
       setLocalError("Select a company bank account.");
       return;
     }
-    if (payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER) {
+    if (
+      payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER ||
+      payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH
+    ) {
       const denomSum = (payment.denominations || []).reduce(
         (s, d) => s + Number(d.denomination) * Number(d.quantity),
         0
@@ -77,6 +80,9 @@ export const PayExpenseDialog = ({
     }
 
     try {
+      const isCashSource =
+        payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER ||
+        payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH;
       const submitFn = onPaySubmit || payExpense;
       const updated = await submitFn(expense._id, {
         amount: numericAmt,
@@ -85,19 +91,16 @@ export const PayExpenseDialog = ({
           payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
             ? payment.cashPartition
             : null,
-        paymentMode:
-          payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
-            ? "CASH"
-            : payment.paymentMode,
-        branchId: expense.branchId?._id || expense.branchId || payment.branchId || undefined,
+        paymentMode: isCashSource ? "CASH" : payment.paymentMode,
+        branchId:
+          payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH
+            ? expense.branchId?._id || expense.branchId || undefined
+            : expense.branchId?._id || expense.branchId || payment.branchId || undefined,
         bankAccountId:
           payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.BANK_ACCOUNT
             ? payment.bankAccountId
             : undefined,
-        denominations:
-          payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
-            ? payment.denominations
-            : [],
+        denominations: isCashSource ? payment.denominations : [],
         referenceNumber: payment.referenceNumber || "",
         chequeNumber: payment.chequeNumber || "",
         chequeDate: payment.chequeDate || null,

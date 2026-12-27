@@ -539,7 +539,9 @@ export const EmployeeDialog = ({
     ? "Employee Profile, Bank Details & History"
     : isEdit
       ? "Update Employee Profile"
-      : "Add Branch Employee";
+      : isBusinessLevel
+        ? "Add Company Employee"
+        : "Add Branch Employee";
 
   const modalDescription = isView
     ? "Review staff identity, KYC, bank payout account, optional ERP login, and salary history."
@@ -1091,6 +1093,20 @@ export const EmployeeDialog = ({
                           options={EMPLOYEE_FORM_STATUS_OPTIONS}
                         />
                       </div>
+
+                      {isBusinessLevel && branchOptions.length > 0 && (
+                        <div className="min-w-0">
+                          <UISelect
+                            label="Assigned Branch *"
+                            value={effectiveForm.branchId || ""}
+                            onChange={(val) => handleField("branchId", val)}
+                            options={branchOptions}
+                            placeholder="Select branch"
+                            isSearchable={branchOptions.length > 4}
+                            error={errors.branchId}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
 

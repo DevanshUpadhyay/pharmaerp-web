@@ -173,13 +173,10 @@ export const ShiftTableView = ({
             const advanceBillsCount = Number(shift.advanceInvoiceCount || 0);
             const advanceSalesAmount = Number(shift.advanceSalesTotal || 0);
 
-            const cashTransferInAmount = Number(shift.cashTransferInTotal || 0);
             const expectedCashAmount =
-              shift.expectedClosingCashAmount !== undefined &&
-              shift.expectedClosingCashAmount !== null &&
-              shift.expectedClosingCashAmount > 0
+              shift.expectedClosingCashAmount != null
                 ? Number(shift.expectedClosingCashAmount)
-                : openingFloatAmount + cashSalesAmount + advanceCashAmount + creditCashAmount + depositsAmount + cashTransferInAmount - withdrawalsAmount;
+                : openingFloatAmount + cashSalesAmount + advanceCashAmount + creditCashAmount + depositsAmount - withdrawalsAmount;
             const expectedCash = formatCurrency(expectedCashAmount);
 
             return (

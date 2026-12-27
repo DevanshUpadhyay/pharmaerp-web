@@ -42,7 +42,6 @@ import {
   Receipt,
 } from "lucide-react";
 import { PostShiftCloseDialog } from "./PostShiftCloseDialog";
-import { IncomingCashTransfersSection } from "../../shared/components/IncomingCashTransfersSection";
 
 const ALL_DENOMINATIONS = [500, 200, 100, 50, 20, 10, 5, 2, 1];
 
@@ -402,20 +401,6 @@ export const CloseShiftDialog = ({
   const cashPurchaseCount = Number(summary?.cashPurchaseCount ?? shift?.cashPurchaseCount ?? 0);
   const otherCashInTotal = Number(summary?.otherCashInTotal ?? shift?.otherCashInTotal ?? 0);
   const otherCashOutTotal = Number(summary?.otherCashOutTotal ?? shift?.otherCashOutTotal ?? 0);
-  const cashTransferInTotal = Number(summary?.cashTransferInTotal ?? shift?.cashTransferInTotal ?? 0);
-  const cashTransferInCount = Number(summary?.cashTransferInCount ?? shift?.cashTransferInCount ?? 0);
-  const cashTransferInSlips = useMemo(
-    () => (Array.isArray(summary?.cashTransferInSlips) ? summary.cashTransferInSlips : []),
-    [summary],
-  );
-  const pendingIncomingCashSlips = useMemo(
-    () => (Array.isArray(summary?.pendingIncomingCashSlips) ? summary.pendingIncomingCashSlips : []),
-    [summary],
-  );
-  const pendingIncomingCashCount = Number(
-    summary?.pendingIncomingCashCount ?? pendingIncomingCashSlips.length ?? 0,
-  );
-  const pendingIncomingCashTotal = Number(summary?.pendingIncomingCashTotal || 0);
 
   // Customer Advance & Credit Settlement metrics
   const advanceCashTotal = Number(summary?.advanceCashTotal || shift?.advanceCashTotal || 0);
@@ -447,8 +432,7 @@ export const CloseShiftDialog = ({
       totalWithdrawals -
       cashExpenseTotal -
       cashPurchaseTotal +
-      otherCashInTotal +
-      cashTransferInTotal -
+      otherCashInTotal -
       otherCashOutTotal
     );
   }, [
@@ -462,7 +446,6 @@ export const CloseShiftDialog = ({
     cashExpenseTotal,
     cashPurchaseTotal,
     otherCashInTotal,
-    cashTransferInTotal,
     otherCashOutTotal,
   ]);
 
@@ -1320,17 +1303,6 @@ export const CloseShiftDialog = ({
                   </div>
                 )}
 
-                {cashTransferInTotal > 0 && (
-                  <div className="flex justify-between items-center py-0.5">
-                    <span className="text-text-muted font-medium">
-                      Add: Branch Cash Slips Received ({cashTransferInCount || 1} {cashTransferInCount === 1 ? "slip" : "slips"})
-                    </span>
-                    <span className="font-mono font-bold text-primary">
-                      + {formatCurrency(cashTransferInTotal)}
-                    </span>
-                  </div>
-                )}
-
                 {otherCashOutTotal > 0 && (
                   <div className="flex justify-between items-center py-0.5">
                     <span className="text-text-muted font-medium">Less: Other Cash Out</span>
@@ -1643,20 +1615,6 @@ export const CloseShiftDialog = ({
               </div>
             </div>
           </div>
-
-          {/* Dedicated Branch Cash Transfers Received Section */}
-          <IncomingCashTransfersSection
-            compact
-            title="Incoming Branch Cash Transfers in This Shift"
-            subtitle="Cash slips received into running drawer and awaiting slips in transit"
-            receivedSlips={cashTransferInSlips}
-            totalAmount={cashTransferInTotal}
-            totalCount={cashTransferInCount}
-            pendingSlips={pendingIncomingCashSlips}
-            pendingAmount={pendingIncomingCashTotal}
-            pendingCount={pendingIncomingCashCount}
-            showPendingBanner
-          />
 
           {/* ── Bottom Row: 3 Cards ── */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">

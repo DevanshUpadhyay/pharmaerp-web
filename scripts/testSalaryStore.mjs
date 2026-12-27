@@ -151,6 +151,50 @@ assert.ok(generateSalaryIdempotencyKey().startsWith("sal-"));
   assert.equal(mapEmployeePaymentPrefToSplitMode("UPI"), SALARY_PAYMENT_SPLIT_MODE.BANK);
   assert.equal(mapEmployeePaymentPrefToSplitMode("BANK_TRANSFER"), SALARY_PAYMENT_SPLIT_MODE.BANK);
   assert.equal(mapEmployeePaymentPrefToSplitMode("CASH"), SALARY_PAYMENT_SPLIT_MODE.CASH);
+  assert.equal(
+    mapEmployeePaymentPrefToSplitMode("CASH", true),
+    SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+  );
+  assert.equal(mapEmployeePaymentPrefToSplitMode("SPLIT", true), SALARY_PAYMENT_SPLIT_MODE.SPLIT);
+  assert.equal(
+    mapEmployeePaymentPrefToSplitMode("BANK_TRANSFER", true),
+    SALARY_PAYMENT_SPLIT_MODE.BANK
+  );
+
+  const hqCashDefaults = resolveSalaryEmployeeDefaults({
+    employee: {
+      advanceBalance: 0,
+      salaryConfig: {
+        baseSalary: 14000,
+        defaultPaymentPreference: "CASH",
+      },
+    },
+    paymentNature: SALARY_PAYMENT_NATURE.SALARY,
+    isBusinessLevel: true,
+  });
+  assert.equal(hqCashDefaults.paymentSplitMode, SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH);
+  assert.equal(hqCashDefaults.cashAmount, 14000);
+  assert.equal(hqCashDefaults.bankAmount, 0);
+
+  const hqNullDefaults = resolveSalaryEmployeeDefaults({
+    employee: null,
+    paymentNature: SALARY_PAYMENT_NATURE.SALARY,
+    isBusinessLevel: true,
+  });
+  assert.equal(hqNullDefaults.paymentSplitMode, SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH);
+
+  const hqGl = buildSalaryJournalPreviewLines({
+    salaryAmount: 14000,
+    isAdvance: false,
+    employeeName: "Amit Store Staff",
+    employeeCode: "EMP-2026-00012",
+    cashShare: 14000,
+    bankShare: 0,
+    cashPartition: "company",
+  });
+  assert.equal(hqGl.isBalanced, true);
+  assert.equal(hqGl.lines[3].code, "CCASH");
+  assert.equal(hqGl.lines[3].label, "Company Cash (HQ Pool)");
 
   const emp = {
     advanceBalance: 2500,

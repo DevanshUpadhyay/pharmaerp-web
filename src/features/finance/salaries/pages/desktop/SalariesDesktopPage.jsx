@@ -138,14 +138,16 @@ export const SalariesDesktopPage = ({
       const p = active[0];
       return {
         label:
-          p.sourceType === "CASH_COUNTER"
-            ? `Cash (${p.cashPartition || "running"})`
-            : p.paymentMode || "Bank",
+          p.sourceType === "COMPANY_CASH"
+            ? "Company Cash (HQ)"
+            : p.sourceType === "CASH_COUNTER"
+              ? `Cash (${p.cashPartition || "running"})`
+              : p.paymentMode || "Bank",
         detail: p.bankAccountSnapshot?.maskedAccountNumber || p.referenceNumber || "",
       };
     }
     const cashSum = active
-      .filter((p) => p.sourceType === "CASH_COUNTER")
+      .filter((p) => p.sourceType === "CASH_COUNTER" || p.sourceType === "COMPANY_CASH")
       .reduce((s, p) => s + Number(p.amount || 0), 0);
     const bankSum = active
       .filter((p) => p.sourceType === "BANK_ACCOUNT")

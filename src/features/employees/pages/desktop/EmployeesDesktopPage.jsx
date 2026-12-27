@@ -39,7 +39,7 @@ import {
   UIDropdownMenu,
   UIDropdownItem,
 } from "@/components/ui";
-import { CompanyFilterSelect, BranchFilterSelect } from "@/components/shared";
+import { CompanyFilterSelect, BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { formatCurrency, formatISTDate } from "@/utils";
 import { cn } from "@/lib/utils";
 import {
@@ -314,6 +314,9 @@ export const EmployeesDesktopPage = ({
               >
                 <UITableRow className="border-b border-border text-[11px] font-semibold text-text uppercase tracking-wider bg-surface-alt">
                   <UITableHead sticky className="min-w-[220px]">Employee</UITableHead>
+                  {isBusinessLevel && (
+                    <UITableHead sticky className="min-w-[140px]">Branch</UITableHead>
+                  )}
                   <UITableHead sticky className="min-w-[165px]">Role & Type</UITableHead>
                   <UITableHead sticky className="min-w-[155px]">Contact & ERP Link</UITableHead>
                   <UITableHead sticky align="right" className="min-w-[125px]">Salary Rate</UITableHead>
@@ -326,10 +329,10 @@ export const EmployeesDesktopPage = ({
 
               <UITableBody>
                 {isLoading && employees.length === 0 ? (
-                  <UITableLoading colSpan={8} rows={6} />
+                  <UITableLoading colSpan={isBusinessLevel ? 9 : 8} rows={6} />
                 ) : employees.length === 0 ? (
                   <UITableEmpty
-                    colSpan={8}
+                    colSpan={isBusinessLevel ? 9 : 8}
                     title={
                       error
                         ? "Unable to load employee records"
@@ -342,7 +345,9 @@ export const EmployeesDesktopPage = ({
                         ? String(error)
                         : hasActiveFilters
                           ? "No employees match your selected filter criteria. Try clearing filters."
-                          : "Add branch staff such as helpers, cleaners, delivery riders, or link ERP pharmacists and cashiers."
+                          : isBusinessLevel
+                            ? "Add company or branch staff such as helpers, pharmacists, delivery riders, or link ERP user accounts."
+                            : "Add branch staff such as helpers, cleaners, delivery riders, or link ERP pharmacists and cashiers."
                     }
                     action={
                       hasActiveFilters ? (
@@ -387,7 +392,7 @@ export const EmployeesDesktopPage = ({
                                 <span className="font-mono font-semibold text-text-muted">
                                   {emp.employeeCode}
                                 </span>
-                                {branchLabel && (
+                                {!isBusinessLevel && branchLabel && (
                                   <>
                                     <span>·</span>
                                     <span className="inline-flex items-center gap-0.5 truncate">
@@ -400,6 +405,12 @@ export const EmployeesDesktopPage = ({
                             </div>
                           </div>
                         </UITableCell>
+
+                        {isBusinessLevel && (
+                          <UITableCell className="py-2.5 px-3 whitespace-nowrap">
+                            <BranchBadge branch={emp.branch} branchId={emp.branchId} />
+                          </UITableCell>
+                        )}
 
                         <UITableCell className="py-2.5 px-3">
                           <div className="font-medium text-text text-xs truncate">

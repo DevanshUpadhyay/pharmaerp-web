@@ -4,14 +4,15 @@ import {
   X,
   CreditCard,
   Building,
+  Building2,
   Banknote,
   CheckCircle2,
   Loader2,
   AlertCircle,
+  AlertTriangle,
   Receipt,
   Search,
   Split,
-  Plus,
 } from "lucide-react";
 import {
   UIModal,
@@ -21,14 +22,35 @@ import {
   UIModalBody,
   UIButton,
   UIModalFooter,
-  UIBadge
+  uiToast,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/utils";
+import {
+  useNavigationPipeline,
+  PIPELINE_LEVELS,
+} from "@/contexts/NavigationPipelineContext";
+import { useCompanyFilter } from "@/hooks";
+import { extractEntityId } from "@/features/employees/constants/employee.constant";
+import expenseService from "@/features/finance/expenses/services/expenseService";
+import { CompanyCashDenominationPicker } from "@/features/finance/treasury/cash-management/company-cash/components/CompanyCashDenominationPicker";
+import {
+  COMPANY_CASH_DENOMINATIONS,
+  buildDenominationPayload,
+} from "@/features/finance/treasury/cash-management/company-cash/constants/companyCash.constant";
 import purchaseBillService from "../services/purchaseBillService";
 import supplierService from "../../parties/suppliers/services/supplierService";
 import SupplierCreditNotesModal from "./SupplierCreditNotesModal";
 
+const buildEmptyQtyMap = () =>
+  Object.fromEntries(COMPANY_CASH_DENOMINATIONS.map((d) => [d, 0]));
+
 export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
+  const { currentLevel, currentBranch } = useNavigationPipeline();
+  const companyFilter = useCompanyFilter();
+  const isBusinessLevel =
+    currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [suppliers, setSuppliers] = useState([]);
   const [supplierSearch, setSupplierSearch] = useState("");
@@ -37,12 +59,84 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
   const [supplierBalances, setSupplierBalances] = useState({});
   const [unpaidBills, setUnpaidBills] = useState([]);
   const [isLoadingBills, setIsLoadingBills] = useState(false);
-  
+
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentMode, setPaymentMode] = useState("CASH");
+  const [bankAccountId, setBankAccountId] = useState("");
+  const [companyCashQtyMap, setCompanyCashQtyMap] = useState(buildEmptyQtyMap);
+  const [paymentSources, setPaymentSources] = useState(null);
+  const [isLoadingSources, setIsLoadingSources] = useState(false);
+  const [localError, setLocalError] = useState("");
   const [reference, setReference] = useState("");
   const [isCreditNoteModalOpen, setIsCreditNoteModalOpen] = useState(false);
   const [selectedCreditNotes, setSelectedCreditNotes] = useState([]);
+
+  const resolvedBranchId = extractEntityId(currentBranch);
+  const resolvedCompanyId =
+    extractEntityId(companyFilter?.queryCompanyId) ||
+    extractEntityId(companyFilter?.activeCompanyId);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!resolvedBranchId && !(isBusinessLevel && resolvedCompanyId)) return;
+    let cancelled = false;
+    setIsLoadingSources(true);
+    expenseService
+      .getPaymentSources({
+        ...(resolvedBranchId ? { branchId: resolvedBranchId } : {}),
+        ...(resolvedCompanyId ? { companyId: resolvedCompanyId } : {}),
+      })
+      .then((res) => {
+        if (cancelled) return;
+        const data = res.data?.data ?? null;
+        setPaymentSources(data);
+        const banks = data?.bankAccounts || [];
+        const primary = banks.find((b) => b.isPrimary) || banks[0];
+        if (primary?._id) {
+          setBankAccountId((prev) => prev || String(primary._id));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPaymentSources(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingSources(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, resolvedBranchId, resolvedCompanyId, isBusinessLevel]);
+
+  const allowCompanyCash = Boolean(
+    isBusinessLevel && paymentSources?.allowCompanyCash,
+  );
+  const companyCash = paymentSources?.companyCash || null;
+  const bankAccounts = paymentSources?.bankAccounts || [];
+
+  const companyCashAvailableMap = useMemo(
+    () =>
+      Object.fromEntries(
+        COMPANY_CASH_DENOMINATIONS.map((d) => [
+          d,
+          Number(
+            (companyCash?.denominations || []).find(
+              (r) => Number(r.denomination) === d,
+            )?.quantity || 0,
+          ),
+        ]),
+      ),
+    [companyCash?.denominations],
+  );
+
+  const companyCashDenomTotal = useMemo(
+    () =>
+      COMPANY_CASH_DENOMINATIONS.reduce(
+        (sum, d) =>
+          sum + d * Math.max(0, Math.floor(Number(companyCashQtyMap[d]) || 0)),
+        0,
+      ),
+    [companyCashQtyMap],
+  );
 
   // Freshly fetch suppliers and their live balances
   const fetchSuppliersFresh = useCallback((searchQuery = "") => {
@@ -128,6 +222,9 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
     setUnpaidBills([]);
     setPaymentAmount("");
     setPaymentMode("CASH");
+    setBankAccountId("");
+    setCompanyCashQtyMap(buildEmptyQtyMap());
+    setLocalError("");
     setReference("");
     setSelectedCreditNotes([]);
     setIsCreditNoteModalOpen(false);
@@ -198,13 +295,19 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
 
   // Handle Payment Mode Click
   const handlePaymentModeClick = (modeId) => {
+    setLocalError("");
     setPaymentMode(modeId);
+    if (modeId !== "COMPANY_CASH") {
+      setCompanyCashQtyMap(buildEmptyQtyMap());
+    }
     if (isSplitMode) {
       setIsSplitMode(false);
     }
     if (modeId === "CREDIT_NOTE") {
       if (!selectedSupplierId) {
-        alert("Please select a supplier first to view and select credit notes.");
+        const msg = "Please select a supplier first to view and select credit notes.";
+        setLocalError(msg);
+        uiToast.error(msg);
         return;
       }
       if (creditNoteTotal > 0 && Number(paymentAmount) <= 0) {
@@ -332,18 +435,75 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedSupplierId) return alert("Please select a supplier");
+    setLocalError("");
+    if (!selectedSupplierId) {
+      const msg = "Please select a supplier.";
+      setLocalError(msg);
+      uiToast.error(msg);
+      return;
+    }
     const payAmt = effectiveTotal;
-    if (payAmt <= 0) return alert("Payment amount must be greater than zero.");
-    if (allocations.list.length === 0) return alert("No bills to allocate this payment to.");
+    if (payAmt <= 0) {
+      const msg = "Payment amount must be greater than zero.";
+      setLocalError(msg);
+      uiToast.error(msg);
+      return;
+    }
+    if (allocations.list.length === 0) {
+      const msg = "No bills to allocate this payment to.";
+      setLocalError(msg);
+      uiToast.error(msg);
+      return;
+    }
+
+    const isCompanyCashBulk = !isSplitMode && paymentMode === "COMPANY_CASH";
+    if (isCompanyCashBulk) {
+      if (!allowCompanyCash) {
+        const msg = "Company Cash is only available at Business HQ level.";
+        setLocalError(msg);
+        uiToast.error(msg);
+        return;
+      }
+      if (!companyCash?.isInitialized) {
+        const msg =
+          "Company Cash vault is not initialized yet. Initialize Company Cash or choose another payment mode.";
+        setLocalError(msg);
+        uiToast.error(msg);
+        return;
+      }
+      if (payAmt > Number(companyCash.totalBalance || 0) + 0.005) {
+        const msg = `Insufficient Company Cash balance (${formatCurrency(companyCash.totalBalance || 0)}).`;
+        setLocalError(msg);
+        uiToast.error(msg);
+        return;
+      }
+      if (Math.abs(companyCashDenomTotal - payAmt) >= 0.01) {
+        const msg = `Note breakdown (${formatCurrency(companyCashDenomTotal)}) must equal total payment (${formatCurrency(payAmt)}).`;
+        setLocalError(msg);
+        uiToast.error(msg);
+        return;
+      }
+    }
 
     try {
       setIsSubmitting(true);
-      const hasCreditNotes = selectedCreditNotes.length > 0;
+      const hasCreditNotes = !isCompanyCashBulk && selectedCreditNotes.length > 0;
+      const shouldSendBankId =
+        Boolean(bankAccountId) &&
+        ((!isSplitMode && (paymentMode === "BANK" || paymentMode === "UPI")) ||
+          (isSplitMode &&
+            (Number(splitAmounts.bank || 0) > 0 || Number(splitAmounts.upi || 0) > 0)));
       await purchaseBillService.bulkPayPurchaseBills({
         supplierId: selectedSupplierId,
         totalAmount: payAmt,
         paymentMode: isSplitMode ? "SPLIT" : paymentMode,
+        ...(isCompanyCashBulk
+          ? {
+              paymentSource: "COMPANY_CASH",
+              denominations: buildDenominationPayload(companyCashQtyMap),
+            }
+          : {}),
+        ...(shouldSendBankId ? { bankAccountId } : {}),
         splitPayments: isSplitMode
           ? {
               cash: Number(splitAmounts.cash || 0),
@@ -355,22 +515,32 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
         referenceNumber: reference,
         narration: isSplitMode
           ? `Bulk Split Payment (Cash: ₹${Number(splitAmounts.cash || 0)}, UPI: ₹${Number(splitAmounts.upi || 0)}, Bank: ₹${Number(splitAmounts.bank || 0)}, CN: ₹${creditNoteTotal})`
-          : hasCreditNotes
-          ? `Bulk Paid via ${paymentMode} + Credit Note (${selectedCreditNotes.map((n) => n.creditNoteNo).join(", ")})`
-          : `Bulk Paid via ${paymentMode} - Ref: ${reference}`,
+          : isCompanyCashBulk
+            ? `Bulk Paid via Company Cash (HQ)${reference ? ` - Ref: ${reference}` : ""}`
+            : hasCreditNotes
+              ? `Bulk Paid via ${paymentMode} + Credit Note (${selectedCreditNotes.map((n) => n.creditNoteNo).join(", ")})`
+              : `Bulk Paid via ${paymentMode} - Ref: ${reference}`,
         creditNoteIds: hasCreditNotes ? selectedCreditNotes.map((n) => n._id || n.id) : undefined,
-        allocations: allocations.list.map((a => ({
+        allocations: allocations.list.map((a) => ({
           billId: a.billId,
           amountPaid: a.amountAllocated,
           purchaseBillNo: a.purchaseBillNo,
-        }))),
+        })),
       });
+      uiToast.success(
+        "Bulk Payment Recorded",
+        `${formatCurrency(payAmt)} allocated across ${allocations.list.length} bill(s).`,
+      );
       resetForm();
       if (onRefresh) onRefresh();
       onClose();
     } catch (error) {
-      console.error("Failed to process bulk payment", error);
-      alert(error?.response?.data?.message || "Failed to process bulk payment. Please try again.");
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to process bulk payment. Please try again.";
+      setLocalError(msg);
+      uiToast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -406,6 +576,12 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
         </UIModalHeader>
 
         <UIModalBody className="p-4 sm:p-5 font-sans space-y-4">
+          {localError && (
+            <div className="rounded-xl border border-error/30 bg-error-soft px-3.5 py-2.5 text-xs text-error flex items-start gap-2">
+              <AlertCircle className="size-4 shrink-0 mt-0.5" />
+              <span>{localError}</span>
+            </div>
+          )}
           <form id="bulk-payment-form" onSubmit={handleSubmit} className="space-y-4">
             {/* 2-Column Balanced Sleek Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
@@ -535,9 +711,18 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
                   {/* SINGLE MODE */}
                   {!isSplitMode ? (
                     <div className="space-y-3">
-                      {/* 4 Mode Buttons */}
-                      <div className="grid grid-cols-4 gap-2">
+                      {/* Mode Buttons (adds Company Cash HQ strictly at Business Level) */}
+                      <div className={cn("grid gap-2", allowCompanyCash ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-4")}>
                         {[
+                          ...(allowCompanyCash
+                            ? [
+                                {
+                                  id: "COMPANY_CASH",
+                                  label: "Company Cash",
+                                  icon: <Building2 className="size-3.5" />,
+                                },
+                              ]
+                            : []),
                           { id: "CASH", label: "Cash", icon: <Banknote className="size-3.5" /> },
                           { id: "UPI", label: "UPI", icon: <CreditCard className="size-3.5" /> },
                           { id: "BANK", label: "Bank / Cheque", icon: <Building className="size-3.5" /> },
@@ -572,6 +757,70 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
                           );
                         })}
                       </div>
+
+                      {paymentMode === "COMPANY_CASH" && allowCompanyCash && (
+                        <div className="space-y-2">
+                          {!companyCash?.isInitialized ? (
+                            <div className="rounded-xl border border-warning/30 bg-warning-soft p-2.5 text-xs text-warning flex items-start gap-2">
+                              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                              <span>
+                                Company Cash vault is not initialized yet. Initialize Company Cash first, or pick Bank / Branch Cash.
+                              </span>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="rounded-xl border border-success/20 bg-success-soft px-3 py-1.5 text-[11px] text-success flex items-center gap-2">
+                                <CheckCircle2 className="size-3.5 shrink-0" />
+                                <span>
+                                  Company Cash HQ Pool · Available:{" "}
+                                  <strong className="font-mono">
+                                    {formatCurrency(companyCash.totalBalance || 0)}
+                                  </strong>
+                                </span>
+                              </div>
+                              <CompanyCashDenominationPicker
+                                qtyMap={companyCashQtyMap}
+                                availableMap={companyCashAvailableMap}
+                                targetAmount={effectiveTotal}
+                                onChange={(nextMap) => {
+                                  setLocalError("");
+                                  setCompanyCashQtyMap(nextMap);
+                                }}
+                                disabled={isSubmitting}
+                                compact
+                              />
+                            </>
+                          )}
+                        </div>
+                      )}
+
+                      {(paymentMode === "BANK" || paymentMode === "UPI") && (
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-medium text-text-muted">
+                            Company Bank Account
+                          </label>
+                          {isLoadingSources ? (
+                            <div className="text-[11px] text-text-muted">Loading accounts...</div>
+                          ) : bankAccounts.length > 0 ? (
+                            <select
+                              value={bankAccountId}
+                              onChange={(e) => setBankAccountId(e.target.value)}
+                              className="w-full rounded-xl border border-border bg-surface px-3 py-1.5 text-xs text-text focus:border-primary focus:outline-none"
+                            >
+                              {bankAccounts.map((acct) => (
+                                <option key={acct._id} value={String(acct._id)}>
+                                  {acct.accountName} ({acct.maskedAccountNumber}) —{" "}
+                                  {formatCurrency(acct.balance || 0)}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <div className="text-[11px] text-text-muted">
+                              Uses default {paymentMode} ledger account.
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       {/* Payment Amount */}
                       <div className="space-y-1">
@@ -748,6 +997,28 @@ export const BulkPaymentModal = ({ isOpen, onClose, onRefresh }) => {
                           </button>
                         </div>
                       </div>
+
+                      {/* Bank Account selector for Split Bank / UPI */}
+                      {(Number(splitAmounts.bank || 0) > 0 || Number(splitAmounts.upi || 0) > 0) &&
+                        bankAccounts.length > 0 && (
+                          <div className="space-y-1 pt-1">
+                            <label className="text-[10.5px] font-medium text-text-muted">
+                              Bank / UPI Account
+                            </label>
+                            <select
+                              value={bankAccountId}
+                              onChange={(e) => setBankAccountId(e.target.value)}
+                              className="w-full rounded-lg border border-border bg-surface px-2.5 py-1 text-xs text-text focus:border-primary focus:outline-none"
+                            >
+                              {bankAccounts.map((acct) => (
+                                <option key={acct._id} value={String(acct._id)}>
+                                  {acct.accountName} ({acct.maskedAccountNumber}) —{" "}
+                                  {formatCurrency(acct.balance || 0)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
 
                       {/* Split Status Line */}
                       <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs">

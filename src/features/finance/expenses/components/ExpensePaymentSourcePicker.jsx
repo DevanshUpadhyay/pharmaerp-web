@@ -16,6 +16,11 @@ import {
   EXPENSE_BANK_PAYMENT_MODES,
 } from "../constants/expense.constant";
 import { CashDenominationPicker } from "./CashDenominationPicker";
+import { CompanyCashDenominationPicker } from "../../treasury/cash-management/company-cash/components/CompanyCashDenominationPicker";
+import {
+  buildDenominationPayload,
+  COMPANY_CASH_DENOMINATIONS,
+} from "../../treasury/cash-management/company-cash/constants/companyCash.constant";
 
 export const ExpensePaymentSourcePicker = ({
   paymentSources = null,
@@ -35,6 +40,8 @@ export const ExpensePaymentSourcePicker = ({
   const denominations = value.denominations || [];
 
   const cashCounter = paymentSources?.cashCounter || null;
+  const companyCash = paymentSources?.companyCash || null;
+  const allowCompanyCash = Boolean(isBusinessLevel && paymentSources?.allowCompanyCash);
   const bankAccounts = paymentSources?.bankAccounts || [];
   const allowFrozenVault = Boolean(isBusinessLevel && paymentSources?.allowFrozenVault);
   const activeSession = cashCounter?.activeSession || null;
@@ -55,7 +62,15 @@ export const ExpensePaymentSourcePicker = ({
   const update = (patch) => onChange?.({ ...value, ...patch });
 
   const handleSelectSource = (nextSource) => {
-    if (nextSource === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER) {
+    if (nextSource === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH) {
+      update({
+        sourceType: EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH,
+        cashPartition: null,
+        paymentMode: "CASH",
+        bankAccountId: "",
+        denominations: [],
+      });
+    } else if (nextSource === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER) {
       update({
         sourceType: EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER,
         cashPartition: allowFrozenVault && !canPayRunning ? "frozen" : "running",
@@ -85,8 +100,37 @@ export const ExpensePaymentSourcePicker = ({
 
   return (
     <div className="space-y-3">
-      {/* Primary Source Tabs: Cash Counter vs Bank Account */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {/* Primary Source Tabs: Company Cash (Business HQ only) / Cash Counter / Bank Account */}
+      <div className={cn("grid grid-cols-1 gap-2.5", allowCompanyCash ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+        {allowCompanyCash && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => handleSelectSource(EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH)}
+            className={cn(
+              "text-left rounded-xl border p-3 transition-all flex items-start gap-3 cursor-pointer",
+              sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH
+                ? "border-primary bg-primary-soft/60 ring-1 ring-primary/30"
+                : "border-border bg-surface hover:bg-surface-alt/60"
+            )}
+          >
+            <div className="size-9 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0 text-primary">
+              <Wallet className="size-4.5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold text-text">Company Cash (HQ)</div>
+              <div className="text-[11px] text-text-muted mt-0.5 truncate">
+                {companyCash?.isInitialized
+                  ? `Available: ${formatCurrency(companyCash.totalBalance || 0)}`
+                  : "Not initialized yet"}
+              </div>
+            </div>
+            {sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH && (
+              <CheckCircle2 className="size-4 text-primary shrink-0" />
+            )}
+          </button>
+        )}
+
         <button
           type="button"
           disabled={disabled}
@@ -141,6 +185,52 @@ export const ExpensePaymentSourcePicker = ({
           )}
         </button>
       </div>
+
+      {/* COMPANY CASH (HQ SINGLE POOL) PANEL */}
+      {sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH && allowCompanyCash && (
+        <div className="space-y-3">
+          {!companyCash?.isInitialized ? (
+            <div className="rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs text-warning flex items-start gap-2">
+              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+              <span>
+                Company Cash vault is not initialized yet. Open Company Cash to initialize it, or pay via Bank Account.
+              </span>
+            </div>
+          ) : (
+            <>
+              <div className="rounded-xl border border-success/20 bg-success-soft p-2.5 text-xs text-success flex items-center gap-2">
+                <CheckCircle2 className="size-4 shrink-0" />
+                <span>
+                  Company Cash HQ Pool · Available:{" "}
+                  <strong className="font-mono">{formatCurrency(companyCash.totalBalance || 0)}</strong>{" "}
+                  · Single pool, no shift required.
+                </span>
+              </div>
+              <CompanyCashDenominationPicker
+                qtyMap={Object.fromEntries(
+                  COMPANY_CASH_DENOMINATIONS.map((d) => [
+                    d,
+                    Number((denominations || []).find((r) => Number(r.denomination) === d)?.quantity || 0),
+                  ])
+                )}
+                availableMap={Object.fromEntries(
+                  COMPANY_CASH_DENOMINATIONS.map((d) => [
+                    d,
+                    Number(
+                      (companyCash.denominations || []).find((r) => Number(r.denomination) === d)
+                        ?.quantity || 0
+                    ),
+                  ])
+                )}
+                targetAmount={amount}
+                onChange={(nextMap) => update({ denominations: buildDenominationPayload(nextMap) })}
+                disabled={disabled}
+                compact
+              />
+            </>
+          )}
+        </div>
+      )}
 
       {/* CASH COUNTER PANEL */}
       {sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER && (

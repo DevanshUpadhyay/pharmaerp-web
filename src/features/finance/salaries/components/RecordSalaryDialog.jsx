@@ -283,6 +283,7 @@ const RecordSalaryDialogContent = ({
   const initialEmpDefaults = resolveSalaryEmployeeDefaults({
     employee: initialEmployee,
     paymentNature: normalizedInitialNature,
+    isBusinessLevel,
   });
 
   const initialEmpBranchId = extractEntityId(initialEmployee?.branchId || initialEmployee?.branch);
@@ -318,7 +319,8 @@ const RecordSalaryDialogContent = ({
   const [paymentSplitMode, setPaymentSplitMode] = useState(initialEmpDefaults.paymentSplitMode);
   const [cashPayment, setCashPayment] = useState({
     amount: initialEmpDefaults.cashAmount,
-    cashPartition: EXPENSE_CASH_PARTITION.RUNNING,
+    sourceType: isBusinessLevel ? "COMPANY_CASH" : "CASH_COUNTER",
+    cashPartition: isBusinessLevel ? null : EXPENSE_CASH_PARTITION.RUNNING,
     denominations: [],
     note: "",
   });
@@ -403,11 +405,16 @@ const RecordSalaryDialogContent = ({
           const defaults = resolveSalaryEmployeeDefaults({
             employee: emp,
             paymentNature: normalizedInitialNature,
+            isBusinessLevel,
           });
           setSalaryAmount(defaults.salaryAmount);
           setPaymentSplitMode(defaults.paymentSplitMode);
           setCashPayment((prev) => ({
             ...prev,
+            sourceType: isBusinessLevel ? "COMPANY_CASH" : "CASH_COUNTER",
+            cashPartition: isBusinessLevel
+              ? null
+              : prev.cashPartition || EXPENSE_CASH_PARTITION.RUNNING,
             amount: defaults.cashAmount,
             denominations: [],
           }));
@@ -452,7 +459,9 @@ const RecordSalaryDialogContent = ({
 
   const sourceCacheKey = effectiveSourceBranchId
     ? `${effectiveSourceCompanyId || "auto"}:${effectiveSourceBranchId}`
-    : "";
+    : isBusinessLevel && effectiveSourceCompanyId
+      ? `${effectiveSourceCompanyId}:hq`
+      : "";
 
   const matchedSourcesState =
     sourceCacheKey && paymentSourcesState.key === sourceCacheKey
@@ -462,18 +471,18 @@ const RecordSalaryDialogContent = ({
   const paymentSources = matchedSourcesState?.data || null;
   const paymentSourcesError = matchedSourcesState?.error || "";
 
-  // Load branch Cash Counter & Company Bank Accounts strictly for the active payout branch + company
+  // Load branch Cash Counter, Company Cash (HQ), & Company Bank Accounts
   useEffect(() => {
-    if (!effectiveSourceBranchId) return;
+    if (!effectiveSourceBranchId && !(isBusinessLevel && effectiveSourceCompanyId)) return;
     let cancelled = false;
-    const targetBranch = String(effectiveSourceBranchId);
+    const targetBranch = effectiveSourceBranchId ? String(effectiveSourceBranchId) : "";
     const targetCompany = effectiveSourceCompanyId ? String(effectiveSourceCompanyId) : "";
-    const reqKey = `${targetCompany || "auto"}:${targetBranch}`;
+    const reqKey = targetBranch ? `${targetCompany || "auto"}:${targetBranch}` : `${targetCompany}:hq`;
     const fetchSources = async () => {
       setIsLoadingSources(true);
       try {
         const res = await expenseService.getPaymentSources({
-          branchId: targetBranch,
+          ...(targetBranch ? { branchId: targetBranch } : {}),
           ...(targetCompany ? { companyId: targetCompany } : {}),
         });
         const data = res.data?.data ?? null;
@@ -491,7 +500,7 @@ const RecordSalaryDialogContent = ({
           const errMsg =
             err?.response?.data?.message ||
             err?.message ||
-            "Unable to load Branch Cash and Bank sources.";
+            "Unable to load Cash and Bank sources.";
           setPaymentSourcesState({ key: reqKey, data: null, error: errMsg });
         }
       } finally {
@@ -502,7 +511,7 @@ const RecordSalaryDialogContent = ({
     return () => {
       cancelled = true;
     };
-  }, [effectiveSourceBranchId, effectiveSourceCompanyId]);
+  }, [effectiveSourceBranchId, effectiveSourceCompanyId, isBusinessLevel]);
 
   const existingAdvBal = round2(
     Math.max(
@@ -549,9 +558,21 @@ const RecordSalaryDialogContent = ({
       const preferredBankId = currentStillValid
         ? bankPayment.bankAccountId
         : banks.find((b) => b.isPrimary)?._id || banks[0]?._id || "";
+      const cashSourceType = isBusinessLevel ? "COMPANY_CASH" : "CASH_COUNTER";
+      const nextCashPartition = (prev) =>
+        isBusinessLevel ? null : prev.cashPartition || EXPENSE_CASH_PARTITION.RUNNING;
 
-      if (mode === SALARY_PAYMENT_SPLIT_MODE.CASH) {
-        setCashPayment((prev) => ({ ...prev, amount: target, denominations: [] }));
+      if (
+        mode === SALARY_PAYMENT_SPLIT_MODE.CASH ||
+        mode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+      ) {
+        setCashPayment((prev) => ({
+          ...prev,
+          sourceType: cashSourceType,
+          cashPartition: nextCashPartition(prev),
+          amount: target,
+          denominations: [],
+        }));
         setBankPayment((prev) => ({ ...prev, bankAccountId: preferredBankId, amount: 0 }));
       } else if (mode === SALARY_PAYMENT_SPLIT_MODE.BANK) {
         setBankPayment((prev) => ({
@@ -559,10 +580,22 @@ const RecordSalaryDialogContent = ({
           bankAccountId: preferredBankId,
           amount: target,
         }));
-        setCashPayment((prev) => ({ ...prev, amount: 0, denominations: [] }));
+        setCashPayment((prev) => ({
+          ...prev,
+          sourceType: cashSourceType,
+          cashPartition: nextCashPartition(prev),
+          amount: 0,
+          denominations: [],
+        }));
       } else {
         const split = computeSplitAmounts({ netPayable: target, mode: "half" });
-        setCashPayment((prev) => ({ ...prev, amount: split.cashAmount, denominations: [] }));
+        setCashPayment((prev) => ({
+          ...prev,
+          sourceType: cashSourceType,
+          cashPartition: nextCashPartition(prev),
+          amount: split.cashAmount,
+          denominations: [],
+        }));
         setBankPayment((prev) => ({
           ...prev,
           bankAccountId: preferredBankId,
@@ -570,7 +603,7 @@ const RecordSalaryDialogContent = ({
         }));
       }
     },
-    [bankPayment.bankAccountId, paymentSources?.bankAccounts]
+    [bankPayment.bankAccountId, isBusinessLevel, paymentSources?.bankAccounts]
   );
 
   const clearErrorField = (field) => {
@@ -596,7 +629,11 @@ const RecordSalaryDialogContent = ({
       if (empBranch) setBranchId(empBranch);
     }
 
-    const defaults = resolveSalaryEmployeeDefaults({ employee: emp, paymentNature });
+    const defaults = resolveSalaryEmployeeDefaults({
+      employee: emp,
+      paymentNature,
+      isBusinessLevel,
+    });
     setSalaryAmount(defaults.salaryAmount);
     setPaymentSplitMode(defaults.paymentSplitMode);
     syncPaymentTargets(defaults.netPayable, defaults.paymentSplitMode);
@@ -632,6 +669,7 @@ const RecordSalaryDialogContent = ({
     const defaults = resolveSalaryEmployeeDefaults({
       employee: selectedEmployee,
       paymentNature: nextNature,
+      isBusinessLevel,
     });
     setSalaryAmount(defaults.salaryAmount);
     if (selectedEmployee) {
@@ -654,6 +692,7 @@ const RecordSalaryDialogContent = ({
       const defaults = resolveSalaryEmployeeDefaults({
         employee: initialEmployee,
         paymentNature: SALARY_PAYMENT_NATURE.SALARY,
+        isBusinessLevel,
       });
       setPaymentNature(SALARY_PAYMENT_NATURE.SALARY);
       setSalaryAmount(defaults.salaryAmount);
@@ -662,11 +701,21 @@ const RecordSalaryDialogContent = ({
       return;
     }
 
+    const defaultMode = isBusinessLevel
+      ? SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+      : SALARY_PAYMENT_SPLIT_MODE.CASH;
     setEmployeeId("");
     setPaymentNature(SALARY_PAYMENT_NATURE.SALARY);
     setSalaryAmount("");
-    setPaymentSplitMode(SALARY_PAYMENT_SPLIT_MODE.CASH);
-    setCashPayment((prev) => ({ ...prev, amount: 0, denominations: [], note: "" }));
+    setPaymentSplitMode(defaultMode);
+    setCashPayment((prev) => ({
+      ...prev,
+      sourceType: isBusinessLevel ? "COMPANY_CASH" : "CASH_COUNTER",
+      cashPartition: isBusinessLevel ? null : EXPENSE_CASH_PARTITION.RUNNING,
+      amount: 0,
+      denominations: [],
+      note: "",
+    }));
     setBankPayment((prev) => ({
       ...prev,
       amount: 0,
@@ -689,11 +738,15 @@ const RecordSalaryDialogContent = ({
 
   const employeeOptions = useMemo(
     () =>
-      activeEmployees.map((e) => ({
-        value: String(e._id),
-        label: `${e.fullName} (${e.employeeCode}) · ${getDesignationLabel(e.designation)}`,
-      })),
-    [activeEmployees]
+      activeEmployees.map((e) => {
+        const empBranchName = isBusinessLevel ? e.branchId?.name || e.branch?.name : "";
+        const baseLabel = `${e.fullName} (${e.employeeCode}) · ${getDesignationLabel(e.designation)}`;
+        return {
+          value: String(e._id),
+          label: empBranchName ? `${baseLabel} · ${empBranchName}` : baseLabel,
+        };
+      }),
+    [activeEmployees, isBusinessLevel]
   );
 
   const alreadyPaidThisMonth = Boolean(
@@ -710,10 +763,17 @@ const RecordSalaryDialogContent = ({
     [paymentSources?.bankAccounts, bankPayment.bankAccountId]
   );
 
+  const isCashOnlyMode =
+    paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH ||
+    paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH;
+  const isCompanyCashMode = isBusinessLevel
+    ? isCashOnlyMode || paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT
+    : paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH;
+
   const cashShare =
     preview.paidNow <= 0.005
       ? 0
-      : paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH
+      : isCashOnlyMode
         ? preview.paidNow
         : paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT
           ? round2(cashPayment.amount || 0)
@@ -737,7 +797,7 @@ const RecordSalaryDialogContent = ({
         employeeCode: selectedEmployee?.employeeCode || "EMP",
         cashShare,
         bankShare,
-        cashPartition: cashPayment.cashPartition,
+        cashPartition: isCompanyCashMode ? "company" : cashPayment.cashPartition,
         bankAccountName: selectedBank?.accountName || "",
         paymentMode: bankPayment.paymentMode || "BANK",
       }),
@@ -748,6 +808,7 @@ const RecordSalaryDialogContent = ({
       selectedEmployee?.employeeCode,
       cashShare,
       bankShare,
+      isCompanyCashMode,
       cashPayment.cashPartition,
       selectedBank?.accountName,
       bankPayment.paymentMode,
@@ -772,8 +833,7 @@ const RecordSalaryDialogContent = ({
 
   const needCash =
     preview.paidNow > 0.005 &&
-    (paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH ||
-      paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT);
+    (isCashOnlyMode || paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT);
   const needBank =
     preview.paidNow > 0.005 &&
     (paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.BANK ||
@@ -790,7 +850,13 @@ const RecordSalaryDialogContent = ({
     [cashPayment.denominations]
   );
 
-  const isCashMatched = !needCash || Math.abs(cashDenomSum - cashShare) <= 0.01;
+  const companyCashInfo = paymentSources?.companyCash || null;
+  const isCashMatched =
+    !needCash ||
+    (Math.abs(cashDenomSum - cashShare) <= 0.01 &&
+      (!isCompanyCashMode ||
+        (Boolean(companyCashInfo?.isInitialized) &&
+          cashShare <= Number(companyCashInfo?.totalBalance || 0) + 0.005)));
   const isBankReady =
     !needBank ||
     (bankShare > 0 &&
@@ -835,6 +901,16 @@ const RecordSalaryDialogContent = ({
       if (needCash) {
         if (cashShare <= 0) {
           msg = "Cash payout share must be greater than zero.";
+        } else if (isCompanyCashMode) {
+          if (!isBusinessLevel || !paymentSources?.allowCompanyCash) {
+            msg = "Company Cash is only available at Business HQ level.";
+          } else if (!companyCashInfo?.isInitialized) {
+            msg = "Company Cash vault is not initialized yet. Initialize Company Cash or pay via Bank.";
+          } else if (cashShare > Number(companyCashInfo?.totalBalance || 0) + 0.005) {
+            msg = `Insufficient Company Cash balance (${formatCurrency(companyCashInfo?.totalBalance || 0)}).`;
+          } else if (Math.abs(cashDenomSum - cashShare) > 0.01) {
+            msg = `Company Cash denominations (${formatCurrency(cashDenomSum)}) must equal payout amount (${formatCurrency(cashShare)}).`;
+          }
         } else if (!isCashMatched) {
           msg = `Cash denominations (${formatCurrency(
             cashDenomSum
@@ -857,7 +933,9 @@ const RecordSalaryDialogContent = ({
         paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT &&
         Math.abs(round2(cashShare + bankShare) - preview.paidNow) > 0.01
       ) {
-        msg = "Cash Counter + Bank Account shares must equal Paid Now amount.";
+        msg = isBusinessLevel
+          ? "Company Cash + Bank Account shares must equal Paid Now amount."
+          : "Cash Counter + Bank Account shares must equal Paid Now amount.";
       }
     }
 
@@ -878,6 +956,13 @@ const RecordSalaryDialogContent = ({
     e?.preventDefault();
     if (!validateAndJump()) return;
 
+    const resolvedSplitMode =
+      isBusinessLevel && paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH
+        ? SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+        : !isBusinessLevel && paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+          ? SALARY_PAYMENT_SPLIT_MODE.CASH
+          : paymentSplitMode;
+
     const payload = {
       employeeId: selectedEmployee._id,
       paymentNature,
@@ -886,7 +971,7 @@ const RecordSalaryDialogContent = ({
       salaryAmount: preview.salaryAmount,
       advanceRecoveredAmount: preview.advanceRecoveredAmount,
       settlementMode: SALARY_SETTLEMENT_MODE.FULL,
-      ...(preview.paidNow > 0.005 ? { paymentSplitMode } : {}),
+      ...(preview.paidNow > 0.005 ? { paymentSplitMode: resolvedSplitMode } : {}),
       billReferenceNumber: billReferenceNumber.trim() || undefined,
       notes: notes.trim(),
       idempotencyKey,
@@ -894,8 +979,12 @@ const RecordSalaryDialogContent = ({
         ? {
             cashPayment: {
               ...cashPayment,
+              sourceType: isCompanyCashMode ? "COMPANY_CASH" : "CASH_COUNTER",
+              cashPartition: isCompanyCashMode
+                ? null
+                : cashPayment.cashPartition || EXPENSE_CASH_PARTITION.RUNNING,
               amount: cashShare,
-              branchId: String(effectiveSourceBranchId || ""),
+              branchId: effectiveSourceBranchId ? String(effectiveSourceBranchId) : null,
             },
           }
         : {}),
@@ -959,7 +1048,9 @@ const RecordSalaryDialogContent = ({
           <UIBadge size="xs" color="neutral" variant="outline">
             {preview.paidNow <= 0.005 && !preview.isAdvance
               ? "ADVANCE ADJUSTED"
-              : paymentSplitMode}
+              : isBusinessLevel && paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH
+                ? SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+                : paymentSplitMode}
           </UIBadge>
           {journalPreview.isBalanced && (
             <UIBadge size="xs" color="success" variant="dot">
@@ -968,7 +1059,9 @@ const RecordSalaryDialogContent = ({
           )}
         </div>
         <UIModalDescription>
-          Direct Branch Cash Counter, Company Bank & UPI settlement — posts immediately to General Ledger & Expense.
+          {isBusinessLevel
+            ? "Company Cash (HQ Pool), Company Bank & UPI settlement — posts immediately to General Ledger & Expense."
+            : "Direct Branch Cash Counter, Company Bank & UPI settlement — posts immediately to General Ledger & Expense."}
         </UIModalDescription>
       </UIModalHeader>
 
@@ -992,7 +1085,9 @@ const RecordSalaryDialogContent = ({
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-xl border border-border bg-surface p-3">
-              <div className="text-[10.5px] font-medium text-text-muted">Cash Share</div>
+              <div className="text-[10.5px] font-medium text-text-muted">
+                {isCompanyCashMode ? "Company Cash" : "Cash Share"}
+              </div>
               <div className="mt-1 text-sm font-bold font-mono tabular-nums text-success">
                 {formatCurrency(cashShare)}
               </div>
@@ -1428,7 +1523,9 @@ const RecordSalaryDialogContent = ({
                       <strong className="font-mono">
                         {formatCurrency(preview.advanceRecoveredAmount)}
                       </strong>
-                      ). No Cash Counter or Bank disbursement needed.
+                      {isBusinessLevel
+                        ? "). No Company Cash or Bank disbursement needed."
+                        : "). No Cash Counter or Bank disbursement needed."}
                     </span>
                   </div>
                 ) : (
@@ -1502,7 +1599,7 @@ const RecordSalaryDialogContent = ({
                         mono: true,
                       },
                       {
-                        label: "Cash Counter Share",
+                        label: isCompanyCashMode ? "Company Cash Share" : "Cash Counter Share",
                         value: formatCurrency(cashShare),
                         mono: true,
                       },

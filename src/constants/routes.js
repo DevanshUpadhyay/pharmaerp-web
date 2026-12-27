@@ -77,7 +77,7 @@ export const ROUTES = {
   DOCTOR_DETAILS: (doctorId = ":doctorId") => `/doctors/${doctorId}`,
   EDIT_DOCTOR: (doctorId = ":doctorId") => `/doctors/${doctorId}/edit`,
 
-  // HR & Store Staff - Employees (Branch-level payroll directory)
+  // HR & Staff - Employees (Company & Branch payroll directory)
   EMPLOYEES: "/employees",
 
   // Finance - Ledger (4-Tier Pyramid Hierarchy + General All-Accounts Directory)
@@ -256,10 +256,11 @@ export const ROUTES = {
   BANK_DEPOSIT_SLIP_DETAILS: (slipId = ":slipId") =>
     `/finance/treasury/bank-deposit-slips/${slipId}`,
 
-  // Finance - Treasury - Cash Transfer Slips (Branch-to-Branch)
-  CASH_TRANSFER_SLIPS: "/finance/treasury/cash-transfer-slips",
-  CASH_TRANSFER_SLIP_DETAILS: (slipId = ":slipId") =>
-    `/finance/treasury/cash-transfer-slips/${slipId}`,
+  // Finance - Treasury - Company Cash & Branch-to-Company Transfers
+  COMPANY_CASH: "/finance/treasury/company-cash",
+  COMPANY_CASH_TRANSFER_SLIPS: "/finance/treasury/company-cash-transfer-slips",
+  COMPANY_CASH_TRANSFER_SLIP_DETAILS: (slipId = ":slipId") =>
+    `/finance/treasury/company-cash-transfer-slips/${slipId}`,
 
   // Catalog
   CATALOG: "/catalog",

@@ -9,6 +9,9 @@ import {
   BarChart3,
   Landmark,
   ChevronRight,
+  Wallet,
+  Building2,
+  Truck,
 } from "lucide-react";
 
 import { ROUTES } from "@/constants";
@@ -168,7 +171,68 @@ export const BusinessDashboardPage = () => {
 
         {/* 2. Top 4 KPI Stat Grid */}
         {isScopedToCompany ? (
-          <CompanyKpiGrid kpis={compData?.kpis} isLoading={isCompLoading} />
+          <>
+            <CompanyKpiGrid kpis={compData?.kpis} isLoading={isCompLoading} />
+            {compData?.kpis?.grandTotalCash !== undefined && (
+              <div
+                onClick={() => navigate(ROUTES.COMPANY_CASH)}
+                className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 cursor-pointer"
+              >
+                <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs hover:border-primary/40 transition-colors">
+                  <div className="size-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                    <Wallet className="size-4.5 stroke-[1.8]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium text-text-muted truncate">
+                      Company Cash Vault
+                    </div>
+                    <div className="text-lg font-bold font-mono text-primary leading-tight tabular-nums truncate">
+                      ₹{(Number(compData.kpis.companyCashBalance) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs hover:border-primary/40 transition-colors">
+                  <div className="size-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
+                    <Building2 className="size-4.5 stroke-[1.8]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium text-text-muted truncate">
+                      Branches (Run + Reserve)
+                    </div>
+                    <div className="text-lg font-bold font-mono text-text leading-tight tabular-nums truncate">
+                      ₹{((Number(compData.kpis.totalBranchRunningCash) || 0) + (Number(compData.kpis.totalBranchFrozenCash) || 0)).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs hover:border-primary/40 transition-colors">
+                  <div className="size-9 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
+                    <Truck className="size-4.5 stroke-[1.8]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium text-warning truncate">
+                      Cash In Transit
+                    </div>
+                    <div className="text-lg font-bold font-mono text-warning leading-tight tabular-nums truncate">
+                      ₹{(Number(compData.kpis.cashInTransitTotal) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs hover:border-primary/40 transition-colors">
+                  <div className="size-9 rounded-lg bg-success-soft text-success flex items-center justify-center shrink-0">
+                    <Landmark className="size-4.5 stroke-[1.8]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium text-success truncate">
+                      Grand Total Cash
+                    </div>
+                    <div className="text-lg font-bold font-mono text-success leading-tight tabular-nums truncate">
+                      ₹{(Number(compData.kpis.grandTotalCash) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
         ) : (
           <WorkspaceKpiGrid kpis={wsData?.kpis} isLoading={isWsLoading} />
         )}

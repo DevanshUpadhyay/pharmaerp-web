@@ -368,6 +368,9 @@ const EmployeesPage = () => {
           isLoading={isLoading}
           error={error}
           search={searchQuery}
+          companyFilter={companyFilter}
+          branchFilter={branchFilter}
+          isBusinessLevel={isBusinessLevel}
           canCreate={canCreate}
           canUpdate={canUpdate}
           canPaySalary={canPaySalary}

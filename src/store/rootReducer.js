@@ -29,6 +29,7 @@ import bankAccountReducer from "@/features/finance/treasury/bank-management/bank
 import bankTransactionReducer from "@/features/finance/treasury/bank-management/bank-transactions/store/bankTransactionSlice";
 
 import branchCashReducer from "@/features/finance/treasury/cash-management/branch-cash/store/branchCashSlice";
+import companyCashReducer from "@/features/finance/treasury/cash-management/company-cash/store/companyCashSlice";
 import cashTransactionReducer from "@/features/finance/treasury/cash-management/cash-transactions/store/cashTransactionSlice";
 
 import fundTransferReducer from "@/features/finance/treasury/fund-transfers/store/fundTransferSlice";
@@ -36,7 +37,7 @@ import cashExchangeReducer from "@/features/finance/treasury/cash-management/exc
 import paymentQrReducer from "@/features/finance/treasury/payment-qr/store/paymentQrSlice";
 import chequeReducer from "@/features/finance/treasury/cheque-management/store/chequeSlice";
 import bankDepositSlipReducer from "@/features/finance/treasury/bank-deposit-slips/store/bankDepositSlipSlice";
-import cashTransferSlipReducer from "@/features/finance/treasury/cash-transfer-slips/store/cashTransferSlipSlice";
+import companyCashTransferSlipReducer from "@/features/finance/treasury/company-cash-transfer-slips/store/companyCashTransferSlipSlice";
 
 import planReducer from "@/features/subscription/plans/store/planSlice";
 import subscriptionReducer from "@/features/subscription/subscriptions/store/subscriptionSlice";
@@ -106,6 +107,7 @@ const appReducer = combineReducers({
   bankTransaction: bankTransactionReducer,
 
   branchCash: branchCashReducer,
+  companyCash: companyCashReducer,
   cashTransaction: cashTransactionReducer,
 
   fundTransfer: fundTransferReducer,
@@ -113,7 +115,7 @@ const appReducer = combineReducers({
   paymentQr: paymentQrReducer,
   cheque: chequeReducer,
   bankDepositSlip: bankDepositSlipReducer,
-  cashTransferSlip: cashTransferSlipReducer,
+  companyCashTransferSlip: companyCashTransferSlipReducer,
 
   // Subscription
   plan: planReducer,

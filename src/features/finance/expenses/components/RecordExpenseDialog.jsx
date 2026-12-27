@@ -235,16 +235,16 @@ const RecordExpenseDialogContent = ({
     loadCategories({ all: true, status: "active", includeStats: false });
   }, [loadCategories]);
 
-  // Load Store Cash Counter + Company Bank Accounts for the active branch
+  // Load Store Cash Counter + Company Cash (at HQ) + Company Bank Accounts
   useEffect(() => {
-    if (!resolvedBranchId) return;
+    if (!resolvedBranchId && !(isBusinessLevel && resolvedCompanyId)) return;
     let cancelled = false;
-    const reqKey = `${resolvedCompanyId || "auto"}:${resolvedBranchId}`;
+    const reqKey = `${resolvedCompanyId || "auto"}:${resolvedBranchId || "hq"}`;
     const fetchSources = async () => {
       setIsLoadingSources(true);
       try {
         const res = await expenseService.getPaymentSources({
-          branchId: resolvedBranchId,
+          ...(resolvedBranchId ? { branchId: resolvedBranchId } : {}),
           ...(resolvedCompanyId ? { companyId: resolvedCompanyId } : {}),
         });
         const data = res.data?.data ?? null;
@@ -254,8 +254,28 @@ const RecordExpenseDialogContent = ({
         const primary = banks.find((b) => b.isPrimary) || banks[0];
         setPayment((prev) => {
           const currentStillValid = banks.some((b) => String(b._id) === String(prev.bankAccountId));
-          if (currentStillValid) return prev;
-          return { ...prev, bankAccountId: primary?._id ? String(primary._id) : "" };
+          const nextBankId = currentStillValid
+            ? prev.bankAccountId
+            : primary?._id
+              ? String(primary._id)
+              : "";
+          if (
+            isBusinessLevel &&
+            !resolvedBranchId &&
+            data?.allowCompanyCash &&
+            data?.companyCash?.isInitialized &&
+            prev.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
+          ) {
+            return {
+              ...prev,
+              sourceType: EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH,
+              cashPartition: null,
+              paymentMode: "CASH",
+              bankAccountId: nextBankId,
+              denominations: [],
+            };
+          }
+          return currentStillValid ? prev : { ...prev, bankAccountId: nextBankId };
         });
       } catch (err) {
         if (!cancelled) {
@@ -265,7 +285,7 @@ const RecordExpenseDialogContent = ({
             error:
               err?.response?.data?.message ||
               err?.message ||
-              "Unable to load Branch Cash & Bank sources.",
+              "Unable to load Cash & Bank sources.",
           });
         }
       } finally {
@@ -276,9 +296,13 @@ const RecordExpenseDialogContent = ({
     return () => {
       cancelled = true;
     };
-  }, [resolvedBranchId, resolvedCompanyId]);
+  }, [resolvedBranchId, resolvedCompanyId, isBusinessLevel]);
 
-  const sourceKey = resolvedBranchId ? `${resolvedCompanyId || "auto"}:${resolvedBranchId}` : "";
+  const sourceKey = resolvedBranchId
+    ? `${resolvedCompanyId || "auto"}:${resolvedBranchId}`
+    : isBusinessLevel && resolvedCompanyId
+      ? `${resolvedCompanyId}:hq`
+      : "";
   const matchedSourcesState =
     sourceKey && paymentSourcesState.key === sourceKey ? paymentSourcesState : null;
   const paymentSources = matchedSourcesState?.data || null;
@@ -357,11 +381,18 @@ const RecordExpenseDialogContent = ({
     setIsGstApplied(Boolean(cat.isGstEligible));
 
     if (cat.defaultPaymentMode === "CASH") {
+      const useCompanyCash =
+        isBusinessLevel &&
+        !resolvedBranchId &&
+        paymentSources?.allowCompanyCash &&
+        paymentSources?.companyCash?.isInitialized;
       setPayment((prev) => ({
         ...prev,
-        sourceType: EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER,
+        sourceType: useCompanyCash
+          ? EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH
+          : EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER,
         paymentMode: "CASH",
-        cashPartition: "running",
+        cashPartition: useCompanyCash ? null : "running",
       }));
     } else if (cat.defaultPaymentMode) {
       const banks = paymentSources?.bankAccounts || [];
@@ -414,6 +445,9 @@ const RecordExpenseDialogContent = ({
 
   const paymentSourceLabel = useMemo(() => {
     if (settlementMode === "UNPAID") return "Accrued Expenses Payable";
+    if (payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH) {
+      return "Company Cash (HQ Pool)";
+    }
     if (payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER) {
       return payment.cashPartition === "frozen"
         ? "Branch Vault (Frozen Cash)"
@@ -468,9 +502,11 @@ const RecordExpenseDialogContent = ({
       lines.push({
         label: paymentSourceLabel,
         code:
-          payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
-            ? "BRANCH-CASH"
-            : payment.paymentMode || "BANK",
+          payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH
+            ? "CCASH"
+            : payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
+              ? "BRANCH-CASH"
+              : payment.paymentMode || "BANK",
         nature: "Asset",
         debit: 0,
         credit: paidNow,
@@ -519,6 +555,16 @@ const RecordExpenseDialogContent = ({
     if (amounts.totalAmount <= 0) return false;
     if (settlementMode === "UNPAID") return true;
     if (effectivePaidNow <= 0 || effectivePaidNow > amounts.totalAmount + 0.005) return false;
+    if (payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH) {
+      const cc = paymentSources?.companyCash;
+      return Boolean(
+        isBusinessLevel &&
+          paymentSources?.allowCompanyCash &&
+          cc?.isInitialized &&
+          effectivePaidNow <= Number(cc.totalBalance || 0) + 0.005 &&
+          Math.abs(cashDenomSum - effectivePaidNow) < 0.01
+      );
+    }
     if (payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER) {
       return Math.abs(cashDenomSum - effectivePaidNow) < 0.01;
     }
@@ -530,6 +576,9 @@ const RecordExpenseDialogContent = ({
     payment.sourceType,
     payment.bankAccountId,
     cashDenomSum,
+    isBusinessLevel,
+    paymentSources?.allowCompanyCash,
+    paymentSources?.companyCash,
   ]);
 
   const validateForSubmit = (targetStatus) => {
@@ -575,6 +624,17 @@ const RecordExpenseDialogContent = ({
         !payment.bankAccountId
       ) {
         msg = "Select a company bank account for this payment.";
+      } else if (payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH) {
+        const cc = paymentSources?.companyCash;
+        if (!isBusinessLevel || !paymentSources?.allowCompanyCash) {
+          msg = "Company Cash is only available at Business HQ level.";
+        } else if (!cc?.isInitialized) {
+          msg = "Company Cash is not initialized yet. Initialize Company Cash or pay via Bank.";
+        } else if (effectivePaidNow > Number(cc.totalBalance || 0) + 0.005) {
+          msg = `Insufficient Company Cash balance (${formatCurrency(cc.totalBalance || 0)}).`;
+        } else if (Math.abs(cashDenomSum - effectivePaidNow) >= 0.01) {
+          msg = `Company Cash denominations (${formatCurrency(cashDenomSum)}) must equal payment amount (${formatCurrency(effectivePaidNow)}).`;
+        }
       } else if (
         payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER &&
         Math.abs(cashDenomSum - effectivePaidNow) >= 0.01
@@ -602,6 +662,9 @@ const RecordExpenseDialogContent = ({
 
     let initialPayment = null;
     if (targetStatus === "POSTED" && settlementMode !== "UNPAID") {
+      const isCashSource =
+        payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER ||
+        payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.COMPANY_CASH;
       initialPayment = {
         amount: effectivePaidNow,
         sourceType: payment.sourceType,
@@ -609,19 +672,13 @@ const RecordExpenseDialogContent = ({
           payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
             ? payment.cashPartition
             : null,
-        paymentMode:
-          payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
-            ? "CASH"
-            : payment.paymentMode,
+        paymentMode: isCashSource ? "CASH" : payment.paymentMode,
         branchId: resolvedBranchId || undefined,
         bankAccountId:
           payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.BANK_ACCOUNT
             ? payment.bankAccountId
             : undefined,
-        denominations:
-          payment.sourceType === EXPENSE_PAYMENT_SOURCE_TYPE.CASH_COUNTER
-            ? payment.denominations
-            : [],
+        denominations: isCashSource ? payment.denominations : [],
         referenceNumber: payment.referenceNumber || "",
         chequeNumber: payment.chequeNumber || "",
         chequeDate: payment.chequeDate || null,
@@ -668,7 +725,10 @@ const RecordExpenseDialogContent = ({
     }
   };
 
-  const branchName = currentBranch?.name || activeBranch?.name || "Active Store";
+  const branchName =
+    currentBranch?.name ||
+    activeBranch?.name ||
+    (isBusinessLevel ? "Head Office (HQ)" : "Active Store");
 
   return (
     <>
@@ -692,7 +752,7 @@ const RecordExpenseDialogContent = ({
           )}
         </div>
         <UIModalDescription>
-          Pay branch operating expenses via Store Cash Counter or Company Bank Account — auto-posts to General Ledger.
+          Pay operating expenses via Company Cash (HQ), Store Cash Counter, or Company Bank Account — auto-posts to General Ledger.
         </UIModalDescription>
       </UIModalHeader>
 

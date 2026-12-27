@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   ShieldAlert,
-  Lock,
   Percent,
 } from "lucide-react";
 import { UIInput, UIButton, UIBadge } from "@/components/ui";
@@ -17,6 +16,11 @@ import {
   round2,
 } from "../../expenses/constants/expense.constant";
 import { SalaryCashDenominationPicker } from "./SalaryCashDenominationPicker";
+import { CompanyCashDenominationPicker } from "../../treasury/cash-management/company-cash/components/CompanyCashDenominationPicker";
+import {
+  buildDenominationPayload,
+  COMPANY_CASH_DENOMINATIONS,
+} from "../../treasury/cash-management/company-cash/constants/companyCash.constant";
 import {
   SALARY_PAYMENT_SPLIT_MODE,
   computeSplitAmounts,
@@ -44,8 +48,8 @@ export const SalarySplitPaymentPicker = ({
   disabled = false,
 }) => {
   const cashCounter = paymentSources?.cashCounter || null;
+  const companyCash = paymentSources?.companyCash || null;
   const bankAccounts = paymentSources?.bankAccounts || [];
-  const allowFrozenVault = Boolean(isBusinessLevel && paymentSources?.allowFrozenVault);
   const activeSession = cashCounter?.activeSession || null;
   const isShiftOpen = Boolean(activeSession?.canPayFromRunningCash);
   const canPayDirect = Boolean(
@@ -55,23 +59,21 @@ export const SalarySplitPaymentPicker = ({
   );
 
   const isSplit = paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT;
-  const showCash = paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH || isSplit;
+  const isCashSelected =
+    paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH ||
+    paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH;
+  const showCompanyCash = isBusinessLevel && (isCashSelected || isSplit);
+  const showCash = !isBusinessLevel && (paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH || isSplit);
   const showBank = paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.BANK || isSplit;
 
-  const cashTarget =
-    paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH
-      ? round2(netPayable)
-      : round2(cashPayment.amount || 0);
+  const cashTarget = isCashSelected ? round2(netPayable) : round2(cashPayment.amount || 0);
   const bankTarget =
     paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.BANK
       ? round2(netPayable)
       : round2(bankPayment.amount || 0);
 
   const cashPartition = cashPayment.cashPartition || EXPENSE_CASH_PARTITION.RUNNING;
-  const availableDenoms =
-    cashPartition === EXPENSE_CASH_PARTITION.FROZEN
-      ? cashCounter?.frozenDenominations || []
-      : cashCounter?.runningDenominations || [];
+  const availableDenoms = cashCounter?.runningDenominations || [];
 
   const selectedBank =
     bankAccounts.find((b) => String(b._id) === String(bankPayment.bankAccountId)) || null;
@@ -85,14 +87,32 @@ export const SalarySplitPaymentPicker = ({
     empBank.accountNumber || empBank.bankName || empBank.ifscCode || empUpi
   );
 
+  const cashSourceTypeForLevel = isBusinessLevel ? "COMPANY_CASH" : "CASH_COUNTER";
+  const cashPartitionForLevel = isBusinessLevel
+    ? null
+    : cashPayment.cashPartition || EXPENSE_CASH_PARTITION.RUNNING;
+
   const handleModeSwitch = (nextMode) => {
-    onSplitModeChange?.(nextMode);
-    if (nextMode === SALARY_PAYMENT_SPLIT_MODE.CASH) {
+    const normalizedMode =
+      isBusinessLevel && nextMode === SALARY_PAYMENT_SPLIT_MODE.CASH
+        ? SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+        : !isBusinessLevel && nextMode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH
+          ? SALARY_PAYMENT_SPLIT_MODE.CASH
+          : nextMode;
+
+    onSplitModeChange?.(normalizedMode);
+    if (
+      normalizedMode === SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH ||
+      normalizedMode === SALARY_PAYMENT_SPLIT_MODE.CASH
+    ) {
       onCashPaymentChange?.({
         ...cashPayment,
+        sourceType: cashSourceTypeForLevel,
+        cashPartition: cashPartitionForLevel,
         amount: round2(netPayable),
+        denominations: [],
       });
-    } else if (nextMode === SALARY_PAYMENT_SPLIT_MODE.BANK) {
+    } else if (normalizedMode === SALARY_PAYMENT_SPLIT_MODE.BANK) {
       const preferred =
         bankPayment.bankAccountId ||
         bankAccounts.find((b) => b.isPrimary)?._id ||
@@ -103,7 +123,7 @@ export const SalarySplitPaymentPicker = ({
         bankAccountId: preferred,
         amount: round2(netPayable),
       });
-    } else if (nextMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT) {
+    } else if (normalizedMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT) {
       const split = computeSplitAmounts({ netPayable, mode: "half" });
       const preferred =
         bankPayment.bankAccountId ||
@@ -112,6 +132,8 @@ export const SalarySplitPaymentPicker = ({
         "";
       onCashPaymentChange?.({
         ...cashPayment,
+        sourceType: cashSourceTypeForLevel,
+        cashPartition: cashPartitionForLevel,
         amount: split.cashAmount,
         denominations: [],
       });
@@ -127,6 +149,8 @@ export const SalarySplitPaymentPicker = ({
     const split = computeSplitAmounts({ netPayable, mode: "half" });
     onCashPaymentChange?.({
       ...cashPayment,
+      sourceType: cashSourceTypeForLevel,
+      cashPartition: cashPartitionForLevel,
       amount: split.cashAmount,
       denominations: [],
     });
@@ -146,6 +170,8 @@ export const SalarySplitPaymentPicker = ({
     });
     onCashPaymentChange?.({
       ...cashPayment,
+      sourceType: cashSourceTypeForLevel,
+      cashPartition: cashPartitionForLevel,
       amount: split.cashAmount,
       denominations: [],
     });
@@ -158,41 +184,74 @@ export const SalarySplitPaymentPicker = ({
   if (loading) {
     return (
       <div className="rounded-xl border border-border bg-surface-alt/40 p-4 text-xs text-text-muted">
-        Loading store Cash Counter and active Bank Accounts...
+        {isBusinessLevel
+          ? "Loading Company Cash (HQ Pool) and active Bank Accounts..."
+          : "Loading store Cash Counter and active Bank Accounts..."}
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      {/* 3-Way Source Switcher */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => handleModeSwitch(SALARY_PAYMENT_SPLIT_MODE.CASH)}
-          className={cn(
-            "text-left rounded-xl border p-2.5 transition-all flex items-start gap-2 cursor-pointer",
-            paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH
-              ? "border-primary bg-primary-soft/60 ring-1 ring-primary/30"
-              : "border-border bg-bg hover:bg-surface-alt/60"
-          )}
-        >
-          <div className="size-7 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0 text-primary">
-            <Wallet className="size-3.5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold text-text">Cash Counter</div>
-            <div className="text-[10.5px] text-text-muted mt-0.5 truncate">
-              {cashCounter
-                ? `Drawer: ${formatCurrency(cashCounter.runningTotal)}`
-                : "Select branch till"}
+      {/* Source Switcher: Company Cash at Business level vs Branch Cash Counter at Store level */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {isBusinessLevel ? (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => handleModeSwitch(SALARY_PAYMENT_SPLIT_MODE.COMPANY_CASH)}
+            className={cn(
+              "text-left rounded-xl border p-2.5 transition-all flex items-start gap-2 cursor-pointer",
+              isCashSelected
+                ? "border-primary bg-primary-soft/60 ring-1 ring-primary/30"
+                : "border-border bg-bg hover:bg-surface-alt/60"
+            )}
+          >
+            <div className="size-7 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0 text-primary">
+              <Wallet className="size-3.5" />
             </div>
-          </div>
-          {paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH && (
-            <CheckCircle2 className="size-3.5 text-primary shrink-0" />
-          )}
-        </button>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold text-text">Company Cash</div>
+              <div className="text-[10.5px] text-text-muted mt-0.5 truncate">
+                {!paymentSources
+                  ? "Select staff to load HQ balance"
+                  : companyCash?.isInitialized
+                    ? `HQ: ${formatCurrency(companyCash.totalBalance || 0)}`
+                    : "Not initialized"}
+              </div>
+            </div>
+            {isCashSelected && (
+              <CheckCircle2 className="size-3.5 text-primary shrink-0" />
+            )}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => handleModeSwitch(SALARY_PAYMENT_SPLIT_MODE.CASH)}
+            className={cn(
+              "text-left rounded-xl border p-2.5 transition-all flex items-start gap-2 cursor-pointer",
+              paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH
+                ? "border-primary bg-primary-soft/60 ring-1 ring-primary/30"
+                : "border-border bg-bg hover:bg-surface-alt/60"
+            )}
+          >
+            <div className="size-7 rounded-lg bg-surface border border-border flex items-center justify-center shrink-0 text-primary">
+              <Wallet className="size-3.5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold text-text">Cash Counter</div>
+              <div className="text-[10.5px] text-text-muted mt-0.5 truncate">
+                {cashCounter
+                  ? `Drawer: ${formatCurrency(cashCounter.runningTotal)}`
+                  : "Select branch till"}
+              </div>
+            </div>
+            {paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.CASH && (
+              <CheckCircle2 className="size-3.5 text-primary shrink-0" />
+            )}
+          </button>
+        )}
 
         <button
           type="button"
@@ -236,9 +295,11 @@ export const SalarySplitPaymentPicker = ({
             <Split className="size-3.5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold text-text">Split: Cash + Bank</div>
+            <div className="text-xs font-bold text-text">
+              {isBusinessLevel ? "Split: Company Cash + Bank" : "Split: Cash + Bank"}
+            </div>
             <div className="text-[10.5px] text-text-muted mt-0.5 truncate">
-              50% Cash + 50% Bank
+              {isBusinessLevel ? "50% Company Cash + 50% Bank" : "50% Cash + 50% Bank"}
             </div>
           </div>
           {paymentSplitMode === SALARY_PAYMENT_SPLIT_MODE.SPLIT && (
@@ -270,7 +331,7 @@ export const SalarySplitPaymentPicker = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <UIInput
-              label="Cash Counter Share (₹)"
+              label={isBusinessLevel ? "Company Cash Share (₹)" : "Cash Counter Share (₹)"}
               type="number"
               min="1"
               step="1"
@@ -295,6 +356,80 @@ export const SalarySplitPaymentPicker = ({
 
       {/* Full-Width Stacked Sections (Preserves roomy 9-column Cash Note Grid even during Split!) */}
       <div className="space-y-4">
+        {/* COMPANY CASH (HQ SINGLE POOL) SECTION */}
+        {showCompanyCash && (
+          <div className="space-y-3">
+            {!paymentSources ? (
+              <div
+                className={cn(
+                  "rounded-xl border p-2.5 text-xs flex items-start gap-2",
+                  sourcesError
+                    ? "border-error/30 bg-error-soft text-error"
+                    : "border-warning/30 bg-warning-soft text-warning"
+                )}
+              >
+                <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                <span>
+                  {sourcesError
+                    ? sourcesError
+                    : "Select an employee first (or choose a Company filter) to load Company Cash balance."}
+                </span>
+              </div>
+            ) : !companyCash?.isInitialized ? (
+              <div className="rounded-xl border border-warning/30 bg-warning-soft p-2.5 text-xs text-warning flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0" />
+                <span>
+                  Company Cash vault is not initialized yet. Initialize Company Cash first, or pay via Bank Account.
+                </span>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-xl border border-success/20 bg-success-soft px-3 py-2 text-[11.5px] text-success flex items-center gap-2">
+                  <CheckCircle2 className="size-4 shrink-0" />
+                  <span>
+                    Company Cash (HQ Single Pool) · Available:{" "}
+                    <strong className="font-mono">{formatCurrency(companyCash.totalBalance || 0)}</strong>{" "}
+                    · No shift required
+                  </span>
+                </div>
+                <CompanyCashDenominationPicker
+                  qtyMap={Object.fromEntries(
+                    COMPANY_CASH_DENOMINATIONS.map((d) => [
+                      d,
+                      Number(
+                        (cashPayment.denominations || []).find(
+                          (r) => Number(r.denomination) === d
+                        )?.quantity || 0
+                      ),
+                    ])
+                  )}
+                  availableMap={Object.fromEntries(
+                    COMPANY_CASH_DENOMINATIONS.map((d) => [
+                      d,
+                      Number(
+                        (companyCash.denominations || []).find(
+                          (r) => Number(r.denomination) === d
+                        )?.quantity || 0
+                      ),
+                    ])
+                  )}
+                  targetAmount={cashTarget}
+                  onChange={(nextMap) =>
+                    onCashPaymentChange?.({
+                      ...cashPayment,
+                      sourceType: "COMPANY_CASH",
+                      cashPartition: null,
+                      denominations: buildDenominationPayload(nextMap),
+                    })
+                  }
+                  disabled={disabled}
+                  compact
+                />
+              </>
+            )}
+          </div>
+        )}
+
         {/* CASH COUNTER SECTION */}
         {showCash && (
           <div className="pt-1 space-y-3 border-t border-border/60 first:border-t-0 first:pt-0">
@@ -307,42 +442,6 @@ export const SalarySplitPaymentPicker = ({
                 Cash Target: <strong className="ml-1 font-mono">{formatCurrency(cashTarget)}</strong>
               </UIBadge>
             </div>
-
-            {allowFrozenVault && cashCounter && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() =>
-                    onCashPaymentChange?.({ ...cashPayment, cashPartition: "running", denominations: [] })
-                  }
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer",
-                    cashPartition === "running"
-                      ? "bg-primary text-primary-contrast border-primary"
-                      : "bg-bg text-text border-border hover:bg-surface-alt"
-                  )}
-                >
-                  Running Drawer ({formatCurrency(cashCounter.runningTotal)})
-                </button>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() =>
-                    onCashPaymentChange?.({ ...cashPayment, cashPartition: "frozen", denominations: [] })
-                  }
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1",
-                    cashPartition === "frozen"
-                      ? "bg-primary text-primary-contrast border-primary"
-                      : "bg-bg text-text border-border hover:bg-surface-alt"
-                  )}
-                >
-                  <Lock className="size-3" />
-                  Frozen Vault ({formatCurrency(cashCounter.frozenTotal || 0)})
-                </button>
-              </div>
-            )}
 
             {cashPartition === "running" && (
               <>

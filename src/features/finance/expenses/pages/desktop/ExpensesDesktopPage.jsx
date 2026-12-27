@@ -143,9 +143,11 @@ export const ExpensesDesktopPage = ({
       const p = active[0];
       return {
         label:
-          p.sourceType === "CASH_COUNTER"
-            ? `Cash (${p.cashPartition || "running"})`
-            : p.paymentMode || "Bank",
+          p.sourceType === "COMPANY_CASH"
+            ? "Company Cash (HQ)"
+            : p.sourceType === "CASH_COUNTER"
+              ? `Cash (${p.cashPartition || "running"})`
+              : p.paymentMode || "Bank",
         detail: p.bankAccountSnapshot?.maskedAccountNumber || p.referenceNumber || "",
       };
     }

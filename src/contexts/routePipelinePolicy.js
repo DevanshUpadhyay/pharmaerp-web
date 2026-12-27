@@ -203,8 +203,8 @@ export const ROUTE_POLICY_RULES = [
       p.startsWith("/finance/treasury/fund-transfers/") ||
       p === "/finance/treasury/cheque-management" ||
       p.startsWith("/finance/treasury/cheque-management/") ||
-      p === "/finance/treasury/cash-in-transit" ||
-      p.startsWith("/finance/treasury/cash-in-transit/"),
+      p === "/finance/treasury/company-cash" ||
+      p.startsWith("/finance/treasury/company-cash/"),
     levels: [PIPELINE_LEVELS.BUSINESS],
   },
   {
@@ -227,23 +227,18 @@ export const ROUTE_POLICY_RULES = [
     levels: [PIPELINE_LEVELS.BUSINESS],
   },
 
-  // ── 5. Store-Only Daily Counter & Branch Routes (POS, Expenses, Salaries, Employees) ─
+  // ── 5. Store-Only Daily Counter & Branch Routes (POS, Marketplace, Slips) ───
   {
     id: "salaries",
     match: (p) =>
       p === "/finance/salaries" || p.startsWith("/finance/salaries/"),
-    levels: [PIPELINE_LEVELS.STORE],
+    levels: ALL_LEVELS,
   },
   {
     id: "expenses",
     match: (p) =>
       p === "/finance/expenses" || p.startsWith("/finance/expenses/"),
-    levels: [PIPELINE_LEVELS.STORE],
-  },
-  {
-    id: "employees",
-    match: (p) => p === "/employees" || p.startsWith("/employees/"),
-    levels: [PIPELINE_LEVELS.STORE],
+    levels: ALL_LEVELS,
   },
   {
     id: "store-pos-sales",
@@ -260,8 +255,20 @@ export const ROUTE_POLICY_RULES = [
     match: (p) => p === "/marketplace" || p.startsWith("/marketplace/"),
     levels: [PIPELINE_LEVELS.STORE],
   },
+  {
+    id: "store-company-cash-transfer-slips",
+    match: (p) =>
+      p === "/finance/treasury/company-cash-transfer-slips" ||
+      p.startsWith("/finance/treasury/company-cash-transfer-slips/"),
+    levels: [PIPELINE_LEVELS.STORE],
+  },
 
   // ── 6. Shared Operational Routes (Business Oversite + Store Counter) ───────
+  {
+    id: "employees",
+    match: (p) => p === "/employees" || p.startsWith("/employees/"),
+    levels: ALL_LEVELS,
+  },
   {
     id: "reports",
     match: (p) => p === "/reports" || p.startsWith("/reports/"),
@@ -323,8 +330,8 @@ export const ROUTE_POLICY_RULES = [
       p.startsWith("/finance/treasury/cash-exchanges/") ||
       p === "/finance/treasury/bank-deposit-slips" ||
       p.startsWith("/finance/treasury/bank-deposit-slips/") ||
-      p === "/finance/treasury/cash-transfer-slips" ||
-      p.startsWith("/finance/treasury/cash-transfer-slips/"),
+      p === "/finance/treasury/cash-in-transit" ||
+      p.startsWith("/finance/treasury/cash-in-transit/"),
     levels: ALL_LEVELS,
   },
   {
@@ -355,12 +362,12 @@ export const getLevelFromPathname = (pathname = "", currentContext = {}) => {
     p === "/dashboard/store" ||
     p === "/dashboard/branch" ||
     p.startsWith("/branch/operations") ||
-    p === "/employees" ||
-    p.startsWith("/employees/") ||
     p === "/finance/salaries" ||
     p.startsWith("/finance/salaries/") ||
     p === "/finance/expenses" ||
     p.startsWith("/finance/expenses/") ||
+    p === "/finance/treasury/company-cash-transfer-slips" ||
+    p.startsWith("/finance/treasury/company-cash-transfer-slips/") ||
     (p.startsWith("/sales") && !p.startsWith("/sales/credit-notes")) ||
     p.startsWith("/sale/") ||
     p === "/sale" ||

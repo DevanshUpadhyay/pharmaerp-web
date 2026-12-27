@@ -436,16 +436,24 @@ export const ENDPOINTS = {
     WITHDRAW_FROM_SLIP: (slipId) => `/finance/treasury/bank-deposit-slips/${slipId}/withdraw`,
     CASH_IN_TRANSIT: "/finance/treasury/bank-deposit-slips/cash-in-transit",
   },
-  CASH_TRANSFER_SLIP: {
-    CREATE: "/finance/treasury/cash-transfer-slips",
-    LIST: "/finance/treasury/cash-transfer-slips",
-    BY_ID: (slipId) => `/finance/treasury/cash-transfer-slips/${slipId}`,
+  COMPANY_CASH: {
+    OVERVIEW: "/finance/treasury/company-cash",
+    INITIALIZE: "/finance/treasury/company-cash/initialize",
+    DEPOSIT: "/finance/treasury/company-cash/deposit",
+    WITHDRAW: "/finance/treasury/company-cash/withdraw",
+    TRANSACTIONS: "/finance/treasury/company-cash/transactions",
+    TRANSACTION_BY_ID: (txId) => `/finance/treasury/company-cash/transactions/${txId}`,
+  },
+  COMPANY_CASH_TRANSFER_SLIP: {
+    CREATE: "/finance/treasury/company-cash-transfer-slips",
+    LIST: "/finance/treasury/company-cash-transfer-slips",
+    BY_ID: (slipId) => `/finance/treasury/company-cash-transfer-slips/${slipId}`,
     CONFIRM_RECEIPT: (slipId) =>
-      `/finance/treasury/cash-transfer-slips/${slipId}/confirm-receipt`,
-    REJECT: (slipId) => `/finance/treasury/cash-transfer-slips/${slipId}/reject`,
-    CANCEL: (slipId) => `/finance/treasury/cash-transfer-slips/${slipId}/cancel`,
-    CASH_IN_TRANSIT: "/finance/treasury/cash-transfer-slips/cash-in-transit",
-    PENDING_INCOMING: "/finance/treasury/cash-transfer-slips/pending-incoming",
+      `/finance/treasury/company-cash-transfer-slips/${slipId}/confirm-receipt`,
+    REJECT: (slipId) => `/finance/treasury/company-cash-transfer-slips/${slipId}/reject`,
+    CANCEL: (slipId) => `/finance/treasury/company-cash-transfer-slips/${slipId}/cancel`,
+    CASH_IN_TRANSIT: "/finance/treasury/company-cash-transfer-slips/cash-in-transit",
+    PENDING_OUTGOING: "/finance/treasury/company-cash-transfer-slips/pending-outgoing",
   },
 
   MARKETPLACE_STORE: {

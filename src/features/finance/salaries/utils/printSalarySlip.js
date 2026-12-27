@@ -55,17 +55,26 @@ export const printSalarySlip = (salary) => {
   const modeSummary =
     payments.length > 0
       ? payments
-          .map(
-            (p) =>
-              `${p.sourceType === "CASH_COUNTER" ? "Cash Counter" : p.paymentMode || "Bank"} ${fmtINR(
-                p.amount
-              )}${p.referenceNumber ? ` (Ref: ${p.referenceNumber})` : ""}`
-          )
+          .map((p) => {
+            const channelLabel =
+              p.sourceType === "COMPANY_CASH"
+                ? "Company Cash (HQ)"
+                : p.sourceType === "CASH_COUNTER"
+                  ? "Cash Counter"
+                  : p.paymentMode || "Bank";
+            return `${channelLabel} ${fmtINR(p.amount)}${
+              p.referenceNumber ? ` (Ref: ${p.referenceNumber})` : ""
+            }`;
+          })
           .join(" + ")
       : "Settled via Advance";
 
   const cashDenomNotes = payments
-    .filter((p) => p.sourceType === "CASH_COUNTER" && Array.isArray(p.denominations))
+    .filter(
+      (p) =>
+        (p.sourceType === "CASH_COUNTER" || p.sourceType === "COMPANY_CASH") &&
+        Array.isArray(p.denominations)
+    )
     .flatMap((p) => p.denominations)
     .filter((d) => Number(d.quantity) > 0)
     .map((d) => `₹${d.denomination}×${d.quantity}`)

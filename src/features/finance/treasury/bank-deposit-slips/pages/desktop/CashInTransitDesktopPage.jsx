@@ -2,7 +2,6 @@ import { useState, useMemo, useRef } from "react";
 import dayjs from "dayjs";
 import {
   Landmark,
-  ArrowLeftRight,
   RefreshCw,
   ChevronRight,
   Clock,
@@ -29,13 +28,13 @@ import { BranchBadge } from "@/components/shared";
 
 const CashInTransitDesktopPage = ({
   cashInTransitSlips = [],
-  cashTransferInTransitSlips = [],
-  totalCashTransferCIT,
+  companyTransferInTransitSlips = [],
+  totalCompanyTransferCIT,
   isLoading = false,
   error = "",
   handleRefresh,
   handleViewDetails,
-  handleViewCashTransferDetails,
+  handleViewCompanyTransferDetails,
 }) => {
   const [activeTab, setActiveTab] = useState("bank");
   const tableContainerRef = useRef(null);
@@ -49,17 +48,17 @@ const CashInTransitDesktopPage = ({
     [cashInTransitSlips],
   );
 
-  const branchTransferTotal = useMemo(() => {
-    if (typeof totalCashTransferCIT === "number" && totalCashTransferCIT > 0) {
-      return totalCashTransferCIT;
+  const companyTransferTotal = useMemo(() => {
+    if (typeof totalCompanyTransferCIT === "number" && totalCompanyTransferCIT > 0) {
+      return totalCompanyTransferCIT;
     }
-    return (cashTransferInTransitSlips || []).reduce(
+    return (companyTransferInTransitSlips || []).reduce(
       (sum, s) => sum + Number(s?.amount ?? 0),
       0,
     );
-  }, [cashTransferInTransitSlips, totalCashTransferCIT]);
+  }, [companyTransferInTransitSlips, totalCompanyTransferCIT]);
 
-  const combinedTransit = bankTotal + branchTransferTotal;
+  const combinedTransit = bankTotal + companyTransferTotal;
 
   return (
     <div className="w-full h-full max-h-full flex-1 flex flex-col min-h-0 bg-bg px-2 sm:px-3 pt-0 pb-1 gap-2.5 text-text font-sans overflow-hidden">
@@ -77,7 +76,7 @@ const CashInTransitDesktopPage = ({
               {formatCurrency(combinedTransit)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
-              Bank + Branch transit
+              Bank + Company HQ transit
             </div>
           </div>
         </div>
@@ -101,17 +100,17 @@ const CashInTransitDesktopPage = ({
 
         <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3 shadow-2xs transition-colors">
           <div className="size-9 rounded-lg bg-success-soft text-success flex items-center justify-center shrink-0">
-            <ArrowLeftRight className="size-4.5 stroke-[1.8]" />
+            <Truck className="size-4.5 stroke-[1.8]" />
           </div>
           <div className="min-w-0">
             <div className="text-[11.5px] font-medium text-success truncate">
-              Branch Cash Slips Transit
+              Company Cash Slips Transit
             </div>
             <div className="text-xl sm:text-[22px] font-bold font-mono tabular-nums text-primary leading-tight">
-              {formatCurrency(branchTransferTotal)}
+              {formatCurrency(companyTransferTotal)}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
-              {cashTransferInTransitSlips.length} slip(s) awaiting receiver shift
+              {companyTransferInTransitSlips.length} slip(s) awaiting HQ receipt
             </div>
           </div>
         </div>
@@ -125,10 +124,10 @@ const CashInTransitDesktopPage = ({
               Pending Slips Count
             </div>
             <div className="text-xl sm:text-[22px] font-bold font-mono tabular-nums text-text leading-tight">
-              {cashInTransitSlips.length + cashTransferInTransitSlips.length}
+              {cashInTransitSlips.length + companyTransferInTransitSlips.length}
             </div>
             <div className="text-[10px] text-text-muted truncate mt-0.5">
-              Unsettled physical cash bags
+              Across bank &amp; HQ remittances
             </div>
           </div>
         </div>
@@ -148,10 +147,10 @@ const CashInTransitDesktopPage = ({
               badge: cashInTransitSlips.length || undefined,
             },
             {
-              id: "branch-transfer",
-              label: "Branch Cash Slips In Transit",
-              icon: <ArrowLeftRight className="size-3.5" />,
-              badge: cashTransferInTransitSlips.length || undefined,
+              id: "company-transfer",
+              label: "Company Cash Slips In Transit",
+              icon: <Truck className="size-3.5" />,
+              badge: companyTransferInTransitSlips.length || undefined,
             },
           ]}
         />
@@ -183,7 +182,7 @@ const CashInTransitDesktopPage = ({
       {/* ── 3. Fixed-Height Scrollable Table Container ── */}
       <div className="flex-1 min-h-0 rounded-2xl border border-border bg-surface shadow-2xs overflow-hidden flex flex-col">
         <UITableScrollArea containerRef={tableContainerRef}>
-          {activeTab === "bank" ? (
+          {activeTab === "bank" && (
             <UITable
               stickyHeader
               containerClassName="static overflow-visible rounded-none border-0 shadow-none bg-transparent isolate-auto"
@@ -262,7 +261,9 @@ const CashInTransitDesktopPage = ({
                 )}
               </UITableBody>
             </UITable>
-          ) : (
+          )}
+
+          {activeTab === "company-transfer" && (
             <UITable
               stickyHeader
               containerClassName="static overflow-visible rounded-none border-0 shadow-none bg-transparent isolate-auto"
@@ -274,7 +275,7 @@ const CashInTransitDesktopPage = ({
               >
                 <UITableRow className="border-b border-border text-[11px] font-semibold text-text-muted uppercase tracking-wider bg-surface-alt/70 h-10">
                   <UITableHead sticky>Slip No &amp; Date</UITableHead>
-                  <UITableHead sticky>Route (From → To)</UITableHead>
+                  <UITableHead sticky>Route (Reserve → Company Cash)</UITableHead>
                   <UITableHead sticky>Carrier &amp; Bag Seal</UITableHead>
                   <UITableHead sticky align="center">
                     Status
@@ -288,19 +289,19 @@ const CashInTransitDesktopPage = ({
                 </UITableRow>
               </UITableHeader>
               <UITableBody>
-                {isLoading && cashTransferInTransitSlips.length === 0 ? (
+                {isLoading && companyTransferInTransitSlips.length === 0 ? (
                   <UITableLoading colSpan={6} rows={6} />
-                ) : cashTransferInTransitSlips.length === 0 ? (
+                ) : companyTransferInTransitSlips.length === 0 ? (
                   <UITableEmpty
                     colSpan={6}
-                    title="No branch cash transfers in transit"
-                    description="All branch-to-branch cash slips have been settled, rejected, or cancelled."
+                    title="No company cash transfers in transit"
+                    description="All branch-to-company cash slips have been received, rejected, or cancelled."
                   />
                 ) : (
-                  cashTransferInTransitSlips.map((slip) => (
+                  companyTransferInTransitSlips.map((slip) => (
                     <UITableRow
                       key={slip._id}
-                      onClick={() => handleViewCashTransferDetails?.(slip._id)}
+                      onClick={() => handleViewCompanyTransferDetails?.(slip._id)}
                       className="cursor-pointer hover:bg-surface-hover/70 h-13 border-b border-border/60 last:border-b-0"
                     >
                       <UITableCell className="py-2.5">
@@ -315,7 +316,7 @@ const CashInTransitDesktopPage = ({
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <BranchBadge branch={slip.fromBranchId} />
                           <ArrowRight className="size-3 text-text-muted shrink-0" />
-                          <BranchBadge branch={slip.toBranchId} />
+                          <span className="text-xs font-semibold text-primary">Company HQ Cash</span>
                         </div>
                       </UITableCell>
                       <UITableCell className="py-2">
@@ -332,11 +333,7 @@ const CashInTransitDesktopPage = ({
                           <span>IN TRANSIT</span>
                         </span>
                       </UITableCell>
-                      <UITableCell
-                        align="right"
-                        mono
-                        className="font-bold text-xs sm:text-sm text-primary py-2"
-                      >
+                      <UITableCell align="right" mono className="font-bold text-xs sm:text-sm text-primary py-2">
                         {formatCurrency(slip.amount || 0)}
                       </UITableCell>
                       <UITableCell align="right" className="py-2">

@@ -53,6 +53,9 @@ import { printSalarySlip } from "../utils/printSalarySlip";
 
 const resolveChannelLabel = (payment) => {
   if (!payment) return "Settlement";
+  if (payment.sourceType === "COMPANY_CASH") {
+    return "Company Cash (HQ Pool)";
+  }
   if (payment.sourceType === "CASH_COUNTER") {
     return `Cash Counter (${payment.cashPartition || "running"})`;
   }
@@ -649,7 +652,8 @@ export const SalarySlipDialog = ({
                     ) : (
                       payments.map((p, idx) => {
                         const nonZeroDenoms =
-                          p.sourceType === "CASH_COUNTER" && Array.isArray(p.denominations)
+                          (p.sourceType === "CASH_COUNTER" || p.sourceType === "COMPANY_CASH") &&
+                          Array.isArray(p.denominations)
                             ? p.denominations.filter((d) => Number(d.quantity) > 0)
                             : [];
                         return (

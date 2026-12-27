@@ -354,6 +354,8 @@ export const ROUTES = {
 
   // Purchases & Procurement
   PURCHASES: "/purchases",
+  PURCHASE_ORDERS: "/purchases/orders",
+  REQUEST_POOL: "/purchases/request-pool",
   CREATE_PURCHASE_BILL: "/purchases/bills/create",
   EDIT_PURCHASE_BILL: (billId = ":billId") => `/purchases/bills/${billId}/edit`,
 

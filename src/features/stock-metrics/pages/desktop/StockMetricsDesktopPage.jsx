@@ -15,6 +15,7 @@ import {
   Calendar,
   Trash2,
   Plus,
+  Truck,
 } from "lucide-react";
 
 import {
@@ -737,8 +738,21 @@ export const StockMetricsDesktopPage = () => {
           </UIButton>
         )}
 
-        {/* Right-Aligned Cluster: Add Stock Button, Expired Items Button, Low Stock Switch & Refresh */}
+        {/* Right-Aligned Cluster: Supplier Inventory, Add Stock Button, Expired Items Button, Low Stock Switch & Refresh */}
         <div className="flex items-center gap-2 ml-auto">
+          {/* Connected Supplier Panel Inventory */}
+          <UIButton
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={() => navigate("/inventory/stock-metrics/supplier-inventory")}
+            startIcon={<Truck className="size-4 text-primary" />}
+            className="h-10 px-3 text-xs font-semibold rounded-xl shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+            title="View live inventory uploaded by connected Supplier Panel distributors"
+          >
+            Supplier Inventory
+          </UIButton>
+
           {/* Add Expired / Broken Stock Button */}
           <UIButton
             type="button"

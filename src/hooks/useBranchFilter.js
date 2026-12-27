@@ -44,7 +44,8 @@ export const useBranchFilter = (defaultBranchId = "all") => {
       for (const b of [...(branches || []), ...(workspaceBranches || [])]) {
         const bid = String(b?._id || b?.id || "");
         if (!bid || seen.has(bid)) continue;
-        if (getBranchCompanyId(b) === targetId) {
+        const bc = getBranchCompanyId(b);
+        if (!bc || bc === targetId) {
           seen.add(bid);
           filtered.push(b);
         }
@@ -99,7 +100,7 @@ export const useBranchFilter = (defaultBranchId = "all") => {
   const branchOptions = useMemo(() => {
     const list = [
       { label: "All Branches", value: "all", branchCode: "ALL" },
-      ...(scopedBranches || []).map((b) => ({
+      ...scopedBranches.map((b) => ({
         label: b.name || "Unnamed Branch",
         value: b._id,
         branchCode: b.branchCode || "",
@@ -109,17 +110,26 @@ export const useBranchFilter = (defaultBranchId = "all") => {
     return list;
   }, [scopedBranches]);
 
+  // Guard synchronously against stale branch selection before company switch effect runs
+  const safeSelectedBranchId = useMemo(() => {
+    if (!selectedBranchId || selectedBranchId === "all") return "all";
+    if (scopedBranches.length === 0) return selectedBranchId;
+    return scopedBranches.some((b) => String(b._id) === String(selectedBranchId))
+      ? selectedBranchId
+      : "all";
+  }, [selectedBranchId, scopedBranches]);
+
   const selectedBranch = useMemo(() => {
-    if (!selectedBranchId || selectedBranchId === "all") return null;
-    return (scopedBranches || []).find((b) => String(b._id) === String(selectedBranchId)) || null;
-  }, [scopedBranches, selectedBranchId]);
+    if (!safeSelectedBranchId || safeSelectedBranchId === "all") return null;
+    return scopedBranches.find((b) => String(b._id) === String(safeSelectedBranchId)) || null;
+  }, [scopedBranches, safeSelectedBranchId]);
 
   // Query branch ID: only pass to API if at Business level AND a specific branch is selected
   const queryBranchId = useMemo(() => {
     if (!isBusinessLevel) return undefined;
-    if (!selectedBranchId || selectedBranchId === "all") return undefined;
-    return selectedBranchId;
-  }, [isBusinessLevel, selectedBranchId]);
+    if (!safeSelectedBranchId || safeSelectedBranchId === "all") return undefined;
+    return safeSelectedBranchId;
+  }, [isBusinessLevel, safeSelectedBranchId]);
 
   const handleBranchChange = useCallback((newBranchId) => {
     setSelectedBranchId(newBranchId || "all");
@@ -128,7 +138,7 @@ export const useBranchFilter = (defaultBranchId = "all") => {
   return {
     isBusinessLevel,
     currentLevel,
-    selectedBranchId,
+    selectedBranchId: safeSelectedBranchId,
     setSelectedBranchId: handleBranchChange,
     queryBranchId,
     branchOptions,

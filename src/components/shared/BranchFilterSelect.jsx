@@ -1,7 +1,7 @@
 // src/components/shared/BranchFilterSelect.jsx
 
-import React, { useMemo } from "react";
-import { Building2, Store, GitBranch, MapPin } from "lucide-react";
+import { useMemo } from "react";
+import { Building2, Store, GitBranch } from "lucide-react";
 import { UISelect } from "@/components/ui";
 import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
 import useBranch from "@/features/branch/hooks/useBranch";
@@ -32,14 +32,25 @@ export const BranchFilterSelect = ({
 
   const isBusinessLevel =
     currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
-  const resolvedCompany =
-    currentCompany || (companies?.length === 1 ? companies[0] : null);
+  const resolvedCompany = useMemo(() => {
+    if (companyId && companyId !== "all") {
+      return (
+        (companies || []).find((c) => String(c?._id || c?.id) === String(companyId)) ||
+        (String(currentCompany?._id || currentCompany?.id) === String(companyId)
+          ? currentCompany
+          : null)
+      );
+    }
+    return currentCompany || (companies?.length === 1 ? companies[0] : null);
+  }, [companyId, companies, currentCompany]);
+
   const effectiveCompanyId =
     companyId && companyId !== "all"
       ? String(companyId)
       : resolvedCompany?._id
         ? String(resolvedCompany._id)
         : null;
+  const resolvedCompanyName = resolvedCompany?.name || "";
 
   const scopedBranches = useMemo(() => {
     if (!effectiveCompanyId) {
@@ -49,9 +60,10 @@ export const BranchFilterSelect = ({
     const filtered = [];
     for (const b of [...(branches || []), ...(workspaceBranches || [])]) {
       const bid = String(b?._id || b?.id || "");
-      const bc = String(b?.companyId?._id || b?.companyId || "");
       if (!bid || seen.has(bid)) continue;
-      if (bc === effectiveCompanyId) {
+      const bc =
+        typeof b?.companyId === "object" ? b?.companyId?._id : b?.companyId;
+      if (!bc || String(bc) === effectiveCompanyId) {
         seen.add(bid);
         filtered.push(b);
       }
@@ -59,7 +71,6 @@ export const BranchFilterSelect = ({
     return filtered;
   }, [effectiveCompanyId, branches, workspaceBranches]);
 
-  const resolvedCompanyName = resolvedCompany?.name || "";
   const options = useMemo(() => {
     const list = [
       {
@@ -68,7 +79,7 @@ export const BranchFilterSelect = ({
         description: resolvedCompanyName ? `Across ${resolvedCompanyName}` : "All Stores",
         icon: Store,
       },
-      ...(scopedBranches || []).map((b) => ({
+      ...scopedBranches.map((b) => ({
         value: b._id,
         label: b.name || "Branch",
         description: b.branchCode ? `[${b.branchCode}]` : (b.address?.city || ""),

@@ -188,6 +188,7 @@ const CreateTransferOrderPage = () => {
   const [existingOrder, setExistingOrder] = useState(null);
 
   // Source facility is strictly locked to current active branch (or source branch of existing order)
+  const originBranchObj = existingOrder?.sourceBranchId || currentBranch || null;
   const sourceBranchId =
     existingOrder?.sourceBranchId?._id || currentBranch?._id || "";
   const [selectedDestinationBranchId, setSelectedDestinationBranchId] =
@@ -280,7 +281,11 @@ const CreateTransferOrderPage = () => {
           return;
         }
 
-        if (order.status !== "IN_TRANSIT" && order.status !== "PENDING") {
+        if (
+          order.status !== "DRAFT" &&
+          order.status !== "IN_TRANSIT" &&
+          order.status !== "PENDING"
+        ) {
           toast.error(
             `Cannot edit a transfer order with status: ${order.status}`
           );
@@ -736,7 +741,7 @@ const CreateTransferOrderPage = () => {
     });
   }, []);
 
-  const handleDispatchOrder = async (modalPackingConfig = null) => {
+  const handleDispatchOrder = async (modalPackingConfig = null, targetStatus = null) => {
     const activePacking = modalPackingConfig || packingConfig;
     if (!sourceBranchId) {
       return toast.error(
@@ -744,6 +749,7 @@ const CreateTransferOrderPage = () => {
       );
     }
     if (
+      !isEditMode &&
       currentBranch?._id &&
       String(sourceBranchId) !== String(currentBranch._id)
     ) {
@@ -765,6 +771,10 @@ const CreateTransferOrderPage = () => {
       return toast.error("All item quantities must be greater than 0.");
     }
 
+    const isDraftOrder = existingOrder?.status === "DRAFT";
+    const resolvedStatus =
+      targetStatus || (isEditMode && isDraftOrder ? "IN_TRANSIT" : undefined);
+
     try {
       setSubmitting(true);
       const resolvedPackingDetails = buildTransferPackingPayload({
@@ -785,6 +795,7 @@ const CreateTransferOrderPage = () => {
         transferType: isScrapOrder ? "SCRAP" : "STANDARD",
         remarks: remarks.trim(),
         packingDetails: resolvedPackingDetails,
+        ...(resolvedStatus ? { status: resolvedStatus } : {}),
         items: items.map((i) => ({
           product: i.product,
           batch: i.batch,
@@ -804,7 +815,13 @@ const CreateTransferOrderPage = () => {
 
       if (isEditMode) {
         await transferOrderService.updateTransferOrder(id, payload);
-        toast.success("Transfer order updated successfully!");
+        toast.success(
+          resolvedStatus === "DRAFT"
+            ? "Draft transfer order saved!"
+            : isDraftOrder
+            ? "Draft transfer order dispatched!"
+            : "Transfer order updated successfully!"
+        );
       } else {
         await transferOrderService.createTransferOrder({
           companyId: currentCompany?._id,
@@ -813,7 +830,9 @@ const CreateTransferOrderPage = () => {
           ...payload,
         });
         toast.success(
-          isScrapOrder
+          resolvedStatus === "DRAFT"
+            ? "Transfer order saved as draft!"
+            : isScrapOrder
             ? "Quarantined scrap transfer order dispatched successfully!"
             : "Transfer order created successfully!"
         );
@@ -843,16 +862,21 @@ const CreateTransferOrderPage = () => {
     );
   }
 
+  const isEditingDraft = existingOrder?.status === "DRAFT";
   const packCtaLabel = items.length === 0
     ? "Add batches to proceed"
     : `Pack & Generate Labels · ${totalUnitsCount} Units`;
 
   const dispatchActionLabel = submitting
-    ? isEditMode
+    ? isEditingDraft
+      ? "Dispatching Transfer..."
+      : isEditMode
       ? "Updating Transfer Order..."
       : isScrapOrder
       ? "Dispatching Scrap Transfer..."
       : "Dispatching Transfer Order..."
+    : isEditingDraft
+    ? `Dispatch Transfer Order · ${totalUnitsCount} Units`
     : isEditMode
     ? `Save Changes · ${totalUnitsCount} Units`
     : isScrapOrder
@@ -1076,11 +1100,13 @@ const CreateTransferOrderPage = () => {
               </h1>
               <UIBadge
                 variant="soft"
-                color={isScrapOrder ? "error" : "primary"}
+                color={isScrapOrder ? "error" : isEditingDraft ? "info" : "primary"}
                 size="xs"
               >
                 {isScrapOrder
                   ? "Quarantined Scrap"
+                  : isEditingDraft
+                  ? "Draft"
                   : isEditMode
                   ? "Edit Mode"
                   : "Inter-Facility"}
@@ -1106,7 +1132,7 @@ const CreateTransferOrderPage = () => {
             <span>
               Origin:{" "}
               <strong className="text-text font-semibold">
-                {currentBranch?.name || "Active Facility"}
+                {originBranchObj?.name || "Active Facility"}
               </strong>
             </span>
           </div>
@@ -1163,11 +1189,11 @@ const CreateTransferOrderPage = () => {
                   </div>
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="font-bold text-xs text-text truncate">
-                      {currentBranch?.name || "Active Facility"}
+                      {originBranchObj?.name || "Active Facility"}
                     </span>
-                    {currentBranch?.code && (
+                    {(originBranchObj?.branchCode || originBranchObj?.code) && (
                       <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-surface border border-border text-text-muted shrink-0">
-                        {currentBranch.code}
+                        {originBranchObj.branchCode || originBranchObj.code}
                       </span>
                     )}
                   </div>
@@ -1666,8 +1692,21 @@ const CreateTransferOrderPage = () => {
             </div>
           </div>
 
-          {/* Permanent Bottom Pack & Labels CTA (Dispatch happens inside modal) */}
-          <div className="p-3 border-t border-border/70 bg-surface shrink-0">
+          {/* Permanent Bottom Save Draft + Pack & Labels CTA */}
+          <div className="p-3 border-t border-border/70 bg-surface shrink-0 space-y-2">
+            {(!isEditMode || isEditingDraft) && (
+              <UIButton
+                type="button"
+                variant="outline"
+                size="md"
+                fullWidth
+                onClick={() => handleDispatchOrder(packingConfig, "DRAFT")}
+                disabled={submitting || items.length === 0 || !destinationBranchId}
+                className="font-bold"
+              >
+                {submitting ? "Saving Draft..." : isEditingDraft ? "Save Draft Changes" : "Save as Draft"}
+              </UIButton>
+            )}
             <UIButton
               ref={submitButtonRef}
               type="button"
@@ -1691,7 +1730,7 @@ const CreateTransferOrderPage = () => {
         onClose={() => setIsBatchModalOpen(false)}
         product={selectedProductForBatches}
         billingMode="B2B"
-        branchName={currentBranch?.name || "Current Facility"}
+        branchName={originBranchObj?.name || "Current Facility"}
         onConfirmAddToCart={handleConfirmAddBatchToCart}
       />
 
@@ -1701,7 +1740,7 @@ const CreateTransferOrderPage = () => {
         onClose={() => setIsPackModalOpen(false)}
         items={items}
         activeGroupBy={groupBy}
-        originBranch={currentBranch}
+        originBranch={originBranchObj}
         originCompany={currentCompany}
         destinationBranch={destinationBranch}
         transferNo={existingOrder?.transferNo || ""}
@@ -1709,7 +1748,9 @@ const CreateTransferOrderPage = () => {
         remarks={remarks}
         initialPackingDetails={packingConfig}
         onPackingChange={setPackingConfig}
-        onDispatch={handleDispatchOrder}
+        onDispatch={(activePacking) =>
+          handleDispatchOrder(activePacking, isEditingDraft ? "IN_TRANSIT" : null)
+        }
         isSubmitting={submitting}
         dispatchLabel={dispatchActionLabel}
         canDispatch={Boolean(destinationBranchId && items.length > 0)}

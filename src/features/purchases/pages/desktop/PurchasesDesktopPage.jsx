@@ -1,17 +1,14 @@
 // src/features/purchases/pages/desktop/PurchasesDesktopPage.jsx
 
-import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Plus,
-  Truck,
-  Package,
   CheckCircle2,
   Clock,
   Eye,
-  FileSpreadsheet,
   RefreshCw,
   RotateCcw,
   Receipt,
@@ -79,6 +76,7 @@ const STATUS_SELECT_OPTIONS = [
 
 export const PurchasesDesktopPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isBusinessLevel, selectedBranchId, setSelectedBranchId, queryBranchId } = useBranchFilter();
   const tableContainerRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -124,6 +122,25 @@ export const PurchasesDesktopPage = () => {
     }, 0);
     return () => clearTimeout(timer);
   }, [fetchIncomingPendingCount]);
+
+  useEffect(() => {
+    const previewId = location.state?.previewBillId;
+    if (!previewId) return undefined;
+    window.history.replaceState({}, document.title);
+    let cancelled = false;
+    purchaseBillService
+      .getPurchaseBillById(previewId)
+      .then((res) => {
+        const fetched = res?.data?.data;
+        if (!cancelled && fetched) {
+          setSelectedBill(fetched);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [location.state]);
 
   // Initial Fetch & Filter Application
   const fetchInitialBills = useCallback(async () => {

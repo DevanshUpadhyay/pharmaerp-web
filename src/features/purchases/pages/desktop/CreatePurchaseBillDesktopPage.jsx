@@ -1343,20 +1343,28 @@ export const CreatePurchaseBillDesktopPage = () => {
         gstSlabs: getTaxSlabBreakdown(),
       };
 
+      let savedBill = null;
       if (billId) {
-        await purchaseBillService.updatePurchaseBill(billId, payload);
+        const updateRes = await purchaseBillService.updatePurchaseBill(billId, payload);
+        savedBill = updateRes?.data?.data || null;
       } else {
-        await purchaseBillService.createPurchaseBill(payload);
+        const createRes = await purchaseBillService.createPurchaseBill(payload);
+        savedBill = createRes?.data?.data || null;
       }
 
-
+      const savedBillId = savedBill?._id || savedBill?.id || billId || null;
 
       setIsPreviewModalOpen(false);
       setToastMessage(`✅ Purchase Bill ${purchaseBillNo || "saved"} successfully.`);
       setTimeout(() => {
         setToastMessage(null);
-        navigate("/purchases");
-      }, 2000);
+        navigate(
+          "/purchases",
+          !billId && originSaleInvoiceId && savedBillId
+            ? { state: { previewBillId: savedBillId } }
+            : undefined
+        );
+      }, 1200);
     } catch (error) {
       const msg = error?.response?.data?.message || error?.message || "Failed to save purchase bill";
       setToastMessage(`❌ ${msg}`);

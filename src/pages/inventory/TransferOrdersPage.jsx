@@ -26,7 +26,11 @@ import transferOrderService from "../../features/transfer-order/services/transfe
 import useBranch from "../../features/branch/hooks/useBranch";
 import useCompany from "../../features/company/hooks/useCompany";
 import { TransferPackLabelModal } from "../../features/transfer-order/components/TransferPackLabelModal";
-import { PACK_GROUP_LABELS } from "../../features/transfer-order/utils/packingUtils";
+import {
+  PACK_GROUP_LABELS,
+  buildTransferPackingPayload,
+  resolveSafePackGroupBy,
+} from "../../features/transfer-order/utils/packingUtils";
 import { BranchFilterSelect, BranchBadge } from "@/components/shared";
 import { useBranchFilter } from "@/hooks";
 import useEscapeOverlay from "@/hooks/useEscapeOverlay";
@@ -64,6 +68,7 @@ const formatDate = (val) => {
 
 const STATUS_OPTIONS = [
   { label: "All Statuses", value: "all" },
+  { label: "Draft", value: "DRAFT" },
   { label: "In Transit", value: "IN_TRANSIT" },
   { label: "Completed", value: "COMPLETED" },
   { label: "Cancelled", value: "CANCELLED" },
@@ -96,6 +101,7 @@ const TransferOrdersPage = () => {
   const [viewingOrder, setViewingOrder] = useState(null);
   const [loadingViewId, setLoadingViewId] = useState(null);
   const [isDetailsPackModalOpen, setIsDetailsPackModalOpen] = useState(false);
+  const [isSavingPack, setIsSavingPack] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [orderToCancel, setOrderToCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -137,6 +143,64 @@ const TransferOrdersPage = () => {
       ),
     [viewingOrderMappedItems]
   );
+
+  const canEditViewedOrder = Boolean(
+    viewingOrder &&
+      ["DRAFT", "IN_TRANSIT", "PENDING"].includes(viewingOrder.status)
+  );
+
+  const handleSaveOrDispatchViewedPacking = async (activePacking) => {
+    if (!viewingOrder?._id || !canEditViewedOrder) return;
+    const isDraftOrder = viewingOrder.status === "DRAFT";
+
+    try {
+      setIsSavingPack(true);
+      const resolvedPackingDetails = buildTransferPackingPayload({
+        items: viewingOrderMappedItems,
+        packingMode: activePacking?.packingMode || "GROUPED",
+        groupBy: resolveSafePackGroupBy(activePacking?.groupBy || "supplier"),
+        boxCount: activePacking?.boxCount || 1,
+        includeMasterLabel:
+          activePacking?.includeMasterLabel !== undefined
+            ? activePacking.includeMasterLabel
+            : true,
+        courierName: activePacking?.courierName || "",
+        packageNotes: activePacking?.packageNotes ?? viewingOrder.remarks ?? "",
+      });
+
+      const res = await transferOrderService.updateTransferOrder(viewingOrder._id, {
+        packingDetails: resolvedPackingDetails,
+        ...(activePacking?.packageNotes !== undefined
+          ? { remarks: activePacking.packageNotes }
+          : {}),
+        ...(isDraftOrder ? { status: "IN_TRANSIT" } : {}),
+      });
+      const updated = res?.data?.data || res?.data;
+      if (updated) {
+        setViewingOrder(updated);
+        setTransferOrders((prev) =>
+          prev.map((o) =>
+            String(o._id || o.id) === String(updated._id || updated.id)
+              ? { ...o, status: updated.status, packingDetails: updated.packingDetails }
+              : o
+          )
+        );
+      }
+      setIsDetailsPackModalOpen(false);
+      toast.success(
+        isDraftOrder
+          ? `Transfer Order ${viewingOrder.transferNo} packed & dispatched!`
+          : `Packing boxes updated for ${viewingOrder.transferNo}`
+      );
+      fetchInitialOrders();
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "Failed to update transfer order packing"
+      );
+    } finally {
+      setIsSavingPack(false);
+    }
+  };
 
   useEffect(() => {
     getCompanyBranches();
@@ -334,6 +398,8 @@ const TransferOrdersPage = () => {
   const getStatusBadge = (status) => {
     const st = String(status || "").toUpperCase();
     switch (st) {
+      case "DRAFT":
+        return <UIBadge variant="soft" color="info">Draft</UIBadge>;
       case "COMPLETED":
         return <UIBadge variant="soft" color="success">Completed</UIBadge>;
       case "IN_TRANSIT":
@@ -563,8 +629,8 @@ const TransferOrdersPage = () => {
               ) : (
                 transferOrders.map((order) => {
                   const canEdit =
-                    order.status === "IN_TRANSIT" &&
-                    currentBranch?._id === order.sourceBranchId?._id;
+                    ["DRAFT", "IN_TRANSIT", "PENDING"].includes(order.status) &&
+                    (isBusinessLevel || currentBranch?._id === order.sourceBranchId?._id);
                   const canReceive =
                     order.status === "IN_TRANSIT" &&
                     currentBranch?._id === order.destinationBranchId?._id;
@@ -796,10 +862,10 @@ const TransferOrdersPage = () => {
                         type="button"
                         variant="outline"
                         size="xs"
-                        startIcon={<Printer className="size-3.5 text-primary" />}
+                        startIcon={<Package className="size-3.5 text-primary" />}
                         onClick={() => setIsDetailsPackModalOpen(true)}
                       >
-                        Print Box Labels
+                        Pack & Labels
                       </UIButton>
                     </div>
 
@@ -889,9 +955,11 @@ const TransferOrdersPage = () => {
             </div>
 
             {/* Modal Actions Footer */}
-            <div className="flex items-center justify-between p-4 border-t border-border bg-surface-alt/40 mt-auto">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-t border-border bg-surface-alt/40 mt-auto">
               <div>
-                {(viewingOrder.status === "IN_TRANSIT" || viewingOrder.status === "PENDING") && (
+                {(viewingOrder.status === "DRAFT" ||
+                  viewingOrder.status === "IN_TRANSIT" ||
+                  viewingOrder.status === "PENDING") && (
                   <UIButton
                     type="button"
                     variant="destructive"
@@ -901,11 +969,28 @@ const TransferOrdersPage = () => {
                     disabled={isCancelling}
                     className="font-semibold shadow-2xs hover:bg-error-hover"
                   >
-                    Cancel Transfer Order
+                    {viewingOrder.status === "DRAFT" ? "Cancel Draft" : "Cancel Transfer Order"}
                   </UIButton>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {(viewingOrder.status === "DRAFT" ||
+                  viewingOrder.status === "IN_TRANSIT" ||
+                  viewingOrder.status === "PENDING") && (
+                  <UIButton
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    startIcon={<Edit3 className="size-3.5" />}
+                    onClick={() => {
+                      const editId = viewingOrder._id || viewingOrder.id;
+                      setViewingOrder(null);
+                      navigate(`/inventory/transfer-orders/${editId}/edit`);
+                    }}
+                  >
+                    {viewingOrder.status === "DRAFT" ? "Edit / Add Products" : "Edit Transfer"}
+                  </UIButton>
+                )}
                 <UIButton
                   type="button"
                   variant="outline"
@@ -943,6 +1028,14 @@ const TransferOrdersPage = () => {
           isScrapOrder={viewingOrder.transferType === "SCRAP"}
           remarks={viewingOrder.remarks || ""}
           initialPackingDetails={viewingOrder.packingDetails || null}
+          onDispatch={canEditViewedOrder ? handleSaveOrDispatchViewedPacking : undefined}
+          isSubmitting={isSavingPack}
+          canDispatch={canEditViewedOrder && viewingOrderMappedItems.length > 0}
+          dispatchLabel={
+            viewingOrder.status === "DRAFT"
+              ? `Dispatch Transfer Order · ${viewingOrderTotalUnits} Units`
+              : `Save Packing Changes · ${viewingOrderTotalUnits} Units`
+          }
         />
       )}
 

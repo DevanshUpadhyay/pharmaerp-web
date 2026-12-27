@@ -172,6 +172,8 @@ const getPageTitle = (pathname, isScopedToCompany = true) => {
     return "POS Billing Terminal";
   if (pathname.startsWith("/billing")) return "Invoices & Billing Hub";
   if (pathname.startsWith("/purchase-returns")) return "Purchase Returns";
+  if (pathname.startsWith("/purchases/request-pool")) return "Request Pool";
+  if (pathname.startsWith("/purchases/orders")) return "Purchase Orders";
   if (pathname.startsWith("/purchases")) return "Purchases & Procurement";
 
   // Reports Hub

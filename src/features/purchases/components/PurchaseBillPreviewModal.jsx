@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FileSpreadsheet,
   X,
   Printer,
   Edit2,
   PackagePlus,
-  Loader2
+  Loader2,
+  Truck,
+  CheckCircle2,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   UIModal,
@@ -14,13 +17,19 @@ import {
   UIModalDescription,
   UIModalBody,
   UIButton,
-  UIModalFooter
+  UIModalFooter,
+  UIAlert,
+  UIBadge,
+  PermissionGate,
 } from "@/components/ui";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/constants";
 import purchaseBillService from "../services/purchaseBillService";
 import useCompany from "@/features/company/hooks/useCompany";
+import { useNavigationPipeline, PIPELINE_LEVELS } from "@/contexts/NavigationPipelineContext";
+import useBranch from "@/features/branch/hooks/useBranch";
 import { IncomingPaymentBadge, formatPaymentModeLabel } from "./IncomingStatusBadge";
+import { CreateTransferFromPoolModal } from "./CreateTransferFromPoolModal";
 
 export const PurchaseBillPreviewModal = ({
   bill,
@@ -29,11 +38,62 @@ export const PurchaseBillPreviewModal = ({
   onRefresh,
   hideEdit = false,
 }) => {
-  const navigate = useNavigate();
-  const [isIngesting, setIsIngesting] = useState(false);
-  const { currentCompany } = useCompany();
+  return (
+    <UIModal isOpen={isOpen} onClose={onClose} size="3xl">
+      {isOpen && bill && (
+        <PurchaseBillPreviewContent
+          key={bill._id || bill.id}
+          initialBill={bill}
+          onClose={onClose}
+          onRefresh={onRefresh}
+          hideEdit={hideEdit}
+        />
+      )}
+    </UIModal>
+  );
+};
 
-  if (!isOpen || !bill) return null;
+const PurchaseBillPreviewContent = ({
+  initialBill,
+  onClose,
+  onRefresh,
+  hideEdit = false,
+}) => {
+  const navigate = useNavigate();
+  const [bill, setBill] = useState(initialBill);
+  const [isIngesting, setIsIngesting] = useState(false);
+  const [ingestError, setIngestError] = useState("");
+  const [transferCandidates, setTransferCandidates] = useState(null);
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [dispatchedResult, setDispatchedResult] = useState(null);
+
+  const { currentCompany } = useCompany();
+  const { currentLevel } = useNavigationPipeline();
+  const { currentBranch } = useBranch();
+  const isBusinessLevel =
+    currentLevel === PIPELINE_LEVELS.BUSINESS || currentLevel === "business";
+
+  const isIngested =
+    ["RECEIVED", "PARTIALLY_PAID", "PAID"].includes(bill.status) ||
+    Boolean(bill.inventoryMaterialized);
+
+  const billId = bill._id || bill.id;
+
+  useEffect(() => {
+    if (!billId || !isIngested || dispatchedResult) return undefined;
+    let cancelled = false;
+    purchaseBillService
+      .getPurchaseBillTransferRequests(billId)
+      .then((res) => {
+        if (!cancelled) {
+          setTransferCandidates(res?.data?.data || null);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [billId, isIngested, dispatchedResult]);
 
   const companyGstin = currentCompany?.gstin || "";
   const supplierGstin = bill?.supplierId?.gstNumber || bill?.supplierId?.gstin || "";
@@ -46,25 +106,68 @@ export const PurchaseBillPreviewModal = ({
   const handleIngest = async () => {
     try {
       setIsIngesting(true);
-      await purchaseBillService.ingestPurchaseBill(bill._id || bill.id);
+      setIngestError("");
+      const res = await purchaseBillService.ingestPurchaseBill(billId);
+      const ingested = res?.data?.data || null;
+      if (ingested) {
+        setBill((prev) => ({
+          ...prev,
+          ...ingested,
+          supplierId: prev.supplierId,
+          status: ingested.status || "RECEIVED",
+          inventoryMaterialized: true,
+        }));
+      }
+
       if (onRefresh) onRefresh();
-      onClose();
+
+      let candidates = ingested?.transferCandidates || null;
+      if (!candidates && billId) {
+        try {
+          const tcRes = await purchaseBillService.getPurchaseBillTransferRequests(billId);
+          candidates = tcRes?.data?.data || null;
+        } catch {
+          candidates = null;
+        }
+      }
+
+      if (candidates?.requestIds?.length > 0) {
+        setTransferCandidates(candidates);
+      } else {
+        onClose();
+      }
     } catch (error) {
       console.error("Failed to ingest stock", error);
-      alert(error?.response?.data?.message || "Failed to ingest stock. Please try again.");
+      setIngestError(error?.response?.data?.message || "Failed to ingest stock. Please try again.");
     } finally {
       setIsIngesting(false);
     }
   };
 
+  const hasTransferCandidates = Boolean(
+    isIngested && transferCandidates?.requestIds?.length > 0 && !dispatchedResult
+  );
+
+  const sourceBranchForTransfer =
+    transferCandidates?.sourceBranchId ||
+    bill?.branchId?._id ||
+    bill?.branchId ||
+    currentBranch?._id ||
+    "";
+
   return (
-    <UIModal isOpen={isOpen} onClose={onClose} size="3xl">
+    <>
       <UIModalHeader>
         <div className="flex items-center justify-between w-full">
           <div>
             <UIModalTitle className="flex items-center gap-2 flex-wrap">
               <FileSpreadsheet className="size-5 text-primary" />
               <span>Purchase Bill Preview</span>
+              {isIngested && (
+                <UIBadge variant="soft" color="success" size="xs">
+                  Stock Ingested
+                </UIBadge>
+              )}
               <IncomingPaymentBadge
                 paymentStatus={
                   bill.paymentStatus ||
@@ -91,6 +194,110 @@ export const PurchaseBillPreviewModal = ({
       </UIModalHeader>
 
       <UIModalBody className="space-y-4">
+        {ingestError && (
+          <UIAlert variant="error" title="Stock Ingestion Failed">
+            {ingestError}
+          </UIAlert>
+        )}
+
+        {hasTransferCandidates && (
+          <div className="rounded-2xl border border-primary/35 bg-primary-soft/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary">
+                <CheckCircle2 className="size-4 shrink-0" />
+                <span>
+                  Stock Ingested — {transferCandidates.requestCount} Request Pool item
+                  {transferCandidates.requestCount === 1 ? "" : "s"} Ready to Transfer Back
+                </span>
+                {transferCandidates.poNumber && (
+                  <UIBadge variant="soft" color="primary" size="xs">
+                    {transferCandidates.poNumber}
+                  </UIBadge>
+                )}
+              </div>
+              <p className="text-xs text-text-muted">
+                Pending branch requests:{" "}
+                <span className="font-semibold text-text">
+                  {(transferCandidates.branches || [])
+                    .map((b) => `${b.name} (${b.itemCount})`)
+                    .join(", ")}
+                </span>
+              </p>
+            </div>
+
+            <PermissionGate permission="transfer-order:create">
+              <UIButton
+                type="button"
+                variant="primary"
+                size="sm"
+                startIcon={<Truck className="size-4" />}
+                onClick={() => setIsTransferModalOpen(true)}
+                className="shrink-0 font-bold"
+              >
+                Generate Transfer Orders ({transferCandidates.requestCount})
+              </UIButton>
+            </PermissionGate>
+          </div>
+        )}
+
+        {dispatchedResult && (
+          <div className="rounded-2xl border border-success/35 bg-success-soft/50 p-3.5 flex flex-col gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="space-y-0.5 text-xs">
+                <div className="flex items-center gap-2 font-bold text-success">
+                  <CheckCircle2 className="size-4 shrink-0" />
+                  <span>
+                    {dispatchedResult.status === "DRAFT"
+                      ? `Created ${dispatchedResult.orderCount || 1} Draft Transfer Order${
+                          dispatchedResult.orderCount === 1 ? "" : "s"
+                        } (Ready to Edit / Add Products)`
+                      : `Dispatched ${dispatchedResult.orderCount || 1} Transfer Order${
+                          dispatchedResult.orderCount === 1 ? "" : "s"
+                        } from Ingested Stock`}
+                  </span>
+                </div>
+                <p className="text-text-muted font-mono">
+                  {(dispatchedResult.orders || [])
+                    .map((o) => `${o.transferNo} → ${o.destinationBranchName} (${o.totalQty} units)`)
+                    .join(" • ")}
+                </p>
+              </div>
+              <UIButton
+                type="button"
+                variant="outline"
+                size="sm"
+                endIcon={<ArrowUpRight className="size-3.5" />}
+                onClick={() => {
+                  onClose();
+                  navigate(ROUTES.TRANSFER_ORDERS);
+                }}
+                className="shrink-0 font-bold"
+              >
+                View Transfer Orders
+              </UIButton>
+            </div>
+            {dispatchedResult.status === "DRAFT" && (dispatchedResult.orders || []).length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1 border-t border-success/20">
+                {(dispatchedResult.orders || []).map((o) => (
+                  <UIButton
+                    key={o.id}
+                    type="button"
+                    variant="primary"
+                    size="xs"
+                    endIcon={<Edit2 className="size-3" />}
+                    onClick={() => {
+                      onClose();
+                      navigate(`/inventory/transfer-orders/${o.id}/edit`);
+                    }}
+                  >
+                    Edit / Add Products · {o.transferNo} ({o.destinationBranchName})
+                  </UIButton>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Summary Header */}
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 bg-surface-alt/70 p-3.5 rounded-2xl border border-border text-xs">
           <div>
@@ -321,7 +528,7 @@ export const PurchaseBillPreviewModal = ({
           </UIButton>
         )}
 
-        {(bill.status === "CONFIRMED" || bill.status === "DRAFT") && (
+        {(bill.status === "CONFIRMED" || bill.status === "DRAFT") && !isIngested && (
           <UIButton
             variant="primary"
             size="sm"
@@ -334,10 +541,43 @@ export const PurchaseBillPreviewModal = ({
           </UIButton>
         )}
 
+        {hasTransferCandidates && (
+          <PermissionGate permission="transfer-order:create">
+            <UIButton
+              variant="primary"
+              size="sm"
+              onClick={() => setIsTransferModalOpen(true)}
+              className="font-bold text-xs"
+              startIcon={<Truck className="size-4" />}
+            >
+              Generate Transfer Orders ({transferCandidates.requestCount})
+            </UIButton>
+          </PermissionGate>
+        )}
+
         <UIButton variant="outline" size="sm" onClick={handlePrint} className="font-bold text-xs" leftIcon={<Printer className="size-4" />} disabled={isIngesting}>
           Print Bill
         </UIButton>
       </UIModalFooter>
-    </UIModal>
+
+      <CreateTransferFromPoolModal
+        isOpen={isTransferModalOpen}
+        onClose={() => setIsTransferModalOpen(false)}
+        requestIds={transferCandidates?.requestIds || []}
+        isBusinessLevel={isBusinessLevel}
+        activeBranchId={currentBranch?._id || ""}
+        initialSourceBranchId={sourceBranchForTransfer}
+        onDispatched={(result) => {
+          setTransferCandidates(null);
+          if (onRefresh) onRefresh();
+          if (result?.status === "DRAFT" && result?.orders?.length === 1) {
+            onClose();
+            navigate(`/inventory/transfer-orders/${result.orders[0].id}/edit`);
+            return;
+          }
+          setDispatchedResult(result);
+        }}
+      />
+    </>
   );
 };

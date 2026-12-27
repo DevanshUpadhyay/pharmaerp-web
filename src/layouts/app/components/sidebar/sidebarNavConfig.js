@@ -32,6 +32,8 @@ import {
   Store,
   Trash2,
   Undo2,
+  ClipboardList,
+  ListTodo,
 } from "lucide-react";
 import { ROUTES } from "@/constants";
 
@@ -217,6 +219,24 @@ export const SIDEBAR_NAV_GROUPS = [
         path: ROUTES.PURCHASES,
         icon: Truck,
         collapsedRail: true,
+        permission: "purchase:view",
+        level: "business",
+        scopes: ["company"],
+      },
+      {
+        id: "business-purchase-orders",
+        label: "Purchase Orders",
+        path: ROUTES.PURCHASE_ORDERS,
+        icon: ClipboardList,
+        permission: "purchase:view",
+        level: "business",
+        scopes: ["company"],
+      },
+      {
+        id: "business-request-pool",
+        label: "Request Pool",
+        path: ROUTES.REQUEST_POOL,
+        icon: ListTodo,
         permission: "purchase:view",
         level: "business",
         scopes: ["company"],
